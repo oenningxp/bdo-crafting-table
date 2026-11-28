@@ -17,9 +17,10 @@ export default {
 
 // ---------------------------------------------------------------- Central Market prices
 // One upstream sweep per region every 15 minutes, shared by every visitor through the edge cache.
-const REGIONS = { na: "na-trade.naeu.playblackdesert.com", eu: "eu-trade.naeu.playblackdesert.com" };
+// the site uses the EU Central Market only
+const REGIONS = { eu: "eu-trade.naeu.playblackdesert.com" };
 async function prices(request, env, url) {
-  const region = REGIONS[url.searchParams.get("region")] ? url.searchParams.get("region") : "na";
+  const region = REGIONS[url.searchParams.get("region")] ? url.searchParams.get("region") : "eu";
   const cache = caches.default;
   const key = new Request(`https://cache.bdoct/prices-${region}-v3`);
   const hit = await cache.match(key);
