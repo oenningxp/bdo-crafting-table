@@ -1,0 +1,36 @@
+Alchemy Tool|Life Skill Tool|Tool Workshop||18 Rough Stone; 10 Melted Iron Shard; 3 Black Stone Powder
+Balenos Traditional Alchemy Tool|Life Skill Tool|Tool Workshop||10 Rough Stone; 12 Melted Iron Shard; 12 Black Stone Powder
+Serendia Traditional Alchemy Tool|Life Skill Tool|Tool Workshop||20 Rough Stone; 15 Log; 20 Melted Iron Shard; 20 Black Stone Powder
+Intermediate Alchemy Tool|Life Skill Tool|Tool Workshop||40 Rough Stone; 25 Log; 20 Melted Iron Shard; 10 Black Stone Powder
+Calpheon Traditional Alchemy Tool|Life Skill Tool|Tool Workshop (Glish)||20 Polished Stone; 5 Birch Plywood; 40 Melted Iron Shard; 40 Black Stone Powder
+Advanced Alchemy Tool|Life Skill Tool|Tool Workshop||30 Polished Stone; 15 Usable Scantling; 24 Melted Iron Shard; 20 Black Stone Powder
+Cooking Utensil|Life Skill Tool|Tool Workshop||15 Rough Stone; 10 Melted Iron Shard; 2 Black Stone Powder
+Balenos Traditional Cooking Utensil|Life Skill Tool|Tool Workshop||8 Rough Stone; 10 Melted Iron Shard; 10 Black Stone Powder
+Serendia Traditional Cooking Utensil|Life Skill Tool|Tool Workshop||15 Rough Stone; 20 Log; 15 Melted Iron Shard; 15 Black Stone Powder
+Intermediate Cooking Utensil|Life Skill Tool|Tool Workshop||25 Rough Stone; 10 Log; 15 Melted Iron Shard; 7 Black Stone Powder
+Calpheon Traditional Cooking Utensil|Life Skill Tool|Tool Workshop||15 Polished Stone; 8 Maple Plywood; 30 Melted Iron Shard; 30 Black Stone Powder
+Advanced Cooking Utensil|Life Skill Tool|Tool Workshop||20 Polished Stone; 5 Usable Scantling; 20 Melted Iron Shard; 14 Black Stone Powder
+Shining Steel Hoe|Gathering Tool|Tool Workshop||1 Maple Timber; 2 Steel; 1 Pure Iron Crystal; 5 Black Stone Powder
+Shining Steel Lumbering Axe|Gathering Tool|Tool Workshop||1 Maple Timber; 3 Steel; 1 Pure Iron Crystal; 5 Black Stone Powder
+Shining Steel Pickaxe|Gathering Tool|Tool Workshop||1 Maple Timber; 4 Steel; 1 Pure Iron Crystal; 5 Black Stone Powder
+Shining Steel Butcher Knife|Gathering Tool|Tool Workshop||1 Maple Timber; 1 Steel; 1 Pure Iron Crystal; 1 Fine Hard Hide; 4 Black Stone Powder
+Shining Steel Tanning Knife|Gathering Tool|Tool Workshop||1 Maple Timber; 1 Steel; 1 Pure Iron Crystal; 1 Fine Hard Hide; 5 Black Stone Powder
+Shining Fluid Collector|Gathering Tool|Tool Workshop||2 Steel; 1 Pure Iron Crystal; 5 Black Stone Powder
+Manos Hoe|Gathering Tool|Tool Workshop||1 Shining Steel Hoe; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Manos Lumbering Axe|Gathering Tool|Tool Workshop||1 Shining Steel Lumbering Axe; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Manos Pickaxe|Gathering Tool|Tool Workshop||1 Shining Steel Pickaxe; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Manos Butcher Knife|Gathering Tool|Tool Workshop||1 Shining Steel Butcher Knife; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Manos Tanning Knife|Gathering Tool|Tool Workshop||1 Shining Steel Tanning Knife; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Manos Fluid Collector|Gathering Tool|Tool Workshop||1 Shining Fluid Collector; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Steel Fishing Rod|Fishing Rod|Tool Workshop||1 Ash Timber; 2 Steel; 4 Black Stone Powder
+Golden Fishing Rod|Fishing Rod|Tool Workshop||1 Ash Timber; 2 Steel; 2 Gold Ingot; 5 Black Stone Powder
+Balenos Fishing Rod|Fishing Rod|Tool Workshop||1 Ash Timber; 2 Steel; 5 Pure Copper Crystal; 9 Monk's Branch; 15 Black Stone Powder
+Calpheon Fishing Rod|Fishing Rod|Tool Workshop||1 Fir Timber; 2 Steel; 5 Pure Lead Crystal; 9 Monk's Branch; 15 Black Stone Powder
+Mediah Fishing Rod|Fishing Rod|Tool Workshop||1 White Cedar Timber; 2 Steel; 5 Pure Zinc Crystal; 9 Monk's Branch; 15 Black Stone Powder
+Epheria Fishing Rod|Fishing Rod|Tool Workshop||1 Birch Timber; 2 Steel; 5 Pure Iron Crystal; 9 Monk's Branch; 15 Black Stone Powder
+Beginner Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 4 Steel; 1 Bronze Ingot; 1 Black Stone Powder
+Apprentice Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 4 Steel; 1 Brass Ingot; 3 Black Stone Powder
+Skilled Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 5 Steel; 1 Silver Ingot; 5 Black Stone Powder
+Professional Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 5 Steel; 1 Gold Ingot; 5 Black Stone Powder
+Artisan Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 5 Steel; 1 Platinum Ingot; 10 Black Stone Powder
+Trina Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 5 Steel; 1 Fire Horn; 10 Black Stone Powder

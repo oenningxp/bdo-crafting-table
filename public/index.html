@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BDO Crafting Table</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#15171a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +35,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .win{max-width:1320px;margin:14px auto;border:1px solid var(--frame);background:rgb(21 23 26/.92);box-shadow:0 0 0 1px #000,0 20px 60px rgb(0 0 0/.6)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;background:linear-gradient(#202227,#16181b);border-bottom:1px solid var(--frame)}
 .bar select{font-size:14px;padding:6px 8px}
+.bar h1 img{border-radius:4px}
 .bar h1{font-size:18px;margin-right:auto;display:flex;gap:10px;align-items:center}
 .srch{position:relative;flex:1 1 300px;max-width:460px}
 .srch input{width:100%;padding-left:34px}
@@ -124,7 +129,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 <body>
 <div class="win">
   <div class="bar">
-    <h1><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10.5 3v5.2L5.4 17.6A2 2 0 0 0 7.2 20.5h9.6a2 2 0 0 0 1.8-2.9L13.5 8.2V3" fill="none" stroke="#d7b673" stroke-width="1.6"/><path d="M7.6 14h8.8l2 3.6a1.4 1.4 0 0 1-1.2 2.1H6.8a1.4 1.4 0 0 1-1.2-2.1z" fill="#8fd3c4" opacity=".8"/></svg>BDO Crafting Table</h1>
+    <h1><img src="icon-192.png" alt="" width="30" height="30" onerror="this.style.display='none'">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn">List</button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd></div>
     <select id="icMode" aria-label="Item icons" title="Where item icons come from"><option value="local">Icons: local folder</option><option value="web">Icons: local + BDOCodex</option><option value="off">Icons: drawn only</option></select>
@@ -423,6 +428,249 @@ const INFO={
 "Gemstones":{ob:["Any gemstone of the socket type shown in the in-game Alchemy window"]}
 };
 
+const PROCESSING=`
+Acacia Plank|Plank & Plywood|Chopping||5 Acacia Timber
+Acacia Plywood|Plank & Plywood|Chopping||10 Acacia Plank
+Ash Plank|Plank & Plywood|Chopping||5 Ash Timber
+Ash Plywood|Plank & Plywood|Chopping||10 Ash Plank
+Birch Plank|Plank & Plywood|Chopping||5 Birch Timber
+Birch Plywood|Plank & Plywood|Chopping||10 Birch Plank
+Cedar Plank|Plank & Plywood|Chopping||5 Cedar Timber
+Cedar Plywood|Plank & Plywood|Chopping||10 Cedar Plank
+Elder Tree Plank|Plank & Plywood|Chopping||5 Elder Tree Timber
+Elder Tree Plywood|Plank & Plywood|Chopping||10 Elder Tree Plank
+Fir Plank|Plank & Plywood|Chopping||5 Fir Timber
+Fir Plywood|Plank & Plywood|Chopping||10 Fir Plank
+Loopy Tree Plank|Plank & Plywood|Chopping||5 Loopy Tree Timber
+Loopy Tree Plywood|Plank & Plywood|Chopping||10 Loopy Tree Plank
+Maple Plank|Plank & Plywood|Chopping||5 Maple Timber
+Maple Plywood|Plank & Plywood|Chopping||10 Maple Plank
+Moss Tree Plank|Plank & Plywood|Chopping||5 Moss Tree Timber
+Moss Tree Plywood|Plank & Plywood|Chopping||10 Moss Tree Plank
+Palm Plank|Plank & Plywood|Chopping||5 Palm Timber
+Palm Plywood|Plank & Plywood|Chopping||10 Palm Plank
+Pine Plank|Plank & Plywood|Chopping||5 Pine Timber
+Pine Plywood|Plank & Plywood|Chopping||10 Pine Plank
+White Cedar Plank|Plank & Plywood|Chopping||5 White Cedar Timber
+White Cedar Plywood|Plank & Plywood|Chopping||10 White Cedar Plank
+Usable Scantling|Plank & Plywood|Chopping||10 Log
+Standardized Timber Square|Plank & Plywood|Chopping||10 Usable Scantling
+Ship Repair Material|Plank & Plywood|Chopping||2 Plywood (any)
+Sturdy Acacia Plywood|Plank & Plywood|Heating||10 Acacia Plywood; 3 Plywood Hardener
+Sturdy Ash Plywood|Plank & Plywood|Heating||10 Ash Plywood; 3 Plywood Hardener
+Sturdy Birch Plywood|Plank & Plywood|Heating||10 Birch Plywood; 3 Plywood Hardener
+Sturdy Cedar Plywood|Plank & Plywood|Heating||10 Cedar Plywood; 3 Plywood Hardener
+Sturdy Elder Tree Plywood|Plank & Plywood|Heating||10 Elder Tree Plywood; 3 Plywood Hardener
+Sturdy Fir Plywood|Plank & Plywood|Heating||10 Fir Plywood; 3 Plywood Hardener
+Sturdy Loopy Tree Plywood|Plank & Plywood|Heating||10 Loopy Tree Plywood; 3 Plywood Hardener
+Sturdy Maple Plywood|Plank & Plywood|Heating||10 Maple Plywood; 3 Plywood Hardener
+Sturdy Moss Tree Plywood|Plank & Plywood|Heating||10 Moss Tree Plywood; 3 Plywood Hardener
+Sturdy Palm Plywood|Plank & Plywood|Heating||10 Palm Plywood; 3 Plywood Hardener
+Sturdy Pine Plywood|Plank & Plywood|Heating||10 Pine Plywood; 3 Plywood Hardener
+Sturdy White Cedar Plywood|Plank & Plywood|Heating||10 White Cedar Plywood; 3 Plywood Hardener
+Sturdy Timber Square|Plank & Plywood|Heating||10 Standardized Timber Square; 3 Plywood Hardener
+Pine Coated Plywood|Plank & Plywood|Processing||5 Pine Plywood; 50 Coconut
+Hard Pillar|Plank & Plywood|Processing||10 Log; 10 Plywood Hardener
+Melted Copper Shard|Shard & Ingot|Heating||5 Copper Ore
+Melted Gold Shard|Shard & Ingot|Heating||5 Gold Ore
+Melted Iron Shard|Shard & Ingot|Heating||5 Iron Ore
+Melted Lead Shard|Shard & Ingot|Heating||5 Lead Ore
+Melted Mythril Shard|Shard & Ingot|Heating||5 Mythril
+Melted Noc Shard|Shard & Ingot|Heating||5 Noc Ore
+Melted Platinum Shard|Shard & Ingot|Heating||5 Platinum Ore
+Melted Silver Shard|Shard & Ingot|Heating||5 Silver Ore
+Melted Tin Shard|Shard & Ingot|Heating||5 Tin Ore
+Melted Titanium Shard|Shard & Ingot|Heating||5 Titanium Ore
+Melted Vanadium Shard|Shard & Ingot|Heating||5 Vanadium Ore
+Melted Zinc Shard|Shard & Ingot|Heating||5 Zinc Ore
+Copper Ingot|Shard & Ingot|Heating||10 Melted Copper Shard
+Gold Ingot|Shard & Ingot|Heating||10 Melted Gold Shard
+Iron Ingot|Shard & Ingot|Heating||10 Melted Iron Shard
+Lead Ingot|Shard & Ingot|Heating||10 Melted Lead Shard
+Mythril Ingot|Shard & Ingot|Heating||10 Melted Mythril Shard
+Noc Ingot|Shard & Ingot|Heating||10 Melted Noc Shard
+Platinum Ingot|Shard & Ingot|Heating||10 Melted Platinum Shard
+Silver Ingot|Shard & Ingot|Heating||10 Melted Silver Shard
+Tin Ingot|Shard & Ingot|Heating||10 Melted Tin Shard
+Titanium Ingot|Shard & Ingot|Heating||10 Melted Titanium Shard
+Vanadium Ingot|Shard & Ingot|Heating||10 Melted Vanadium Shard
+Zinc Ingot|Shard & Ingot|Heating||10 Melted Zinc Shard
+Brass Ingot|Shard & Ingot|Heating||5 Melted Copper Shard; 5 Melted Zinc Shard
+Bronze Ingot|Shard & Ingot|Heating||5 Melted Copper Shard; 5 Melted Tin Shard
+Steel|Shard & Ingot|Heating||5 Melted Iron Shard; 5 Coal
+Processed Coal|Shard & Ingot|Heating||5 Coal
+Jade Coral Ingot|Shard & Ingot|Heating||25 Melted Titanium Shard; 5 Coral (any)
+Black Gold Ingot|Shard & Ingot|Heating||2 Pure Platinum Crystal; 10 [Guild] Ocean Stalker's Skin
+Margoria Dark Iron|Shard & Ingot|Heating||2 Pure Iron Crystal; 1 [Guild] Hekaru's Spike
+Pure Copper Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Copper Ingot
+Pure Gold Crystal|Pure Crystal|Heating||1 Metal Solvent; 3 Gold Ingot
+Pure Iron Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Iron Ingot
+Pure Lead Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Lead Ingot
+Pure Mythril Crystal|Pure Crystal|Heating||1 Metal Solvent; 3 Mythril Ingot
+Pure Noc Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Noc Ingot
+Pure Platinum Crystal|Pure Crystal|Heating||1 Metal Solvent; 3 Platinum Ingot
+Pure Silver Crystal|Pure Crystal|Heating||1 Metal Solvent; 3 Silver Ingot
+Pure Tin Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Tin Ingot
+Pure Titanium Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Titanium Ingot
+Pure Vanadium Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Vanadium Ingot
+Pure Zinc Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Zinc Ingot
+Diamond|Gem|Grinding||5 Rough Diamond
+Emerald|Gem|Grinding||5 Rough Emerald
+Lapis Lazuli|Gem|Grinding||5 Rough Lapis Lazuli
+Ruby|Gem|Grinding||5 Rough Ruby
+Sapphire|Gem|Grinding||5 Rough Sapphire
+Topaz|Gem|Grinding||5 Rough Topaz
+Resplendent Diamond|Gem|Grinding||5 Diamond
+Resplendent Emerald|Gem|Grinding||5 Emerald
+Resplendent Lapis Lazuli|Gem|Grinding||5 Lapis Lazuli
+Resplendent Ruby|Gem|Grinding||5 Ruby
+Resplendent Sapphire|Gem|Grinding||5 Sapphire
+Resplendent Topaz|Gem|Grinding||5 Topaz
+Star Diamond|Gem|Shaking||7 Resplendent Diamond; 3 Gem Polisher
+Forest Emerald|Gem|Shaking||7 Resplendent Emerald; 3 Gem Polisher
+Indigo Lapis Lazuli|Gem|Shaking||7 Resplendent Lapis Lazuli; 3 Gem Polisher
+Blood Ruby|Gem|Shaking||7 Resplendent Ruby; 3 Gem Polisher
+Ocean Sapphire|Gem|Shaking||7 Resplendent Sapphire; 3 Gem Polisher
+Gold Topaz|Gem|Shaking||7 Resplendent Topaz; 3 Gem Polisher
+Polished Opal|Gem|Grinding||5 Rough Opal
+Brilliant Opal|Gem|Grinding||10 Polished Opal
+Moonlight Opal|Gem|Processing||3 Brilliant Opal; 1 Metal Solvent
+Black Crystal|Crystal|Grinding||5 Rough Black Crystal
+Blue Crystal|Crystal|Grinding||5 Rough Blue Crystal
+Green Crystal|Crystal|Grinding||5 Rough Green Crystal
+Mud Crystal|Crystal|Grinding||5 Rough Mud Crystal
+Red Crystal|Crystal|Grinding||5 Rough Red Crystal
+Translucent Crystal|Crystal|Grinding||5 Rough Translucent Crystal
+Violet Crystal|Crystal|Grinding||5 Rough Violet Crystal
+Healing Stone|Crystal|Grinding||5 Rough Healing Stone
+Polished Stone|Powder|Grinding||10 Rough Stone
+Black Stone Powder|Powder|Grinding||1 Black Stone (Weapon)/Black Stone (Armor)
+Red Coral|Coral|Heating||10 Coral Piece; 1 Ruby
+Blue Coral|Coral|Heating||10 Coral Piece; 5 Sapphire
+Golden Coral|Coral|Heating||10 Coral Piece; 1 Topaz
+Green Coral|Coral|Heating||10 Coral Piece; 1 Emerald
+White Coral|Coral|Heating||10 Coral Piece; 1 Diamond
+Twilight Red Coral|Coral|Heating||3 Red Coral; 1 Resplendent Ruby
+Daybreak Blue Coral|Coral|Heating||3 Blue Coral; 1 Resplendent Sapphire
+Golden Sun Coral|Coral|Heating||3 Golden Coral; 1 Resplendent Topaz
+Prairie Green Coral|Coral|Heating||3 Green Coral; 1 Resplendent Emerald
+Breezy White Coral|Coral|Heating||3 White Coral; 1 Resplendent Diamond
+Soft Hide|Hide & Leather|Drying||5 Deer Hide/Sheep Hide/Fox Hide/Black Leopard Hide/Gazelle Hide
+Thin Hide|Hide & Leather|Drying||5 Raccoon Hide/Monkey Hide/Weasel Hide
+Thick Fur|Hide & Leather|Drying||5 Bear Hide/Wolf Hide/Lion Hide/Feather Wolf Hide
+Hard Hide|Hide & Leather|Drying||5 Dinosaur Hide/Lizard Hide/Worm Hide
+Tough Hide|Hide & Leather|Drying||5 Rhino Hide/Pig Hide/Ox Hide/Belladonna Elephant Hide
+Fancy Reptile Skin|Hide & Leather|Drying||5 Waragon Hide/Cheetah Dragon Hide/Snake Skin
+Fine Soft Hide|Hide & Leather|Drying||10 Soft Hide
+Fine Thin Hide|Hide & Leather|Drying||10 Thin Hide
+Fine Thick Fur|Hide & Leather|Drying||10 Thick Fur
+Fine Hard Hide|Hide & Leather|Drying||10 Hard Hide
+Fine Tough Hide|Hide & Leather|Drying||10 Tough Hide
+Fine Fancy Reptile Skin|Hide & Leather|Drying||10 Fancy Reptile Skin
+Supreme Soft Hide|Hide & Leather|Shaking||3 Fine Soft Hide; 5 Leather Glaze
+Supreme Thin Hide|Hide & Leather|Shaking||3 Fine Thin Hide; 5 Leather Glaze
+Supreme Thick Fur|Hide & Leather|Shaking||3 Fine Thick Fur; 5 Leather Glaze
+Supreme Hard Hide|Hide & Leather|Shaking||3 Fine Hard Hide; 5 Leather Glaze
+Supreme Tough Hide|Hide & Leather|Shaking||3 Fine Tough Hide; 5 Leather Glaze
+Supreme Fancy Reptile Skin|Hide & Leather|Shaking||3 Fine Fancy Reptile Skin; 5 Leather Glaze
+Lightweight Plume|Feather|Filtering||5 Soft Kuku Bird Plume/Soft Ferri Feather
+Fancy Feather|Feather|Filtering||5 Flamingo Plume/Griffon Feather
+Fine Lightweight Plume|Feather|Filtering||10 Lightweight Plume
+Fine Fancy Feather|Feather|Filtering||10 Fancy Feather
+Supreme Lightweight Plume|Feather|Shaking||3 Fine Lightweight Plume; 5 Leather Glaze
+Supreme Fancy Feather|Feather|Shaking||3 Fine Fancy Feather; 5 Leather Glaze
+Flax Thread|Fabric & Thread|Heating||5 Flax
+Cotton Yarn|Fabric & Thread|Heating||5 Cotton
+Knitting Yarn|Fabric & Thread|Heating||5 Fleece
+Silk Thread|Fabric & Thread|Heating||5 Silkworm Cocoon
+Flax Fabric|Fabric & Thread|Grinding||10 Flax Thread
+Cotton Fabric|Fabric & Thread|Grinding||10 Cotton Yarn
+Wool|Fabric & Thread|Grinding||10 Knitting Yarn
+Silk|Fabric & Thread|Grinding||10 Silk Thread
+Enhanced Flax Fabric|Fabric & Thread|Processing||5 Flax Fabric; 5 Shining Powder
+Tough Flax Fabric|Fabric & Thread|Processing||10 Flax Fabric; 1 [Guild] Hekaru's Spike
+Wheat Flour|Cooking Ingredient|Grinding||1 Wheat
+Barley Flour|Cooking Ingredient|Grinding||1 Barley
+Corn Flour|Cooking Ingredient|Grinding||1 Corn
+Potato Flour|Cooking Ingredient|Grinding||1 Potato
+Sweet Potato Flour|Cooking Ingredient|Grinding||1 Sweet Potato
+Teff Flour|Cooking Ingredient|Grinding||1 Teff
+Freekeh Flour|Cooking Ingredient|Grinding||1 Freekeh
+Wheat Dough|Cooking Ingredient|Shaking||1 Wheat Flour; 1 Mineral Water
+Barley Dough|Cooking Ingredient|Shaking||1 Barley Flour; 1 Mineral Water
+Corn Dough|Cooking Ingredient|Shaking||1 Corn Flour; 1 Mineral Water
+Potato Dough|Cooking Ingredient|Shaking||1 Potato Flour; 1 Mineral Water
+Sweet Potato Dough|Cooking Ingredient|Shaking||1 Sweet Potato Flour; 1 Mineral Water
+Teff Flour Dough|Cooking Ingredient|Shaking||1 Teff Flour; 1 Mineral Water
+Freekeh Flour Dough|Cooking Ingredient|Shaking||1 Freekeh Flour; 1 Mineral Water
+Cream|Cooking Ingredient|Shaking||1 Milk; 1 Sugar
+Butter|Cooking Ingredient|Shaking||1 Cream; 1 Salt
+Cheese|Cooking Ingredient|Drying||1 Milk
+Lump of Raw Sugar|Cooking Ingredient|Processing||10 Raw Sugar; 1 Mineral Water
+Ground Bird Meat|Cooking Ingredient|Grinding||1 Bird Meat (any)
+Cooking Honey|Cooking Ingredient|Processing||3 Wild Beehive
+Salt|Cooking Ingredient|Heating||1 Bottle of Sea Water
+Fragrant Jerky|Jerky|Drying||1 Fox Meat/Weasel Meat/Bear Meat/Wolf Meat
+Rare Jerky|Jerky|Drying||1 Deer Meat/Rhino Meat/Pork/Beef/Dinosaur Meat/Worm Meat/Lion Meat/Waragon Meat/Cheetah Dragon Meat/Scorpion Meat
+Well-Dried Jerky|Jerky|Drying||1 Lamb Meat/Lizard Meat/Snake Meat/Raccoon Meat/Kuku Bird Meat/Flamingo Meat
+Purified Water|Water|Filtering||1 Bottle of Turbid Water
+Purified Water|Water|Filtering||1 Bottle of Clean Water
+Purified Water|Water|Filtering||5 Bag of Muddy Water
+Purified Water|Water|Filtering||5 Cactus Sap
+Distilled Water|Water|Heating||1 Bottle of River Water/Bottle of Turbid Water/Bottle of Clean Water
+Inorganic Fertilizer|Fertilizer & Feed|Grinding||5 Wheat/Barley/Potato/Sweet Potato/Corn
+Byproduct Fertilizer|Fertilizer & Feed|Shaking||3 Inorganic Fertilizer; 2 Leavening Agent
+Organic Fertilizer|Fertilizer & Feed|Processing||1 Byproduct Fertilizer; 2 Distilled Water/Purified Water
+Organic Fertilizer|Fertilizer & Feed|Processing||1 Byproduct Fertilizer; 3 Bottle of River Water/Bottle of Sea Water/Bottle of Turbid Water/Bottle of Clean Water
+Chicken Feed|Fertilizer & Feed|Processing||20 Rough Stone; 100 Barley
+Haystack|Fertilizer & Feed|Processing||50 Weeds
+Insectivore Plant Powder|Powder|Grinding||5 Insectivore Plant Leaf/Insectivore Plant Flower
+Insectivore Plant Sap|Sap|Processing||5 Insectivore Plant Root/Insectivore Plant Stalk
+Glue|Reagent|Processing||1 Lobster
+Sticky Blood|Blood|Processing||15 Cheetah Dragon Blood; 5 White Cedar Sap
+Origin of Wind|Special|Processing||2 Breezy Crystal; 2 Glue; 2 Shining Powder
+Hardened Empty Bottle|Bottle|Processing||10 Empty Bottle; 1 Melted Silver Shard; 2 Black Stone Powder
+Shining Empty Bottle|Bottle|Processing||10 Empty Bottle; 2 Melted Silver Shard; 5 Black Stone Powder
+Transparent Empty Bottle|Bottle|Processing||10 Empty Bottle; 2 Black Stone Powder
+`;
+const CRAFT=`
+Alchemy Tool|Life Skill Tool|Tool Workshop||18 Rough Stone; 10 Melted Iron Shard; 3 Black Stone Powder
+Balenos Traditional Alchemy Tool|Life Skill Tool|Tool Workshop||10 Rough Stone; 12 Melted Iron Shard; 12 Black Stone Powder
+Serendia Traditional Alchemy Tool|Life Skill Tool|Tool Workshop||20 Rough Stone; 15 Log; 20 Melted Iron Shard; 20 Black Stone Powder
+Intermediate Alchemy Tool|Life Skill Tool|Tool Workshop||40 Rough Stone; 25 Log; 20 Melted Iron Shard; 10 Black Stone Powder
+Calpheon Traditional Alchemy Tool|Life Skill Tool|Tool Workshop (Glish)||20 Polished Stone; 5 Birch Plywood; 40 Melted Iron Shard; 40 Black Stone Powder
+Advanced Alchemy Tool|Life Skill Tool|Tool Workshop||30 Polished Stone; 15 Usable Scantling; 24 Melted Iron Shard; 20 Black Stone Powder
+Cooking Utensil|Life Skill Tool|Tool Workshop||15 Rough Stone; 10 Melted Iron Shard; 2 Black Stone Powder
+Balenos Traditional Cooking Utensil|Life Skill Tool|Tool Workshop||8 Rough Stone; 10 Melted Iron Shard; 10 Black Stone Powder
+Serendia Traditional Cooking Utensil|Life Skill Tool|Tool Workshop||15 Rough Stone; 20 Log; 15 Melted Iron Shard; 15 Black Stone Powder
+Intermediate Cooking Utensil|Life Skill Tool|Tool Workshop||25 Rough Stone; 10 Log; 15 Melted Iron Shard; 7 Black Stone Powder
+Calpheon Traditional Cooking Utensil|Life Skill Tool|Tool Workshop||15 Polished Stone; 8 Maple Plywood; 30 Melted Iron Shard; 30 Black Stone Powder
+Advanced Cooking Utensil|Life Skill Tool|Tool Workshop||20 Polished Stone; 5 Usable Scantling; 20 Melted Iron Shard; 14 Black Stone Powder
+Shining Steel Hoe|Gathering Tool|Tool Workshop||1 Maple Timber; 2 Steel; 1 Pure Iron Crystal; 5 Black Stone Powder
+Shining Steel Lumbering Axe|Gathering Tool|Tool Workshop||1 Maple Timber; 3 Steel; 1 Pure Iron Crystal; 5 Black Stone Powder
+Shining Steel Pickaxe|Gathering Tool|Tool Workshop||1 Maple Timber; 4 Steel; 1 Pure Iron Crystal; 5 Black Stone Powder
+Shining Steel Butcher Knife|Gathering Tool|Tool Workshop||1 Maple Timber; 1 Steel; 1 Pure Iron Crystal; 1 Fine Hard Hide; 4 Black Stone Powder
+Shining Steel Tanning Knife|Gathering Tool|Tool Workshop||1 Maple Timber; 1 Steel; 1 Pure Iron Crystal; 1 Fine Hard Hide; 5 Black Stone Powder
+Shining Fluid Collector|Gathering Tool|Tool Workshop||2 Steel; 1 Pure Iron Crystal; 5 Black Stone Powder
+Manos Hoe|Gathering Tool|Tool Workshop||1 Shining Steel Hoe; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Manos Lumbering Axe|Gathering Tool|Tool Workshop||1 Shining Steel Lumbering Axe; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Manos Pickaxe|Gathering Tool|Tool Workshop||1 Shining Steel Pickaxe; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Manos Butcher Knife|Gathering Tool|Tool Workshop||1 Shining Steel Butcher Knife; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Manos Tanning Knife|Gathering Tool|Tool Workshop||1 Shining Steel Tanning Knife; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Manos Fluid Collector|Gathering Tool|Tool Workshop||1 Shining Fluid Collector; 15 Metal Solvent; 5 Manos; 50 Magical Shard
+Steel Fishing Rod|Fishing Rod|Tool Workshop||1 Ash Timber; 2 Steel; 4 Black Stone Powder
+Golden Fishing Rod|Fishing Rod|Tool Workshop||1 Ash Timber; 2 Steel; 2 Gold Ingot; 5 Black Stone Powder
+Balenos Fishing Rod|Fishing Rod|Tool Workshop||1 Ash Timber; 2 Steel; 5 Pure Copper Crystal; 9 Monk's Branch; 15 Black Stone Powder
+Calpheon Fishing Rod|Fishing Rod|Tool Workshop||1 Fir Timber; 2 Steel; 5 Pure Lead Crystal; 9 Monk's Branch; 15 Black Stone Powder
+Mediah Fishing Rod|Fishing Rod|Tool Workshop||1 White Cedar Timber; 2 Steel; 5 Pure Zinc Crystal; 9 Monk's Branch; 15 Black Stone Powder
+Epheria Fishing Rod|Fishing Rod|Tool Workshop||1 Birch Timber; 2 Steel; 5 Pure Iron Crystal; 9 Monk's Branch; 15 Black Stone Powder
+Beginner Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 4 Steel; 1 Bronze Ingot; 1 Black Stone Powder
+Apprentice Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 4 Steel; 1 Brass Ingot; 3 Black Stone Powder
+Skilled Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 5 Steel; 1 Silver Ingot; 5 Black Stone Powder
+Professional Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 5 Steel; 1 Gold Ingot; 5 Black Stone Powder
+Artisan Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 5 Steel; 1 Platinum Ingot; 10 Black Stone Powder
+Trina Matchlock|Matchlock|Tool Workshop||1 Fir Timber; 5 Steel; 1 Fire Horn; 10 Black Stone Powder
+`;
 const COOKING=`
 Red Bean Porridge|Dish|Apprentice 1|400|5 Red Bean; 5 Rice Flour; 1 Salt; 1 Spring Water
 Byeot County Gukbap|Dish|Artisan 1|1000|2 Napa Cabbage; 1 Cooked Rice; 1 Mineral Water; 2 Radish; 2 Pork
@@ -581,24 +829,25 @@ Valencia Meal|Meal|Professional 6|2400|1 Teff Sandwich; 1 King of Jungle Hamburg
 `;
 /* Generic ingredient groups (any item of the group works) */
 const GENERIC={"Meat":"Meat (any)","Fish":"Fish (any)","Dried Fish":"Dried Fish (any)","Seafood":"Seafood (any)","Fruits":"Fruits (any)","Vegetables":"Vegetables (any)","Cereals":"Cereals (any)","Bird Meat":"Bird Meat (any)","Reptile Meat":"Reptile Meat (any)","Mushrooms":"Mushrooms (any)","Plants":"Plants (any)","Flour":"Flour (any)","Dough":"Dough (any)"};
-const GEN_INFO={"Meat (any)":"Any meat of the matching group (e.g. Pork, Beef, Chicken)","Fish (any)":"Any fresh fish","Dried Fish (any)":"Any dried fish (1 fresh = 2 dried)","Seafood (any)":"Any seafood (Clam, Starfish, Hermit Crab…)","Fruits (any)":"Any fruit (Strawberry is the cheapest)","Vegetables (any)":"Any vegetable (Paprika works for all)","Cereals (any)":"Any grain (Wheat, Barley, Corn, Potato, Sweet Potato)","Bird Meat (any)":"Any bird meat","Reptile Meat (any)":"Any reptile meat","Mushrooms (any)":"Any edible mushroom","Plants (any)":"Any herb/plant","Flour (any)":"Any flour (Wheat, Barley, Corn, Potato, Sweet Potato)","Dough (any)":"Any dough"};
+const GEN_INFO={"Meat (any)":"Any meat of the matching group (e.g. Pork, Beef, Chicken)","Fish (any)":"Any fresh fish","Dried Fish (any)":"Any dried fish (1 fresh = 2 dried)","Seafood (any)":"Any seafood (Clam, Starfish, Hermit Crab…)","Fruits (any)":"Any fruit (Strawberry is the cheapest)","Vegetables (any)":"Any vegetable (Paprika works for all)","Cereals (any)":"Any grain (Wheat, Barley, Corn, Potato, Sweet Potato)","Bird Meat (any)":"Any bird meat","Reptile Meat (any)":"Any reptile meat","Mushrooms (any)":"Any edible mushroom","Plants (any)":"Any herb/plant","Flour (any)":"Any flour (Wheat, Barley, Corn, Potato, Sweet Potato)","Dough (any)":"Any dough","Plywood (any)":"Any plywood (Ash, Pine, Maple…)","Coral (any)":"Any coral (Red, Blue, Golden, Green, White)"};
 
 /* ================= BUILD DATABASE ================= */
 const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"item";
 const BASE={};
 function addItem(n){const id=slug(n);if(!BASE[id])BASE[id]={n,c:"Material",s:"g",ob:[]};return id}
-const SK_ALC="Alchemy",SK_PRO="Processing",SK_COOK="Cooking";
+const SK_ALC="Alchemy",SK_PRO="Processing",SK_COOK="Cooking",SK_CRAFT="Craft House";
 function parse(txt,sk,proc){
   txt.trim().split("\n").forEach(line=>{
     if(!line.trim())return;
     const [name,cat,lv,exp,ing,out]=line.split("|").map(s=>s.trim());
     const id=addItem(name);const it=BASE[id];it.c=cat;it.s="v";
     const inputs=ing.split(";").map(p=>{p=p.trim();const m=p.match(/^(\d+)\s+(.+)$/);const names=m[2].split("/").map(s=>{s=s.trim();return sk===SK_COOK&&GENERIC[s]?GENERIC[s]:s});const ids=names.map(addItem);return ids.length>1?[ids[0],+m[1],ids.slice(1)]:[ids[0],+m[1]]});
-    const t=proc?"Processing — "+lv:sk===SK_COOK?"Cooking (Cooking Utensil in a residence)":"Alchemy (Alchemy Tool in a residence)";
-    (it.r??=[]).push({sk:proc?SK_PRO:sk,t,lv:proc?"":lv,exp:exp?+exp:0,i:inputs,o:out?+out:1});
+    const craft=sk===SK_CRAFT;
+    const t=proc?"Processing — "+lv:craft?"Craft House — "+lv:sk===SK_COOK?"Cooking (Cooking Utensil in a residence)":"Alchemy (Alchemy Tool in a residence)";
+    (it.r??=[]).push({sk:proc?SK_PRO:sk,t,lv:proc||craft?"":lv,pt:proc||craft?lv:"",exp:exp?+exp:0,i:inputs,o:out?+out:1});
   });
 }
-parse(RECIPES,SK_ALC,false);parse(EXTRA,SK_ALC,true);parse(COOKING,SK_COOK,false);
+parse(RECIPES,SK_ALC,false);parse(EXTRA,SK_ALC,true);parse(COOKING,SK_COOK,false);parse(PROCESSING,SK_PRO,true);parse(CRAFT,SK_CRAFT,false);
 for(const [n,inf] of Object.entries(INFO)){const id=addItem(n);const it=BASE[id];
   if(inf.fx)it.fx=inf.fx;if(inf.note)it.note=inf.note;if(inf.ed)it.ed=1;if(inf.a)it.a=inf.a;if(inf.ob)it.ob=inf.ob;if(inf.s)it.s=inf.s;
   if(inf.by&&it.r)it.r.forEach(r=>{if(r.sk!==SK_PRO)r.by=inf.by.map(addItem)})}
@@ -614,6 +863,14 @@ const ANIMAL=["Pork","Chicken Meat","Lion Meat","Llama Meat","Yak Meat","Marmot 
 const SEA=["Lobster","Oyster","Shrimp","Dried Pearl Oyster Flesh"];
 function rule(n){
   if(/Blood$/.test(n))return[["Hunting + Butchering animals","Central Market"],"Gathering"];
+  if(/Timber$|^Log$/.test(n))return[["Lumbering (Axe)","Lumbering worker nodes","Central Market"],"Gathering"];
+  if(/ Ore$|^Coal$|^Rough Stone$|^Mythril$/.test(n))return[["Mining (Pickaxe)","Mining worker nodes","Central Market"],"Gathering"];
+  if(/^Rough /.test(n))return[["Mining","Worker nodes","Central Market"],"Gathering"];
+  if(/(Hide|Skin)$/.test(n))return[["Tanning (Tanning Knife) on hunted animals","Central Market"],"Gathering"];
+  if(/(Plume|Feather)$/.test(n))return[["Tanning birds (Tanning Knife)","Central Market"],"Gathering"];
+  if(/^(Bottle of|Bag of) /.test(n))return[["Fill an Empty Bottle / bag at the matching water source"],"Gathering"];
+  if(/ Meat$|^Pork$|^Beef$/.test(n))return[["Butchering (Butcher Knife) on hunted animals","Worker nodes","Central Market"],"Gathering"];
+  if(["Flax","Cotton","Fleece","Silkworm Cocoon","Wild Beehive","Raw Sugar"].includes(n))return[["Gathering","Worker nodes","Central Market"],"Gathering"];
   if(/Sap$/.test(n))return[["Fluid Collecting with a Tap on the matching tree","Worker nodes","Central Market"],"Gathering"];
   if(/Mushroom$|Amanita$|Dictyophora$/.test(n))return[["Gathering","Worker nodes","Central Market"],"Gathering"];
   if(HERBS.includes(n))return[["Gathering herbs","Farming","Central Market"],"Gathering"];
@@ -630,7 +887,7 @@ function rule(n){
 }
 for(const id in BASE){const it=BASE[id];
   if(!it.r&&!it.ob.length){const r=rule(it.n);if(r){it.ob=r[0];it.rule=true;if(r[1])it.tab=r[1]}}
-  if(!it.r&&it.c==="Material"){const n=it.n;it.c=/Blood$/.test(n)?"Blood":/Sap$/.test(n)?"Sap":/Mushroom$|Amanita$|Dictyophora$/.test(n)?"Mushroom":HERBS.includes(n)?"Herb":/Shard$/.test(n)?"Ore & Shard":/Crystal$/.test(n)&&!/^Magic/.test(n)?"Crystal":GEMS.includes(n)?"Gem":/^Magic Crystal/.test(n)?"Magic Crystal (base)":/^Powder of/.test(n)?"Powder":/Water$/.test(n)?"Water":CROPS.includes(n)?"Crop":VENDOR.includes(n)?"Vendor Ingredient":ANIMAL.includes(n)?"Meat & Animal":SEA.includes(n)?"Seafood":"Material"}
+  if(!it.r&&it.c==="Material"){const n=it.n;it.c=/Blood$/.test(n)?"Blood":/Sap$/.test(n)?"Sap":/Mushroom$|Amanita$|Dictyophora$/.test(n)?"Mushroom":HERBS.includes(n)?"Herb":/Shard$/.test(n)?"Ore & Shard":/Timber$|^Log$/.test(n)?"Wood":/ Ore$|^Coal$|^Rough Stone$|^Mythril$|^Rough /.test(n)?"Ore":/(Hide|Skin)$/.test(n)?"Hide & Leather":/(Plume|Feather)$/.test(n)?"Feather":/ Meat$|^Pork$|^Beef$/.test(n)?"Meat & Animal":/^(Bottle of|Bag of) /.test(n)?"Water":/Crystal$/.test(n)&&!/^Magic/.test(n)?"Crystal":GEMS.includes(n)?"Gem":/^Magic Crystal/.test(n)?"Magic Crystal (base)":/^Powder of/.test(n)?"Powder":/Water$/.test(n)?"Water":CROPS.includes(n)?"Crop":VENDOR.includes(n)?"Vendor Ingredient":ANIMAL.includes(n)?"Meat & Animal":SEA.includes(n)?"Seafood":"Material"}
   /* tab membership */
   it.tabs=new Set((it.r||[]).map(r=>r.sk));
   if(it.tab)it.tabs.add(it.tab);
@@ -667,7 +924,7 @@ meat:'<path d="M14 4c4 0 7 3 6 7-1 5-7 9-12 8-4-1-5-5-2-8 2-2 3-7 8-7z" fill="cu
 fish:'<path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2z" fill="currentColor" opacity=".7"/><circle cx="7.5" cy="11" r="1" fill="#fff"/>',
 bag:'<path d="M6 8h12l1 12H5z" fill="currentColor" opacity=".5"/><path d="M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.5"/>',
 box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z" fill="currentColor" opacity=".4"/><path d="M4 8l8 4 8-4M12 12v8M4 8l8-4 8 4v8l-8 4-8-4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'};
-const CI={"Elixir":["flask","#a68bf0"],"Draught":["flask","#5fc9b8"],"Potion":["flask","#e0605e"],"Perfume":["perfume","#e08ac0"],"Oil":["drop","#e0a640"],"Blood":["drop","#d0454f"],"Reagent":["tube","#5fb2e0"],"Essence":["star","#6fd08a"],"Magic Crystal":["gem","#8d92ff"],"Magic Crystal (base)":["gem","#a6a9d8"],"Edania Crystal":["gem","#c18af0"],"Crystal":["gem","#6fc0dd"],"Gem":["gem","#ef6f9a"],"Herb":["leaf","#79c35a"],"Mushroom":["mush","#d6865a"],"Sap":["drop","#c99a4a"],"Powder":["powder","#b6a6c9"],"Water":["drop","#5fa6ef"],"Ore & Shard":["shard","#a7b0b8"],"Alchemy Stone":["orb","#e0605e"],"Lightstone":["orb","#e6c14e"],"Special":["star","#e6c14e"],"Dish":["bowl","#e6b07a"],"Meal":["tray","#e6c14e"],"Drink":["cup","#c9a67a"],"Ingredient Dish":["bowl","#c7b89a"],"Feed":["bag","#b39b6a"],"Crop":["grain","#d6c06a"],"Vendor Ingredient":["bag","#c7b89a"],"Meat & Animal":["meat","#d0756f"],"Seafood":["fish","#6fb7d6"],"Ingredient Group":["box","#d7b673"],"Wood":["shard","#b98a5a"]};
+const CI={"Elixir":["flask","#a68bf0"],"Draught":["flask","#5fc9b8"],"Potion":["flask","#e0605e"],"Perfume":["perfume","#e08ac0"],"Oil":["drop","#e0a640"],"Blood":["drop","#d0454f"],"Reagent":["tube","#5fb2e0"],"Essence":["star","#6fd08a"],"Magic Crystal":["gem","#8d92ff"],"Magic Crystal (base)":["gem","#a6a9d8"],"Edania Crystal":["gem","#c18af0"],"Crystal":["gem","#6fc0dd"],"Gem":["gem","#ef6f9a"],"Herb":["leaf","#79c35a"],"Mushroom":["mush","#d6865a"],"Sap":["drop","#c99a4a"],"Powder":["powder","#b6a6c9"],"Water":["drop","#5fa6ef"],"Ore & Shard":["shard","#a7b0b8"],"Alchemy Stone":["orb","#e0605e"],"Lightstone":["orb","#e6c14e"],"Special":["star","#e6c14e"],"Dish":["bowl","#e6b07a"],"Meal":["tray","#e6c14e"],"Drink":["cup","#c9a67a"],"Ingredient Dish":["bowl","#c7b89a"],"Feed":["bag","#b39b6a"],"Crop":["grain","#d6c06a"],"Vendor Ingredient":["bag","#c7b89a"],"Meat & Animal":["meat","#d0756f"],"Seafood":["fish","#6fb7d6"],"Ingredient Group":["box","#d7b673"],"Plank & Plywood":["shard","#c49a62"],"Shard & Ingot":["shard","#b9c2cc"],"Pure Crystal":["gem","#d8e2ea"],"Coral":["gem","#ef8a7a"],"Hide & Leather":["bag","#b9845a"],"Feather":["leaf","#d9d2c0"],"Fabric & Thread":["box","#c8b8e8"],"Cooking Ingredient":["bowl","#e6d3a8"],"Jerky":["meat","#c0704f"],"Fertilizer & Feed":["bag","#9fb36a"],"Bottle":["tube","#9fd0e8"],"Life Skill Tool":["box","#d7b673"],"Gathering Tool":["shard","#9fb6c8"],"Fishing Rod":["fish","#7fc0e0"],"Matchlock":["shard","#a89a8a"],"Ore":["shard","#8c939a"],"Wood":["shard","#b98a5a"]};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function slot(id,size,qty){const it=DB[id]||{};const [g,c]=CI[it.c]||["box","#a99f8a"];size=size||44;const s=Math.round(size*.64);
   const srcs=iconSrcs(it);const img=srcs.length?`<img src="${esc(srcs[0])}" data-alt="${esc(srcs.slice(1).join("|"))}" alt="" loading="lazy" onerror="nextIcon(this)">`:"";
@@ -694,6 +951,7 @@ const recipe=id=>{const rs=DB[id]&&DB[id].r;if(!rs||!rs.length)return null;retur
 const usedIn=id=>Object.keys(DB).filter(k=>(DB[k].r||[]).some(r=>r.i.some(x=>x[0]===id||(x[2]||[]).includes(id))));
 const $=s=>document.querySelector(s);
 let trail=[],kbIndex=-1;
+let openG=LS.get("bdoct-open",{});
 
 /* ================= SEARCH (fuzzy, aliases, typos) ================= */
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
@@ -713,28 +971,31 @@ const inTab=(k,t)=>DB[k].tabs&&DB[k].tabs.has(t);
 function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>{const n=Object.keys(DB).filter(k=>inTab(k,t)).length;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
 function passFilters(k){const it=DB[k],lvl=$("#fLvl").value;if($("#fEd").checked&&!it.ed)return false;if(lvl&&!(it.r||[]).some(r=>(r.lv||"").startsWith(lvl)))return false;return true}
 function rowHTML(k,sub){const it=DB[k];return `<div class="row ${k===location.hash.slice(1)?"on":""}" data-go="${esc(k)}">${slot(k,30)}<span class="nm n${it.gr||0}">${esc(it.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`}
-const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","Reagent","Essence","Alchemy Stone","Lightstone","Magic Crystal","Edania Crystal","Crystal","Special"],Cooking:["Meal","Dish","Drink","Ingredient Dish","Feed"]};
+const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","Reagent","Essence","Alchemy Stone","Lightstone","Magic Crystal","Edania Crystal","Crystal","Special"],Cooking:["Meal","Dish","Drink","Ingredient Dish","Feed"],Processing:["Plank & Plywood","Shard & Ingot","Pure Crystal","Gem","Crystal","Coral","Hide & Leather","Feather","Fabric & Thread","Cooking Ingredient","Jerky","Water","Powder"],"Craft House":["Life Skill Tool","Gathering Tool","Fishing Rod","Matchlock"]};
 function renderList(){
   const q=$("#q").value.trim();const L=$("#list");kbIndex=-1;
   if(q){const res=search(q).filter(x=>passFilters(x[0]));
     L.innerHTML=res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
-  if(tab==="Craft House"){L.innerHTML=`<div class="hint">Craft House (workshops) is coming in the next data batch.</div>`+favRecent();return}
   const ids=Object.keys(DB).filter(k=>inTab(k,tab)&&passFilters(k));
   const prods={},mats={};
   ids.forEach(k=>{const it=DB[k];const isProd=(it.r||[]).some(r=>r.sk===tab);const g=isProd?(it.c||"Other"):("Materials · "+(it.c||"Other"));(isProd?prods:mats)[g]??=[];(isProd?prods:mats)[g].push(k)});
   const ord=CAT_ORDER[tab]||[];const sortG=o=>Object.keys(o).sort((a,b)=>{const ia=ord.indexOf(a),ib=ord.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
-  const grp=(o,open)=>sortG(o).map(g=>`<details class="grp" ${open?"open":""}><summary><span>${esc(g)}</span><small>${o[g].length}</small></summary>${o[g].sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const r=(DB[k].r||[]).find(r=>r.sk===tab);return rowHTML(k,r&&r.lv?r.lv:"")}).join("")}</details>`).join("");
+  const cur=location.hash.slice(1);
+  const grp=(o,open)=>sortG(o).map(g=>{const key=tab+"|"+g;const isOpen=o[g].includes(cur)||(key in openG?openG[key]:open);return `<details class="grp" data-g="${esc(key)}" ${isOpen?"open":""}><summary><span>${esc(g)}</span><small>${o[g].length}</small></summary>${o[g].sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const r=(DB[k].r||[]).find(r=>r.sk===tab);return rowHTML(k,r?(r.lv||r.pt||""):"")}).join("")}</details>`}).join("");
+  const st=L.scrollTop;
   L.innerHTML=favRecent()+(ids.length?grp(prods,true)+grp(mats,false):`<div class="hint">No items in this tab yet — it fills up as recipes are added.</div>`);
+  L.scrollTop=st;const on=L.querySelector(".row.on");if(on){const a=on.getBoundingClientRect(),b=L.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)on.scrollIntoView({block:"nearest"})}
 }
 function favRecent(){const f=fav.filter(k=>DB[k]),r=recent.filter(k=>DB[k]&&!f.includes(k)).slice(0,6);
-  return (f.length?`<details class="grp" open><summary><span>★ Favourites</span><small>${f.length}</small></summary>${f.map(k=>rowHTML(k)).join("")}</details>`:"")+(r.length?`<details class="grp"><summary><span>Recently viewed</span><small>${r.length}</small></summary>${r.map(k=>rowHTML(k)).join("")}</details>`:"")}
+  return (f.length?`<details class="grp" data-g="fav" ${openG.fav===false?"":"open"}><summary><span>★ Favourites</span><small>${f.length}</small></summary>${f.map(k=>rowHTML(k)).join("")}</details>`:"")+(r.length?`<details class="grp" data-g="recent" ${openG.recent?"open":""}><summary><span>Recently viewed</span><small>${r.length}</small></summary>${r.map(k=>rowHTML(k)).join("")}</details>`:"")}
 
 /* ================= CALCULATOR ================= */
-function calc(id,qty,seen){const r=recipe(id);if(!r||buy[id]||seen.has(id))return{id,qty,leaf:true};const s2=new Set(seen);s2.add(id);
+const DEF_BUY=["salt","cooking-honey"];const isBuy=id=>buy[id]??DEF_BUY.includes(id);
+function calc(id,qty,seen){const r=recipe(id);if(!r||isBuy(id)||seen.has(id))return{id,qty,leaf:true};const s2=new Set(seen);s2.add(id);
   const crafts=Math.ceil(qty/((r.o||1)*Math.max(settings.yld,.01)));return{id,qty,crafts,kids:r.i.map(([c,q])=>calc(c,crafts*q,s2))}}
 function leaves(n,acc){if(n.leaf)acc[n.id]=(acc[n.id]||0)+n.qty;else n.kids.forEach(k=>leaves(k,acc));return acc}
 function treeHTML(n,root){const r=recipe(n.id);
-  const tog=r&&!root?`<label><input type="checkbox" data-buy="${esc(n.id)}" ${buy[n.id]?"checked":""}> buy instead</label>`:"";
+  const tog=r&&!root?`<label><input type="checkbox" data-buy="${esc(n.id)}" ${isBuy(n.id)?"checked":""}> buy instead</label>`:"";
   const info=n.leaf?(r?"<small>bought</small>":"<small>base material</small>"):`<small>${fmt(n.crafts)} craft${n.crafts>1?"s":""}</small>`;
   return `<li><span class="tn"><b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}</span>${n.kids?`<ul class="tree">${n.kids.map(k=>treeHTML(k)).join("")}</ul>`:""}</li>`}
 function renderCalc(id){const box=$("#calcOut");if(!box)return;const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
@@ -750,13 +1011,13 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;const tree=calc(i
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Orange"];
 function renderItem(id){const it=DB[id],v=$("#view");
-  if(!it){v.innerHTML=tab==="Craft House"?`<div class="soon"><h2>Craft House</h2><p>Workshop recipes (tools, furniture, ship and wagon parts) arrive in the next data batch.</p></div>`:`<div class="empty"><h2>Pick an item</h2><p>Search, or pick one from the list. Try <a href="#perfume-of-courage" style="color:var(--gold)">Perfume of Courage</a> or <a href="#elixir-of-edania" style="color:var(--gold)">Elixir of Edania</a>.</p></div>`;return}
+  if(!it){v.innerHTML=`<div class="empty"><h2>Pick an item</h2><p>Search, or pick one from the list. Try <a href="#perfume-of-courage" style="color:var(--gold)">Perfume of Courage</a> or <a href="#elixir-of-edania" style="color:var(--gold)">Elixir of Edania</a>.</p></div>`;return}
   if(trail[trail.length-1]!==id){const i=trail.indexOf(id);trail=i>=0?trail.slice(0,i+1):[...trail,id].slice(-8)}
   recent=[id,...recent.filter(x=>x!==id)].slice(0,12);LS.set("bdoct-recent",recent);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
   const crumbs=trail.length>1?`<nav class="crumbs">${trail.map((t,i)=>i<trail.length-1?`<a href="#${esc(t)}">${esc(nm(t))}</a><span>›</span>`:`<b>${esc(nm(t))}</b>`).join("")}</nav>`:"";
   const mat=([c,q,alts])=>`<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${esc(nm(c))}</span><small>${DB[c]&&DB[c].r?"craftable":"base material"}</small>${alts&&alts.length?`<span class="alt">or ${alts.map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}</span>`:""}</span></div>`;
-  const tabsR=rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(x.sk===SK_PRO?"Simple Alchemy":x.sk)}${x.o>1?" ×"+x.o:""}</button>`).join("")}</div>`:"";
+  const tabsR=rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(x.pt||x.sk)}${x.o>1?" ×"+x.o:""}</button>`).join("")}</div>`:"";
   const isFav=fav.includes(id);
   v.innerHTML=`${crumbs}<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
    <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${r&&r.lv?`<span class="chip">${esc(r.lv)}</span>`:""}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<a class="chip" href="https://bdocodex.com/us/item/${it.gid}/" target="_blank" rel="noopener">BDOCodex #${it.gid} ↗</a>`:""}<span class="chip ${it.s==="v"?"v":"u"}">${it.s==="v"?"verified":"unverified"}</span>${custom[id]?`<span class="chip">edited by you</span>`:""}</div>
@@ -773,7 +1034,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
       <p class="note">Keep output at 1 for the base recipe; high mastery gives more per craft (e.g. 1.5). Tick “buy instead” to skip a sub-recipe.</p>
       <div id="calcOut"></div></div>`:""}
   <div class="acts"><button id="edBtn">Edit this item</button></div>
-  <footer>Data: BDOCodex (via GrumpyG tables), official patch notes to Nov 2026, Garmoth & BDO Foundry. Border colour = grade estimated from the required level unless checked. Market tax 35%, Value Pack returns 30% of it.</footer>`;
+  <footer>Data: BDOCodex (via GrumpyG tables), official patch notes to Nov 2026, Incendar (processing & tools), Garmoth & BDO Foundry. Border colour = grade estimated from the required level unless checked. Market tax 35%, Value Pack returns 30% of it.</footer>`;
   renderCalc(id);
 }
 function route(){const id=location.hash.slice(1);if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
@@ -818,6 +1079,7 @@ function importGame(txt){let d;try{d=JSON.parse(txt)}catch(e){$("#gdMsg").textCo
 function applyGame(){const gd=LS.get("bdoct-gamedata",{});for(const [k,v] of Object.entries(gd)){if(!DB[k])continue;if(v.gid)DB[k].gid=v.gid;if(v.gr!=null&&!isNaN(v.gr))DB[k].gr=v.gr}}
 
 /* ================= EVENTS ================= */
+$("#list").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.g){openG[d.dataset.g]=d.open;LS.set("bdoct-open",openG)}},true);
 window.addEventListener("hashchange",route);
 $("#q").addEventListener("input",renderList);
 ["#fMode","#fLvl","#fEd"].forEach(s=>$(s).addEventListener("change",renderList));

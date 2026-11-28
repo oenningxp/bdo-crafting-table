@@ -1,0 +1,203 @@
+Acacia Plank|Plank & Plywood|Chopping||5 Acacia Timber
+Acacia Plywood|Plank & Plywood|Chopping||10 Acacia Plank
+Ash Plank|Plank & Plywood|Chopping||5 Ash Timber
+Ash Plywood|Plank & Plywood|Chopping||10 Ash Plank
+Birch Plank|Plank & Plywood|Chopping||5 Birch Timber
+Birch Plywood|Plank & Plywood|Chopping||10 Birch Plank
+Cedar Plank|Plank & Plywood|Chopping||5 Cedar Timber
+Cedar Plywood|Plank & Plywood|Chopping||10 Cedar Plank
+Elder Tree Plank|Plank & Plywood|Chopping||5 Elder Tree Timber
+Elder Tree Plywood|Plank & Plywood|Chopping||10 Elder Tree Plank
+Fir Plank|Plank & Plywood|Chopping||5 Fir Timber
+Fir Plywood|Plank & Plywood|Chopping||10 Fir Plank
+Loopy Tree Plank|Plank & Plywood|Chopping||5 Loopy Tree Timber
+Loopy Tree Plywood|Plank & Plywood|Chopping||10 Loopy Tree Plank
+Maple Plank|Plank & Plywood|Chopping||5 Maple Timber
+Maple Plywood|Plank & Plywood|Chopping||10 Maple Plank
+Moss Tree Plank|Plank & Plywood|Chopping||5 Moss Tree Timber
+Moss Tree Plywood|Plank & Plywood|Chopping||10 Moss Tree Plank
+Palm Plank|Plank & Plywood|Chopping||5 Palm Timber
+Palm Plywood|Plank & Plywood|Chopping||10 Palm Plank
+Pine Plank|Plank & Plywood|Chopping||5 Pine Timber
+Pine Plywood|Plank & Plywood|Chopping||10 Pine Plank
+White Cedar Plank|Plank & Plywood|Chopping||5 White Cedar Timber
+White Cedar Plywood|Plank & Plywood|Chopping||10 White Cedar Plank
+Usable Scantling|Plank & Plywood|Chopping||10 Log
+Standardized Timber Square|Plank & Plywood|Chopping||10 Usable Scantling
+Ship Repair Material|Plank & Plywood|Chopping||2 Plywood (any)
+Sturdy Acacia Plywood|Plank & Plywood|Heating||10 Acacia Plywood; 3 Plywood Hardener
+Sturdy Ash Plywood|Plank & Plywood|Heating||10 Ash Plywood; 3 Plywood Hardener
+Sturdy Birch Plywood|Plank & Plywood|Heating||10 Birch Plywood; 3 Plywood Hardener
+Sturdy Cedar Plywood|Plank & Plywood|Heating||10 Cedar Plywood; 3 Plywood Hardener
+Sturdy Elder Tree Plywood|Plank & Plywood|Heating||10 Elder Tree Plywood; 3 Plywood Hardener
+Sturdy Fir Plywood|Plank & Plywood|Heating||10 Fir Plywood; 3 Plywood Hardener
+Sturdy Loopy Tree Plywood|Plank & Plywood|Heating||10 Loopy Tree Plywood; 3 Plywood Hardener
+Sturdy Maple Plywood|Plank & Plywood|Heating||10 Maple Plywood; 3 Plywood Hardener
+Sturdy Moss Tree Plywood|Plank & Plywood|Heating||10 Moss Tree Plywood; 3 Plywood Hardener
+Sturdy Palm Plywood|Plank & Plywood|Heating||10 Palm Plywood; 3 Plywood Hardener
+Sturdy Pine Plywood|Plank & Plywood|Heating||10 Pine Plywood; 3 Plywood Hardener
+Sturdy White Cedar Plywood|Plank & Plywood|Heating||10 White Cedar Plywood; 3 Plywood Hardener
+Sturdy Timber Square|Plank & Plywood|Heating||10 Standardized Timber Square; 3 Plywood Hardener
+Pine Coated Plywood|Plank & Plywood|Processing||5 Pine Plywood; 50 Coconut
+Hard Pillar|Plank & Plywood|Processing||10 Log; 10 Plywood Hardener
+Melted Copper Shard|Shard & Ingot|Heating||5 Copper Ore
+Melted Gold Shard|Shard & Ingot|Heating||5 Gold Ore
+Melted Iron Shard|Shard & Ingot|Heating||5 Iron Ore
+Melted Lead Shard|Shard & Ingot|Heating||5 Lead Ore
+Melted Mythril Shard|Shard & Ingot|Heating||5 Mythril
+Melted Noc Shard|Shard & Ingot|Heating||5 Noc Ore
+Melted Platinum Shard|Shard & Ingot|Heating||5 Platinum Ore
+Melted Silver Shard|Shard & Ingot|Heating||5 Silver Ore
+Melted Tin Shard|Shard & Ingot|Heating||5 Tin Ore
+Melted Titanium Shard|Shard & Ingot|Heating||5 Titanium Ore
+Melted Vanadium Shard|Shard & Ingot|Heating||5 Vanadium Ore
+Melted Zinc Shard|Shard & Ingot|Heating||5 Zinc Ore
+Copper Ingot|Shard & Ingot|Heating||10 Melted Copper Shard
+Gold Ingot|Shard & Ingot|Heating||10 Melted Gold Shard
+Iron Ingot|Shard & Ingot|Heating||10 Melted Iron Shard
+Lead Ingot|Shard & Ingot|Heating||10 Melted Lead Shard
+Mythril Ingot|Shard & Ingot|Heating||10 Melted Mythril Shard
+Noc Ingot|Shard & Ingot|Heating||10 Melted Noc Shard
+Platinum Ingot|Shard & Ingot|Heating||10 Melted Platinum Shard
+Silver Ingot|Shard & Ingot|Heating||10 Melted Silver Shard
+Tin Ingot|Shard & Ingot|Heating||10 Melted Tin Shard
+Titanium Ingot|Shard & Ingot|Heating||10 Melted Titanium Shard
+Vanadium Ingot|Shard & Ingot|Heating||10 Melted Vanadium Shard
+Zinc Ingot|Shard & Ingot|Heating||10 Melted Zinc Shard
+Brass Ingot|Shard & Ingot|Heating||5 Melted Copper Shard; 5 Melted Zinc Shard
+Bronze Ingot|Shard & Ingot|Heating||5 Melted Copper Shard; 5 Melted Tin Shard
+Steel|Shard & Ingot|Heating||5 Melted Iron Shard; 5 Coal
+Processed Coal|Shard & Ingot|Heating||5 Coal
+Jade Coral Ingot|Shard & Ingot|Heating||25 Melted Titanium Shard; 5 Coral (any)
+Black Gold Ingot|Shard & Ingot|Heating||2 Pure Platinum Crystal; 10 [Guild] Ocean Stalker's Skin
+Margoria Dark Iron|Shard & Ingot|Heating||2 Pure Iron Crystal; 1 [Guild] Hekaru's Spike
+Pure Copper Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Copper Ingot
+Pure Gold Crystal|Pure Crystal|Heating||1 Metal Solvent; 3 Gold Ingot
+Pure Iron Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Iron Ingot
+Pure Lead Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Lead Ingot
+Pure Mythril Crystal|Pure Crystal|Heating||1 Metal Solvent; 3 Mythril Ingot
+Pure Noc Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Noc Ingot
+Pure Platinum Crystal|Pure Crystal|Heating||1 Metal Solvent; 3 Platinum Ingot
+Pure Silver Crystal|Pure Crystal|Heating||1 Metal Solvent; 3 Silver Ingot
+Pure Tin Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Tin Ingot
+Pure Titanium Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Titanium Ingot
+Pure Vanadium Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Vanadium Ingot
+Pure Zinc Crystal|Pure Crystal|Heating||2 Metal Solvent; 3 Zinc Ingot
+Diamond|Gem|Grinding||5 Rough Diamond
+Emerald|Gem|Grinding||5 Rough Emerald
+Lapis Lazuli|Gem|Grinding||5 Rough Lapis Lazuli
+Ruby|Gem|Grinding||5 Rough Ruby
+Sapphire|Gem|Grinding||5 Rough Sapphire
+Topaz|Gem|Grinding||5 Rough Topaz
+Resplendent Diamond|Gem|Grinding||5 Diamond
+Resplendent Emerald|Gem|Grinding||5 Emerald
+Resplendent Lapis Lazuli|Gem|Grinding||5 Lapis Lazuli
+Resplendent Ruby|Gem|Grinding||5 Ruby
+Resplendent Sapphire|Gem|Grinding||5 Sapphire
+Resplendent Topaz|Gem|Grinding||5 Topaz
+Star Diamond|Gem|Shaking||7 Resplendent Diamond; 3 Gem Polisher
+Forest Emerald|Gem|Shaking||7 Resplendent Emerald; 3 Gem Polisher
+Indigo Lapis Lazuli|Gem|Shaking||7 Resplendent Lapis Lazuli; 3 Gem Polisher
+Blood Ruby|Gem|Shaking||7 Resplendent Ruby; 3 Gem Polisher
+Ocean Sapphire|Gem|Shaking||7 Resplendent Sapphire; 3 Gem Polisher
+Gold Topaz|Gem|Shaking||7 Resplendent Topaz; 3 Gem Polisher
+Polished Opal|Gem|Grinding||5 Rough Opal
+Brilliant Opal|Gem|Grinding||10 Polished Opal
+Moonlight Opal|Gem|Processing||3 Brilliant Opal; 1 Metal Solvent
+Black Crystal|Crystal|Grinding||5 Rough Black Crystal
+Blue Crystal|Crystal|Grinding||5 Rough Blue Crystal
+Green Crystal|Crystal|Grinding||5 Rough Green Crystal
+Mud Crystal|Crystal|Grinding||5 Rough Mud Crystal
+Red Crystal|Crystal|Grinding||5 Rough Red Crystal
+Translucent Crystal|Crystal|Grinding||5 Rough Translucent Crystal
+Violet Crystal|Crystal|Grinding||5 Rough Violet Crystal
+Healing Stone|Crystal|Grinding||5 Rough Healing Stone
+Polished Stone|Powder|Grinding||10 Rough Stone
+Black Stone Powder|Powder|Grinding||1 Black Stone (Weapon)/Black Stone (Armor)
+Red Coral|Coral|Heating||10 Coral Piece; 1 Ruby
+Blue Coral|Coral|Heating||10 Coral Piece; 5 Sapphire
+Golden Coral|Coral|Heating||10 Coral Piece; 1 Topaz
+Green Coral|Coral|Heating||10 Coral Piece; 1 Emerald
+White Coral|Coral|Heating||10 Coral Piece; 1 Diamond
+Twilight Red Coral|Coral|Heating||3 Red Coral; 1 Resplendent Ruby
+Daybreak Blue Coral|Coral|Heating||3 Blue Coral; 1 Resplendent Sapphire
+Golden Sun Coral|Coral|Heating||3 Golden Coral; 1 Resplendent Topaz
+Prairie Green Coral|Coral|Heating||3 Green Coral; 1 Resplendent Emerald
+Breezy White Coral|Coral|Heating||3 White Coral; 1 Resplendent Diamond
+Soft Hide|Hide & Leather|Drying||5 Deer Hide/Sheep Hide/Fox Hide/Black Leopard Hide/Gazelle Hide
+Thin Hide|Hide & Leather|Drying||5 Raccoon Hide/Monkey Hide/Weasel Hide
+Thick Fur|Hide & Leather|Drying||5 Bear Hide/Wolf Hide/Lion Hide/Feather Wolf Hide
+Hard Hide|Hide & Leather|Drying||5 Dinosaur Hide/Lizard Hide/Worm Hide
+Tough Hide|Hide & Leather|Drying||5 Rhino Hide/Pig Hide/Ox Hide/Belladonna Elephant Hide
+Fancy Reptile Skin|Hide & Leather|Drying||5 Waragon Hide/Cheetah Dragon Hide/Snake Skin
+Fine Soft Hide|Hide & Leather|Drying||10 Soft Hide
+Fine Thin Hide|Hide & Leather|Drying||10 Thin Hide
+Fine Thick Fur|Hide & Leather|Drying||10 Thick Fur
+Fine Hard Hide|Hide & Leather|Drying||10 Hard Hide
+Fine Tough Hide|Hide & Leather|Drying||10 Tough Hide
+Fine Fancy Reptile Skin|Hide & Leather|Drying||10 Fancy Reptile Skin
+Supreme Soft Hide|Hide & Leather|Shaking||3 Fine Soft Hide; 5 Leather Glaze
+Supreme Thin Hide|Hide & Leather|Shaking||3 Fine Thin Hide; 5 Leather Glaze
+Supreme Thick Fur|Hide & Leather|Shaking||3 Fine Thick Fur; 5 Leather Glaze
+Supreme Hard Hide|Hide & Leather|Shaking||3 Fine Hard Hide; 5 Leather Glaze
+Supreme Tough Hide|Hide & Leather|Shaking||3 Fine Tough Hide; 5 Leather Glaze
+Supreme Fancy Reptile Skin|Hide & Leather|Shaking||3 Fine Fancy Reptile Skin; 5 Leather Glaze
+Lightweight Plume|Feather|Filtering||5 Soft Kuku Bird Plume/Soft Ferri Feather
+Fancy Feather|Feather|Filtering||5 Flamingo Plume/Griffon Feather
+Fine Lightweight Plume|Feather|Filtering||10 Lightweight Plume
+Fine Fancy Feather|Feather|Filtering||10 Fancy Feather
+Supreme Lightweight Plume|Feather|Shaking||3 Fine Lightweight Plume; 5 Leather Glaze
+Supreme Fancy Feather|Feather|Shaking||3 Fine Fancy Feather; 5 Leather Glaze
+Flax Thread|Fabric & Thread|Heating||5 Flax
+Cotton Yarn|Fabric & Thread|Heating||5 Cotton
+Knitting Yarn|Fabric & Thread|Heating||5 Fleece
+Silk Thread|Fabric & Thread|Heating||5 Silkworm Cocoon
+Flax Fabric|Fabric & Thread|Grinding||10 Flax Thread
+Cotton Fabric|Fabric & Thread|Grinding||10 Cotton Yarn
+Wool|Fabric & Thread|Grinding||10 Knitting Yarn
+Silk|Fabric & Thread|Grinding||10 Silk Thread
+Enhanced Flax Fabric|Fabric & Thread|Processing||5 Flax Fabric; 5 Shining Powder
+Tough Flax Fabric|Fabric & Thread|Processing||10 Flax Fabric; 1 [Guild] Hekaru's Spike
+Wheat Flour|Cooking Ingredient|Grinding||1 Wheat
+Barley Flour|Cooking Ingredient|Grinding||1 Barley
+Corn Flour|Cooking Ingredient|Grinding||1 Corn
+Potato Flour|Cooking Ingredient|Grinding||1 Potato
+Sweet Potato Flour|Cooking Ingredient|Grinding||1 Sweet Potato
+Teff Flour|Cooking Ingredient|Grinding||1 Teff
+Freekeh Flour|Cooking Ingredient|Grinding||1 Freekeh
+Wheat Dough|Cooking Ingredient|Shaking||1 Wheat Flour; 1 Mineral Water
+Barley Dough|Cooking Ingredient|Shaking||1 Barley Flour; 1 Mineral Water
+Corn Dough|Cooking Ingredient|Shaking||1 Corn Flour; 1 Mineral Water
+Potato Dough|Cooking Ingredient|Shaking||1 Potato Flour; 1 Mineral Water
+Sweet Potato Dough|Cooking Ingredient|Shaking||1 Sweet Potato Flour; 1 Mineral Water
+Teff Flour Dough|Cooking Ingredient|Shaking||1 Teff Flour; 1 Mineral Water
+Freekeh Flour Dough|Cooking Ingredient|Shaking||1 Freekeh Flour; 1 Mineral Water
+Cream|Cooking Ingredient|Shaking||1 Milk; 1 Sugar
+Butter|Cooking Ingredient|Shaking||1 Cream; 1 Salt
+Cheese|Cooking Ingredient|Drying||1 Milk
+Lump of Raw Sugar|Cooking Ingredient|Processing||10 Raw Sugar; 1 Mineral Water
+Ground Bird Meat|Cooking Ingredient|Grinding||1 Bird Meat (any)
+Cooking Honey|Cooking Ingredient|Processing||3 Wild Beehive
+Salt|Cooking Ingredient|Heating||1 Bottle of Sea Water
+Fragrant Jerky|Jerky|Drying||1 Fox Meat/Weasel Meat/Bear Meat/Wolf Meat
+Rare Jerky|Jerky|Drying||1 Deer Meat/Rhino Meat/Pork/Beef/Dinosaur Meat/Worm Meat/Lion Meat/Waragon Meat/Cheetah Dragon Meat/Scorpion Meat
+Well-Dried Jerky|Jerky|Drying||1 Lamb Meat/Lizard Meat/Snake Meat/Raccoon Meat/Kuku Bird Meat/Flamingo Meat
+Purified Water|Water|Filtering||1 Bottle of Turbid Water
+Purified Water|Water|Filtering||1 Bottle of Clean Water
+Purified Water|Water|Filtering||5 Bag of Muddy Water
+Purified Water|Water|Filtering||5 Cactus Sap
+Distilled Water|Water|Heating||1 Bottle of River Water/Bottle of Turbid Water/Bottle of Clean Water
+Inorganic Fertilizer|Fertilizer & Feed|Grinding||5 Wheat/Barley/Potato/Sweet Potato/Corn
+Byproduct Fertilizer|Fertilizer & Feed|Shaking||3 Inorganic Fertilizer; 2 Leavening Agent
+Organic Fertilizer|Fertilizer & Feed|Processing||1 Byproduct Fertilizer; 2 Distilled Water/Purified Water
+Organic Fertilizer|Fertilizer & Feed|Processing||1 Byproduct Fertilizer; 3 Bottle of River Water/Bottle of Sea Water/Bottle of Turbid Water/Bottle of Clean Water
+Chicken Feed|Fertilizer & Feed|Processing||20 Rough Stone; 100 Barley
+Haystack|Fertilizer & Feed|Processing||50 Weeds
+Insectivore Plant Powder|Powder|Grinding||5 Insectivore Plant Leaf/Insectivore Plant Flower
+Insectivore Plant Sap|Sap|Processing||5 Insectivore Plant Root/Insectivore Plant Stalk
+Glue|Reagent|Processing||1 Lobster
+Sticky Blood|Blood|Processing||15 Cheetah Dragon Blood; 5 White Cedar Sap
+Origin of Wind|Special|Processing||2 Breezy Crystal; 2 Glue; 2 Shining Powder
+Hardened Empty Bottle|Bottle|Processing||10 Empty Bottle; 1 Melted Silver Shard; 2 Black Stone Powder
+Shining Empty Bottle|Bottle|Processing||10 Empty Bottle; 2 Melted Silver Shard; 5 Black Stone Powder
+Transparent Empty Bottle|Bottle|Processing||10 Empty Bottle; 2 Black Stone Powder
