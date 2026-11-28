@@ -30,3 +30,13 @@ npx wrangler deploy       # deploy to Cloudflare Workers (static assets)
 ```
 
 Recipe data: BDOCodex (via GrumpyG's tables), official patch notes, Garmoth and BDO Foundry. Base quantities before mastery.
+
+## Game data (icons, grades, nodes, map)
+
+`tools/bdoct-pack` runs [bdo-data-extractor](https://github.com/idevelopthings/bdo-data-extractor) on your own game install and packs only what the site needs (recipes, crafting items, node products, item icons, low zoom levels of the world map) into zip files of at most 24 MB.
+
+```bash
+cd tools/bdoct-pack && GOOS=windows GOARCH=amd64 go build -o bdoct-pack.exe .
+```
+
+Put `bdoct-pack.exe` next to `bdo-data-extractor.exe` and run it.

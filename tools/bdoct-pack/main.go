@@ -1,0 +1,457 @@
+// bdoct-pack: runs bdo-data-extractor on your own Black Desert install and packs
+// only what BDO Crafting Table needs (recipes, crafting items, node products,
+// item icons and a few zoom levels of the world map) into small zip files.
+//
+// Usage (Windows): put bdoct-pack.exe next to bdo-data-extractor.exe and double-click it.
+// Optional flags: --game "D:\Games\Black Desert" --skip-extract --max-zip-mb 24
+package main
+
+import (
+	"archive/zip"
+	"bufio"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+var (
+	gameFlag   = flag.String("game", "", "Black Desert install folder (the one that contains the Paz folder)")
+	dataFlag   = flag.String("data", "data", "extractor output folder")
+	outFlag    = flag.String("out", "bdoct-upload", "folder for the zip files to upload")
+	skipFlag   = flag.Bool("skip-extract", false, "skip running the extractor (reuse an existing data folder)")
+	maxZipMB   = flag.Int("max-zip-mb", 24, "maximum size of each zip file in MB")
+	mapBudget  = flag.Int("map-mb", 40, "maximum total size of world map tiles in MB")
+	langFlag   = flag.String("lang", "en", "language")
+	regionFlag = flag.String("region", "na", "service region")
+)
+
+func main() {
+	flag.Parse()
+	defer pause()
+	fmt.Println("BDO Crafting Table — data packer")
+	fmt.Println("=================================")
+
+	exeDir := filepath.Dir(must(os.Executable()))
+	extractor := filepath.Join(exeDir, "bdo-data-extractor.exe")
+	if _, err := os.Stat(extractor); err != nil {
+		extractor = filepath.Join(exeDir, "bdo-data-extractor")
+	}
+	data := abs(exeDir, *dataFlag)
+	out := abs(exeDir, *outFlag)
+
+	if !*skipFlag {
+		game := findGame(*gameFlag)
+		fmt.Println("Game folder:", game)
+		common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
+		step("1/3 Reading items, recipes and nodes (build)", extractor, append([]string{"build"}, common...)...)
+		step("2/3 Decoding item icons (this one takes a while)", extractor, append([]string{"icons"}, common...)...)
+		step("3/3 Decoding the world map", extractor, append([]string{"worldmap-files", filepath.Join(data, "worldmap-files")}, common...)...)
+	}
+
+	fmt.Println("\nPacking what the site needs…")
+	pack(data, out)
+	fmt.Println("\nDone! Upload every file inside this folder to the chat:")
+	fmt.Println("  ", out)
+}
+
+// ---------------------------------------------------------------- extractor
+
+func findGame(flagVal string) string {
+	cands := []string{flagVal,
+		`C:\Program Files (x86)\Steam\steamapps\common\Black Desert Online`,
+		`C:\Program Files\Steam\steamapps\common\Black Desert Online`,
+		`D:\SteamLibrary\steamapps\common\Black Desert Online`,
+		`E:\SteamLibrary\steamapps\common\Black Desert Online`,
+		`C:\Pearlabyss\BlackDesert`, `C:\Program Files (x86)\Pearlabyss\BlackDesert`,
+		`D:\Pearlabyss\BlackDesert`, `C:\Program Files (x86)\Black Desert Online`,
+		`C:\Program Files\Black Desert Online`}
+	for _, c := range cands {
+		if c != "" && isGame(c) {
+			return c
+		}
+	}
+	in := bufio.NewReader(os.Stdin)
+	for {
+		fmt.Println("\nCouldn't find Black Desert automatically.")
+		fmt.Print("Paste the game folder (the one that has the \"Paz\" folder inside) and press Enter:\n> ")
+		line, _ := in.ReadString('\n')
+		line = strings.Trim(strings.TrimSpace(line), `"`)
+		if isGame(line) {
+			return line
+		}
+		fmt.Println("That folder has no \"Paz\" folder inside. Try again.")
+	}
+}
+
+func isGame(dir string) bool {
+	st, err := os.Stat(filepath.Join(dir, "Paz"))
+	return err == nil && st.IsDir()
+}
+
+func step(title, exe string, args ...string) {
+	fmt.Println("\n>>", title)
+	cmd := exec.Command(exe, args...)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		fail("the extractor failed: %v", err)
+	}
+}
+
+// ---------------------------------------------------------------- packing
+
+var itemURN = regexp.MustCompile(`^urn::item(?::[a-z_]+)?:(\d+)$`)
+var anyURNID = regexp.MustCompile(`:(\d+)$`)
+
+func itemID(v any) (int, bool) {
+	s, ok := v.(string)
+	if !ok {
+		return 0, false
+	}
+	m := itemURN.FindStringSubmatch(s)
+	if m == nil {
+		return 0, false
+	}
+	n, _ := strconv.Atoi(m[1])
+	return n, true
+}
+
+// collect every item URN found anywhere inside v
+func walkItems(v any, f func(int)) {
+	switch t := v.(type) {
+	case string:
+		if id, ok := itemID(t); ok {
+			f(id)
+		}
+	case []any:
+		for _, x := range t {
+			walkItems(x, f)
+		}
+	case map[string]any:
+		for _, x := range t {
+			walkItems(x, f)
+		}
+	}
+}
+
+func refList(v any) []string {
+	var out []string
+	switch t := v.(type) {
+	case []any:
+		for _, x := range t {
+			if s, ok := x.(string); ok {
+				out = append(out, s)
+			}
+		}
+	case map[string]any:
+		return refList(t["urns"])
+	case string:
+		out = append(out, t)
+	}
+	return out
+}
+
+func idOf(s string) int {
+	m := anyURNID.FindStringSubmatch(s)
+	if m == nil {
+		return 0
+	}
+	n, _ := strconv.Atoi(m[1])
+	return n
+}
+
+type packItem struct {
+	ID       int      `json:"id"`
+	Name     string   `json:"n"`
+	Grade    any      `json:"g,omitempty"`
+	Cat      string   `json:"c,omitempty"`
+	Market   string   `json:"mc,omitempty"`
+	MarketS  string   `json:"ms,omitempty"`
+	Desc     string   `json:"d,omitempty"`
+	Gathered []string `json:"gf,omitempty"`
+	Nodes    []int    `json:"gn,omitempty"`
+	Vendors  int      `json:"v,omitempty"`
+	BuyPrice float64  `json:"bp,omitempty"`
+	Icon     bool     `json:"ic,omitempty"`
+}
+type packRecipe struct {
+	Out     int      `json:"o"`
+	Type    string   `json:"t"`
+	Station string   `json:"s,omitempty"`
+	In      [][2]int `json:"i"`
+	Byprod  int      `json:"bp,omitempty"`
+}
+type packNode struct {
+	Key      int     `json:"k"`
+	Name     string  `json:"n"`
+	Kind     any     `json:"kind,omitempty"`
+	Main     bool    `json:"main,omitempty"`
+	X        float64 `json:"x"`
+	Z        float64 `json:"z"`
+	Products []int   `json:"p,omitempty"`
+	Links    []int   `json:"l,omitempty"`
+	CP       float64 `json:"cp,omitempty"`
+}
+
+func pack(data, out string) {
+	var items []map[string]any
+	var recipes []map[string]any
+	readJSON(filepath.Join(data, "items.json"), &items)
+	readJSON(filepath.Join(data, "recipes.json"), &recipes)
+	var world map[string]any
+	readJSONOptional(filepath.Join(data, "world.json"), &world)
+
+	want := map[int]bool{}
+	var outRecipes []packRecipe
+	for _, r := range recipes {
+		o, ok := itemID(r["output"])
+		if !ok {
+			continue
+		}
+		pr := packRecipe{Out: o, Type: str(r["type"]), Station: str(r["station"])}
+		if bp, ok := itemID(r["byproductOf"]); ok {
+			pr.Byprod = bp
+		}
+		if ins, ok := r["inputs"].([]any); ok {
+			for _, x := range ins {
+				m, _ := x.(map[string]any)
+				id, ok := itemID(m["item"])
+				if !ok {
+					continue
+				}
+				c := int(num(m["count"]))
+				if c == 0 {
+					c = 1
+				}
+				pr.In = append(pr.In, [2]int{id, c})
+				want[id] = true
+			}
+		}
+		want[o] = true
+		outRecipes = append(outRecipes, pr)
+	}
+
+	var outNodes []packNode
+	if nodes, ok := world["nodes"].([]any); ok {
+		for _, x := range nodes {
+			m, _ := x.(map[string]any)
+			n := packNode{Key: int(num(m["key"])), Name: str(m["name"]), Kind: m["kind"], CP: num(m["contribution"])}
+			n.Main, _ = m["main"].(bool)
+			if p, ok := m["position"].([]any); ok && len(p) == 3 {
+				n.X, n.Z = num(p[0]), num(p[2])
+			}
+			walkItems(m["products"], func(id int) { n.Products = append(n.Products, id); want[id] = true })
+			for _, l := range refList(m["links"]) {
+				if k := idOf(l); k != 0 {
+					n.Links = append(n.Links, k)
+				}
+			}
+			outNodes = append(outNodes, n)
+		}
+	}
+
+	iconDir := filepath.Join(data, "icons")
+	var outItems []packItem
+	for _, it := range items {
+		id := int(num(it["id"]))
+		if !want[id] {
+			continue
+		}
+		pi := packItem{ID: id, Name: str(it["name"]), Grade: it["grade"], Cat: str(it["category"]), Market: str(it["marketCategory"]), MarketS: str(it["marketSubCategory"]), BuyPrice: num(it["buyPrice"])}
+		if d := str(it["description"]); len(d) < 400 {
+			pi.Desc = d
+		}
+		if gf, ok := it["gatheredFrom"].([]any); ok {
+			for _, g := range gf {
+				pi.Gathered = append(pi.Gathered, str(g))
+			}
+		}
+		for _, n := range refList(it["gatherNodes"]) {
+			if k := idOf(n); k != 0 {
+				pi.Nodes = append(pi.Nodes, k)
+			}
+		}
+		pi.Vendors = len(refList(it["vendors"]))
+		if _, err := os.Stat(filepath.Join(iconDir, fmt.Sprintf("%d.webp", id))); err == nil {
+			pi.Icon = true
+		}
+		outItems = append(outItems, pi)
+	}
+	sort.Slice(outItems, func(a, b int) bool { return outItems[a].ID < outItems[b].ID })
+	fmt.Printf("  %d recipes, %d crafting items, %d nodes\n", len(outRecipes), len(outItems), len(outNodes))
+
+	var wm any
+	readJSONOptional(filepath.Join(data, "worldmap.json"), &wm)
+	var mapMeta any
+	mapRoot := filepath.Join(data, "worldmap-files", "world")
+	readJSONOptional(filepath.Join(mapRoot, "meta.json"), &mapMeta)
+
+	site := map[string]any{"version": 1, "items": outItems, "recipes": outRecipes, "nodes": outNodes, "worldmap": wm, "mapMeta": mapMeta}
+	siteJSON, _ := json.Marshal(site)
+
+	// files to zip: name inside zip -> source path (or bytes)
+	var files []zipEntry
+	files = append(files, zipEntry{name: "site-data.json", data: siteJSON})
+	for _, it := range outItems {
+		if it.Icon {
+			files = append(files, zipEntry{name: fmt.Sprintf("icons/%d.webp", it.ID), path: filepath.Join(iconDir, fmt.Sprintf("%d.webp", it.ID))})
+		}
+	}
+	// world map: whole zoom levels from 0 upward while they fit in the budget
+	if mapMeta != nil {
+		files = append(files, zipEntry{name: "map/world/meta.json", path: filepath.Join(mapRoot, "meta.json")})
+		budget := int64(*mapBudget) << 20
+		var used int64
+		for z := 0; ; z++ {
+			zdir := filepath.Join(mapRoot, strconv.Itoa(z))
+			if _, err := os.Stat(zdir); err != nil {
+				break
+			}
+			var level []zipEntry
+			var size int64
+			filepath.Walk(zdir, func(p string, fi os.FileInfo, err error) error {
+				if err == nil && !fi.IsDir() {
+					rel, _ := filepath.Rel(mapRoot, p)
+					level = append(level, zipEntry{name: "map/world/" + filepath.ToSlash(rel), path: p})
+					size += fi.Size()
+				}
+				return nil
+			})
+			if used+size > budget {
+				fmt.Printf("  map: stopping at zoom %d (next level is %.1f MB)\n", z-1, float64(size)/1e6)
+				break
+			}
+			used += size
+			files = append(files, level...)
+			fmt.Printf("  map: zoom %d — %d tiles, %.1f MB\n", z, len(level), float64(size)/1e6)
+		}
+	}
+
+	os.RemoveAll(out)
+	must0(os.MkdirAll(out, 0o755))
+	writeZips(out, files, int64(*maxZipMB)<<20)
+}
+
+type zipEntry struct {
+	name string
+	path string
+	data []byte
+}
+
+func (e zipEntry) size() int64 {
+	if e.data != nil {
+		return int64(len(e.data))
+	}
+	fi, err := os.Stat(e.path)
+	if err != nil {
+		return 0
+	}
+	return fi.Size()
+}
+
+func writeZips(out string, files []zipEntry, max int64) {
+	part, used := 0, int64(0)
+	var zf *os.File
+	var zw *zip.Writer
+	open := func() {
+		part++
+		zf = must(os.Create(filepath.Join(out, fmt.Sprintf("bdoct-pack-%d.zip", part))))
+		zw = zip.NewWriter(zf)
+		used = 0
+	}
+	closeZ := func() {
+		if zw != nil {
+			must0(zw.Close())
+			must0(zf.Close())
+		}
+	}
+	open()
+	for _, f := range files {
+		s := f.size()
+		if used > 0 && used+s > max {
+			closeZ()
+			open()
+		}
+		w := must(zw.CreateHeader(&zip.FileHeader{Name: f.name, Method: zip.Store}))
+		if f.data != nil {
+			_, err := w.Write(f.data)
+			must0(err)
+		} else {
+			src, err := os.Open(f.path)
+			if err != nil {
+				continue
+			}
+			_, err = io.Copy(w, src)
+			src.Close()
+			must0(err)
+		}
+		used += s
+	}
+	closeZ()
+	entries, _ := os.ReadDir(out)
+	for _, e := range entries {
+		fi, _ := e.Info()
+		fmt.Printf("  %s  (%.1f MB)\n", e.Name(), float64(fi.Size())/1e6)
+	}
+}
+
+// ---------------------------------------------------------------- helpers
+
+func readJSON(p string, v any) {
+	b, err := os.ReadFile(p)
+	if err != nil {
+		fail("can't read %s: %v", p, err)
+	}
+	if err := json.Unmarshal(b, v); err != nil {
+		fail("can't parse %s: %v", p, err)
+	}
+}
+func readJSONOptional(p string, v any) {
+	if b, err := os.ReadFile(p); err == nil {
+		json.Unmarshal(b, v)
+	}
+}
+func str(v any) string { s, _ := v.(string); return s }
+func num(v any) float64 {
+	switch t := v.(type) {
+	case float64:
+		return t
+	case string:
+		f, _ := strconv.ParseFloat(t, 64)
+		return f
+	}
+	return 0
+}
+func abs(base, p string) string {
+	if filepath.IsAbs(p) {
+		return p
+	}
+	return filepath.Join(base, p)
+}
+func must[T any](v T, err error) T {
+	if err != nil {
+		fail("%v", err)
+	}
+	return v
+}
+func must0(err error) {
+	if err != nil {
+		fail("%v", err)
+	}
+}
+func fail(f string, a ...any) {
+	fmt.Printf("\nERROR: "+f+"\n", a...)
+	pause()
+	os.Exit(1)
+}
+func pause() {
+	fmt.Print("\nPress Enter to close…")
+	bufio.NewReader(os.Stdin).ReadString('\n')
+}
