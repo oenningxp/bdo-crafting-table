@@ -117,6 +117,8 @@ async function checkTotp(secret, code, lastStep) {
   }
   return 0;
 }
+// site owner — the only administrator (sees and manages every suggestion)
+const ADMINS = ["oenningxp"];
 const validName = (u) => typeof u === "string" && /^[A-Za-z0-9_]{3,20}$/.test(u);
 // nickname: what other people see; never the login name
 const cleanNick = (n) => String(n || "").replace(/\s+/g, " ").trim();
@@ -156,7 +158,9 @@ export class Accounts extends DurableObject {
     if (!m) return null;
     const s = this.one("SELECT uid, expires FROM sessions WHERE token=?", await sha256(m[1]));
     if (!s || s.expires < Date.now()) return null;
-    return this.one("SELECT id, name, nick, admin FROM users WHERE id=? AND active=1", s.uid);
+    const u = this.one("SELECT id, name, nick FROM users WHERE id=? AND active=1", s.uid);
+    if (u) u.admin = ADMINS.includes(u.id) ? 1 : 0;
+    return u;
   }
   nickProblem(nick, uid) {
     if (!validNick(nick)) return "Nickname: 3–24 letters, numbers, spaces, _ or -.";
@@ -222,8 +226,7 @@ export class Accounts extends DurableObject {
       const step = ok ? await checkTotp(u.totp, String(code || ""), u.last_step) : 0;
       if (!step) { this.fail("u:" + id); this.fail("ip:" + ip); return json({ error: "Wrong username, password or code." }, 401); }
       this.clear("u:" + id);
-      let admin = u.admin;
-      if (confirming && !this.one("SELECT id FROM users WHERE admin=1")) admin = 1; // first account runs the site
+      const admin = ADMINS.includes(id) ? 1 : 0;
       this.sql.exec("UPDATE users SET last_step=?, active=1, admin=? WHERE id=?", step, admin, id);
       this.sql.exec("DELETE FROM sessions WHERE expires<?", Date.now());
       return json({ user: { nick: u.nick || "", admin: !!admin } }, 200, { "set-cookie": await this.session(id) });
