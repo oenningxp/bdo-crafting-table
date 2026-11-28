@@ -24,6 +24,11 @@ jobs:
         run: |
           npm install --save-dev electron@latest electron-builder@latest
           npm install --save electron-updater@latest
+      - name: Tag this version
+        shell: bash
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          git tag "v$VER" && git push origin "v$VER" || echo "tag v$VER already exists"
       - name: Build and publish installer
         env:
           GH_TOKEN: ${{ github.token }}
