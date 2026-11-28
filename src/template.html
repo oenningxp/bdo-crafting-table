@@ -172,6 +172,7 @@ code{background:#0f1012;border:1px solid var(--frame);padding:1px 6px;border-rad
 .chk{flex-direction:row!important;align-items:center;gap:6px!important;color:var(--ink)!important;font-size:13px!important}
 .sug{border:1px solid #2a2620;background:#131416;padding:8px 10px;margin:6px 0;border-radius:3px}.sug p{margin:4px 0 0;white-space:pre-wrap}
 .sug .sh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sug small{color:var(--mute);margin-left:auto}.sug .sa button{min-height:28px;font-size:12px;padding:0 8px}
+.gst{font-size:10px;border:1px solid var(--frame2);padding:0 4px;border-radius:2px;color:var(--mute)}
 .sug.done{opacity:.6}.sug.rejected{opacity:.45}
 .bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .bcard{display:flex;gap:10px;align-items:center;padding:7px 8px;border:1px solid #2a2620;background:linear-gradient(#18191c,#121315);border-radius:2px}
@@ -268,8 +269,10 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 <div class="dlg" id="sugDlg"><div>
   <div class="atabs"><b style="font-family:Cinzel,Georgia,serif;color:var(--gold)">Suggestions</b><button id="sugX" class="x" aria-label="Close">✕</button></div>
   <p class="note">Found a wrong recipe, a missing item or have an idea? Tell us.</p>
-  <div id="sugNeed" class="note" hidden>You need to <a href="#" id="sugLogin" style="color:var(--gold)">log in or register</a> to send suggestions.</div>
   <div id="sugForm">
+    <div id="sugGuest"><label>Your name<input id="sugName" maxlength="24" autocomplete="nickname"></label>
+      <input id="sugWeb" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <p class="note">Sending as a guest. <a href="#" id="sugLogin" style="color:var(--gold)">Log in</a> to follow your suggestions.</p></div>
     <label class="chk"><input type="checkbox" id="sugAbout" checked> About <b id="sugItem"></b></label>
     <textarea id="sugText" maxlength="2000" placeholder="What should change?" style="width:100%;min-height:120px"></textarea>
     <div class="acts"><button class="pri" id="sugSend">Send</button><span class="note" id="sugMsg"></span></div>
@@ -726,14 +729,15 @@ $("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{ME=null;p
 const when=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 async function loadSug(){const box=$("#sugList");box.innerHTML="";if(!ME)return;
   try{const d=await api("suggestions");if(!d.list.length)return;
-    box.innerHTML=`<h3>${d.admin?"All suggestions":"Your suggestions"} (${d.list.length})</h3>`+d.list.map(x=>`<div class="sug ${x.status}"><div class="sh"><b>${esc(x.name)}</b>${x.item?` · <a href="#${esc(x.item)}" data-close-sug>${esc(nm(x.item))}</a>`:""}<small>${when(x.created)} · ${esc(x.status)}</small>${d.admin?`<span class="sa"><button data-st="done" data-id="${x.id}">Done</button><button data-st="rejected" data-id="${x.id}">Reject</button></span>`:""}</div><p>${esc(x.text)}</p></div>`).join("")}catch(e){}}
-function openSug(){const id=location.hash.slice(1);$("#sugDlg").classList.add("open");$("#sugNeed").hidden=!!ME;$("#sugForm").hidden=!ME;
-  $("#sugItem").textContent=DB[id]?DB[id].n:"";$("#sugAbout").parentNode.hidden=!DB[id];$("#sugMsg").textContent="";loadSug();if(ME)$("#sugText").focus()}
+    box.innerHTML=`<h3>${d.admin?"All suggestions":"Your suggestions"} (${d.list.length})</h3>`+d.list.map(x=>`<div class="sug ${x.status}"><div class="sh"><b>${esc(x.name)}</b>${x.guest?' <small class="gst">guest</small>':""}${x.item?` · <a href="#${esc(x.item)}" data-close-sug>${esc(nm(x.item))}</a>`:""}<small>${when(x.created)} · ${esc(x.status)}</small>${d.admin?`<span class="sa"><button data-st="done" data-id="${x.id}">Done</button><button data-st="rejected" data-id="${x.id}">Reject</button></span>`:""}</div><p>${esc(x.text)}</p></div>`).join("")}catch(e){}}
+function openSug(){const id=location.hash.slice(1);$("#sugDlg").classList.add("open");$("#sugGuest").hidden=!!ME;$("#sugName").value=LS.get("bdoct-guestname","");
+  $("#sugItem").textContent=DB[id]?DB[id].n:"";$("#sugAbout").parentNode.hidden=!DB[id];$("#sugMsg").textContent="";loadSug();(ME||$("#sugName").value?$("#sugText"):$("#sugName")).focus()}
 $("#sugBtn").addEventListener("click",openSug);
 $("#sugX").addEventListener("click",()=>$("#sugDlg").classList.remove("open"));
 $("#sugLogin").addEventListener("click",e=>{e.preventDefault();$("#sugDlg").classList.remove("open");openAuth()});
 $("#sugSend").addEventListener("click",async()=>{const id=location.hash.slice(1),t=$("#sugText").value.trim();
-  try{await api("suggestions",{text:t,item:$("#sugAbout").checked&&DB[id]?id:""});$("#sugText").value="";$("#sugMsg").textContent="Thanks! Sent.";loadSug()}catch(e){$("#sugMsg").textContent=e.message}});
+  const body={text:t,item:$("#sugAbout").checked&&DB[id]?id:""};if(!ME){body.name=$("#sugName").value.trim();body.website=$("#sugWeb").value;LS.set("bdoct-guestname",body.name)}
+  try{await api("suggestions",body);$("#sugText").value="";$("#sugMsg").textContent="Thanks! Sent.";loadSug()}catch(e){$("#sugMsg").textContent=e.message}});
 $("#sugList").addEventListener("click",async e=>{const b=e.target.closest("[data-st]");if(b){await api("suggestions/"+b.dataset.id,{status:b.dataset.st}).catch(()=>{});loadSug()}
   if(e.target.closest("[data-close-sug]"))$("#sugDlg").classList.remove("open")});
 

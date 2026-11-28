@@ -135,6 +135,8 @@ export class Accounts extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS suggestions(
       id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, name TEXT, item TEXT, text TEXT, status TEXT DEFAULT 'new', created INTEGER)`);
     try { this.sql.exec("ALTER TABLE users ADD COLUMN nick TEXT"); } catch { /* already there */ }
+    try { this.sql.exec("ALTER TABLE suggestions ADD COLUMN guest INTEGER DEFAULT 0"); } catch { /* already there */ }
+    try { this.sql.exec("ALTER TABLE suggestions ADD COLUMN iph TEXT"); } catch { /* already there */ }
   }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
   locked(k) { const r = this.one("SELECT n, until FROM fails WHERE k=?", k); return r && r.until > Date.now(); }
@@ -233,6 +235,20 @@ export class Accounts extends DurableObject {
       return json({ ok: true }, 200, { "set-cookie": "bdoct_s=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0" });
     }
 
+    if (path === "/api/suggestions" && method === "POST" && !me) {
+      // guests: a name, no account; limited per connection (IP kept only as a hash)
+      if (body.website) return json({ ok: true }); // bot trap field
+      const name = cleanNick(body.name);
+      if (!validNick(name)) return json({ error: "Your name: 3–24 letters, numbers, spaces, _ or -." }, 400);
+      const text = String(body.text || "").trim().slice(0, 2000), item = String(body.item || "").slice(0, 120);
+      if (text.length < 3) return json({ error: "Write a few words." }, 400);
+      const iph = await sha256("bdoct:" + ip);
+      const day = this.one("SELECT COUNT(*) AS n FROM suggestions WHERE iph=? AND created>?", iph, Date.now() - 864e5);
+      if (day.n >= 5) return json({ error: "That's 5 today from here — thanks! Log in to send more." }, 429);
+      this.sql.exec("INSERT INTO suggestions(uid,name,item,text,created,guest,iph) VALUES(NULL,?,?,?,?,1,?)", name, item, text, Date.now(), iph);
+      return json({ ok: true });
+    }
+
     if (path === "/api/suggestions") {
       if (!me) return json({ error: "Log in first." }, 401);
       if (method === "POST") {
@@ -244,7 +260,7 @@ export class Accounts extends DurableObject {
         return json({ ok: true });
       }
       // shown by nickname only — login names never leave the server
-      const q = "SELECT s.id, COALESCE(NULLIF(u.nick,''),'Adventurer') AS name, s.item, s.text, s.status, s.created FROM suggestions s LEFT JOIN users u ON u.id=s.uid";
+      const q = "SELECT s.id, COALESCE(NULLIF(u.nick,''), NULLIF(s.name,''), 'Adventurer') AS name, s.guest, s.item, s.text, s.status, s.created FROM suggestions s LEFT JOIN users u ON u.id=s.uid";
       const rows = me.admin
         ? this.sql.exec(q + " ORDER BY s.id DESC LIMIT 300").toArray()
         : this.sql.exec(q + " WHERE s.uid=? ORDER BY s.id DESC LIMIT 100", me.id).toArray();
