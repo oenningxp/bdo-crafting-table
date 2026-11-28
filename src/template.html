@@ -179,6 +179,7 @@ a.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;bord
 .tacts{display:flex;gap:6px;margin:4px 0 8px}.tacts button{min-height:28px;font-size:12px;padding:0 10px}
 .slot.hasimg>svg{display:none}
 .atabs{display:flex;gap:6px;align-items:center;margin-bottom:10px}.atabs .x{margin-left:auto;min-width:36px;padding:0}
+#authBtn{display:inline-flex;align-items:center;gap:6px}.clsic{width:22px;height:22px;object-fit:contain;margin:-4px 0}
 .skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 14px}
 .skills .sk{display:grid;grid-template-columns:90px 1fr 64px;gap:6px;align-items:center;margin:0;flex-direction:row;color:var(--txt)}
 .chip.lvok{border-color:#4c8a3c;color:#8fd17a}.chip.lvno{border-color:#9a3b32;color:#e58a7f}
@@ -280,6 +281,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <p>Logged in as <b id="auName"></b>.</p>
     <label>Nickname (shown to others instead of your login name)<input id="auNick2" maxlength="24"></label>
     <div class="acts"><button class="pri" id="auNickSave">Save nickname</button><span class="note" id="auNickMsg"></span></div>
+    <label>Main class (shown on your profile button)<select id="auCls"><option value="">— none —</option></select></label>
     <h3>Life skills</h3>
     <p class="note">Set your levels — recipes then show whether you can make them.</p>
     <div class="skills" id="auSkills"></div>
@@ -768,7 +770,10 @@ function nodePop(k){const n=NODES[k],p=$("#mapPop");if(!n)return;const its=(NODE
 let ME=null,authMode="login",pending=null;
 const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw new Error(d.error||"Something went wrong.");return d});
-function paintMe(){$("#authBtn").textContent=ME?"👤 "+(ME.nick||"Set a nickname"):"Login / Register"}
+const CLASSES=["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"];
+const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
+function paintMe(){const b=$("#authBtn");if(!ME){b.textContent="Login / Register";return}
+  const c=ME.cls||"";b.innerHTML=(c?`<img class="clsic" src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤")+" "+esc(ME.nick||"Set a nickname");b.title=c?CLASSES.find(x=>x.toLowerCase()===c)||"":""}
 api("me").then(d=>{ME=d.user;paintMe();if(ME&&ME.skills&&Object.keys(ME.skills).length)setSkills(ME.skills)}).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
   $("#auPass2L").hidden=m!=="register";$("#auNickL").hidden=m!=="register";$("#auQR").hidden=true;$("#auCodeL").hidden=m!=="login";$("#auUser").disabled=$("#auPass").disabled=false;
@@ -787,9 +792,10 @@ function paintSkills(){$("#auSkills").innerHTML=LS_NAMES.map(n=>{const k=n.toLow
   $("#auSkills").querySelectorAll(".sk").forEach(l=>{const sel=l.querySelector("select"),inp=l.querySelector("input");const fix=()=>{const c=(LS_RANKS.find(x=>x[0]===sel.value)||[0,10])[1];inp.max=c;if(sel.value&&!inp.value)inp.value=1;if(+inp.value>c)inp.value=c;if(!sel.value)inp.value=""};sel.addEventListener("change",fix);inp.addEventListener("change",fix)})}
 function readSkills(){const o={};$("#auSkills").querySelectorAll(".sk").forEach(l=>{const r=l.querySelector("select").value,v=+l.querySelector("input").value||1;if(r){const n=lvToN(r+" "+v);if(n)o[l.dataset.k]=n}});return o}
 function openAuth(){$("#authDlg").classList.add("open");const inn=!!ME;$("#authForm").hidden=inn;$("#auIn").hidden=!inn;document.querySelector("#authDlg>div>.atabs").style.display=inn?"none":"";
-  if(inn){paintSkills();$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
+  if(inn){$("#auCls").innerHTML=`<option value="">— none —</option>`+[...CLASSES].sort().map(c=>`<option value="${c.toLowerCase()}" ${c.toLowerCase()===(ME.cls||"")?"selected":""}>${c}</option>`).join("");paintSkills();$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
 $("#authBtn").addEventListener("click",openAuth);
 $("#authX").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
+$("#auCls").addEventListener("change",async e=>{try{const d=await api("class",{cls:e.target.value});ME.cls=d.cls;paintMe()}catch(err){$("#auSkMsg").textContent=err.message}});
 $("#authX2").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
 $("#auSkSave").addEventListener("click",async()=>{const m=$("#auSkMsg");try{const d=await api("skills",{skills:readSkills()});ME.skills=d.skills;setSkills(d.skills);m.textContent="Saved."}catch(e){m.textContent=e.message}});
 document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.am)));

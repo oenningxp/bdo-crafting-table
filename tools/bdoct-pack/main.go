@@ -23,15 +23,16 @@ import (
 )
 
 var (
-	gameFlag   = flag.String("game", "", "Black Desert install folder (the one that contains the Paz folder)")
-	dataFlag   = flag.String("data", "data", "extractor output folder")
-	outFlag    = flag.String("out", "bdoct-upload", "folder for the zip files to upload")
-	skipFlag   = flag.Bool("skip-extract", false, "skip running the extractor (reuse an existing data folder)")
-	maxZipMB   = flag.Int("max-zip-mb", 24, "maximum size of each zip file in MB")
-	mapBudget  = flag.Int("map-mb", 40, "maximum total size of world map tiles in MB")
-	langFlag   = flag.String("lang", "en", "language")
-	regionFlag = flag.String("region", "na", "service region")
-	fullFlag   = flag.Bool("full", false, "decode icons and the world map again even if they exist")
+	gameFlag             = flag.String("game", "", "Black Desert install folder (the one that contains the Paz folder)")
+	dataFlag             = flag.String("data", "data", "extractor output folder")
+	outFlag              = flag.String("out", "bdoct-upload", "folder for the zip files to upload")
+	skipFlag             = flag.Bool("skip-extract", false, "skip running the extractor (reuse an existing data folder)")
+	maxZipMB             = flag.Int("max-zip-mb", 24, "maximum size of each zip file in MB")
+	mapBudget            = flag.Int("map-mb", 40, "maximum total size of world map tiles in MB")
+	langFlag             = flag.String("lang", "en", "language")
+	regionFlag           = flag.String("region", "na", "service region")
+	fullFlag             = flag.Bool("full", false, "decode icons and the world map again even if they exist")
+	classFlag            = flag.Bool("classes", false, "only export the class symbol pictures")
 	reuseIcons, reuseMap bool
 )
 
@@ -48,6 +49,36 @@ func main() {
 	}
 	data := abs(exeDir, *dataFlag)
 	out := abs(exeDir, *outFlag)
+
+	if *classFlag {
+		game := findGame(*gameFlag)
+		fmt.Println("Game folder:", game)
+		openLog(data)
+		dir := filepath.Join(data, "classtex")
+		_ = os.RemoveAll(dir)
+		common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
+		for _, q := range []string{"class", "symbol"} {
+			tryStep("Exporting pictures with \""+q+"\" in the name", extractor, append(append([]string{"textures"}, common...), q, dir)...)
+		}
+		var files []zipEntry
+		filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+			if err == nil && !fi.IsDir() {
+				rel, _ := filepath.Rel(dir, p)
+				files = append(files, zipEntry{name: "classtex/" + filepath.ToSlash(rel), path: p})
+			}
+			return nil
+		})
+		if lp := filepath.Join(data, "bdoct-log.txt"); fileExists(lp) {
+			files = append(files, zipEntry{name: "bdoct-log.txt", path: lp})
+		}
+		fmt.Printf("\n%d pictures found. Packing…\n", len(files))
+		os.RemoveAll(out)
+		must0(os.MkdirAll(out, 0o755))
+		writeZipsNamed(out, "bdoct-classes", files, int64(*maxZipMB)<<20)
+		fmt.Println("\nDone! Upload every file inside this folder to the chat:")
+		fmt.Println("  ", out)
+		return
+	}
 
 	if !*skipFlag {
 		game := findGame(*gameFlag)
@@ -442,12 +473,16 @@ func (e zipEntry) size() int64 {
 }
 
 func writeZips(out string, files []zipEntry, max int64) {
+	writeZipsNamed(out, "bdoct-pack", files, max)
+}
+
+func writeZipsNamed(out, prefix string, files []zipEntry, max int64) {
 	part, used := 0, int64(0)
 	var zf *os.File
 	var zw *zip.Writer
 	open := func() {
 		part++
-		zf = must(os.Create(filepath.Join(out, fmt.Sprintf("bdoct-pack-%d.zip", part))))
+		zf = must(os.Create(filepath.Join(out, fmt.Sprintf("%s-%d.zip", prefix, part))))
 		zw = zip.NewWriter(zf)
 		used = 0
 	}
