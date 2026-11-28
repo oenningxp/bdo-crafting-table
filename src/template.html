@@ -124,6 +124,17 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 @media(max-width:800px){.body{grid-template-columns:1fr}aside{position:static;max-height:60vh;display:none;border-right:0;border-bottom:1px solid var(--frame)}aside.show{display:flex}.menu-btn{display:inline-block}.win{margin:0;border-left:0;border-right:0}.tip{grid-template-columns:auto minmax(0,1fr)}.tip .star{grid-column:2;justify-self:start}}
 @media(max-width:600px){table{font-size:13px}td input{width:90px}.srch kbd{display:none}}
 @media(prefers-reduced-motion:no-preference){.tip{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+.mapwrap{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}.mapwrap[hidden]{display:none}
+.mapbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--frame);background:var(--win)}.mapbar b{font-family:Cinzel,Georgia,serif;color:var(--gold)}.mapbar small{color:var(--mute)}.mapbar .sp{flex:1}
+#map{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#1b3133}#map:active{cursor:grabbing}
+#mapTiles img{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
+#mapMarks{position:absolute;inset:0;pointer-events:none}
+.mk{position:absolute;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;padding:0;min-height:0;border-radius:50%;border:1px solid #000a;background:#c9c2b0;pointer-events:auto;cursor:pointer}
+.mk.main{width:10px;height:10px;margin:-5px 0 0 -5px;background:#e2d3a8}.mk.has{background:#8fd3c4}
+.mk.hl{width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 3px #d7b67366,0 0 14px #d7b673;z-index:2}
+.mk span{position:absolute;left:14px;top:-4px;white-space:nowrap;font-size:12px;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+.mappop{position:absolute;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));background:var(--win);border:1px solid var(--frame2);border-radius:6px;padding:10px 12px;box-shadow:0 8px 30px #000a}.mappop small{color:var(--mute)}.mappop .slots{margin-top:8px}
+.nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -132,7 +143,8 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
     <h1><img src="icon-192.png" alt="" width="30" height="30" onerror="this.style.display='none'">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn">List</button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd></div>
-    <select id="icMode" aria-label="Item icons" title="Where item icons come from"><option value="local">Icons: local folder</option><option value="web">Icons: local + BDOCodex</option><option value="off">Icons: drawn only</option></select>
+    <select id="icMode" aria-label="Item icons" title="Where item icons come from"><option value="local">Icons: game</option><option value="web">Icons: game + BDOCodex</option><option value="off">Icons: drawn only</option></select>
+    <button id="mapBtn">Map</button>
     <button id="newBtn">+ Item</button>
     <button id="ioBtn">Export / Import</button>
   </div>
@@ -148,6 +160,12 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
     </aside>
     <main id="view"></main>
   </div>
+</div>
+
+<div class="mapwrap" id="mapWrap" hidden>
+  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
+  <div id="map"><div id="mapTiles"></div><div id="mapMarks"></div></div>
+  <div class="mappop" id="mapPop" hidden></div>
 </div>
 
 <div class="dlg" id="edDlg"><div>
@@ -178,10 +196,6 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
     <button class="pri" id="ioImp">Import text</button><button id="ioClose" style="margin-left:auto">Close</button>
   </div>
   <p class="note" id="ioMsg"></p>
-  <h3>Import game data (bdo-data-extractor)</h3>
-  <p class="note">Choose the <b>items.json</b> made by bdo-data-extractor from your own game client. Items are matched by name and get their game ID (for icons), grade and market category.</p>
-  <div class="acts"><input type="file" id="gdFile" accept=".json,application/json" style="max-width:260px"></div>
-  <p class="note" id="gdMsg"></p>
 </div></div>
 
 <script>
@@ -258,10 +272,14 @@ function rule(n){
 for(const id in BASE){const it=BASE[id];
   if(!it.r&&!it.ob.length){const r=rule(it.n);if(r){it.ob=r[0];it.rule=true;if(r[1])it.tab=r[1]}}
   if(!it.r&&it.c==="Material"){const n=it.n;it.c=/Blood$/.test(n)?"Blood":/Sap$/.test(n)?"Sap":/Mushroom$|Amanita$|Dictyophora$/.test(n)?"Mushroom":HERBS.includes(n)?"Herb":/Shard$/.test(n)?"Ore & Shard":/Timber$|^Log$/.test(n)?"Wood":/ Ore$|^Coal$|^Rough Stone$|^Mythril$|^Rough /.test(n)?"Ore":/(Hide|Skin)$/.test(n)?"Hide & Leather":/(Plume|Feather)$/.test(n)?"Feather":/ Meat$|^Pork$|^Beef$/.test(n)?"Meat & Animal":/^(Bottle of|Bag of) /.test(n)?"Water":/Crystal$/.test(n)&&!/^Magic/.test(n)?"Crystal":GEMS.includes(n)?"Gem":/^Magic Crystal/.test(n)?"Magic Crystal (base)":/^Powder of/.test(n)?"Powder":/Water$/.test(n)?"Water":CROPS.includes(n)?"Crop":VENDOR.includes(n)?"Vendor Ingredient":ANIMAL.includes(n)?"Meat & Animal":SEA.includes(n)?"Seafood":"Material"}
-  /* tab membership */
+  setTabs(it);
+}
+function setTabs(it){
   it.tabs=new Set((it.r||[]).map(r=>r.sk));
   if(it.tab)it.tabs.add(it.tab);
-  (it.ob||[]).forEach(o=>{if(/Gathering|Lumbering|Fluid Collecting|Mining|Butchering|Excavation/i.test(o))it.tabs.add("Gathering");if(/node/i.test(o))it.tabs.add("Nodes");if(/Fishing/i.test(o))it.tabs.add("Fishing");if(/Heating|Filtering|Processing/i.test(o))it.tabs.add("Processing")});
+  const x=it.gm;
+  if(x){if(x.gf&&x.gf.length)it.tabs.add("Gathering");if(it.nodes&&it.nodes.length)it.tabs.add("Nodes");if(x.c==="Fish"||/^Fish/.test(x.ms||""))it.tabs.add("Fishing")}
+  else (it.ob||[]).forEach(o=>{if(/Gathering|Lumbering|Fluid Collecting|Mining|Butchering|Excavation/i.test(o))it.tabs.add("Gathering");if(/node/i.test(o))it.tabs.add("Nodes");if(/Fishing/i.test(o))it.tabs.add("Fishing");if(/Heating|Filtering|Processing/i.test(o))it.tabs.add("Processing")});
 }
 /* estimated grade from required level (border colour) */
 const LVG={Beginner:0,Apprentice:1,Skilled:2,Professional:3,Artisan:4,Master:4,Guru:4};
@@ -272,6 +290,59 @@ for(const [n,g] of Object.entries(GR_FIX)){const id=slug(n);if(BASE[id])BASE[id]
 /* ================= GAME ITEM IDS (BDOCodex) ================= */
 const IDS={"Perfume of Courage":734,"Prime Perfume of Courage":861,"Great Ocean Oil":9727,"Clear Liquid Reagent":5301,"Bloody Tree Knot":5005,"Oil of Tranquility":6605,"Oil of Regeneration":6601,"Essence of Nature":5206,"Sinner's Blood":6354,"Vitality Tonic":45104,"Whale Tendon Elixir":732,"Whale Tendon Potion":575,"Blue Whale Tendon":9729,"Dead Tree Essence":5019,"Elixir of Edania":1409,"Strong Elixir of Edania":1410,"[Party] Harmony Draught - Edania":1407,"[Party] Immortal: Harmony Draught - Edania":1408,"[Party] Harmony Draught - Human":1401,"[Party] Harmony Draught - Demihuman":1403,"[Party] Harmony Draught - Kamasylvia":1405,"Adaptation Draught":1391,"Potential Draught":1393,"Perfume of Envy":1411,"Perfume of Khalk":748,"Immortal: Perfume of Khalk":1168,"Fugitive Khalk's Skin":9736,"Caphras Essence":821259,"Rusalka's Coral":821255,"Spellbound Catalyst":820936,"Caphras Tree Sap":5025,"WON Wandering Origin Crystal":15294,"BON Wandering Origin Crystal":15295,"JIN Wandering Origin Crystal":15296,"HAN Wandering Origin Crystal":15297,"WON Origin Shard":821430,"BON Origin Shard":821431,"WON Crystal of Ruin":821253,"BON Crystal of Ruin":821254,"JIN Crystal of Ruin":821319,"Balacs Lunchbox":9359};
 for(const [n,v] of Object.entries(IDS)){const id=slug(n);if(BASE[id])BASE[id].gid=v}
+/* ================= GAME DATA (read from the game client with bdo-data-extractor) ================= */
+const GT={ALCHEMY:["Alchemy","","Alchemy (Alchemy Tool in a residence)"],SIMPLE_ALCHEMY:["Alchemy","Simple Alchemy","Processing — Simple Alchemy"],ROYALGIFT_ALCHEMY:["Alchemy","Imperial Alchemy Box","Imperial Delivery — Alchemy box"],
+  COOK:["Cooking","","Cooking (Cooking Utensil in a residence)"],SIMPLE_COOK:["Cooking","Simple Cooking","Processing — Simple Cooking"],ROYALGIFT_COOK:["Cooking","Imperial Cooking Box","Imperial Delivery — Cooking box"],
+  HEAT:["Processing","Heating"],DRY:["Processing","Drying"],GRIND:["Processing","Grinding"],SHAKE:["Processing","Shaking"],FIREWOOD:["Processing","Chopping"],THINNING:["Processing","Filtering"],CRAFT:["Processing","Manufacture"],GUILD:["Processing","Guild Processing"],HOUSE:["Craft House",null]};
+const GCAT={Potion:"Potion",Cook:"Dish",Etc:"Material",Mine:"Ore",Wood:"Wood",Fish:"Fish",Leather:"Hide & Leather",Seed:"Seed",Jewel:"Magic Crystal",SpecialGoods:"Special",Housing:"Furniture",Vehicle:"Mount, Ship & Wagon",Armor:"Armor",MainWeapon:"Weapon",SubWeapon:"Sub-weapon",Accessory:"Accessory",PearlGoods:"Pearl Item",BlackStone:"Black Stone"};
+const GEN_IDS=new Set([...Object.values(GENERIC),"Plywood (any)","Coral (any)"].map(slug));
+let GAME=null;const NODES={},NODE_ITEMS={};
+/* keep the "any meat / any cereal" groups from our checked recipes: the game file only names one example item */
+function transplant(ins,cur){const used=new Set();
+  ins.forEach(m=>{const k=cur.i.findIndex((c,ix)=>!used.has(ix)&&c[0]===m[0]);if(k>=0){used.add(k);m.ok=1}});
+  ins.forEach(m=>{if(m.ok){delete m.ok;return}const k=cur.i.findIndex((c,ix)=>!used.has(ix)&&c[1]===m[1]&&GEN_IDS.has(c[0]));
+    if(k>=0){used.add(k);const rep=m[0];m[0]=cur.i[k][0];m[2]=[...new Set([rep,...(m[2]||[])])]}})}
+const RSK={Alchemy:0,Cooking:0,Processing:1,"Craft House":2};
+function sortR(it){if(!it.r)return;const main=it.r[0]&&it.r[0].sk;
+  const bad=r=>r.i.reduce((s,x)=>s+((x[2]||[]).length>20?1:0),0);
+  it.r.sort((a,b)=>bad(a)-bad(b)||(a.g?0:1)-(b.g?0:1)||RSK[a.sk]-RSK[b.sk]||a.i.length-b.i.length)}
+function mergeGame(g){
+  GAME=g;const byName={},byGid={};
+  for(const id in BASE){const it=BASE[id];if(it.gid)byGid[it.gid]=id;byName[norm(it.n)]??=id;(it.a||[]).forEach(a=>byName[norm(a)]??=id)}
+  const outs=new Set(g.recipes.map(r=>r[0]));
+  const gids=Object.keys(g.items).map(Number).sort((a,b)=>(outs.has(b)-outs.has(a))||a-b);
+  const G2ID={},taken={};
+  for(const gid of gids){const x=g.items[gid];let id=byGid[gid];
+    if(!id){const c=byName[norm(x.n)];if(c&&!BASE[c].gid&&!taken[c])id=c}
+    if(!id){id=slug(x.n);if(taken[id]||(BASE[id]&&BASE[id].gid&&BASE[id].gid!==gid))id+="-"+gid}
+    taken[id]=1;G2ID[gid]=id;
+    const it=BASE[id]??={n:x.n,c:"",s:"v",ob:[]};
+    if(it.n!==x.n){it.a=it.a||[];if(!it.a.includes(it.n))it.a.push(it.n);it.n=x.n}
+    it.gid=gid;it.gr=Math.min(x.g||0,4);it.s="v";it.gm=x;if(x.d)it.d=x.d;it.noic=!x.ic;
+    if(!it.c||it.c==="Material")it.c=x.ms||GCAT[x.c]||"Other"}
+  /* recipes */
+  const GR={};for(const [o,t,s,ins] of g.recipes)(GR[o]??=[]).push([t,s,ins]);
+  for(const [gs,list] of Object.entries(GR)){const id=G2ID[gs];if(!id)continue;const it=BASE[id];
+    if(list.length>40&&list.every(x=>/^(COOK|ALCHEMY)$/.test(x[0]))){it.fail=1;continue}
+    const old=it.r||[],sks=new Set(),nr=[];
+    for(const [t,s,ins] of list){const [sk,pt0,txt]=GT[t]||["Processing",t];const pt=pt0===null?s:pt0;sks.add(sk);
+      const cur=old.find(r=>r.sk===sk&&(r.pt||"")===pt);
+      const i=ins.map(([a,q,alts])=>{const m=[G2ID[a],q];if(alts&&alts.length)m.push(alts.map(x=>G2ID[x]).filter(Boolean));return m}).filter(m=>m[0]);
+      if(cur)transplant(i,cur);
+      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:cur&&cur.o||1,i,g:1,by:cur&&cur.by?cur.by.slice():undefined})}
+    it.r=[...nr,...old.filter(r=>!sks.has(r.sk))];sortR(it)}
+  /* byproducts, vendors, gathering, nodes */
+  for(const gid of gids){const id=G2ID[gid],it=BASE[id],x=g.items[gid],ob=[];
+    if(x.by){it.byOf=x.by.map(b=>G2ID[b]).filter(Boolean);it.byOf.forEach(src=>(BASE[src].r||[]).forEach(r=>{if(r.g&&r.sk!=="Craft House"){r.by=r.by||[];if(!r.by.includes(id))r.by.push(id)}}))}
+    if(x.gf&&x.gf.length)ob.push("Gathered from: "+x.gf.slice(0,14).join(", ")+(x.gf.length>14?` and ${x.gf.length-14} more`:""));
+    if(x.v)ob.push("Sold by NPC vendors"+(x.bp?` — ${Math.round(x.bp).toLocaleString("en-US")} silver each`:""));
+    if(it.fail)ob.push("Result of a failed Cooking/Alchemy attempt");
+    if(x.gn&&x.gn.length){it.nodes=x.gn;x.gn.forEach(k=>(NODE_ITEMS[k]??=[]).push(id))}
+    if(ob.length){it.ob=[...ob,...(it.rule?[]:(it.ob||[]).filter(o=>!ob.includes(o)))];it.rule=false}}
+  for(const [k,n,kind,main,x,z,l,cp] of g.nodes)NODES[k]={k,n,kind,main,x,z,l,cp};
+  for(const id in BASE)setTabs(BASE[id]);
+}
+
 
 /* ================= ICONS (own drawings, by category) ================= */
 const G={
@@ -303,7 +374,7 @@ function slot(id,size,qty){const it=DB[id]||{};const [g,c]=CI[it.c]||["box","#a9
 /* icon sources, tried in order; the drawn icon stays underneath as fallback */
 const PAD=n=>String(n).padStart(8,"0");
 function iconSrcs(it){const out=[];if(it.ic&&/^(https?:\/\/|icons\/|data:)/.test(it.ic))out.push(it.ic);
-  if(it.gid&&settings.icons!=="off"){out.push(`icons/${it.gid}.webp`,`icons/${it.gid}.png`);
+  if(it.gid&&settings.icons!=="off"){if(!it.noic)out.push(`icons/${it.gid}.webp`);
     if(settings.icons==="web")["03_etc/07_productmaterial","03_etc/08_potion","03_etc/11_enchant_material","03_etc"].forEach(f=>out.push(`https://bdocodex.com/items/new_icon/${f}/${PAD(it.gid)}.png`))}
   return out}
 window.nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){img.remove();return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
@@ -314,11 +385,13 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 let custom=LS.get("bdoct-custom",{}),prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,yld:1,vp:true,icons:"local"},LS.get("bdoct-set",{}));
 let tab=LS.get("bdoct-tab","Alchemy");
 let DB={};
-const rebuild=()=>{DB=Object.assign({},BASE);for(const [k,v] of Object.entries(custom)){const o=Object.assign({},v);o.tabs=new Set(o.tabs||[...((BASE[k]&&BASE[k].tabs)||[]),...((o.r||[]).map(r=>r.sk||o.sk||"Alchemy")),...(o.sk?[o.sk]:[])]);if(o.gr==null)o.gr=BASE[k]?BASE[k].gr:0;if(o.gid==null&&BASE[k])o.gid=BASE[k].gid;DB[k]=o}applyGame()};rebuild();
+let USED={},TABN={};
+const rebuild=()=>{DB=Object.assign({},BASE);for(const [k,v] of Object.entries(custom)){const b=BASE[k]||{};const o=Object.assign({},b,v);o.tabs=new Set(v.tabs||[...(b.tabs||[]),...((o.r||[]).map(r=>r.sk||o.sk||"Alchemy")),...(o.sk?[o.sk]:[])]);if(v.gr==null)o.gr=b.gr||0;DB[k]=o}
+  USED={};TABN={};for(const k in DB){const it=DB[k];(it.r||[]).forEach(r=>r.i.forEach(x=>{(USED[x[0]]??=new Set()).add(k);(x[2]||[]).forEach(a=>(USED[a]??=new Set()).add(k))}));(it.tabs||[]).forEach(t=>TABN[t]=(TABN[t]||0)+1)}};rebuild();
 const nm=id=>DB[id]?DB[id].n:id;
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const recipe=id=>{const rs=DB[id]&&DB[id].r;if(!rs||!rs.length)return null;return rs[Math.min(rsel[id]||0,rs.length-1)]};
-const usedIn=id=>Object.keys(DB).filter(k=>(DB[k].r||[]).some(r=>r.i.some(x=>x[0]===id||(x[2]||[]).includes(id))));
+const usedIn=id=>[...(USED[id]||[])].filter(k=>DB[k]);
 const $=s=>document.querySelector(s);
 let trail=[],kbIndex=-1;
 let openG=LS.get("bdoct-open",{});
@@ -338,7 +411,7 @@ function search(qRaw){const q=norm(qRaw);if(!q)return[];const mode=$("#fMode").v
 
 /* ================= TABS & SIDEBAR ================= */
 const inTab=(k,t)=>DB[k].tabs&&DB[k].tabs.has(t);
-function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>{const n=Object.keys(DB).filter(k=>inTab(k,t)).length;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
+function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>{const n=TABN[t]||0;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
 function passFilters(k){const it=DB[k],lvl=$("#fLvl").value;if($("#fEd").checked&&!it.ed)return false;if(lvl&&!(it.r||[]).some(r=>(r.lv||"").startsWith(lvl)))return false;return true}
 function rowHTML(k,sub){const it=DB[k];return `<div class="row ${k===location.hash.slice(1)?"on":""}" data-go="${esc(k)}">${slot(k,30)}<span class="nm n${it.gr||0}">${esc(it.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`}
 const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","Reagent","Essence","Alchemy Stone","Lightstone","Magic Crystal","Edania Crystal","Crystal","Special"],Cooking:["Meal","Dish","Drink","Ingredient Dish","Feed"],Processing:["Plank & Plywood","Shard & Ingot","Pure Crystal","Gem","Crystal","Coral","Hide & Leather","Feather","Fabric & Thread","Cooking Ingredient","Jerky","Water","Powder"],"Craft House":["Life Skill Tool","Gathering Tool","Fishing Rod","Matchlock"]};
@@ -348,10 +421,11 @@ function renderList(){
     L.innerHTML=res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
   const ids=Object.keys(DB).filter(k=>inTab(k,tab)&&passFilters(k));
   const prods={},mats={};
-  ids.forEach(k=>{const it=DB[k];const isProd=(it.r||[]).some(r=>r.sk===tab);const g=isProd?(it.c||"Other"):("Materials · "+(it.c||"Other"));(isProd?prods:mats)[g]??=[];(isProd?prods:mats)[g].push(k)});
+  const byPt=tab==="Processing"||tab==="Craft House";
+  ids.forEach(k=>{const it=DB[k];const r=(it.r||[]).find(r=>r.sk===tab);const isProd=!!r;const g=isProd?(byPt&&r.pt?r.pt:(it.c||"Other")):((["Gathering","Nodes","Fishing"].includes(tab)?"":"Materials · ")+(it.c||"Other"));(isProd?prods:mats)[g]??=[];(isProd?prods:mats)[g].push(k)});
   const ord=CAT_ORDER[tab]||[];const sortG=o=>Object.keys(o).sort((a,b)=>{const ia=ord.indexOf(a),ib=ord.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
   const cur=location.hash.slice(1);
-  const grp=(o,open)=>sortG(o).map(g=>{const key=tab+"|"+g;const isOpen=o[g].includes(cur)||(key in openG?openG[key]:open);return `<details class="grp" data-g="${esc(key)}" ${isOpen?"open":""}><summary><span>${esc(g)}</span><small>${o[g].length}</small></summary>${o[g].sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const r=(DB[k].r||[]).find(r=>r.sk===tab);return rowHTML(k,r?(r.lv||r.pt||""):"")}).join("")}</details>`}).join("");
+  const grp=(o,open)=>!Object.keys(o).length?"":sortG(o).map(g=>{const key=tab+"|"+g;const isOpen=o[g].includes(cur)||(key in openG?openG[key]:open&&Object.keys(o).length<=12);return `<details class="grp" data-g="${esc(key)}" ${isOpen?"open":""}><summary><span>${esc(g)}</span><small>${o[g].length}</small></summary>${!isOpen?"":o[g].sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const r=(DB[k].r||[]).find(r=>r.sk===tab);return rowHTML(k,r?(r.lv||r.pt||""):"")}).join("")}</details>`}).join("");
   const st=L.scrollTop;
   L.innerHTML=favRecent()+(ids.length?grp(prods,true)+grp(mats,false):`<div class="hint">No items in this tab yet — it fills up as recipes are added.</div>`);
   L.scrollTop=st;const on=L.querySelector(".row.on");if(on){const a=on.getBoundingClientRect(),b=L.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)on.scrollIntoView({block:"nearest"})}
@@ -360,7 +434,10 @@ function favRecent(){const f=fav.filter(k=>DB[k]),r=recent.filter(k=>DB[k]&&!f.i
   return (f.length?`<details class="grp" data-g="fav" ${openG.fav===false?"":"open"}><summary><span>★ Favourites</span><small>${f.length}</small></summary>${f.map(k=>rowHTML(k)).join("")}</details>`:"")+(r.length?`<details class="grp" data-g="recent" ${openG.recent?"open":""}><summary><span>Recently viewed</span><small>${r.length}</small></summary>${r.map(k=>rowHTML(k)).join("")}</details>`:"")}
 
 /* ================= CALCULATOR ================= */
-const DEF_BUY=["salt","cooking-honey"];const isBuy=id=>buy[id]??DEF_BUY.includes(id);
+const DEF_BUY=["salt","cooking-honey"];const vendorPrice=id=>{const x=DB[id]&&DB[id].gm;return x&&x.v&&x.bp?x.bp:0};
+const GEAR=new Set(["MainWeapon","SubWeapon","Armor","Accessory"]);
+const gearRecipe=id=>{const r=recipe(id);return !!r&&r.i.some(x=>{const g=DB[x[0]]&&DB[x[0]].gm;return g&&GEAR.has(g.c)})};
+const isBuy=id=>buy[id]??(DEF_BUY.includes(id)||!!vendorPrice(id)||gearRecipe(id));
 function calc(id,qty,seen){const r=recipe(id);if(!r||isBuy(id)||seen.has(id))return{id,qty,leaf:true};const s2=new Set(seen);s2.add(id);
   const crafts=Math.ceil(qty/((r.o||1)*Math.max(settings.yld,.01)));return{id,qty,crafts,kids:r.i.map(([c,q])=>calc(c,crafts*q,s2))}}
 function leaves(n,acc){if(n.leaf)acc[n.id]=(acc[n.id]||0)+n.qty;else n.kids.forEach(k=>leaves(k,acc));return acc}
@@ -369,8 +446,8 @@ function treeHTML(n,root){const r=recipe(n.id);
   const info=n.leaf?(r?"<small>bought</small>":"<small>base material</small>"):`<small>${fmt(n.crafts)} craft${n.crafts>1?"s":""}</small>`;
   return `<li><span class="tn"><b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}</span>${n.kids?`<ul class="tree">${n.kids.map(k=>treeHTML(k)).join("")}</ul>`:""}</li>`}
 function renderCalc(id){const box=$("#calcOut");if(!box)return;const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
-  const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k],sub=p?p*tot[k]:0;cost+=sub;if(!p)missing++;
-    return `<tr><td><span class="tn">${slot(k,24)}<a href="#${esc(k)}">${esc(nm(k))}</a></span></td><td class="n">${fmt(tot[k])}</td><td class="n"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${p||""}" placeholder="price"></td><td class="n">${p?fmt(sub):"—"}</td></tr>`}).join("");
+  const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||vendorPrice(k),sub=p?p*tot[k]:0;cost+=sub;if(!p)missing++;
+    return `<tr><td><span class="tn">${slot(k,24)}<a href="#${esc(k)}">${esc(nm(k))}</a></span></td><td class="n">${fmt(tot[k])}</td><td class="n"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${vendorPrice(k)?fmt(vendorPrice(k))+" (NPC)":"price"}"></td><td class="n">${p?fmt(sub):"—"}</td></tr>`}).join("");
   const sell=prices[id]||0,tax=settings.vp?.845:.65,rev=sell*settings.qty*tax,profit=rev-cost;
   box.innerHTML=`<ul class="tree">${treeHTML(tree,true)}</ul><h3>Base materials needed</h3>
   <div class="scroll"><table><thead><tr><th>Material</th><th class="n">Qty</th><th class="n">Unit price</th><th class="n">Subtotal</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -386,16 +463,19 @@ function renderItem(id){const it=DB[id],v=$("#view");
   recent=[id,...recent.filter(x=>x!==id)].slice(0,12);LS.set("bdoct-recent",recent);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
   const crumbs=trail.length>1?`<nav class="crumbs">${trail.map((t,i)=>i<trail.length-1?`<a href="#${esc(t)}">${esc(nm(t))}</a><span>›</span>`:`<b>${esc(nm(t))}</b>`).join("")}</nav>`:"";
-  const mat=([c,q,alts])=>`<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${esc(nm(c))}</span><small>${DB[c]&&DB[c].r?"craftable":"base material"}</small>${alts&&alts.length?`<span class="alt">or ${alts.map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}</span>`:""}</span></div>`;
-  const tabsR=rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(x.pt||x.sk)}${x.o>1?" ×"+x.o:""}</button>`).join("")}</div>`:"";
+  const mat=([c,q,alts])=>`<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${esc(nm(c))}</span><small>${DB[c]&&DB[c].r?"craftable":"base material"}</small>${alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span></div>`;
+  const rlab=x=>(x.pt||x.sk)+(x.o>1?" ×"+x.o:"");
+  const tabsR=rs.length>6?`<div class="rtabs"><select id="rSel" aria-label="Recipe">${rs.map((x,i)=>`<option value="${i}" ${i===ri?"selected":""}>${i+1}. ${esc(rlab(x))} — ${esc(x.i.map(m=>nm(m[0])).join(", ").slice(0,70))}</option>`).join("")}</select> <small class="note">${rs.length} recipes</small></div>`:rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(x.pt||x.sk)}${x.o>1?" ×"+x.o:""}</button>`).join("")}</div>`:"";
   const isFav=fav.includes(id);
   v.innerHTML=`${crumbs}<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
-   <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${r&&r.lv?`<span class="chip">${esc(r.lv)}</span>`:""}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<a class="chip" href="https://bdocodex.com/us/item/${it.gid}/" target="_blank" rel="noopener">BDOCodex #${it.gid} ↗</a>`:""}<span class="chip ${it.s==="v"?"v":"u"}">${it.s==="v"?"verified":"unverified"}</span>${custom[id]?`<span class="chip">edited by you</span>`:""}</div>
-   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:""}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
+   <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${r&&r.lv?`<span class="chip">${esc(r.lv)}</span>`:""}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<a class="chip" href="https://bdocodex.com/us/item/${it.gid}/" target="_blank" rel="noopener">BDOCodex #${it.gid} ↗</a>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span>${custom[id]?`<span class="chip">edited by you</span>`:""}</div>
+   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?`<p class="fx">${esc(it.d)}</p>`:""}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
    <button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} favourites" title="Favourite">${isFav?"★":"☆"}</button></div>
-  ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)} · makes ${esc(r.o||1)} per craft (base, before mastery)</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
+  ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · makes ${esc(r.o||1)} per craft (base, before mastery)</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
      ${r.by&&r.by.length?`<p class="note">Possible byproduct: ${r.by.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}`:""}
   ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}`:(!r?`<h3>How to obtain</h3><p class="note">Not added yet. Use “Edit this item” to add it.</p>`:"")}
+  ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
+  ${it.nodes&&it.nodes.length?`<h3>Worker nodes (${it.nodes.length})</h3><div class="nodes">${it.nodes.slice(0,30).map(k=>`<span class="chip">${esc(NODES[k]?NODES[k].n:"Node "+k)}${NODES[k]&&NODES[k].cp?` · ${NODES[k].cp} CP`:""}</span>`).join("")}</div><div class="acts"><button class="pri" data-map="${esc(id)}">📍 Show on map</button></div>`:""}
   ${ui.length?`<h3>Used in (${ui.length})</h3><div class="slots">${ui.map(u=>`<a href="#${esc(u)}" title="${esc(nm(u))}">${slot(u,44)}</a>`).join("")}</div>`:""}
   ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
@@ -404,7 +484,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
       <p class="note">Keep output at 1 for the base recipe; high mastery gives more per craft (e.g. 1.5). Tick “buy instead” to skip a sub-recipe.</p>
       <div id="calcOut"></div></div>`:""}
   <div class="acts"><button id="edBtn">Edit this item</button></div>
-  <footer>Data: BDOCodex (via GrumpyG tables), official patch notes to Nov 2026, Incendar (processing & tools), Garmoth & BDO Foundry. Border colour = grade estimated from the required level unless checked. Market tax 35%, Value Pack returns 30% of it.</footer>`;
+  <footer>Data: read from the game client (NA, 28 Nov 2026) with bdo-data-extractor by iDevelopThings; levels, EXP and effects from BDOCodex, GrumpyG, Incendar, Garmoth, BDO Foundry and official patch notes. Market tax 35%, Value Pack returns 30% of it.</footer>`;
   renderCalc(id);
 }
 function route(){const id=location.hash.slice(1);if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
@@ -437,19 +517,63 @@ const exportText=()=>JSON.stringify({app:"bdo-crafting-table",v:3,custom,prices,
 function doImport(txt){try{const d=JSON.parse(txt);if(d.custom)Object.assign(custom,d.custom);if(d.prices)Object.assign(prices,d.prices);if(Array.isArray(d.fav))fav=[...new Set([...fav,...d.fav])];
   LS.set("bdoct-custom",custom);LS.set("bdoct-prices",prices);LS.set("bdoct-fav",fav);rebuild();route();$("#ioMsg").textContent="Imported "+Object.keys(d.custom||{}).length+" items."}catch(e){$("#ioMsg").textContent="Couldn't read that text as JSON."}}
 
-/* ================= GAME DATA IMPORT ================= */
-const GRADE_N={white:0,green:1,blue:2,yellow:3,gold:3,orange:4};
-function importGame(txt){let d;try{d=JSON.parse(txt)}catch(e){$("#gdMsg").textContent="Couldn't read that file as JSON.";return}
-  const arr=Array.isArray(d)?d:Array.isArray(d.items)?d.items:Object.values(d);const byName={};
-  arr.forEach(x=>{if(x&&x.name&&x.id!=null)byName[norm(x.name)]=x});
-  const gd=LS.get("bdoct-gamedata",{});let n=0;
-  for(const k in DB){const it=DB[k];const x=byName[norm(it.n)]||(it.a||[]).map(a=>byName[norm(a)]).find(Boolean);if(!x)continue;
-    gd[k]={gid:+x.id,gr:typeof x.grade==="string"?GRADE_N[x.grade.toLowerCase()]:typeof x.grade==="number"?x.grade:undefined};n++}
-  LS.set("bdoct-gamedata",gd);applyGame();route();$("#gdMsg").textContent=`Matched ${n} of ${Object.keys(DB).length} items. Put the extractor's icons (data/icons/<id>.webp) in an “icons” folder next to this page to see them.`}
-function applyGame(){const gd=LS.get("bdoct-gamedata",{});for(const [k,v] of Object.entries(gd)){if(!DB[k])continue;if(v.gid)DB[k].gid=v.gid;if(v.gr!=null&&!isNaN(v.gr))DB[k].gr=v.gr}}
+/* ================= WORLD MAP (tiles from the game client) ================= */
+const MAP={meta:null,cx:0,cz:0,k:0,hl:new Set(),tiles:new Map(),marks:null,raf:0,ptr:new Map()};
+const mapEl=()=>$("#map");
+function openMap(keys,title){const w=$("#mapWrap");w.hidden=false;document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);
+  $("#mapTitle").textContent=title?title+" — worker nodes":"World map";$("#mapPop").hidden=true;
+  $("#mapInfo").textContent=keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
+  const go=()=>{buildMarks();fitMap();drawMap()};
+  if(MAP.meta)go();else fetch("map/meta.json").then(r=>r.json()).then(m=>{MAP.meta=m;mapEl().style.background=`rgb(${m.ocean.join(",")})`;go()}).catch(()=>{$("#mapInfo").textContent="The map is only available on the website."})}
+function closeMap(){$("#mapWrap").hidden=true;document.body.style.overflow=""}
+const kMax=()=>1024*2**MAP.meta.maxZoom/MAP.meta.worldZ0,kMin=()=>64/MAP.meta.worldZ0;
+function fitMap(){const el=mapEl(),W=el.clientWidth,H=el.clientHeight;
+  let pts=[...MAP.hl].map(k=>NODES[k]).filter(Boolean);if(!pts.length)pts=Object.values(NODES);
+  if(!pts.length){MAP.cx=0;MAP.cz=100000;MAP.k=W/900000;return}
+  const xs=pts.map(p=>p.x),zs=pts.map(p=>p.z),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...zs),d=Math.max(...zs);
+  MAP.cx=(a+b)/2;MAP.cz=(c+d)/2;MAP.k=Math.max(kMin(),Math.min(W/((b-a)*1.3+40000),H/((d-c)*1.3+40000),kMax()/8))}
+function buildMarks(){const box=$("#mapMarks");box.innerHTML="";MAP.marks=[];
+  for(const n of Object.values(NODES)){const h=MAP.hl.has(n.k);const el=document.createElement("button");
+    el.className="mk"+(n.main?" main":"")+(h?" hl":"")+(NODE_ITEMS[n.k]?" has":"");el.dataset.node=n.k;el.title=n.n;
+    if(h)el.innerHTML=`<span>${esc(n.n)}</span>`;box.appendChild(el);MAP.marks.push([n,el])}}
+function drawMap(){MAP.raf=0;const m=MAP.meta;if(!m||$("#mapWrap").hidden)return;const el=mapEl(),W=el.clientWidth,H=el.clientHeight,k=MAP.k;
+  const L=Math.max(0,Math.min(m.maxZoom,Math.round(Math.log2(k*m.worldZ0/256)))),S=m.worldZ0/2**L,px=S*k;
+  const x0=MAP.cx-W/2/k,x1=MAP.cx+W/2/k,z0=MAP.cz-H/2/k,z1=MAP.cz+H/2/k;
+  const need=new Set(),layer=$("#mapTiles");
+  for(let X=Math.floor(x0/S);X<=Math.floor(x1/S);X++)for(let Y=Math.floor(z0/S);Y<=Math.floor(z1/S);Y++){const key=`${L}/${X}/${Y}`;need.add(key);
+    let img=MAP.tiles.get(key);if(!img){img=new Image();img.alt="";img.onerror=()=>img.style.visibility="hidden";img.src=`map/${key}.webp`;MAP.tiles.set(key,img);layer.appendChild(img)}
+    img.style.cssText=`left:${((X*S-MAP.cx)*k+W/2).toFixed(1)}px;top:${((MAP.cz-(Y+1)*S)*k+H/2).toFixed(1)}px;width:${(px+.7).toFixed(1)}px;height:${(px+.7).toFixed(1)}px${img.style.visibility==="hidden"?";visibility:hidden":""}`}
+  for(const [key,img] of MAP.tiles)if(!need.has(key)){img.remove();MAP.tiles.delete(key)}
+  const showAll=k*m.worldZ0>256*2**4;
+  for(const [n,el] of MAP.marks){const sx=(n.x-MAP.cx)*k+W/2,sy=(MAP.cz-n.z)*k+H/2;
+    const vis=sx>-60&&sx<W+60&&sy>-30&&sy<H+30&&(MAP.hl.has(n.k)||n.main||showAll);
+    el.style.display=vis?"":"none";if(vis)el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`}}
+const redraw=()=>{if(!MAP.raf)MAP.raf=requestAnimationFrame(drawMap)};
+function zoomAt(f,sx,sy){const el=mapEl(),W=el.clientWidth,H=el.clientHeight;const k2=Math.max(kMin(),Math.min(kMax(),MAP.k*f));
+  const wx=MAP.cx+(sx-W/2)/MAP.k,wz=MAP.cz-(sy-H/2)/MAP.k;MAP.k=k2;MAP.cx=wx-(sx-W/2)/k2;MAP.cz=wz+(sy-H/2)/k2;redraw()}
+function nodePop(k){const n=NODES[k],p=$("#mapPop");if(!n)return;const its=(NODE_ITEMS[k]||[]).filter(id=>DB[id]);
+  p.innerHTML=`<b>${esc(n.n)}</b>${n.cp?` <small>${n.cp} CP</small>`:""}${its.length?`<div class="slots">${its.map(id=>`<a href="#${esc(id)}" title="${esc(nm(id))}" data-close>${slot(id,40)}</a>`).join("")}</div>`:`<p class="note">No worker products listed for this node.</p>`}`;p.hidden=false}
+(()=>{const el=mapEl();
+  el.addEventListener("wheel",e=>{e.preventDefault();const r=el.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  el.addEventListener("pointerdown",e=>{if(e.target.closest(".mk"))return;el.setPointerCapture(e.pointerId);MAP.ptr.set(e.pointerId,[e.clientX,e.clientY]);MAP.moved=0});
+  el.addEventListener("pointermove",e=>{if(!MAP.ptr.has(e.pointerId))return;const prev=MAP.ptr.get(e.pointerId);const r=el.getBoundingClientRect();
+    if(MAP.ptr.size===1){MAP.cx-=(e.clientX-prev[0])/MAP.k;MAP.cz+=(e.clientY-prev[1])/MAP.k;MAP.moved+=Math.abs(e.clientX-prev[0])+Math.abs(e.clientY-prev[1]);MAP.ptr.set(e.pointerId,[e.clientX,e.clientY]);redraw()}
+    else{const [a,b]=[...MAP.ptr.entries()].map(([id,p])=>id===e.pointerId?[e.clientX,e.clientY]:p);const d0=Math.hypot(...[...MAP.ptr.values()].reduce((s,p,i)=>i?[s[0]-p[0],s[1]-p[1]]:p,[0,0]));
+      MAP.ptr.set(e.pointerId,[e.clientX,e.clientY]);const d1=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0>0)zoomAt(d1/d0,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top)}});
+  const up=e=>{MAP.ptr.delete(e.pointerId)};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  el.addEventListener("click",e=>{const mk=e.target.closest(".mk");if(mk)nodePop(+mk.dataset.node);else if(!MAP.moved)$("#mapPop").hidden=true});
+  $("#mapPop").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeMap()});
+  $("#mapZin").addEventListener("click",()=>zoomAt(1.6,el.clientWidth/2,el.clientHeight/2));
+  $("#mapZout").addEventListener("click",()=>zoomAt(1/1.6,el.clientWidth/2,el.clientHeight/2));
+  $("#mapFit").addEventListener("click",()=>{fitMap();redraw()});
+  $("#mapClose").addEventListener("click",closeMap);
+  $("#mapBtn").addEventListener("click",()=>openMap([],""));
+  window.addEventListener("resize",redraw);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#mapWrap").hidden)closeMap()});
+})();
 
 /* ================= EVENTS ================= */
-$("#list").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.g){openG[d.dataset.g]=d.open;LS.set("bdoct-open",openG)}},true);
+$("#list").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.g){openG[d.dataset.g]=d.open;LS.set("bdoct-open",openG);if(d.open&&!d.querySelector(".row"))renderList()}},true);
 window.addEventListener("hashchange",route);
 $("#q").addEventListener("input",renderList);
 ["#fMode","#fLvl","#fEd"].forEach(s=>$(s).addEventListener("change",renderList));
@@ -471,14 +595,15 @@ $("#ioClose").addEventListener("click",()=>$("#ioDlg").classList.remove("open"))
 $("#ioCopy").addEventListener("click",()=>{const t=$("#ioText");navigator.clipboard.writeText(t.value).then(()=>$("#ioMsg").textContent="Copied.",()=>{t.select();$("#ioMsg").textContent="Selected — press Ctrl+C."})});
 $("#ioDown").addEventListener("click",()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([exportText()],{type:"application/json"}));a.download="bdo-crafting-table.json";a.click();$("#ioMsg").textContent="If the download didn't start, use Copy."}catch(e){$("#ioMsg").textContent="Download not available here — use Copy."}});
 $("#ioImp").addEventListener("click",()=>doImport($("#ioText").value));
-$("#gdFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(importGame)});
 $("#icMode").value=settings.icons;$("#icMode").addEventListener("change",e=>{settings.icons=e.target.value;LS.set("bdoct-set",settings);route()});
 $("#ioFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(doImport)});
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   if(e.target.id==="edBtn")openEditor(id);
   if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);renderItem(id);renderList()}
+  const mb=e.target.closest("[data-map]");if(mb){const it=DB[mb.dataset.map];openMap(it.nodes||[],it.n);return}
   const b=e.target.closest("[data-rsel]");if(b){rsel[id]=+b.dataset.rsel;LS.set("bdoct-rsel",rsel);renderItem(id)}});
 $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice(1);
+  if(t.id==="rSel"){rsel[id]=+t.value;LS.set("bdoct-rsel",rsel);renderItem(id);return}
   if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id)}
   else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
   else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
@@ -487,6 +612,7 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
 
 if(!location.hash)history.replaceState(null,"","#perfume-of-courage");
 route();
+fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();route()}).catch(()=>{});
 }
 </script>
 </body>
