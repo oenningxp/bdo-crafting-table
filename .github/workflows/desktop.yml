@@ -1,0 +1,37 @@
+name: Desktop app (Windows)
+
+# Push a tag like app-v1.1.0 to build "BDO Crafting Table.exe" (site compiled in)
+# and publish it as a GitHub release. The site's "Download APP" button points at
+# releases/latest, and public/app-version.json tells installed apps to update.
+on:
+  push:
+    tags: ["app-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Build the .exe
+        working-directory: desktop
+        run: |
+          sed -i '/^require/,$d' go.mod
+          go get github.com/jchv/go-webview2@latest
+          sh build.sh
+          mkdir -p "out/BDO Crafting Table"
+          cp "BDO Crafting Table.exe" LEIA-ME.txt "out/BDO Crafting Table/"
+          cd out && zip -r -9 ../BDO-Crafting-Table-PC.zip "BDO Crafting Table"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          case "$TAG" in app-v*) ;; *) TAG="app-v$(grep -o 'version = "[^"]*"' desktop/main.go | cut -d'"' -f2)";; esac
+          gh release create "$TAG" desktop/BDO-Crafting-Table-PC.zip --title "BDO Crafting Table — PC app ${TAG#app-}" --notes "Windows 10/11. Extract the zip and run BDO Crafting Table.exe. Works offline; account and market prices need internet." --latest

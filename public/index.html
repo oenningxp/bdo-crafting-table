@@ -136,6 +136,9 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .mappop{position:absolute;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));background:var(--win);border:1px solid var(--frame2);border-radius:6px;padding:10px 12px;box-shadow:0 8px 30px #000a}.mappop small{color:var(--mute)}.mappop .slots{margin-top:8px}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 [hidden]{display:none!important}
+.inapp #dlBtn{display:none}
+.appchip{font:600 10px/1 "Segoe UI",sans-serif;letter-spacing:.08em;color:#141517;background:var(--gold);padding:3px 6px;border-radius:2px;vertical-align:middle;margin-left:8px}
+.upbar{background:#2a3b1f;border-bottom:1px solid #4f7a3a;color:#d9f0c8;text-align:center;padding:6px;font-size:14px}.upbar a{color:#fff;font-weight:600}
 a.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--frame2);border-radius:3px;background:linear-gradient(#2a251c,#1b1813);color:#f1d79a;text-decoration:none;white-space:nowrap}a.btn:hover{border-color:var(--gold)}
 @media(max-width:800px){#dlBtn{display:none}}
 .chip.mkt{background:#1d2a1f;border-color:#3d5c3f;color:#b9e0b5}
@@ -197,7 +200,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <h1><img src="icon-192.png" alt="" width="30" height="30" onerror="this.style.display='none'">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn">List</button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd></div>
-    <a id="dlBtn" class="btn" href="download/BDO-Crafting-Table-PC.zip" download title="Windows 10/11 app">⬇ Download APP</a>
+    <a id="dlBtn" class="btn" href="https://github.com/oenningxp/bdo-crafting-table/releases/latest/download/BDO-Crafting-Table-PC.zip" title="Windows 10/11 app">⬇ Download APP</a>
     <button id="mapBtn">Map</button>
     <button id="sugBtn">Suggestions</button>
     <button id="authBtn" class="pri">Login / Register</button>
@@ -1418,6 +1421,14 @@ route();
 fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();route();loadMarket()}).catch(()=>{});
 setInterval(()=>{if(MARKET&&Date.now()-MARKET.t>16*60000)loadMarket()},60000);
 window.BDOCT={db:()=>DB,gen:GEN_IDS,usedIn};
+/* ---- running inside the desktop app ---- */
+const APP=window.BDOCT_APP||null;
+if(APP){document.body.classList.add("inapp");
+  const h=document.querySelector(".bar h1");if(h)h.insertAdjacentHTML("beforeend",` <span class="appchip" title="Desktop app">APP v${esc(APP.version)}</span>`);
+  if(APP.update)document.body.insertAdjacentHTML("afterbegin",`<div class="upbar">A new version of the app is ready (v${esc(APP.update.version)}). <a href="#" id="upGo">Download update</a></div>`);
+  document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;const u=a.getAttribute("href");
+    if(/^https?:/.test(u)){e.preventDefault();APP.open(u)}
+    if(e.target.id==="upGo"){e.preventDefault();APP.open(APP.update.url)}},true)}
 }
 </script>
 </body>

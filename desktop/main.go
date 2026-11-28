@@ -1,78 +1,76 @@
 // BDO Crafting Table — Windows desktop app.
-// A native window (Microsoft Edge WebView2, built into Windows 10/11) that opens the
-// website, so accounts, market prices and data updates work exactly like online.
+//
+// The whole site (page, game data, icons, world map) is compiled into this .exe and
+// served from a private local server, so it opens instantly and works offline.
+// Only live things — accounts, suggestions, Central Market prices — go to the server.
+// The page knows it is running inside the app through window.BDOCT_APP.
+//go:build windows
+
 package main
 
 import (
-	"fmt"
-	"net/http"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"syscall"
-	"time"
+	"unsafe"
 
 	webview2 "github.com/jchv/go-webview2"
 )
 
 const (
-	siteURL = "https://bdo-crafting-table.8rc845p6gg.workers.dev/"
+	version = "1.1.0"
 	title   = "BDO Crafting Table"
-	version = "1.0.0"
+	server  = "https://bdo-crafting-table.8rc845p6gg.workers.dev"
 )
 
 var (
-	user32         = syscall.NewLazyDLL("user32.dll")
-	procShowWindow = user32.NewProc("ShowWindow")
+	user32  = syscall.NewLazyDLL("user32.dll")
+	shell32 = syscall.NewLazyDLL("shell32.dll")
 )
 
-func online() bool {
-	c := http.Client{Timeout: 6 * time.Second}
-	r, err := c.Head(siteURL)
-	if err != nil {
-		return false
+func wstr(s string) uintptr { p, _ := syscall.UTF16PtrFromString(s); return uintptr(unsafe.Pointer(p)) }
+
+func messageBox(msg string) { user32.NewProc("MessageBoxW").Call(0, wstr(msg), wstr(title), 0x10) }
+
+// openExternal opens a web link in the user's normal browser.
+func openExternal(u string) {
+	if !strings.HasPrefix(u, "https://") && !strings.HasPrefix(u, "http://") {
+		return
 	}
-	r.Body.Close()
-	return r.StatusCode < 500
+	shell32.NewProc("ShellExecuteW").Call(0, wstr("open"), wstr(u), 0, 0, 1)
 }
 
-const offlinePage = `<!doctype html><meta charset="utf-8"><body style="margin:0;height:100vh;display:grid;place-items:center;background:#141517;color:#e8e1cf;font:16px Segoe UI,sans-serif">
-<div style="text-align:center;max-width:420px"><h1 style="font:600 26px Georgia,serif;color:#d7b673;letter-spacing:.06em">BDO CRAFTING TABLE</h1>
-<p>Can't reach the server. Check your internet connection.</p>
-<button onclick="retry()" style="margin-top:12px;padding:10px 22px;background:#2a251c;color:#f1d79a;border:1px solid #d7b673;border-radius:3px;font-size:15px;cursor:pointer">Try again</button>
-<p style="color:#8d887c;font-size:13px;margin-top:24px">v` + version + `</p></div></body>`
-
 func main() {
+	addr, err := startLocalServer()
+	if err != nil {
+		messageBox("Could not start: " + err.Error())
+		os.Exit(1)
+	}
 	data := filepath.Join(os.Getenv("LOCALAPPDATA"), "BDOCraftingTable")
 	_ = os.MkdirAll(data, 0o755)
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
-		Debug:     false,
 		AutoFocus: true,
-		DataPath:  data, // keeps login, favourites and prices between runs
+		DataPath:  data, // login, favourites and typed prices survive restarts
 		WindowOptions: webview2.WindowOptions{
 			Title: title, Width: 1600, Height: 950, IconId: 1, Center: true,
 		},
 	})
 	if w == nil {
-		msg := "This app needs Microsoft Edge WebView2 Runtime.\nGet it free at https://go.microsoft.com/fwlink/p/?LinkId=2124703"
-		t, _ := syscall.UTF16PtrFromString(title)
-		m, _ := syscall.UTF16PtrFromString(msg)
-		user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe_ptr(m)), uintptr(unsafe_ptr(t)), 0x10)
+		messageBox("This app needs Microsoft Edge WebView2 Runtime (built into Windows 10/11).\nGet it free at https://go.microsoft.com/fwlink/p/?LinkId=2124703")
 		os.Exit(1)
 	}
 	defer w.Destroy()
-	procShowWindow.Call(uintptr(w.Window()), 3) // SW_MAXIMIZE
-	_ = w.Bind("retry", func() {
-		go func() {
-			if online() {
-				w.Dispatch(func() { w.Navigate(siteURL) })
-			}
-		}()
-	})
-	if online() {
-		w.Navigate(siteURL)
-	} else {
-		w.SetHtml(offlinePage)
+	user32.NewProc("ShowWindow").Call(uintptr(w.Window()), 3) // maximized
+
+	info := map[string]any{"version": version, "platform": "windows", "server": server}
+	if u := checkUpdate(); u != nil {
+		info["update"] = u
 	}
-	fmt.Println(title, version)
+	js, _ := json.Marshal(info)
+	w.Init(`window.BDOCT_APP=` + string(js) + `;window.BDOCT_APP.open=u=>window.bdoctOpen(u);`)
+	_ = w.Bind("bdoctOpen", func(u string) { openExternal(u) })
+	w.Navigate(addr)
 	w.Run()
 }

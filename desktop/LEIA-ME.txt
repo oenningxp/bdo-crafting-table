@@ -1,0 +1,19 @@
+BDO Crafting Table — app para PC (Windows 10/11) — v1.1.0
+
+COMO USAR
+1. Extraia esta pasta em qualquer lugar (ex.: Documentos).
+2. Dê dois cliques em "BDO Crafting Table.exe".
+   Se o Windows mostrar "O Windows protegeu o computador", clique em
+   "Mais informações" > "Executar assim mesmo" (o app ainda não tem
+   assinatura digital paga).
+3. Atalho: botão direito no .exe > "Enviar para" > "Área de trabalho".
+
+O QUE TEM NO APP
+- Todo o site (receitas, dados do jogo, ícones e mapa) está compilado dentro do
+  .exe: abre na hora e funciona sem internet.
+- Conta, sugestões e preços do Central Market EU usam a internet quando houver.
+- Quando sair versão nova, o app mostra uma faixa verde com o link.
+- Login, favoritos e preços ficam salvos em %LOCALAPPDATA%\BDOCraftingTable
+
+REQUISITO
+- Microsoft Edge WebView2 (já vem no Windows 10 e 11).
