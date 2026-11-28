@@ -154,9 +154,10 @@ code{background:#0f1012;border:1px solid var(--frame);padding:1px 6px;border-rad
 @media(min-width:801px){
  body{height:100vh;overflow:hidden}
  .win{max-width:1880px;height:calc(100vh - 24px);margin:12px auto;display:flex;flex-direction:column}
- .body{flex:1;min-height:0;grid-template-columns:clamp(300px,19vw,380px) minmax(0,1fr)}
- aside{position:static;max-height:none;height:100%}
- main{overflow:auto;height:100%}
+ .body{flex:1;min-height:0;grid-template-columns:clamp(300px,19vw,380px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ aside{position:static;max-height:none;height:100%;min-height:0;overflow:hidden}
+ aside .list{min-height:0;overscroll-behavior:contain}
+ main{overflow:auto;height:100%;min-height:0;overscroll-behavior:contain}
 }
 .bar h1{letter-spacing:.06em;text-transform:uppercase;font-size:17px}
 .bar{background:linear-gradient(#26241f,#17181b);box-shadow:inset 0 -1px 0 #000}
