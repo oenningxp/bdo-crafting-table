@@ -460,7 +460,8 @@ const CI={"Elixir":["flask","#a68bf0"],"Draught":["flask","#5fc9b8"],"Potion":["
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function slot(id,size,qty){const it=DB[id]||{};const [g,c]=CI[it.c]||["box","#a99f8a"];size=size||44;const s=Math.round(size*.64);
   const srcs=iconSrcs(it);const img=srcs.length?`<img src="${esc(srcs[0])}" data-alt="${esc(srcs.slice(1).join("|"))}" alt="" loading="lazy" onerror="nextIcon(this)">`:"";
-  return `<span class="slot g${it.gr||0}${img?" hasimg":""}" style="width:${size}px;height:${size}px"><svg width="${s}" height="${s}" viewBox="0 0 24 24" style="color:${c}" aria-hidden="true">${G[g]}</svg>${img}${qty!=null?`<b>${esc(qty)}</b>`:""}</span>`}
+  return `<span class="slot g${it.gr||0}${img?" hasimg":""}" style="width:${size}px;height:${size}px"><svg width="${s}" height="${s}" viewBox="0 0 24 24" style="color:${c}" aria-hidden="true">${G[g]}</svg>${img}${qty!=null?`<b>${esc(short(qty))}</b>`:""}</span>`}
+function short(q){const n=typeof q==="number"?q:+String(q).replace(/,/g,"");if(!isFinite(n))return q;if(n>=1e9)return+(n/1e9).toFixed(n<1e10?1:0)+"B";if(n>=1e6)return+(n/1e6).toFixed(n<1e7?1:0)+"M";if(n>=1e5)return Math.round(n/1e3)+"K";return n.toLocaleString("en-US")}
 
 /* icon sources, tried in order; the drawn icon stays underneath as fallback */
 const PAD=n=>String(n).padStart(8,"0");
@@ -532,15 +533,31 @@ let MARKET=null;const mkt=id=>{const g=DB[id]&&DB[id].gid,x=MARKET&&g&&MARKET.p[
 const autoPrice=id=>vendorPrice(id)||(mkt(id)?mkt(id)[0]:0);
 function loadMarket(){fetch("/api/prices").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MARKET=d;const id=location.hash.slice(1);if(DB[id])renderItem(id)}).catch(()=>{MARKET=null})}
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
-const isBuy=id=>buy[id]??(DEF_BUY.includes(id)||!!vendorPrice(id)||gearRecipe(id));
-function calc(id,qty,seen){const r=recipe(id);if(!r||(seen.size&&isBuy(id))||seen.has(id))return{id,qty,leaf:true};const s2=new Set(seen);s2.add(id);
-  const crafts=Math.ceil(qty/((r.o||1)*Math.max(settings.yld,.01)));return{id,qty,crafts,kids:r.i.map(([c,q])=>calc(c,crafts*q,s2))}}
+/* Buy or craft? Unless the user ticks it, each sub-material is bought when the market price is
+   lower than crafting it (or when its recipe can't be priced), crafted otherwise. */
+const unitPrice=id=>prices[id]||autoPrice(id)||0;
+let COST={};
+function craftCost(id,seen){const r=recipe(id);if(!r)return null;let sum=0;
+  for(const x of r.i){const c=bestCost(pickAlt(x,seen),seen);if(c==null)return null;sum+=c*x[1]}
+  return sum/((r.o||1)*Math.max(settings.yld,.01))}
+function bestCost(id,seen){if(id in COST)return COST[id];if(seen.has(id))return unitPrice(id)||null;
+  const s2=new Set(seen);s2.add(id);const mk=unitPrice(id)||null;let v;
+  if(buy[id]===true)v=mk;else if(buy[id]===false)v=craftCost(id,s2);
+  else{const cc=(DEF_BUY.includes(id)||vendorPrice(id)||gearRecipe(id))?null:craftCost(id,s2);v=mk!=null&&(cc==null||mk<=cc)?mk:cc}
+  return COST[id]=v}
+/* "any of" slots: use the cheapest priced option */
+function pickAlt(x,seen){if(!x[2]||!x[2].length)return x[0];let best=x[0],bc=bestCost(x[0],seen||new Set());
+  for(const a of x[2]){const c=bestCost(a,seen||new Set());if(c!=null&&(bc==null||c<bc)){bc=c;best=a}}return best}
+function isBuy(id){if(id in buy)return buy[id];if(!recipe(id))return true;if(DEF_BUY.includes(id)||vendorPrice(id)||gearRecipe(id))return true;
+  const mk=unitPrice(id);if(!mk)return false;const cc=craftCost(id,new Set([id]));return cc==null||mk<=cc}
+function calc(id,qty,seen){if(!seen.size)COST={};const r=recipe(id);if(!r||(seen.size&&isBuy(id))||seen.has(id))return{id,qty,leaf:true};const s2=new Set(seen);s2.add(id);
+  const crafts=Math.ceil(qty/((r.o||1)*Math.max(settings.yld,.01)));return{id,qty,crafts,kids:r.i.map(x=>calc(pickAlt(x,s2),crafts*x[1],s2))}}
 function leaves(n,acc){if(n.leaf)acc[n.id]=(acc[n.id]||0)+n.qty;else n.kids.forEach(k=>leaves(k,acc));return acc}
 let CUR_TREE=null;
 /* sub-recipes start collapsed; open ones are remembered by their path in the tree */
 const treeOpen=new Set();
 function treeHTML(n,root,path){const r=recipe(n.id);path=(path||"")+"/"+n.id;const open=root||treeOpen.has(path);
-  const tog=r&&!root?`<label><input type="checkbox" data-buy="${esc(n.id)}" ${isBuy(n.id)?"checked":""}> buy instead</label>`:"";
+  const tog=r&&!root?`<label title="${n.id in buy?"Your choice":"Auto: whichever is cheaper at market prices"}"><input type="checkbox" data-buy="${esc(n.id)}" ${isBuy(n.id)?"checked":""}> buy instead${n.id in buy?"":" <i>(auto)</i>"}</label>`:"";
   const info=n.leaf?(r?"<small>bought</small>":"<small>base material</small>"):`<small>${fmt(n.crafts)} craft${n.crafts>1?"s":""}</small>`;
   const tw=n.kids&&!root?`<button class="tw${open?" on":""}" data-tw="${esc(path)}" aria-expanded="${open}" aria-label="${open?"Collapse":"Expand"} ${esc(nm(n.id))}">${open?"▾":"▸"}</button>`:`<span class="tw0"></span>`;
   return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}</span>${n.kids&&open?`<ul class="tree">${n.kids.map(k=>treeHTML(k,false,path)).join("")}</ul>`:""}</li>`}
@@ -593,7 +610,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
       <label>Avg. output per craft<input type="number" id="cYld" min="0.1" step="0.05" value="${settings.yld}"></label>
       <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
-      <p class="note">Keep output at 1 for the base recipe; high mastery gives more per craft (e.g. 1.5). Tick “buy instead” to skip a sub-recipe.</p>
+      <p class="note">Keep output at 1 for the base recipe; high mastery gives more per craft (e.g. 1.5). Each sub-material is bought or crafted automatically — whichever is cheaper at market prices. Tick or untick “buy instead” to choose yourself.</p>
       <div id="calcOut"></div></div>`:""}
   </div></div>
   <footer>Fishing spots: waypoints by flockenberger (bdo-fish-waypoints, from the game's fishing map). Data: read from the game client (NA, 28 Nov 2026) with bdo-data-extractor by iDevelopThings; levels, EXP and effects from BDOCodex, GrumpyG, Incendar, Garmoth, BDO Foundry and official patch notes. Market tax 35%, Value Pack returns 30% of it.</footer>`;
