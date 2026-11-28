@@ -180,6 +180,9 @@ a.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;bord
 .slot.hasimg>svg{display:none}
 .atabs{display:flex;gap:6px;align-items:center;margin-bottom:10px}.atabs .x{margin-left:auto;min-width:36px;padding:0}
 #authBtn{display:inline-flex;align-items:center;gap:6px}.clsic{width:22px;height:22px;object-fit:contain;margin:-4px 0}
+.clsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}
+.clsgrid button{padding:4px;min-width:0;height:44px;display:flex;align-items:center;justify-content:center}.clsgrid img{width:32px;height:32px;opacity:.7}
+.clsgrid button:hover img,.clsgrid button.on img{opacity:1}.clsgrid button.on{border-color:var(--gold);background:rgb(201 168 92/.15)}
 .skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 14px}
 .skills .sk{display:grid;grid-template-columns:90px 1fr 64px;gap:6px;align-items:center;margin:0;flex-direction:row;color:var(--txt)}
 .chip.lvok{border-color:#4c8a3c;color:#8fd17a}.chip.lvno{border-color:#9a3b32;color:#e58a7f}
@@ -281,7 +284,8 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <p>Logged in as <b id="auName"></b>.</p>
     <label>Nickname (shown to others instead of your login name)<input id="auNick2" maxlength="24"></label>
     <div class="acts"><button class="pri" id="auNickSave">Save nickname</button><span class="note" id="auNickMsg"></span></div>
-    <label>Main class (shown on your profile button)<select id="auCls"><option value="">— none —</option></select></label>
+    <h3>Main class</h3><p class="note">Shown on your profile button. <b id="auClsName"></b></p>
+    <div class="clsgrid" id="auCls"></div>
     <h3>Life skills</h3>
     <p class="note">Set your levels — recipes then show whether you can make them.</p>
     <div class="skills" id="auSkills"></div>
@@ -1498,10 +1502,13 @@ function paintSkills(){$("#auSkills").innerHTML=LS_NAMES.map(n=>{const k=n.toLow
   $("#auSkills").querySelectorAll(".sk").forEach(l=>{const sel=l.querySelector("select"),inp=l.querySelector("input");const fix=()=>{const c=(LS_RANKS.find(x=>x[0]===sel.value)||[0,10])[1];inp.max=c;if(sel.value&&!inp.value)inp.value=1;if(+inp.value>c)inp.value=c;if(!sel.value)inp.value=""};sel.addEventListener("change",fix);inp.addEventListener("change",fix)})}
 function readSkills(){const o={};$("#auSkills").querySelectorAll(".sk").forEach(l=>{const r=l.querySelector("select").value,v=+l.querySelector("input").value||1;if(r){const n=lvToN(r+" "+v);if(n)o[l.dataset.k]=n}});return o}
 function openAuth(){$("#authDlg").classList.add("open");const inn=!!ME;$("#authForm").hidden=inn;$("#auIn").hidden=!inn;document.querySelector("#authDlg>div>.atabs").style.display=inn?"none":"";
-  if(inn){$("#auCls").innerHTML=`<option value="">— none —</option>`+[...CLASSES].sort().map(c=>`<option value="${c.toLowerCase()}" ${c.toLowerCase()===(ME.cls||"")?"selected":""}>${c}</option>`).join("");paintSkills();$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
+  if(inn){paintCls();paintSkills();$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
 $("#authBtn").addEventListener("click",openAuth);
 $("#authX").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
-$("#auCls").addEventListener("change",async e=>{try{const d=await api("class",{cls:e.target.value});ME.cls=d.cls;paintMe()}catch(err){$("#auSkMsg").textContent=err.message}});
+function paintCls(){const cur=ME.cls||"";$("#auClsName").textContent=cur?CLASSES.find(x=>x.toLowerCase()===cur)||"":"None picked yet.";
+  $("#auCls").innerHTML=[...CLASSES].sort().map(c=>`<button type="button" data-cls="${c.toLowerCase()}" class="${c.toLowerCase()===cur?"on":""}" title="${c}"><img src="/classes/${clsSlug(c)}.webp" alt="${c}"></button>`).join("")}
+$("#auCls").addEventListener("click",async e=>{const b=e.target.closest("[data-cls]");if(!b)return;const v=b.classList.contains("on")?"":b.dataset.cls;
+  try{const d=await api("class",{cls:v});ME.cls=d.cls;paintMe();paintCls()}catch(err){$("#auSkMsg").textContent=err.message}});
 $("#authX2").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
 $("#auSkSave").addEventListener("click",async()=>{const m=$("#auSkMsg");try{const d=await api("skills",{skills:readSkills()});ME.skills=d.skills;setSkills(d.skills);m.textContent="Saved."}catch(e){m.textContent=e.message}});
 document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.am)));
