@@ -47,3 +47,9 @@ Put `bdoct-pack.exe` next to `bdo-data-extractor.exe` and run it.
 2. Unzip every `bdoct-pack-N.zip` into one folder.
 3. `python3 tools/prep_game.py <that folder>` — writes `public/game.json`, `public/icons/` and `public/map/`.
 4. `python3 build.py`, commit and push (Cloudflare deploys automatically).
+
+## Desktop app (Windows)
+
+`desktop/` is a small Go program that opens the site in a native WebView2 window
+(icon embedded via `rsrc_windows_amd64.syso`). Build:
+`cd desktop && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w -H windowsgui" -o "BDO Crafting Table.exe" .`
