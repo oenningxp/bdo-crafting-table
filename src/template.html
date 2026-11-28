@@ -393,6 +393,13 @@ function mergeGame(g){
   for(const [k,n,kind,main,x,z,l,cp] of g.nodes)NODES[k]={k,n,kind,main,x,z,l,cp};
   /* "Mining", "Farming"… → "Mining · <nearby town node>" */
   for(const n of Object.values(NODES))if(!n.main){const p=(n.l||[]).map(k=>NODES[k]).find(q=>q&&q.main);if(p)n.n=p.n+" · "+n.n}
+  /* anything that is not in the game files (old guesses, removed items) goes away,
+     except the "any meat / any cereal" groups; recipes that need a removed item go too */
+  const gone=new Set(Object.keys(BASE).filter(id=>!BASE[id].gm&&!GEN_IDS.has(id)));
+  gone.forEach(id=>delete BASE[id]);
+  for(const id in BASE){const it=BASE[id];if(it.r)it.r=it.r.filter(r=>r.i.every(x=>!gone.has(x[0])));
+    if(it.r)it.r.forEach(r=>r.i.forEach(x=>{if(x[2])x[2]=x[2].filter(a=>!gone.has(a))}));
+    if(it.byOf)it.byOf=it.byOf.filter(b=>!gone.has(b))}
   for(const id in BASE)setTabs(BASE[id]);
 }
 
@@ -696,6 +703,7 @@ if(!location.hash)history.replaceState(null,"","#perfume-of-courage");
 route();
 fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();route();loadMarket()}).catch(()=>{});
 setInterval(()=>{if(MARKET&&Date.now()-MARKET.t>16*60000)loadMarket()},60000);
+window.BDOCT={db:()=>DB,gen:GEN_IDS,usedIn};
 }
 </script>
 </body>

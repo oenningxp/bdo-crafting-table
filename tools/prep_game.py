@@ -100,6 +100,12 @@ for n in d.get("nodes") or []:
             e["gn"].append(n["k"])
     nodes.append([n["k"], n["n"], n.get("kind") or 0, 1 if n.get("main") else 0, round(n["x"]), round(n["z"]), n.get("l") or [], n.get("cp") or 0])
 
+# items the site needs that the pack skipped (exist in the game but are in no recipe)
+xp = os.path.join(root, "tools", "extra_items.json")
+if os.path.exists(xp):
+    for gid, x in json.load(open(xp, encoding="utf-8")).items():
+        out_items.setdefault(int(gid), {"n": x["n"], "g": x.get("g") or 0, "c": x.get("c") or ""})
+
 # fishing spots (waypoints by flockenberger/bdo-fish-waypoints, from the game's fishing bitmap)
 fp = os.path.join(root, "tools", "fishing.json")
 if os.path.exists(fp):
