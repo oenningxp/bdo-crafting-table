@@ -83,6 +83,15 @@ for i in d["items"]:
         e["by"] = sorted(byprod[i["id"]])
     out_items[i["id"]] = e
 
+# worker products decoded from the raw tables (fallback when the pack has none)
+np_path = os.path.join(root, "tools", "node_products.json")
+if os.path.exists(np_path) and not any(n.get("p") for n in d.get("nodes") or []):
+    npj = json.load(open(np_path, encoding="utf-8"))
+    for gid, x in npj["items"].items():
+        if int(gid) not in out_items:
+            out_items[int(gid)] = {"n": x["n"], "g": x.get("g") or 0, "c": x.get("c") or ""}
+    for n in d.get("nodes") or []:
+        n["p"] = npj["byNode"].get(str(n["k"]), [])
 nodes = []
 for n in d.get("nodes") or []:
     for pid in n.get("p") or []:  # worker products -> item's node list

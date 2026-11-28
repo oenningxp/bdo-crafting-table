@@ -55,6 +55,12 @@ func main() {
 		common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
 		openLog(data)
 		step("1/3 Reading items, recipes and nodes (build)", extractor, append([]string{"build"}, common...)...)
+		// raw worker-production tables, so the site author can fix their decoder
+		raw := filepath.Join(data, "raw")
+		_ = os.RemoveAll(raw)
+		for _, t := range []string{"itemsubgroup", "plantzone", "plantexchangegroup"} {
+			tryStep("Copying raw table "+t, extractor, "extract", "--game", game, "--out", data, t, raw)
+		}
 		// icons and map rarely change: reuse them when this folder already has them
 		if fileExists(filepath.Join(data, "icons")) && !*fullFlag {
 			fmt.Println("\n>> 2/3 Item icons already here — skipping (use --full to redo)")
@@ -374,6 +380,14 @@ func pack(data, out string) {
 		}
 	}
 	// world map: whole zoom levels from 0 upward while they fit in the budget
+	rawDir := filepath.Join(data, "raw")
+	_ = filepath.Walk(rawDir, func(p string, info os.FileInfo, err error) error {
+		if err == nil && !info.IsDir() && info.Size() < 20<<20 {
+			rel, _ := filepath.Rel(rawDir, p)
+			files = append(files, zipEntry{name: "raw/" + filepath.ToSlash(rel), path: p})
+		}
+		return nil
+	})
 	if mapMeta != nil && !reuseMap {
 		files = append(files, zipEntry{name: "map/world/meta.json", path: filepath.Join(mapRoot, "meta.json")})
 		budget := int64(*mapBudget) << 20
