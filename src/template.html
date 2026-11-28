@@ -730,7 +730,8 @@ $("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{ME=null;p
 const when=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 async function loadSug(){const box=$("#sugList");box.innerHTML="";if(!ME)return;
   try{const d=await api("suggestions");if(!d.list.length)return;
-    box.innerHTML=`<h3>${d.admin?"All suggestions":"Your suggestions"} (${d.list.length})</h3>`+d.list.map(x=>`<div class="sug ${x.status}"><div class="sh"><b>${esc(x.name)}</b>${x.guest?' <small class="gst">guest</small>':""}${x.item?` · <a href="#${esc(x.item)}" data-close-sug>${esc(nm(x.item))}</a>`:""}<small>${when(x.created)} · ${esc(x.status)}</small>${d.admin?`<span class="sa"><button data-st="done" data-id="${x.id}">Done</button><button data-st="rejected" data-id="${x.id}">Reject</button></span>`:""}</div><p>${esc(x.text)}</p></div>`).join("")}catch(e){}}
+    window.__sugList=d.list;
+    box.innerHTML=`<h3>${d.admin?"All suggestions":"Your suggestions"} (${d.list.length})</h3>${d.admin?`<div class="acts"><button id="sugCopy">Copy open suggestions</button><span class="note" id="sugCopyMsg"></span></div>`:""}`+d.list.map(x=>`<div class="sug ${x.status}"><div class="sh"><b>${esc(x.name)}</b>${x.guest?' <small class="gst">guest</small>':""}${x.item?` · <a href="#${esc(x.item)}" data-close-sug>${esc(nm(x.item))}</a>`:""}<small>${when(x.created)} · ${esc(x.status)}</small>${d.admin?`<span class="sa"><button data-st="done" data-id="${x.id}">Done</button><button data-st="rejected" data-id="${x.id}">Reject</button></span>`:""}</div><p>${esc(x.text)}</p></div>`).join("")}catch(e){}}
 function openSug(){const id=location.hash.slice(1);$("#sugDlg").classList.add("open");$("#sugGuest").hidden=!!ME;$("#sugName").value=LS.get("bdoct-guestname","");
   $("#sugItem").textContent=DB[id]?DB[id].n:"";$("#sugAbout").parentNode.hidden=!DB[id];$("#sugMsg").textContent="";loadSug();(ME||$("#sugName").value?$("#sugText"):$("#sugName")).focus()}
 $("#sugBtn").addEventListener("click",openSug);
@@ -739,7 +740,9 @@ $("#sugLogin").addEventListener("click",e=>{e.preventDefault();$("#sugDlg").clas
 $("#sugSend").addEventListener("click",async()=>{const id=location.hash.slice(1),t=$("#sugText").value.trim();
   const body={text:t,item:$("#sugAbout").checked&&DB[id]?id:""};if(!ME){body.name=$("#sugName").value.trim();body.website=$("#sugWeb").value;LS.set("bdoct-guestname",body.name)}
   try{await api("suggestions",body);$("#sugText").value="";$("#sugMsg").textContent="Thanks! Sent.";loadSug()}catch(e){$("#sugMsg").textContent=e.message}});
-$("#sugList").addEventListener("click",async e=>{const b=e.target.closest("[data-st]");if(b){await api("suggestions/"+b.dataset.id,{status:b.dataset.st}).catch(()=>{});loadSug()}
+$("#sugList").addEventListener("click",async e=>{if(e.target.id==="sugCopy"){const L=(window.__sugList||[]).filter(x=>x.status==="new");
+    const txt=L.map(x=>`#${x.id} ${x.name}${x.guest?" (guest)":""}${x.item?" — item: "+nm(x.item):""} — ${when(x.created)}\n${x.text}`).join("\n\n")||"(no open suggestions)";
+    try{await navigator.clipboard.writeText(txt);$("#sugCopyMsg").textContent=`Copied ${L.length}.`}catch(err){$("#sugCopyMsg").textContent="Couldn't copy."}return}const b=e.target.closest("[data-st]");if(b){await api("suggestions/"+b.dataset.id,{status:b.dataset.st}).catch(()=>{});loadSug()}
   if(e.target.closest("[data-close-sug]"))$("#sugDlg").classList.remove("open")});
 
 /* back / forward (the app has no browser buttons) — also mouse side buttons and Alt+arrows */
