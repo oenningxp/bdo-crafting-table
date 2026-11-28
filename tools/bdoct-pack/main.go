@@ -31,6 +31,8 @@ var (
 	mapBudget  = flag.Int("map-mb", 40, "maximum total size of world map tiles in MB")
 	langFlag   = flag.String("lang", "en", "language")
 	regionFlag = flag.String("region", "na", "service region")
+	fullFlag   = flag.Bool("full", false, "decode icons and the world map again even if they exist")
+	reuseIcons, reuseMap bool
 )
 
 func main() {
@@ -53,9 +55,20 @@ func main() {
 		common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
 		openLog(data)
 		step("1/3 Reading items, recipes and nodes (build)", extractor, append([]string{"build"}, common...)...)
-		tryStep("2/3 Decoding item icons (this one takes a while)", extractor, append([]string{"icons"}, common...)...)
-		// flags must come before the positional output folder
-		tryStep("3/3 Decoding the world map", extractor, append(append([]string{"worldmap-files"}, common...), filepath.Join(data, "worldmap-files"))...)
+		// icons and map rarely change: reuse them when this folder already has them
+		if fileExists(filepath.Join(data, "icons")) && !*fullFlag {
+			fmt.Println("\n>> 2/3 Item icons already here — skipping (use --full to redo)")
+			reuseIcons = true
+		} else {
+			tryStep("2/3 Decoding item icons (this one takes a while)", extractor, append([]string{"icons"}, common...)...)
+		}
+		if fileExists(filepath.Join(data, "worldmap-files", "world", "meta.json")) && !*fullFlag {
+			fmt.Println("\n>> 3/3 World map already here — skipping (use --full to redo)")
+			reuseMap = true
+		} else {
+			// flags must come before the positional output folder
+			tryStep("3/3 Decoding the world map", extractor, append(append([]string{"worldmap-files"}, common...), filepath.Join(data, "worldmap-files"))...)
+		}
 	}
 
 	fmt.Println("\nPacking what the site needs…")
@@ -356,12 +369,12 @@ func pack(data, out string) {
 		files = append(files, zipEntry{name: "bdoct-log.txt", path: filepath.Join(data, "bdoct-log.txt")})
 	}
 	for _, it := range outItems {
-		if it.Icon {
+		if it.Icon && !reuseIcons {
 			files = append(files, zipEntry{name: fmt.Sprintf("icons/%d.webp", it.ID), path: it.iconPath})
 		}
 	}
 	// world map: whole zoom levels from 0 upward while they fit in the budget
-	if mapMeta != nil {
+	if mapMeta != nil && !reuseMap {
 		files = append(files, zipEntry{name: "map/world/meta.json", path: filepath.Join(mapRoot, "meta.json")})
 		budget := int64(*mapBudget) << 20
 		var used int64
