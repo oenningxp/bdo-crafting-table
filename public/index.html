@@ -226,12 +226,16 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <label>Username<input id="auUser" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"></label>
     <label>Password<input id="auPass" type="password" autocomplete="current-password" required minlength="10"></label>
     <label id="auPass2L" hidden>Repeat password<input id="auPass2" type="password" autocomplete="new-password"></label>
+    <label id="auNickL" hidden>Nickname (what others see — not your login)<input id="auNick" maxlength="24" autocomplete="nickname"></label>
     <div id="auQR" hidden></div>
     <label id="auCodeL">Authenticator code (6 digits)<input id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
     <p class="note" id="auMsg"></p>
     <div class="acts"><button class="pri" id="auGo" type="submit">Log in</button></div>
   </form>
-  <div id="auIn" hidden><p>Logged in as <b id="auName"></b>.</p><div class="acts"><button id="auOut">Log out</button></div></div>
+  <div id="auIn" hidden><p>Logged in as <b id="auName"></b>.</p>
+    <label>Nickname (shown to others instead of your login name)<input id="auNick2" maxlength="24"></label>
+    <div class="acts"><button class="pri" id="auNickSave">Save nickname</button><span class="note" id="auNickMsg"></span></div>
+    <div class="acts"><button id="auOut">Log out</button></div></div>
 </div></div>
 
 <div class="dlg" id="sugDlg"><div>
@@ -1340,13 +1344,13 @@ const QR=(()=>{
 let ME=null,authMode="login",pending=null;
 const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw new Error(d.error||"Something went wrong.");return d});
-function paintMe(){$("#authBtn").textContent=ME?"👤 "+ME.name:"Login / Register"}
+function paintMe(){$("#authBtn").textContent=ME?"👤 "+(ME.nick||"Set a nickname"):"Login / Register"}
 api("me").then(d=>{ME=d.user;paintMe()}).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
-  $("#auPass2L").hidden=m!=="register";$("#auQR").hidden=true;$("#auCodeL").hidden=m!=="login";$("#auUser").disabled=$("#auPass").disabled=false;
+  $("#auPass2L").hidden=m!=="register";$("#auNickL").hidden=m!=="register";$("#auQR").hidden=true;$("#auCodeL").hidden=m!=="login";$("#auUser").disabled=$("#auPass").disabled=false;
   $("#auPass").autocomplete=m==="register"?"new-password":"current-password";$("#auGo").textContent=m==="login"?"Log in":"Create account";$("#auMsg").textContent=m==="register"?"Password: at least 10 characters. An authenticator app (Google Authenticator, Authy, Microsoft Authenticator…) is required.":""}
 function openAuth(){$("#authDlg").classList.add("open");const inn=!!ME;$("#authForm").hidden=inn;$("#auIn").hidden=!inn;document.querySelector(".atabs").style.display=inn?"none":"";
-  if(inn)$("#auName").textContent=ME.name;else{setAuthMode(authMode);$("#auUser").focus()}}
+  if(inn){$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
 $("#authBtn").addEventListener("click",openAuth);
 $("#authX").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
 document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.am)));
@@ -1354,12 +1358,13 @@ $("#authForm").addEventListener("submit",async e=>{e.preventDefault();const u=$(
   try{
     if(authMode==="login"){const d=await api("login",{username:u,password:p,code:c});ME=d.user}
     else if(!pending){if(p!==$("#auPass2").value)throw new Error("The passwords don't match.");
-      const d=await api("register",{username:u,password:p});pending=d;
+      const d=await api("register",{username:u,password:p,nickname:$("#auNick").value});pending=d;
       $("#auQR").innerHTML=`<p class="note"><b>Step 2 of 2 — turn on 2FA.</b> Scan this QR code with your authenticator app, then type the 6-digit code it shows.</p><div class="qr">${QR.svg(d.uri,4)}</div><p class="note">Can't scan? Enter this key by hand: <code>${esc(d.secret.replace(/(.{4})/g,"$1 ").trim())}</code></p>`;
-      $("#auQR").hidden=false;$("#auCodeL").hidden=false;$("#auPass2L").hidden=true;$("#auUser").disabled=$("#auPass").disabled=true;$("#auGo").textContent="Confirm and log in";msg.textContent="";$("#auCode").value="";$("#auCode").focus();return}
+      $("#auQR").hidden=false;$("#auCodeL").hidden=false;$("#auPass2L").hidden=true;$("#auNickL").hidden=true;$("#auUser").disabled=$("#auPass").disabled=true;$("#auGo").textContent="Confirm and log in";msg.textContent="";$("#auCode").value="";$("#auCode").focus();return}
     else{const d=await api("register/confirm",{username:u,password:p,code:c});ME=d.user}
     paintMe();$("#authDlg").classList.remove("open");$("#auPass").value=$("#auPass2").value=$("#auCode").value="";pending=null;msg.textContent=""}
   catch(err){msg.textContent=err.message}});
+$("#auNickSave").addEventListener("click",async()=>{try{const d=await api("nickname",{nickname:$("#auNick2").value});ME=d.user;paintMe();$("#auName").textContent=ME.nick;$("#auNickMsg").textContent="Saved."}catch(e){$("#auNickMsg").textContent=e.message}});
 $("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{ME=null;paintMe();$("#authDlg").classList.remove("open")}));
 const when=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 async function loadSug(){const box=$("#sugList");box.innerHTML="";if(!ME)return;

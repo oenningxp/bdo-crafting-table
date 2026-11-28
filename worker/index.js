@@ -118,6 +118,9 @@ async function checkTotp(secret, code, lastStep) {
   return 0;
 }
 const validName = (u) => typeof u === "string" && /^[A-Za-z0-9_]{3,20}$/.test(u);
+// nickname: what other people see; never the login name
+const cleanNick = (n) => String(n || "").replace(/\s+/g, " ").trim();
+const validNick = (n) => /^[\p{L}\p{N}_\- ]{3,24}$/u.test(n);
 const validPass = (p) => typeof p === "string" && p.length >= 10 && p.length <= 200;
 
 export class Accounts extends DurableObject {
@@ -131,6 +134,7 @@ export class Accounts extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS fails(k TEXT PRIMARY KEY, n INTEGER, until INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS suggestions(
       id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, name TEXT, item TEXT, text TEXT, status TEXT DEFAULT 'new', created INTEGER)`);
+    try { this.sql.exec("ALTER TABLE users ADD COLUMN nick TEXT"); } catch { /* already there */ }
   }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
   locked(k) { const r = this.one("SELECT n, until FROM fails WHERE k=?", k); return r && r.until > Date.now(); }
@@ -150,7 +154,15 @@ export class Accounts extends DurableObject {
     if (!m) return null;
     const s = this.one("SELECT uid, expires FROM sessions WHERE token=?", await sha256(m[1]));
     if (!s || s.expires < Date.now()) return null;
-    return this.one("SELECT id, name, admin FROM users WHERE id=? AND active=1", s.uid);
+    return this.one("SELECT id, name, nick, admin FROM users WHERE id=? AND active=1", s.uid);
+  }
+  nickProblem(nick, uid) {
+    if (!validNick(nick)) return "Nickname: 3–24 letters, numbers, spaces, _ or -.";
+    const low = nick.toLowerCase();
+    if (low === uid) return "Pick a nickname that is different from your login name.";
+    if (this.one("SELECT id FROM users WHERE lower(nick)=? AND id<>?", low, uid) || this.one("SELECT id FROM users WHERE id=? AND id<>? AND active=1", low, uid))
+      return "That nickname is taken.";
+    return "";
   }
   async fetch(request) {
     try { return await this.route(request); }
@@ -167,11 +179,21 @@ export class Accounts extends DurableObject {
     const me = await this.user(request);
 
     if (path === "/api/me" && method === "GET")
-      return json({ user: me ? { name: me.name, admin: !!me.admin } : null });
+      return json({ user: me ? { nick: me.nick || "", admin: !!me.admin } : null });
+
+    if (path === "/api/nickname" && method === "POST") {
+      if (!me) return json({ error: "Log in first." }, 401);
+      const nick = cleanNick(body.nickname), bad = this.nickProblem(nick, me.id);
+      if (bad) return json({ error: bad }, 400);
+      this.sql.exec("UPDATE users SET nick=? WHERE id=?", nick, me.id);
+      return json({ user: { nick, admin: !!me.admin } });
+    }
 
     if (path === "/api/register" && method === "POST") {
-      const { username, password } = body;
+      const { username, password } = body, nick = cleanNick(body.nickname);
       if (!validName(username)) return json({ error: "Username: 3–20 letters, numbers or _." }, 400);
+      const badNick = this.nickProblem(nick, username.toLowerCase());
+      if (badNick) return json({ error: badNick }, 400);
       if (!validPass(password)) return json({ error: "Password: at least 10 characters." }, 400);
       if (this.locked("reg:" + ip)) return json({ error: "Too many sign-ups from here. Try again later." }, 429);
       const id = username.toLowerCase();
@@ -180,8 +202,8 @@ export class Accounts extends DurableObject {
       this.fail("reg:" + ip); // counts sign-ups per IP (locks after a burst)
       const { salt, hash } = await hashPassword(password);
       const secret = base32(rand(20));
-      this.sql.exec("INSERT OR REPLACE INTO users(id,name,salt,hash,totp,last_step,active,admin,created) VALUES(?,?,?,?,?,0,0,0,?)",
-        id, username, salt, hash, secret, Date.now());
+      this.sql.exec("INSERT OR REPLACE INTO users(id,name,nick,salt,hash,totp,last_step,active,admin,created) VALUES(?,?,?,?,?,?,0,0,0,?)",
+        id, username, nick, salt, hash, secret, Date.now());
       const label = encodeURIComponent(ISSUER) + ":" + encodeURIComponent(username);
       const uri = `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(ISSUER)}&algorithm=SHA1&digits=6&period=30`;
       return json({ secret, uri });
@@ -202,7 +224,7 @@ export class Accounts extends DurableObject {
       if (confirming && !this.one("SELECT id FROM users WHERE admin=1")) admin = 1; // first account runs the site
       this.sql.exec("UPDATE users SET last_step=?, active=1, admin=? WHERE id=?", step, admin, id);
       this.sql.exec("DELETE FROM sessions WHERE expires<?", Date.now());
-      return json({ user: { name: u.name, admin: !!admin } }, 200, { "set-cookie": await this.session(id) });
+      return json({ user: { nick: u.nick || "", admin: !!admin } }, 200, { "set-cookie": await this.session(id) });
     }
 
     if (path === "/api/logout" && method === "POST") {
@@ -218,12 +240,14 @@ export class Accounts extends DurableObject {
         if (text.length < 3) return json({ error: "Write a few words." }, 400);
         const day = this.one("SELECT COUNT(*) AS n FROM suggestions WHERE uid=? AND created>?", me.id, Date.now() - 864e5);
         if (day.n >= 20) return json({ error: "That's 20 today — thanks! Try again tomorrow." }, 429);
-        this.sql.exec("INSERT INTO suggestions(uid,name,item,text,created) VALUES(?,?,?,?,?)", me.id, me.name, item, text, Date.now());
+        this.sql.exec("INSERT INTO suggestions(uid,name,item,text,created) VALUES(?,?,?,?,?)", me.id, me.nick || "", item, text, Date.now());
         return json({ ok: true });
       }
+      // shown by nickname only — login names never leave the server
+      const q = "SELECT s.id, COALESCE(NULLIF(u.nick,''),'Adventurer') AS name, s.item, s.text, s.status, s.created FROM suggestions s LEFT JOIN users u ON u.id=s.uid";
       const rows = me.admin
-        ? this.sql.exec("SELECT id,name,item,text,status,created FROM suggestions ORDER BY id DESC LIMIT 300").toArray()
-        : this.sql.exec("SELECT id,name,item,text,status,created FROM suggestions WHERE uid=? ORDER BY id DESC LIMIT 100", me.id).toArray();
+        ? this.sql.exec(q + " ORDER BY s.id DESC LIMIT 300").toArray()
+        : this.sql.exec(q + " WHERE s.uid=? ORDER BY s.id DESC LIMIT 100", me.id).toArray();
       return json({ list: rows, admin: !!me.admin });
     }
     const st = path.match(/^\/api\/suggestions\/(\d+)$/);
