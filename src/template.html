@@ -451,7 +451,7 @@ function treeHTML(n,root){const r=recipe(n.id);
   return `<li><span class="tn"><b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}</span>${n.kids?`<ul class="tree">${n.kids.map(k=>treeHTML(k)).join("")}</ul>`:""}</li>`}
 function renderCalc(id){const box=$("#calcOut");if(!box)return;const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
   const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||vendorPrice(k),sub=p?p*tot[k]:0;cost+=sub;if(!p)missing++;
-    return `<tr><td><span class="tn">${slot(k,24)}<a href="#${esc(k)}">${esc(nm(k))}</a></span></td><td class="n">${fmt(tot[k])}</td><td class="n"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${vendorPrice(k)?fmt(vendorPrice(k))+" (NPC)":"price"}"></td><td class="n">${p?fmt(sub):"—"}</td></tr>`}).join("");
+    return `<tr><td><span class="tn">${slot(k,24)}<a href="#${esc(k)}">${esc(nm(k))}</a></span></td><td class="n">${fmt(tot[k])}</td><td class="n"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${vendorPrice(k)?fmt(vendorPrice(k)):"price"}"></td><td class="n">${p?fmt(sub):"—"}</td></tr>`}).join("");
   const sell=prices[id]||0,tax=settings.vp?.845:.65,rev=sell*settings.qty*tax,profit=rev-cost;
   box.innerHTML=`<ul class="tree">${treeHTML(tree,true)}</ul><h3>Base materials needed</h3>
   <div class="scroll"><table><thead><tr><th>Material</th><th class="n">Qty</th><th class="n">Unit price</th><th class="n">Subtotal</th></tr></thead><tbody>${rows}</tbody></table></div>
