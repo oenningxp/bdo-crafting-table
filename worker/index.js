@@ -120,13 +120,13 @@ async function checkTotp(secret, code, lastStep) {
 // site owner — the only administrator (sees and manages every suggestion)
 const ADMINS = ["oenningxp"];
 const validName = (u) => typeof u === "string" && /^[A-Za-z0-9_]{3,20}$/.test(u);
-// life skills: { cooking: 1..160, ... } (Beginner 1 = 1 … Guru 80 = 160)
+// life skills: { cooking: 1..180, ... } (Beginner 1 = 1 … Guru 100 = 180)
 const LIFESKILLS = ["gathering","fishing","hunting","cooking","alchemy","processing","training","trading","farming","sailing","barter"];
 function cleanSkills(o) {
   const r = {};
   if (o && typeof o === "object") for (const k of LIFESKILLS) {
     const v = Math.floor(Number(o[k]));
-    if (v >= 1 && v <= 160) r[k] = v;
+    if (v >= 1 && v <= 180) r[k] = v;
   }
   return r;
 }

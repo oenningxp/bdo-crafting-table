@@ -1480,9 +1480,9 @@ function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data
   $("#auPass2L").hidden=m!=="register";$("#auNickL").hidden=m!=="register";$("#auQR").hidden=true;$("#auCodeL").hidden=m!=="login";$("#auUser").disabled=$("#auPass").disabled=false;
   $("#auPass").autocomplete=m==="register"?"new-password":"current-password";$("#auGo").textContent=m==="login"?"Log in":"Create account";$("#auMsg").textContent=m==="register"?"Password: at least 10 characters. An authenticator app (Google Authenticator, Authy, Microsoft Authenticator…) is required.":""}
 const LS_NAMES=["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"];
-const LS_RANKS=[["Beginner",10],["Apprentice",10],["Skilled",10],["Professional",10],["Artisan",10],["Master",30],["Guru",80]];
+const LS_RANKS=[["Beginner",10],["Apprentice",10],["Skilled",10],["Professional",10],["Artisan",10],["Master",30],["Guru",100]];
 function lvToN(s){const m=String(s||"").trim().match(/^(\w+)\s*(\d+)?/);if(!m)return 0;let base=0;for(const[r,n]of LS_RANKS){if(r.toLowerCase()===m[1].toLowerCase())return base+Math.max(1,Math.min(n,+(m[2]||1)));base+=n}return 0}
-function nToLv(n){for(const[r,c]of LS_RANKS){if(n<=c)return r+" "+n;n-=c}return "Guru 80"}
+function nToLv(n){for(const[r,c]of LS_RANKS){if(n<=c)return r+" "+n;n-=c}return "Guru 100"}
 let SKILLS={};try{SKILLS=JSON.parse(localStorage.getItem("bdoct-skills")||"{}")||{}}catch(e){}
 function setSkills(o){SKILLS=o||{};try{localStorage.setItem("bdoct-skills",JSON.stringify(SKILLS))}catch(e){}const id=location.hash.slice(1);if(DB[id])renderItem(id)}
 function skillChip(r){if(!r||!r.lv)return "";const need=lvToN(r.lv),key=String(r.sk||"").toLowerCase(),have=SKILLS[key];
