@@ -155,6 +155,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
       <div class="flt">
         <select id="fMode" aria-label="Search mode"><option value="name">Search: names</option><option value="uses">Search: used as ingredient</option></select>
         <select id="fLvl" aria-label="Level"><option value="">All levels</option><option>Beginner</option><option>Apprentice</option><option>Skilled</option><option>Professional</option><option>Artisan</option><option>Master</option><option>Guru</option></select>
+        <select id="fGr" aria-label="Item grade"><option value="">All grades</option><option value="0">White</option><option value="1">Green</option><option value="2">Blue</option><option value="3">Yellow</option><option value="4">Red</option></select>
         <label><input type="checkbox" id="fEd"> Edania</label>
       </div>
       <div class="list" id="list"></div>
@@ -175,7 +176,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
   <label>Category<input id="edCat" list="cats" placeholder="Perfume, Elixir, Dish…"></label>
   <datalist id="cats"></datalist>
   <label>Life skill / tab<select id="edSk"><option>Alchemy</option><option>Cooking</option><option>Processing</option><option>Gathering</option><option>Fishing</option><option>Nodes</option><option>Craft House</option></select></label>
-  <label>Grade<select id="edGr"><option value="0">White</option><option value="1">Green</option><option value="2">Blue</option><option value="3">Yellow</option><option value="4">Orange</option></select></label>
+  <label>Grade<select id="edGr"><option value="0">White</option><option value="1">Green</option><option value="2">Blue</option><option value="3">Yellow</option><option value="4">Red</option></select></label>
   <label>Effect (optional)<input id="edFx"></label>
   <label>Icon image URL (optional — shows in the PC/web build; blocked inside Claude)<input id="edIc" placeholder="https://…/icon.png"></label>
   <label>How to obtain (one per line)<textarea id="edOb"></textarea></label>
@@ -338,7 +339,7 @@ function mergeGame(g){
     if(x.gf&&x.gf.length)ob.push("Gathered from: "+x.gf.slice(0,14).join(", ")+(x.gf.length>14?` and ${x.gf.length-14} more`:""));
     if(x.v)ob.push("Sold by NPC vendors"+(x.bp?` — ${Math.round(x.bp).toLocaleString("en-US")} silver each`:""));
     if(it.fail)ob.push("Result of a failed Cooking/Alchemy attempt");
-    if(x.fs&&x.fs.length)it.fish=x.fs;
+    if(x.fs&&x.fs.length){it.fish=x.fs;ob.push("Fishing — see the fishing spots below")}
     if(x.gn&&x.gn.length){it.nodes=x.gn;x.gn.forEach(k=>(NODE_ITEMS[k]??=[]).push(id))}
     if(ob.length){it.ob=[...ob,...(it.rule?[]:(it.ob||[]).filter(o=>!ob.includes(o)))];it.rule=false}}
   for(const [k,n,kind,main,x,z,l,cp] of g.nodes)NODES[k]={k,n,kind,main,x,z,l,cp};
@@ -415,7 +416,7 @@ function search(qRaw){const q=norm(qRaw);if(!q)return[];const mode=$("#fMode").v
 /* ================= TABS & SIDEBAR ================= */
 const inTab=(k,t)=>DB[k].tabs&&DB[k].tabs.has(t);
 function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>{const n=TABN[t]||0;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
-function passFilters(k){const it=DB[k],lvl=$("#fLvl").value;if($("#fEd").checked&&!it.ed)return false;if(lvl&&!(it.r||[]).some(r=>(r.lv||"").startsWith(lvl)))return false;return true}
+function passFilters(k){const it=DB[k],lvl=$("#fLvl").value,gr=$("#fGr").value;if($("#fEd").checked&&!it.ed)return false;if(gr!==""&&(it.gr||0)!==+gr)return false;if(lvl&&!(it.r||[]).some(r=>(r.lv||"").startsWith(lvl)))return false;return true}
 function rowHTML(k,sub){const it=DB[k];return `<div class="row ${k===location.hash.slice(1)?"on":""}" data-go="${esc(k)}">${slot(k,30)}<span class="nm n${it.gr||0}">${esc(it.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`}
 const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","Reagent","Essence","Alchemy Stone","Lightstone","Magic Crystal","Edania Crystal","Crystal","Special"],Cooking:["Meal","Dish","Drink","Ingredient Dish","Feed"],Processing:["Plank & Plywood","Shard & Ingot","Pure Crystal","Gem","Crystal","Coral","Hide & Leather","Feather","Fabric & Thread","Cooking Ingredient","Jerky","Water","Powder"],"Craft House":["Life Skill Tool","Gathering Tool","Fishing Rod","Matchlock"]};
 function renderList(){
@@ -459,7 +460,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;const tree=calc(i
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
 /* ================= ITEM PANEL ================= */
-const GRN=["White","Green","Blue","Yellow","Orange"];
+const GRN=["White","Green","Blue","Yellow","Red"];
 function renderItem(id){const it=DB[id],v=$("#view");
   if(!it){v.innerHTML=`<div class="empty"><h2>Pick an item</h2><p>Search, or pick one from the list. Try <a href="#perfume-of-courage" style="color:var(--gold)">Perfume of Courage</a> or <a href="#elixir-of-edania" style="color:var(--gold)">Elixir of Edania</a>.</p></div>`;return}
   if(trail[trail.length-1]!==id){const i=trail.indexOf(id);trail=i>=0?trail.slice(0,i+1):[...trail,id].slice(-8)}
@@ -583,7 +584,8 @@ function nodePop(k){const n=NODES[k],p=$("#mapPop");if(!n)return;const its=(NODE
 $("#list").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.g){openG[d.dataset.g]=d.open;LS.set("bdoct-open",openG);if(d.open&&!d.querySelector(".row"))renderList()}},true);
 window.addEventListener("hashchange",route);
 $("#q").addEventListener("input",renderList);
-["#fMode","#fLvl","#fEd"].forEach(s=>$(s).addEventListener("change",renderList));
+$("#fGr").value=LS.get("bdoct-fgr","");$("#fGr").addEventListener("change",e=>LS.set("bdoct-fgr",e.target.value));
+["#fMode","#fLvl","#fGr","#fEd"].forEach(s=>$(s).addEventListener("change",renderList));
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;LS.set("bdoct-tab",tab);$("#q").value="";renderTabs();renderList();if(!inTab(location.hash.slice(1),tab))renderItem(null)});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g&&!e.target.closest("a")){location.hash=g.dataset.go}});
 $("#q").addEventListener("keydown",e=>{const rows=[...document.querySelectorAll("#list .row")];if(!rows.length)return;
