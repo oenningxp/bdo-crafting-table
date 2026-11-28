@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BDO Crafting Table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own Crafting Notes window, but with an index that works
+   IDEA: a BDO UI window — dark translucent panels, thin bronze frames, beige text, grade-coloured item slots
+   PICTURE: the item tooltip panel with its ingredient slots and crafting tree
+   COLOUR and TYPE: near-black slate with bronze frame lines, beige ink, grade colours (white/green/blue/yellow/orange); Cinzel titles, Noto Sans body
+   LAYOUT: title bar, 7 tabs, category tree left, tooltip panel right; stacks on phone */
+:root{color-scheme:dark;
+--bg:#0d0e10;--win:#15171a;--pan:#1b1d21;--pan2:#22252a;--frame:#4a4031;--frame2:#6d5d43;
+--ink:#e4dccb;--mute:#9a927f;--gold:#d7b673;--acc:#8fd3c4;
+--g0:#d9d9d9;--g1:#79c35a;--g2:#4d9be6;--g3:#e6c14e;--g4:#e8743a;--bad:#e0605e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1d1a15 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.15;color:var(--gold);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);text-wrap:balance}h3{font-size:15px;letter-spacing:.04em;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--frame)}
+a{color:var(--ink);text-decoration:none}a:hover{color:var(--gold)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:36px;padding:0 12px;background:linear-gradient(#2a2d33,#1c1e22);border:1px solid var(--frame);border-radius:3px;cursor:pointer}
+button:hover{border-color:var(--frame2);color:var(--gold)}button.pri{border-color:var(--gold);color:var(--gold)}
+input,select,textarea{font-size:16px;background:#0f1012;border:1px solid var(--frame);border-radius:3px;padding:7px 10px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+.win{max-width:1320px;margin:14px auto;border:1px solid var(--frame);background:rgb(21 23 26/.92);box-shadow:0 0 0 1px #000,0 20px 60px rgb(0 0 0/.6)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;background:linear-gradient(#202227,#16181b);border-bottom:1px solid var(--frame)}
+.bar select{font-size:14px;padding:6px 8px}
+.bar h1{font-size:18px;margin-right:auto;display:flex;gap:10px;align-items:center}
+.srch{position:relative;flex:1 1 300px;max-width:460px}
+.srch input{width:100%;padding-left:34px}
+.srch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.srch kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mute);border:1px solid var(--frame);padding:0 5px;border-radius:2px}
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--frame);background:#121316}
+.tabs button{flex:none;border:0;border-right:1px solid #2a2620;border-radius:0;background:none;min-height:42px;padding:0 16px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.tabs button.on{color:var(--gold);background:linear-gradient(#24211b,#17181b);box-shadow:inset 0 -2px 0 var(--gold)}
+.tabs button small{font-size:11px;color:var(--mute);background:#0c0d0e;border:1px solid #2a2620;border-radius:8px;padding:0 6px}
+.body{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:72vh}
+aside{border-right:1px solid var(--frame);background:#131417;display:flex;flex-direction:column;max-height:calc(100vh - 120px);position:sticky;top:0}
+.flt{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-bottom:1px solid #2a2620;font-size:13px;color:var(--mute)}
+.flt label{display:inline-flex;gap:5px;align-items:center}
+.flt select{font-size:14px;padding:4px 6px}
+.list{overflow:auto;padding:6px 6px 16px;flex:1}
+.grp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:7px 8px;color:var(--gold);font-size:13px;font-weight:600;border-bottom:1px solid #24211b}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:"▸";margin-right:6px;color:var(--frame2)}.grp[open]>summary::before{content:"▾"}
+.grp>summary span:first-child{margin-right:auto}
+.grp>summary small{color:var(--mute);font-weight:400}
+.row{display:flex;gap:9px;align-items:center;padding:4px 8px;border-radius:2px;font-size:14px;cursor:pointer}
+.row:hover,.row.on,.row.kb{background:#24211b}
+.row.on{box-shadow:inset 2px 0 0 var(--gold)}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sub{margin-left:auto;font-size:11px;color:var(--mute);white-space:nowrap}
+.hint{padding:6px 10px;font-size:12px;color:var(--mute)}
+main{padding:clamp(16px,2.4vw,30px);min-width:0}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.crumbs span{opacity:.5}
+.tip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px;border:1px solid var(--frame);background:linear-gradient(#1d1f23,#16171a)}
+.star{font-size:22px;min-height:36px;width:40px;padding:0;color:var(--mute)}.star.on{color:var(--gold)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;padding:1px 8px;border:1px solid #33302a;background:#111214;color:var(--mute);border-radius:2px}
+.chip.ed{color:#c79cf0;border-color:#4b3566}.chip.v{color:var(--acc);border-color:#2a4a44}.chip.u{color:#d6a65b;border-color:#4c3b21}
+.fx{margin:10px 0 0;color:#cfe7c3}.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+/* item slot */
+.slot{position:relative;flex:none;display:inline-grid;place-items:center;border:1px solid var(--gc,#555);background:radial-gradient(circle at 50% 35%,#2b2e33,#121315 75%);box-shadow:inset 0 0 8px rgb(0 0 0/.9),0 0 0 1px #000;border-radius:3px}
+.slot svg{filter:drop-shadow(0 1px 1px #000)}
+.slot img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
+.slot b{position:absolute;right:3px;bottom:0;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,1px 1px 0 #000}
+.g0{--gc:#8a8a8a}.g1{--gc:var(--g1)}.g2{--gc:var(--g2)}.g3{--gc:var(--g3)}.g4{--gc:var(--g4)}
+.n0{color:var(--g0)}.n1{color:var(--g1)}.n2{color:var(--g2)}.n3{color:var(--g3)}.n4{color:var(--g4)}
+.rtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rtabs button.on{border-color:var(--gold);color:var(--gold)}
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.mat{display:flex;gap:10px;align-items:center;padding:6px 8px 6px 6px;border:1px solid #2a2620;background:#141518;cursor:pointer;border-radius:2px}
+.mat:hover{border-color:var(--frame2)}
+.mat .t{display:flex;flex-direction:column;min-width:0}
+.mat .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mat small{color:var(--mute);font-size:12px}
+.mat .alt{font-size:12px;color:var(--mute)}.mat .alt a{color:var(--acc)}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.slots a{display:inline-flex}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin:3px 0}
+.panel{border:1px solid var(--frame);background:#141518;padding:14px}
+.prow{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.prow label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:4px}
+.prow input[type=number]{width:120px}
+ul.tree{list-style:none;margin:0;padding-left:20px;border-left:1px dashed #3a342a}
+.panel>ul.tree{padding-left:0;border:0}
+ul.tree li{margin:5px 0}
+.tn{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tn b.q{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:3ch;text-align:right}
+.tn small{color:var(--mute)}.tn label{font-size:12px;color:var(--mute);display:inline-flex;gap:4px;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid #2a2620}
+th{color:var(--mute);font-weight:500;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input{width:120px;text-align:right}
+.scroll{overflow-x:auto}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+.sum div{border:1px solid #2a2620;background:#101113;padding:10px 12px}
+.sum b{display:block;font-size:clamp(18px,2.4vw,24px);font-variant-numeric:tabular-nums}
+.sum small{color:var(--mute);font-size:12px}
+.pos{color:var(--g1)}.neg{color:var(--bad)}
+.empty{padding:40px 10px;color:var(--mute);text-align:center}
+.soon{padding:40px 20px;text-align:center;color:var(--mute);border:1px dashed var(--frame)}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg.open{display:flex}
+.dlg>div{background:var(--win);border:1px solid var(--frame2);padding:18px;width:min(640px,100%);max-height:92vh;overflow:auto}
+.dlg label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);margin:9px 0}
+.dlg textarea{min-height:90px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
+.menu-btn{display:none}
+@media(max-width:800px){.body{grid-template-columns:1fr}aside{position:static;max-height:60vh;display:none;border-right:0;border-bottom:1px solid var(--frame)}aside.show{display:flex}.menu-btn{display:inline-block}.win{margin:0;border-left:0;border-right:0}.tip{grid-template-columns:auto minmax(0,1fr)}.tip .star{grid-column:2;justify-self:start}}
+@media(max-width:600px){table{font-size:13px}td input{width:90px}.srch kbd{display:none}}
+@media(prefers-reduced-motion:no-preference){.tip{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar">
+    <h1><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10.5 3v5.2L5.4 17.6A2 2 0 0 0 7.2 20.5h9.6a2 2 0 0 0 1.8-2.9L13.5 8.2V3" fill="none" stroke="#d7b673" stroke-width="1.6"/><path d="M7.6 14h8.8l2 3.6a1.4 1.4 0 0 1-1.2 2.1H6.8a1.4 1.4 0 0 1-1.2-2.1z" fill="#8fd3c4" opacity=".8"/></svg>BDO Crafting Table</h1>
+    <button class="menu-btn" id="menuBtn">List</button>
+    <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd></div>
+    <select id="icMode" aria-label="Item icons" title="Where item icons come from"><option value="local">Icons: local folder</option><option value="web">Icons: local + BDOCodex</option><option value="off">Icons: drawn only</option></select>
+    <button id="newBtn">+ Item</button>
+    <button id="ioBtn">Export / Import</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="body">
+    <aside id="aside">
+      <div class="flt">
+        <select id="fMode" aria-label="Search mode"><option value="name">Search: names</option><option value="uses">Search: used as ingredient</option></select>
+        <select id="fLvl" aria-label="Level"><option value="">All levels</option><option>Beginner</option><option>Apprentice</option><option>Skilled</option><option>Professional</option><option>Artisan</option><option>Master</option><option>Guru</option></select>
+        <label><input type="checkbox" id="fEd"> Edania</label>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+    <main id="view"></main>
+  </div>
+</div>
+
+<div class="dlg" id="edDlg"><div>
+  <h3 style="margin-top:0" id="edTitle">Item</h3>
+  <label>Name (NA/EU)<input id="edName"></label>
+  <label>Category<input id="edCat" list="cats" placeholder="Perfume, Elixir, Dish…"></label>
+  <datalist id="cats"></datalist>
+  <label>Life skill / tab<select id="edSk"><option>Alchemy</option><option>Cooking</option><option>Processing</option><option>Gathering</option><option>Fishing</option><option>Nodes</option><option>Craft House</option></select></label>
+  <label>Grade<select id="edGr"><option value="0">White</option><option value="1">Green</option><option value="2">Blue</option><option value="3">Yellow</option><option value="4">Orange</option></select></label>
+  <label>Effect (optional)<input id="edFx"></label>
+  <label>Icon image URL (optional — shows in the PC/web build; blocked inside Claude)<input id="edIc" placeholder="https://…/icon.png"></label>
+  <label>How to obtain (one per line)<textarea id="edOb"></textarea></label>
+  <label>Recipe type<input id="edRt" placeholder="Alchemy, Simple Alchemy, Cooking…"></label>
+  <label>Required level<input id="edLv" placeholder="Skilled 1"></label>
+  <label>Ingredients — one per line: "4 x Purified Water". Alternatives with |: "1 x Wild Grass | Weeds"<textarea id="edIn"></textarea></label>
+  <label>Output per craft<input id="edOut" type="number" min="1" value="1"></label>
+  <p class="note">Ingredients that don't exist yet are created automatically. Saved in this browser.</p>
+  <div class="acts"><button class="pri" id="edSave">Save</button><button id="edCancel">Cancel</button><button id="edReset" style="margin-left:auto">Restore original</button></div>
+</div></div>
+
+<div class="dlg" id="ioDlg"><div>
+  <h3 style="margin-top:0">Export / Import</h3>
+  <p class="note">Exports your added/edited items, prices and favourites. Paste an exported file here to import it.</p>
+  <textarea id="ioText" style="width:100%;min-height:200px"></textarea>
+  <div class="acts">
+    <button id="ioCopy">Copy</button><button id="ioDown">Download .json</button>
+    <label style="display:inline-flex"><input type="file" id="ioFile" accept=".json,application/json" style="max-width:220px"></label>
+    <button class="pri" id="ioImp">Import text</button><button id="ioClose" style="margin-left:auto">Close</button>
+  </div>
+  <p class="note" id="ioMsg"></p>
+  <h3>Import game data (bdo-data-extractor)</h3>
+  <p class="note">Choose the <b>items.json</b> made by bdo-data-extractor from your own game client. Items are matched by name and get their game ID (for icons), grade and market category.</p>
+  <div class="acts"><input type="file" id="gdFile" accept=".json,application/json" style="max-width:260px"></div>
+  <p class="note" id="gdMsg"></p>
+</div></div>
+
+<script>
+{
+/* ================= DATA ================= */
+%%DATA%%
+const COOKING=`
+%%COOKING%%
+`;
+/* Generic ingredient groups (any item of the group works) */
+const GENERIC={"Meat":"Meat (any)","Fish":"Fish (any)","Dried Fish":"Dried Fish (any)","Seafood":"Seafood (any)","Fruits":"Fruits (any)","Vegetables":"Vegetables (any)","Cereals":"Cereals (any)","Bird Meat":"Bird Meat (any)","Reptile Meat":"Reptile Meat (any)","Mushrooms":"Mushrooms (any)","Plants":"Plants (any)","Flour":"Flour (any)","Dough":"Dough (any)"};
+const GEN_INFO={"Meat (any)":"Any meat of the matching group (e.g. Pork, Beef, Chicken)","Fish (any)":"Any fresh fish","Dried Fish (any)":"Any dried fish (1 fresh = 2 dried)","Seafood (any)":"Any seafood (Clam, Starfish, Hermit Crab…)","Fruits (any)":"Any fruit (Strawberry is the cheapest)","Vegetables (any)":"Any vegetable (Paprika works for all)","Cereals (any)":"Any grain (Wheat, Barley, Corn, Potato, Sweet Potato)","Bird Meat (any)":"Any bird meat","Reptile Meat (any)":"Any reptile meat","Mushrooms (any)":"Any edible mushroom","Plants (any)":"Any herb/plant","Flour (any)":"Any flour (Wheat, Barley, Corn, Potato, Sweet Potato)","Dough (any)":"Any dough"};
+
+/* ================= BUILD DATABASE ================= */
+const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"item";
+const BASE={};
+function addItem(n){const id=slug(n);if(!BASE[id])BASE[id]={n,c:"Material",s:"g",ob:[]};return id}
+const SK_ALC="Alchemy",SK_PRO="Processing",SK_COOK="Cooking";
+function parse(txt,sk,proc){
+  txt.trim().split("\n").forEach(line=>{
+    if(!line.trim())return;
+    const [name,cat,lv,exp,ing,out]=line.split("|").map(s=>s.trim());
+    const id=addItem(name);const it=BASE[id];it.c=cat;it.s="v";
+    const inputs=ing.split(";").map(p=>{p=p.trim();const m=p.match(/^(\d+)\s+(.+)$/);const names=m[2].split("/").map(s=>{s=s.trim();return sk===SK_COOK&&GENERIC[s]?GENERIC[s]:s});const ids=names.map(addItem);return ids.length>1?[ids[0],+m[1],ids.slice(1)]:[ids[0],+m[1]]});
+    const t=proc?"Processing — "+lv:sk===SK_COOK?"Cooking (Cooking Utensil in a residence)":"Alchemy (Alchemy Tool in a residence)";
+    (it.r??=[]).push({sk:proc?SK_PRO:sk,t,lv:proc?"":lv,exp:exp?+exp:0,i:inputs,o:out?+out:1});
+  });
+}
+parse(RECIPES,SK_ALC,false);parse(EXTRA,SK_ALC,true);parse(COOKING,SK_COOK,false);
+for(const [n,inf] of Object.entries(INFO)){const id=addItem(n);const it=BASE[id];
+  if(inf.fx)it.fx=inf.fx;if(inf.note)it.note=inf.note;if(inf.ed)it.ed=1;if(inf.a)it.a=inf.a;if(inf.ob)it.ob=inf.ob;if(inf.s)it.s=inf.s;
+  if(inf.by&&it.r)it.r.forEach(r=>{if(r.sk!==SK_PRO)r.by=inf.by.map(addItem)})}
+const CAT_FIX={"Trace of Nature":"Essence","Fruit of Nature":"Crop","Great Ocean Oil":"Oil","Bloody Tree Knot":"Wood","Old Tree Bark":"Wood","Red Tree Lump":"Wood","Monk's Branch":"Wood","Dead Tree Essence":"Sap","Caphras Essence":"Essence","Rusalka's Coral":"Gem","Coral Crystal":"Gem","Shining Powder":"Powder","Black Stone Powder":"Powder","Delotia Powder":"Powder","Blue Whale Tendon":"Meat & Animal","Fugitive Khalk's Skin":"Meat & Animal","Spellbound Catalyst":"Reagent","Ibellab's Essence":"Essence","Magical Shard":"Ore & Shard","Sharp Black Crystal Shard":"Ore & Shard","Black Gem Fragment":"Ore & Shard","Bottle of River Water":"Water","Salt":"Vendor Ingredient","Sugar":"Vendor Ingredient","Delotia":"Crop","Vitality Tonic":"Potion","Gemstones":"Ingredient Group"};
+for(const [n,c] of Object.entries(CAT_FIX)){const id=slug(n);if(BASE[id]&&!BASE[id].r)BASE[id].c=c}
+for(const id in BASE){const it=BASE[id];if(!it.r&&it.c==="Material"&&/(Crystal|Shard|Fragment|Stone)$/.test(it.n)&&!/^Magic/.test(it.n))it.c=/Shard|Fragment/.test(it.n)?"Ore & Shard":"Crystal"}
+for(const [n,txt] of Object.entries(GEN_INFO)){const id=slug(n);if(BASE[id]){BASE[id].ob=[txt];BASE[id].c="Ingredient Group";BASE[id].s="v"}}
+const HERBS=["Silver Azalea","Sunrise Herb","Fire Flake Flower","Dry Mane Grass","Silk Honey Grass","Wild Grass","Spirit's Leaf","Everlasting Herb","Violet Flower","Sky Blue Flower"];
+const GEMS=["Ruby","Topaz","Emerald","Sapphire","Diamond","Polished Opal"];
+const CROPS=["Wheat","Barley","Corn","Potato","Sweet Potato","Rice","Teff","Freekeh","Sorghum","Paprika","Pumpkin","Tomato","Onion","Garlic","Cabbage","Napa Cabbage","Radish","Hot Pepper","Olive","Strawberry","Grape","Apple","Banana","Pineapple","Cherry","Pear","Citron","Fig","Date Palm","Coconut","Pistachio","Nutmeg","Cinnamon","Star Anise","Aloe","Mesima","Red Bean","Soybean","Mungbean","Buckwheat","Ginkgo","Jujube","Perilla","Bracken","Goosefoot Leaf","Chanterelle","Bean Sprouts","Special Carrot","High-Quality Carrot","Delotia","Rainbow Button Mushroom"];
+const VENDOR=["Salt","Sugar","Base Sauce","Cooking Wine","Deep Frying Oil","Leavening Agent","Olive Oil","Pepper","Mineral Water","Spring Water","Cooking Honey","Raw Sugar","Lump of Raw Sugar","Corn Oil","Perilla Oil","Soy Sauce","Red Pepper Powder","Matsul","Vinegar"];
+const ANIMAL=["Pork","Chicken Meat","Lion Meat","Llama Meat","Yak Meat","Marmot Meat","Snake Meat","Scorpion Meat","Gazelle Hind Leg","Blue Whale Meat","Egg","Milk","Ground Bird Meat","Fragrant Jerky"];
+const SEA=["Lobster","Oyster","Shrimp","Dried Pearl Oyster Flesh"];
+function rule(n){
+  if(/Blood$/.test(n))return[["Hunting + Butchering animals","Central Market"],"Gathering"];
+  if(/Sap$/.test(n))return[["Fluid Collecting with a Tap on the matching tree","Worker nodes","Central Market"],"Gathering"];
+  if(/Mushroom$|Amanita$|Dictyophora$/.test(n))return[["Gathering","Worker nodes","Central Market"],"Gathering"];
+  if(HERBS.includes(n))return[["Gathering herbs","Farming","Central Market"],"Gathering"];
+  if(/^Melted .+ Shard$/.test(n))return[["Heating the matching ore (Processing)","Central Market"],"Processing"];
+  if(/^(Mud|Translucent|Black|Blue|Violet|Red|Green) Crystal$/.test(n))return[["Mining","Central Market"],"Gathering"];
+  if(GEMS.includes(n))return[["Mining / worker nodes","Central Market"],"Gathering"];
+  if(/^Magic Crystal of /.test(n))return[["Monster drops","Central Market"],null];
+  if(/Potion \((Small|Medium)\)$/.test(n))return[["General store / Central Market"],null];
+  if(CROPS.includes(n))return[["Farming","Worker nodes (farms)","Vendors / Central Market"],"Nodes"];
+  if(VENDOR.includes(n))return[["Cooking ingredient vendor","Central Market"],null];
+  if(ANIMAL.includes(n))return[["Butchering / Chicken & Cow farms (worker nodes)","Central Market"],"Gathering"];
+  if(SEA.includes(n))return[["Fishing / sea gathering","Central Market"],"Fishing"];
+  return null;
+}
+for(const id in BASE){const it=BASE[id];
+  if(!it.r&&!it.ob.length){const r=rule(it.n);if(r){it.ob=r[0];it.rule=true;if(r[1])it.tab=r[1]}}
+  if(!it.r&&it.c==="Material"){const n=it.n;it.c=/Blood$/.test(n)?"Blood":/Sap$/.test(n)?"Sap":/Mushroom$|Amanita$|Dictyophora$/.test(n)?"Mushroom":HERBS.includes(n)?"Herb":/Shard$/.test(n)?"Ore & Shard":/Crystal$/.test(n)&&!/^Magic/.test(n)?"Crystal":GEMS.includes(n)?"Gem":/^Magic Crystal/.test(n)?"Magic Crystal (base)":/^Powder of/.test(n)?"Powder":/Water$/.test(n)?"Water":CROPS.includes(n)?"Crop":VENDOR.includes(n)?"Vendor Ingredient":ANIMAL.includes(n)?"Meat & Animal":SEA.includes(n)?"Seafood":"Material"}
+  /* tab membership */
+  it.tabs=new Set((it.r||[]).map(r=>r.sk));
+  if(it.tab)it.tabs.add(it.tab);
+  (it.ob||[]).forEach(o=>{if(/Gathering|Lumbering|Fluid Collecting|Mining|Butchering|Excavation/i.test(o))it.tabs.add("Gathering");if(/node/i.test(o))it.tabs.add("Nodes");if(/Fishing/i.test(o))it.tabs.add("Fishing");if(/Heating|Filtering|Processing/i.test(o))it.tabs.add("Processing")});
+}
+/* estimated grade from required level (border colour) */
+const LVG={Beginner:0,Apprentice:1,Skilled:2,Professional:3,Artisan:4,Master:4,Guru:4};
+for(const id in BASE){const it=BASE[id];const rs=(it.r||[]).filter(r=>r.lv);if(rs.length){it.gr=Math.min(...rs.map(r=>LVG[r.lv.split(" ")[0]]??0))}else it.gr=0}
+const GR_FIX={"Strong Elixir of Edania":2,"Perfume of Envy":3,"Perfume of Tenacity":3,"Immortal: Perfume of Envy":3,"Immortal: Perfume of Tenacity":3,"Prime Perfume of Courage":3,"Shining Powder":1,"Trace of Nature":1,"Great Ocean Oil":2,"Fruit of Nature":1,"Essence of Nature":2,"Caphras Essence":2,"Rusalka's Coral":2,"[Party] Harmony Draught - Edania":3,"Harmony Draught":2};
+for(const [n,g] of Object.entries(GR_FIX)){const id=slug(n);if(BASE[id])BASE[id].gr=g}
+
+/* ================= GAME ITEM IDS (BDOCodex) ================= */
+const IDS={"Perfume of Courage":734,"Prime Perfume of Courage":861,"Great Ocean Oil":9727,"Clear Liquid Reagent":5301,"Bloody Tree Knot":5005,"Oil of Tranquility":6605,"Oil of Regeneration":6601,"Essence of Nature":5206,"Sinner's Blood":6354,"Vitality Tonic":45104,"Whale Tendon Elixir":732,"Whale Tendon Potion":575,"Blue Whale Tendon":9729,"Dead Tree Essence":5019,"Elixir of Edania":1409,"Strong Elixir of Edania":1410,"[Party] Harmony Draught - Edania":1407,"[Party] Immortal: Harmony Draught - Edania":1408,"[Party] Harmony Draught - Human":1401,"[Party] Harmony Draught - Demihuman":1403,"[Party] Harmony Draught - Kamasylvia":1405,"Adaptation Draught":1391,"Potential Draught":1393,"Perfume of Envy":1411,"Perfume of Khalk":748,"Immortal: Perfume of Khalk":1168,"Fugitive Khalk's Skin":9736,"Caphras Essence":821259,"Rusalka's Coral":821255,"Spellbound Catalyst":820936,"Caphras Tree Sap":5025,"WON Wandering Origin Crystal":15294,"BON Wandering Origin Crystal":15295,"JIN Wandering Origin Crystal":15296,"HAN Wandering Origin Crystal":15297,"WON Origin Shard":821430,"BON Origin Shard":821431,"WON Crystal of Ruin":821253,"BON Crystal of Ruin":821254,"JIN Crystal of Ruin":821319,"Balacs Lunchbox":9359};
+for(const [n,v] of Object.entries(IDS)){const id=slug(n);if(BASE[id])BASE[id].gid=v}
+
+/* ================= ICONS (own drawings, by category) ================= */
+const G={
+flask:'<path d="M9.5 3h5M10.5 3v5.2L5.4 17.6A2 2 0 0 0 7.2 20.5h9.6a2 2 0 0 0 1.8-2.9L13.5 8.2V3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 14h8.8l2 3.6a1.4 1.4 0 0 1-1.2 2.1H6.8a1.4 1.4 0 0 1-1.2-2.1z" fill="currentColor" opacity=".6"/>',
+perfume:'<rect x="9.5" y="3" width="5" height="3.5" rx="1" fill="currentColor"/><path d="M8 7.5h8a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z" fill="currentColor" opacity=".35"/><path d="M8 7.5h8a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="12" r="1.3" fill="#fff" opacity=".7"/>',
+drop:'<path d="M12 3c3.2 4.6 6 7.8 6 11.4A6 6 0 0 1 6 14.4C6 10.8 8.8 7.6 12 3z" fill="currentColor"/><path d="M9.3 14.2a2.8 2.8 0 0 0 2.4 3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>',
+tube:'<path d="M9 3h6M10 3v13.5a2 2 0 0 0 4 0V3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 11h4v5.5a2 2 0 0 1-4 0z" fill="currentColor" opacity=".6"/><path d="M5 21h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+star:'<path d="M12 2.5l2.3 6.2 6.2 2.3-6.2 2.3L12 19.5l-2.3-6.2L3.5 11l6.2-2.3z" fill="currentColor"/><circle cx="18.5" cy="18.5" r="1.6" fill="currentColor" opacity=".6"/>',
+gem:'<path d="M7 4h10l4 5-9 11L3 9z" fill="currentColor" opacity=".45"/><path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9 4l3 16M15 4l-3 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+leaf:'<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z" fill="currentColor" opacity=".55"/><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l9-9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+mush:'<path d="M3.5 12a8.5 7 0 0 1 17 0z" fill="currentColor"/><path d="M10 12h4l1 8h-6z" fill="currentColor" opacity=".45"/><circle cx="9" cy="9" r="1.2" fill="#fff" opacity=".7"/><circle cx="14.5" cy="7.5" r="1" fill="#fff" opacity=".7"/>',
+powder:'<path d="M3 19c2-5 5-8 9-8s7 3 9 8z" fill="currentColor" opacity=".6"/><circle cx="8" cy="7" r="1.2" fill="currentColor"/><circle cx="13" cy="5" r="1" fill="currentColor"/><circle cx="16.5" cy="8.5" r="1.1" fill="currentColor"/>',
+shard:'<path d="M6 20l-2-8 6-8 7 3 3 9-6 5z" fill="currentColor" opacity=".5"/><path d="M6 20l-2-8 6-8 7 3 3 9-6 5zM10 4l2 9 8 3M12 13l-8-1M12 13l2 7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>',
+orb:'<circle cx="12" cy="12" r="8" fill="currentColor" opacity=".4"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 6l3 6-3 6-3-6z" fill="currentColor"/>',
+bowl:'<path d="M3 11h18a9 7 0 0 1-18 0z" fill="currentColor" opacity=".55"/><path d="M3 11h18a9 7 0 0 1-18 0zM8 21h8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>',
+cup:'<path d="M5 6h12v8a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" fill="currentColor" opacity=".5"/><path d="M5 6h12v8a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 9h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+tray:'<rect x="3" y="12" width="18" height="6" rx="1.5" fill="currentColor" opacity=".5"/><path d="M5 12a7 6 0 0 1 14 0" fill="currentColor" opacity=".8"/><circle cx="12" cy="5" r="1.4" fill="currentColor"/>',
+grain:'<path d="M12 21V6" stroke="currentColor" stroke-width="1.5"/><g fill="currentColor"><ellipse cx="9.5" cy="9" rx="2" ry="3.2" transform="rotate(-25 9.5 9)"/><ellipse cx="14.5" cy="9" rx="2" ry="3.2" transform="rotate(25 14.5 9)"/><ellipse cx="9.5" cy="14" rx="2" ry="3.2" transform="rotate(-25 9.5 14)" opacity=".7"/><ellipse cx="14.5" cy="14" rx="2" ry="3.2" transform="rotate(25 14.5 14)" opacity=".7"/></g>',
+meat:'<path d="M14 4c4 0 7 3 6 7-1 5-7 9-12 8-4-1-5-5-2-8 2-2 3-7 8-7z" fill="currentColor" opacity=".7"/><circle cx="15" cy="9" r="2" fill="#fff" opacity=".6"/>',
+fish:'<path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2z" fill="currentColor" opacity=".7"/><circle cx="7.5" cy="11" r="1" fill="#fff"/>',
+bag:'<path d="M6 8h12l1 12H5z" fill="currentColor" opacity=".5"/><path d="M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z" fill="currentColor" opacity=".4"/><path d="M4 8l8 4 8-4M12 12v8M4 8l8-4 8 4v8l-8 4-8-4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'};
+const CI={"Elixir":["flask","#a68bf0"],"Draught":["flask","#5fc9b8"],"Potion":["flask","#e0605e"],"Perfume":["perfume","#e08ac0"],"Oil":["drop","#e0a640"],"Blood":["drop","#d0454f"],"Reagent":["tube","#5fb2e0"],"Essence":["star","#6fd08a"],"Magic Crystal":["gem","#8d92ff"],"Magic Crystal (base)":["gem","#a6a9d8"],"Edania Crystal":["gem","#c18af0"],"Crystal":["gem","#6fc0dd"],"Gem":["gem","#ef6f9a"],"Herb":["leaf","#79c35a"],"Mushroom":["mush","#d6865a"],"Sap":["drop","#c99a4a"],"Powder":["powder","#b6a6c9"],"Water":["drop","#5fa6ef"],"Ore & Shard":["shard","#a7b0b8"],"Alchemy Stone":["orb","#e0605e"],"Lightstone":["orb","#e6c14e"],"Special":["star","#e6c14e"],"Dish":["bowl","#e6b07a"],"Meal":["tray","#e6c14e"],"Drink":["cup","#c9a67a"],"Ingredient Dish":["bowl","#c7b89a"],"Feed":["bag","#b39b6a"],"Crop":["grain","#d6c06a"],"Vendor Ingredient":["bag","#c7b89a"],"Meat & Animal":["meat","#d0756f"],"Seafood":["fish","#6fb7d6"],"Ingredient Group":["box","#d7b673"],"Wood":["shard","#b98a5a"]};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function slot(id,size,qty){const it=DB[id]||{};const [g,c]=CI[it.c]||["box","#a99f8a"];size=size||44;const s=Math.round(size*.64);
+  const srcs=iconSrcs(it);const img=srcs.length?`<img src="${esc(srcs[0])}" data-alt="${esc(srcs.slice(1).join("|"))}" alt="" loading="lazy" onerror="nextIcon(this)">`:"";
+  return `<span class="slot g${it.gr||0}" style="width:${size}px;height:${size}px"><svg width="${s}" height="${s}" viewBox="0 0 24 24" style="color:${c}" aria-hidden="true">${G[g]}</svg>${img}${qty!=null?`<b>${esc(qty)}</b>`:""}</span>`}
+
+/* icon sources, tried in order; the drawn icon stays underneath as fallback */
+const PAD=n=>String(n).padStart(8,"0");
+function iconSrcs(it){const out=[];if(it.ic&&/^(https?:\/\/|icons\/|data:)/.test(it.ic))out.push(it.ic);
+  if(it.gid&&settings.icons!=="off"){out.push(`icons/${it.gid}.webp`,`icons/${it.gid}.png`);
+    if(settings.icons==="web")["03_etc/07_productmaterial","03_etc/08_potion","03_etc/11_enchant_material","03_etc"].forEach(f=>out.push(`https://bdocodex.com/items/new_icon/${f}/${PAD(it.gid)}.png`))}
+  return out}
+window.nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){img.remove();return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
+
+/* ================= STATE ================= */
+const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering"];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let custom=LS.get("bdoct-custom",{}),prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,yld:1,vp:true,icons:"local"},LS.get("bdoct-set",{}));
+let tab=LS.get("bdoct-tab","Alchemy");
+let DB={};
+const rebuild=()=>{DB=Object.assign({},BASE);for(const [k,v] of Object.entries(custom)){const o=Object.assign({},v);o.tabs=new Set(o.tabs||[...((BASE[k]&&BASE[k].tabs)||[]),...((o.r||[]).map(r=>r.sk||o.sk||"Alchemy")),...(o.sk?[o.sk]:[])]);if(o.gr==null)o.gr=BASE[k]?BASE[k].gr:0;if(o.gid==null&&BASE[k])o.gid=BASE[k].gid;DB[k]=o}applyGame()};rebuild();
+const nm=id=>DB[id]?DB[id].n:id;
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const recipe=id=>{const rs=DB[id]&&DB[id].r;if(!rs||!rs.length)return null;return rs[Math.min(rsel[id]||0,rs.length-1)]};
+const usedIn=id=>Object.keys(DB).filter(k=>(DB[k].r||[]).some(r=>r.i.some(x=>x[0]===id||(x[2]||[]).includes(id))));
+const $=s=>document.querySelector(s);
+let trail=[],kbIndex=-1;
+
+/* ================= SEARCH (fuzzy, aliases, typos) ================= */
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function score(q,name){const n=norm(name);if(!q)return 0;if(n===q)return 100;if(n.startsWith(q))return 85;if(n.includes(q))return 70;
+  const qt=q.split(" "),nt=n.split(" ");let hit=0;
+  for(const w of qt){if(nt.some(t=>t.startsWith(w)))hit+=1;else if(w.length>3&&nt.some(t=>lev(w,t.slice(0,w.length+1))<=(w.length>6?2:1)||lev(w,t)<=(w.length>6?2:1)))hit+=.7;else return 0}
+  return 40*hit/qt.length}
+function search(qRaw){const q=norm(qRaw);if(!q)return[];const mode=$("#fMode").value;const out=[];
+  if(mode==="uses"){const mats=Object.keys(DB).map(k=>[k,Math.max(score(q,DB[k].n),...(DB[k].a||[]).map(a=>score(q,a)*.9))]).filter(x=>x[1]>=35).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
+    const set=new Set();mats.forEach(m=>usedIn(m).forEach(u=>set.add(u)));return [...set].map(k=>[k,50,mats.find(m=>(DB[k].r||[]).some(r=>r.i.some(x=>x[0]===m||(x[2]||[]).includes(m))))]).sort((a,b)=>nm(a[0]).localeCompare(nm(b[0])))}
+  for(const k in DB){const it=DB[k];let s=score(q,it.n),via=null;(it.a||[]).forEach(a=>{const t=score(q,a)*.92;if(t>s){s=t;via=a}});if(s>=30)out.push([k,s,via])}
+  return out.sort((a,b)=>b[1]-a[1]||nm(a[0]).length-nm(b[0]).length).slice(0,80)}
+
+/* ================= TABS & SIDEBAR ================= */
+const inTab=(k,t)=>DB[k].tabs&&DB[k].tabs.has(t);
+function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>{const n=Object.keys(DB).filter(k=>inTab(k,t)).length;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
+function passFilters(k){const it=DB[k],lvl=$("#fLvl").value;if($("#fEd").checked&&!it.ed)return false;if(lvl&&!(it.r||[]).some(r=>(r.lv||"").startsWith(lvl)))return false;return true}
+function rowHTML(k,sub){const it=DB[k];return `<div class="row ${k===location.hash.slice(1)?"on":""}" data-go="${esc(k)}">${slot(k,30)}<span class="nm n${it.gr||0}">${esc(it.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`}
+const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","Reagent","Essence","Alchemy Stone","Lightstone","Magic Crystal","Edania Crystal","Crystal","Special"],Cooking:["Meal","Dish","Drink","Ingredient Dish","Feed"]};
+function renderList(){
+  const q=$("#q").value.trim();const L=$("#list");kbIndex=-1;
+  if(q){const res=search(q).filter(x=>passFilters(x[0]));
+    L.innerHTML=res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
+  if(tab==="Craft House"){L.innerHTML=`<div class="hint">Craft House (workshops) is coming in the next data batch.</div>`+favRecent();return}
+  const ids=Object.keys(DB).filter(k=>inTab(k,tab)&&passFilters(k));
+  const prods={},mats={};
+  ids.forEach(k=>{const it=DB[k];const isProd=(it.r||[]).some(r=>r.sk===tab);const g=isProd?(it.c||"Other"):("Materials · "+(it.c||"Other"));(isProd?prods:mats)[g]??=[];(isProd?prods:mats)[g].push(k)});
+  const ord=CAT_ORDER[tab]||[];const sortG=o=>Object.keys(o).sort((a,b)=>{const ia=ord.indexOf(a),ib=ord.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
+  const grp=(o,open)=>sortG(o).map(g=>`<details class="grp" ${open?"open":""}><summary><span>${esc(g)}</span><small>${o[g].length}</small></summary>${o[g].sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const r=(DB[k].r||[]).find(r=>r.sk===tab);return rowHTML(k,r&&r.lv?r.lv:"")}).join("")}</details>`).join("");
+  L.innerHTML=favRecent()+(ids.length?grp(prods,true)+grp(mats,false):`<div class="hint">No items in this tab yet — it fills up as recipes are added.</div>`);
+}
+function favRecent(){const f=fav.filter(k=>DB[k]),r=recent.filter(k=>DB[k]&&!f.includes(k)).slice(0,6);
+  return (f.length?`<details class="grp" open><summary><span>★ Favourites</span><small>${f.length}</small></summary>${f.map(k=>rowHTML(k)).join("")}</details>`:"")+(r.length?`<details class="grp"><summary><span>Recently viewed</span><small>${r.length}</small></summary>${r.map(k=>rowHTML(k)).join("")}</details>`:"")}
+
+/* ================= CALCULATOR ================= */
+function calc(id,qty,seen){const r=recipe(id);if(!r||buy[id]||seen.has(id))return{id,qty,leaf:true};const s2=new Set(seen);s2.add(id);
+  const crafts=Math.ceil(qty/((r.o||1)*Math.max(settings.yld,.01)));return{id,qty,crafts,kids:r.i.map(([c,q])=>calc(c,crafts*q,s2))}}
+function leaves(n,acc){if(n.leaf)acc[n.id]=(acc[n.id]||0)+n.qty;else n.kids.forEach(k=>leaves(k,acc));return acc}
+function treeHTML(n,root){const r=recipe(n.id);
+  const tog=r&&!root?`<label><input type="checkbox" data-buy="${esc(n.id)}" ${buy[n.id]?"checked":""}> buy instead</label>`:"";
+  const info=n.leaf?(r?"<small>bought</small>":"<small>base material</small>"):`<small>${fmt(n.crafts)} craft${n.crafts>1?"s":""}</small>`;
+  return `<li><span class="tn"><b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}</span>${n.kids?`<ul class="tree">${n.kids.map(k=>treeHTML(k)).join("")}</ul>`:""}</li>`}
+function renderCalc(id){const box=$("#calcOut");if(!box)return;const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
+  const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k],sub=p?p*tot[k]:0;cost+=sub;if(!p)missing++;
+    return `<tr><td><span class="tn">${slot(k,24)}<a href="#${esc(k)}">${esc(nm(k))}</a></span></td><td class="n">${fmt(tot[k])}</td><td class="n"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${p||""}" placeholder="price"></td><td class="n">${p?fmt(sub):"—"}</td></tr>`}).join("");
+  const sell=prices[id]||0,tax=settings.vp?.845:.65,rev=sell*settings.qty*tax,profit=rev-cost;
+  box.innerHTML=`<ul class="tree">${treeHTML(tree,true)}</ul><h3>Base materials needed</h3>
+  <div class="scroll"><table><thead><tr><th>Material</th><th class="n">Qty</th><th class="n">Unit price</th><th class="n">Subtotal</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="prow" style="margin-top:12px"><label>Sell price of ${esc(nm(id))} (each)<input type="number" min="0" inputmode="numeric" data-price="${esc(id)}" value="${sell||""}" placeholder="market price"></label></div>
+  <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
+  ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
+
+/* ================= ITEM PANEL ================= */
+const GRN=["White","Green","Blue","Yellow","Orange"];
+function renderItem(id){const it=DB[id],v=$("#view");
+  if(!it){v.innerHTML=tab==="Craft House"?`<div class="soon"><h2>Craft House</h2><p>Workshop recipes (tools, furniture, ship and wagon parts) arrive in the next data batch.</p></div>`:`<div class="empty"><h2>Pick an item</h2><p>Search, or pick one from the list. Try <a href="#perfume-of-courage" style="color:var(--gold)">Perfume of Courage</a> or <a href="#elixir-of-edania" style="color:var(--gold)">Elixir of Edania</a>.</p></div>`;return}
+  if(trail[trail.length-1]!==id){const i=trail.indexOf(id);trail=i>=0?trail.slice(0,i+1):[...trail,id].slice(-8)}
+  recent=[id,...recent.filter(x=>x!==id)].slice(0,12);LS.set("bdoct-recent",recent);
+  const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
+  const crumbs=trail.length>1?`<nav class="crumbs">${trail.map((t,i)=>i<trail.length-1?`<a href="#${esc(t)}">${esc(nm(t))}</a><span>›</span>`:`<b>${esc(nm(t))}</b>`).join("")}</nav>`:"";
+  const mat=([c,q,alts])=>`<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${esc(nm(c))}</span><small>${DB[c]&&DB[c].r?"craftable":"base material"}</small>${alts&&alts.length?`<span class="alt">or ${alts.map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}</span>`:""}</span></div>`;
+  const tabsR=rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(x.sk===SK_PRO?"Simple Alchemy":x.sk)}${x.o>1?" ×"+x.o:""}</button>`).join("")}</div>`:"";
+  const isFav=fav.includes(id);
+  v.innerHTML=`${crumbs}<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
+   <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${r&&r.lv?`<span class="chip">${esc(r.lv)}</span>`:""}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<a class="chip" href="https://bdocodex.com/us/item/${it.gid}/" target="_blank" rel="noopener">BDOCodex #${it.gid} ↗</a>`:""}<span class="chip ${it.s==="v"?"v":"u"}">${it.s==="v"?"verified":"unverified"}</span>${custom[id]?`<span class="chip">edited by you</span>`:""}</div>
+   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:""}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
+   <button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} favourites" title="Favourite">${isFav?"★":"☆"}</button></div>
+  ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)} · makes ${esc(r.o||1)} per craft (base, before mastery)</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
+     ${r.by&&r.by.length?`<p class="note">Possible byproduct: ${r.by.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}`:""}
+  ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}`:(!r?`<h3>How to obtain</h3><p class="note">Not added yet. Use “Edit this item” to add it.</p>`:"")}
+  ${ui.length?`<h3>Used in (${ui.length})</h3><div class="slots">${ui.map(u=>`<a href="#${esc(u)}" title="${esc(nm(u))}">${slot(u,44)}</a>`).join("")}</div>`:""}
+  ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
+      <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
+      <label>Avg. output per craft<input type="number" id="cYld" min="0.1" step="0.05" value="${settings.yld}"></label>
+      <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
+      <p class="note">Keep output at 1 for the base recipe; high mastery gives more per craft (e.g. 1.5). Tick “buy instead” to skip a sub-recipe.</p>
+      <div id="calcOut"></div></div>`:""}
+  <div class="acts"><button id="edBtn">Edit this item</button></div>
+  <footer>Data: BDOCodex (via GrumpyG tables), official patch notes to Nov 2026, Garmoth & BDO Foundry. Border colour = grade estimated from the required level unless checked. Market tax 35%, Value Pack returns 30% of it.</footer>`;
+  renderCalc(id);
+}
+function route(){const id=location.hash.slice(1);if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
+  renderTabs();renderItem(id);renderList();$("#aside").classList.remove("show")}
+
+/* ================= EDITOR ================= */
+let editing=null;
+function openEditor(id){editing=id;const it=DB[id]||{n:"",c:""},r=id?recipe(id):null;
+  $("#edTitle").textContent=id?"Edit item":"New item";
+  $("#edName").value=it.n||"";$("#edCat").value=it.c||"";$("#edFx").value=it.fx||"";$("#edIc").value=it.ic||"";$("#edOb").value=(it.ob||[]).join("\n");
+  $("#edSk").value=r?(r.sk||"Alchemy"):(tab==="Craft House"?"Craft House":tab);$("#edGr").value=String(it.gr||0);
+  $("#edRt").value=r?r.t:"";$("#edLv").value=r?r.lv:"";$("#edOut").value=r?r.o||1:1;
+  $("#edIn").value=r?r.i.map(([c,q,a])=>`${q} x ${nm(c)}${a&&a.length?" | "+a.map(nm).join(" | "):""}`).join("\n"):"";
+  $("#edReset").style.display=id&&BASE[id]&&custom[id]?"":"none";$("#edDlg").classList.add("open");$("#edName").focus()}
+const findId=name=>{const s=norm(name);return Object.keys(DB).find(k=>norm(DB[k].n)===s||(DB[k].a||[]).some(a=>norm(a)===s))};
+function ensure(name){let id=findId(name);if(!id){id=slug(name);custom[id]={n:name.trim(),c:"Material",s:"g",ob:[],sk:$("#edSk").value};rebuild()}return id}
+function saveEditor(){const name=$("#edName").value.trim();if(!name){$("#edName").focus();return}
+  const id=editing||findId(name)||slug(name);const sk=$("#edSk").value;
+  const inputs=$("#edIn").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+)\s*[x×]?\s*(.+)$/i);const q=m?+m[1]:1;const ids=(m?m[2]:l).split("|").map(s=>s.trim()).filter(Boolean).map(ensure);return ids.length>1?[ids[0],q,ids.slice(1)]:[ids[0],q]});
+  const base=DB[id]||{},ri=Math.min(rsel[id]||0,Math.max((base.r||[]).length-1,0));
+  const item={n:name,c:$("#edCat").value.trim()||"Other",s:base.s||"g",gr:+$("#edGr").value,sk,fx:$("#edFx").value.trim(),ic:$("#edIc").value.trim(),ob:$("#edOb").value.split("\n").map(s=>s.trim()).filter(Boolean)};
+  ["a","note","ed"].forEach(f=>{if(base[f])item[f]=base[f]});
+  if(inputs.length){const old=(base.r||[])[ri]||{};item.r=(base.r||[]).slice();item.r[ri]={sk:sk==="Craft House"?sk:sk,t:$("#edRt").value.trim()||sk,lv:$("#edLv").value.trim(),exp:old.exp||0,i:inputs,o:Math.max(1,+$("#edOut").value||1),by:old.by}}
+  else if(base.r&&base.r.length){item.r=base.r.filter((_,i)=>i!==ri);if(!item.r.length)delete item.r}
+  item.tabs=[...new Set([...(base.tabs||[]),sk])];
+  custom[id]=item;LS.set("bdoct-custom",custom);rebuild();$("#edDlg").classList.remove("open");if(location.hash.slice(1)===id)route();else location.hash=id}
+
+/* ================= EXPORT / IMPORT ================= */
+const exportText=()=>JSON.stringify({app:"bdo-crafting-table",v:3,custom,prices,fav},null,1);
+function doImport(txt){try{const d=JSON.parse(txt);if(d.custom)Object.assign(custom,d.custom);if(d.prices)Object.assign(prices,d.prices);if(Array.isArray(d.fav))fav=[...new Set([...fav,...d.fav])];
+  LS.set("bdoct-custom",custom);LS.set("bdoct-prices",prices);LS.set("bdoct-fav",fav);rebuild();route();$("#ioMsg").textContent="Imported "+Object.keys(d.custom||{}).length+" items."}catch(e){$("#ioMsg").textContent="Couldn't read that text as JSON."}}
+
+/* ================= GAME DATA IMPORT ================= */
+const GRADE_N={white:0,green:1,blue:2,yellow:3,gold:3,orange:4};
+function importGame(txt){let d;try{d=JSON.parse(txt)}catch(e){$("#gdMsg").textContent="Couldn't read that file as JSON.";return}
+  const arr=Array.isArray(d)?d:Array.isArray(d.items)?d.items:Object.values(d);const byName={};
+  arr.forEach(x=>{if(x&&x.name&&x.id!=null)byName[norm(x.name)]=x});
+  const gd=LS.get("bdoct-gamedata",{});let n=0;
+  for(const k in DB){const it=DB[k];const x=byName[norm(it.n)]||(it.a||[]).map(a=>byName[norm(a)]).find(Boolean);if(!x)continue;
+    gd[k]={gid:+x.id,gr:typeof x.grade==="string"?GRADE_N[x.grade.toLowerCase()]:typeof x.grade==="number"?x.grade:undefined};n++}
+  LS.set("bdoct-gamedata",gd);applyGame();route();$("#gdMsg").textContent=`Matched ${n} of ${Object.keys(DB).length} items. Put the extractor's icons (data/icons/<id>.webp) in an “icons” folder next to this page to see them.`}
+function applyGame(){const gd=LS.get("bdoct-gamedata",{});for(const [k,v] of Object.entries(gd)){if(!DB[k])continue;if(v.gid)DB[k].gid=v.gid;if(v.gr!=null&&!isNaN(v.gr))DB[k].gr=v.gr}}
+
+/* ================= EVENTS ================= */
+window.addEventListener("hashchange",route);
+$("#q").addEventListener("input",renderList);
+["#fMode","#fLvl","#fEd"].forEach(s=>$(s).addEventListener("change",renderList));
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;LS.set("bdoct-tab",tab);$("#q").value="";renderTabs();renderList();if(!inTab(location.hash.slice(1),tab))renderItem(null)});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g&&!e.target.closest("a")){location.hash=g.dataset.go}});
+$("#q").addEventListener("keydown",e=>{const rows=[...document.querySelectorAll("#list .row")];if(!rows.length)return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();kbIndex=Math.max(0,Math.min(rows.length-1,kbIndex+(e.key==="ArrowDown"?1:-1)));rows.forEach((r,i)=>r.classList.toggle("kb",i===kbIndex));rows[kbIndex].scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"){location.hash=(rows[kbIndex]||rows[0]).dataset.go}
+  else if(e.key==="Escape"){$("#q").value="";renderList()}});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
+  if(e.key==="Escape")document.querySelectorAll(".dlg.open").forEach(d=>d.classList.remove("open"))});
+$("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"));
+$("#newBtn").addEventListener("click",()=>openEditor(null));
+$("#edCancel").addEventListener("click",()=>$("#edDlg").classList.remove("open"));
+$("#edSave").addEventListener("click",saveEditor);
+$("#edReset").addEventListener("click",()=>{delete custom[editing];LS.set("bdoct-custom",custom);rebuild();$("#edDlg").classList.remove("open");route()});
+$("#ioBtn").addEventListener("click",()=>{$("#ioText").value=exportText();$("#ioMsg").textContent="";$("#ioDlg").classList.add("open")});
+$("#ioClose").addEventListener("click",()=>$("#ioDlg").classList.remove("open"));
+$("#ioCopy").addEventListener("click",()=>{const t=$("#ioText");navigator.clipboard.writeText(t.value).then(()=>$("#ioMsg").textContent="Copied.",()=>{t.select();$("#ioMsg").textContent="Selected — press Ctrl+C."})});
+$("#ioDown").addEventListener("click",()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([exportText()],{type:"application/json"}));a.download="bdo-crafting-table.json";a.click();$("#ioMsg").textContent="If the download didn't start, use Copy."}catch(e){$("#ioMsg").textContent="Download not available here — use Copy."}});
+$("#ioImp").addEventListener("click",()=>doImport($("#ioText").value));
+$("#gdFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(importGame)});
+$("#icMode").value=settings.icons;$("#icMode").addEventListener("change",e=>{settings.icons=e.target.value;LS.set("bdoct-set",settings);route()});
+$("#ioFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(doImport)});
+$("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
+  if(e.target.id==="edBtn")openEditor(id);
+  if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);renderItem(id);renderList()}
+  const b=e.target.closest("[data-rsel]");if(b){rsel[id]=+b.dataset.rsel;LS.set("bdoct-rsel",rsel);renderItem(id)}});
+$("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice(1);
+  if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id)}
+  else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
+  else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
+  else if(t.id==="cYld"){settings.yld=Math.max(.1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
+  else if(t.id==="cVp"){settings.vp=t.checked;LS.set("bdoct-set",settings);renderCalc(id)}});
+
+if(!location.hash)history.replaceState(null,"","#perfume-of-courage");
+route();
+}
+</script>
+</body>
+</html>

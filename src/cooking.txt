@@ -1,0 +1,154 @@
+Red Bean Porridge|Dish|Apprentice 1|400|5 Red Bean; 5 Rice Flour; 1 Salt; 1 Spring Water
+Byeot County Gukbap|Dish|Artisan 1|1000|2 Napa Cabbage; 1 Cooked Rice; 1 Mineral Water; 2 Radish; 2 Pork
+Dalbeol Gukbap|Dish|Artisan 1|1000|2 Goosefoot Leaf; 1 Cooked Rice; 1 Mineral Water; 2 Bracken; 3 Red Pepper Powder
+Moodle Gukbap|Dish|Artisan 1|1000|2 Rice Flour; 1 Cooked Rice; 1 Mineral Water; 2 Garlic; 3 Pork
+Red Bean Sirutteok|Dish|Beginner 6|400|4 Red Bean; 3 Rice Flour; 1 Sugar; 1 Mineral Water
+Roasted Ginkgo|Dish|Beginner 6|400|4 Ginkgo; 1 Salt; 1 Perilla Oil
+Jujube Tea|Drink|Apprentice 1|200|5 Jujube; 1 Mineral Water; 3 Cooking Honey
+Sungnyung|Drink|Apprentice 1|400|2 Nurungji; 3 Mineral Water
+Nurungji|Ingredient Dish|Apprentice 1|400|1 Cooked Rice; 1 Corn Oil
+Skewer|Dish|Apprentice 1|700|5 Pork; 2 Garaetteok; 1 Matsul; 1 Soy Sauce; 1 Salt
+Garaetteok|Ingredient Dish|Apprentice 1|400|5 Rice Flour; 1 Salt; 1 Mineral Water
+Buckwheat Jelly|Dish|Apprentice 6|400|5 Buckwheat; 1 Salt; 1 Mineral Water; 1 Soy Sauce
+Mungbean Jeon|Dish|Apprentice 1|400|5 Mungbean; 1 Perilla Oil; 1 Salt; 1 Pork; 1 Bracken
+Soybean Jjigae|Dish|Apprentice 1|700|3 Soybean Paste; 1 Pork; 2 Garlic; 1 Soy Sauce; 3 Mineral Water
+Cooked Rice|Ingredient Dish|Beginner 6|400|5 Rice; 2 Spring Water
+Bean Sprout Salad|Dish|Apprentice 1|400|5 Bean Sprouts; 1 Perilla; 1 Salt; 1 Red Pepper Powder
+Dongchimi|Dish|Apprentice 1|700|5 Radish; 2 Garlic; 1 Salt; 5 Mineral Water
+White Kimchi|Dish|Apprentice 1|700|5 Napa Cabbage; 1 Onion; 4 Garlic; 1 Salt; 2 Mineral Water
+Eilton Meal|Meal|Artisan 1|2400|1 Chanterelle Risotto; 1 Chanterelle and Potato Stew; 1 Stir-Fried Chanterelle and Meat; 2 Fruit Sherbet; 2 Mesima Rice Wine
+Citron Candy|Dish|Apprentice 1|400|1 Citron; 1 Cooking Honey; 1 Raw Sugar
+Fruit Sherbet|Dish|Artisan 1|2400|1 Translucent Ice; 2 Apple; 3 Sugar
+Mesima Chicken Soup|Dish|Artisan 1|1000|3 Mesima; 2 Mineral Water; 1 Garlic; 1 Date Palm; 1 Chicken Meat
+Eilton Sandwich|Dish|Professional 1|1000|2 Citron; 2 Soft Bread; 4 Egg; 5 Cabbage
+Mesima Rice Wine|Drink|Artisan 1|600|2 Mesima; 3 Mineral Water; 3 Leavening Agent; 5 Wheat
+Pickled Citron and Onions|Dish|Apprentice 1|500|2 Onion; 2 Citron Vinegar; 2 Sugar; 2 Leavening Agent
+Special Eilton Specialty Meal|Meal|Artisan 1|2400|2 Citron Cider; 2 Chanterelle Porridge; 1 Pickled Citron and Onions; 1 Chanterelle Stew
+Balacs Lunchbox|Meal|Artisan 1|2400|2 Eilton Sandwich; 2 Citron Juice; 2 Citron Candy
+Citron Juice|Drink|Apprentice 6|400|5 Citron; 3 Sugar; 5 Mineral Water; 1 Cooking Honey
+Citron Vinegar|Ingredient Dish|Apprentice 1|400|2 Citron; 1 Sugar; 1 Leavening Agent; 1 Mineral Water
+Citron Cider|Drink|Apprentice 6|400|5 Citron; 3 Essence of Liquor; 1 Sugar; 3 Leavening Agent
+Chanterelle Risotto|Dish|Professional 1|1000|2 Chanterelle; 5 Wheat; 1 White Sauce; 1 Butter; 1 Olive Oil
+Chanterelle Porridge|Dish|Apprentice 6|500|2 Chanterelle; 5 Wheat; 1 Onion; 2 Salt; 3 Mineral Water
+Stir-Fried Chanterelle and Meat|Dish|Apprentice 6|600|3 Chanterelle; 5 Pork; 2 Base Sauce; 2 Pepper; 3 Salt
+Chanterelle and Potato Stew|Dish|Apprentice 6|500|2 Chanterelle; 5 Potato; 1 Onion; 2 Cabbage; 5 Mineral Water
+Chanterelle Stew|Dish|Apprentice 6|500|3 Chanterelle; 1 Hot Pepper; 1 Red Sauce; 2 Mineral Water
+Well-brewed Mesima Tea|Drink|Skilled 9|800|1 Twice-brewed Mesima Tea; 1 Mineral Water
+Twice-brewed Mesima Tea|Drink|Apprentice 1|400|1 Single-brewed Mesima Tea; 1 Mineral Water
+Single-brewed Mesima Tea|Drink|Apprentice 1|400|5 Mesima; 1 Mineral Water
+Carrot Confit|Dish|Beginner 6|750|2 Special Carrot; 6 Mineral Water; 3 Lump of Raw Sugar; 2 Salt; 4 Cinnamon
+Chicken Breast Salad|Dish|Skilled 1|400|5 Chicken Meat; 5 Apple; 5 Cabbage; 1 Vinegar; 2 Cooking Wine
+Chowder|Dish|Professional 1|800|1 Dried Pearl Oyster Flesh; 2 Pepper; 2 Pork; 1 Milk; 1 Teff Bread
+Delotia Juice|Drink|Skilled 1|600|4 Delotia; 5 Apple; 3 Sugar; 3 Purified Water
+Delotia Milk Tea|Drink|Skilled 1|800|4 Delotia; 3 Milk; 3 Cooking Honey; 3 Purified Water
+Delotia Pudding|Dish|Professional 1|800|5 Delotia; 7 Wolf Blood; 2 Honey Wine; 1 Oatmeal; 3 Purified Water
+Delotia Tart|Dish|Skilled 1|700|3 Delotia; 2 Milk; 5 Wheat Flour; 1 Egg; 3 Purified Water
+Five-Grain Chicken Porridge|Dish|Beginner 6|400|2 Ground Bird Meat; 2 Mineral Water; 3 Cereals
+Frank Sandwich|Dish|Professional 1|1000|2 Grilled Sausage; 1 Soft Bread; 2 Cabbage; 1 Red Sauce
+Ghormeh Sabzi|Dish|Professional 1|800|5 Yak Meat; 2 Cereals; 5 Garlic; 2 Salt; 1 Milk
+Grilled Bird Meat|Dish|Beginner 1|500|2 Bird Meat; 6 Deep Frying Oil; 1 Salt; 2 Cooking Wine
+O'dyllita Meal|Meal|Artisan 1|2400|1 Delotia Pudding; 1 Stir-Fried Bracken and Meat; 2 Delotia Juice; 2 Chicken Breast Salad; 2 Stir-Fried Bird
+Roast Marmot|Dish|Professional 1|800|5 Marmot Meat; 3 Hot Pepper; 2 Salt; 1 Red Sauce; 3 Cooking Wine
+Savory Steak|Dish|Professional 1|800|4 Lion Meat; 5 Fig; 2 Cooking Wine; 3 Pepper
+Skewered Llama Cheese Melt|Dish|Professional 1|800|5 Llama Meat; 4 Cheese; 3 Hot Pepper; 1 Pepper; 1 White Sauce
+Special Drieghanese Meal|Meal|Master 1|2400|1 Skewered Llama Cheese Melt; 1 Stir-Fried Bracken; 1 Roast Marmot; 1 Ghormeh Sabzi; 2 Honey Wine
+Stir-Fried Bird|Dish|Skilled 1|400|5 Chicken Meat; 5 Wheat; 3 Onion; 2 Deep Frying Oil
+Stir-Fried Bracken|Dish|Professional 1|800|8 Bracken; 5 Garlic; 2 Salt; 5 Mineral Water; 2 Olive Oil
+Stir-Fried Bracken and Meat|Dish|Professional 1|800|3 Bracken; 6 Pork; 3 Garlic; 2 Olive Oil; 5 Mineral Water
+Sweet Honey Wine|Drink|Beginner 1|400|2 Top-Quality Cooking Honey; 4 Full-bodied Makgeolli; 10 Sugar; 2 Fruits
+Aloe Cookie|Dish|Beginner 6|400|5 Aloe; 7 Dough; 3 Cooking Honey; 4 Sugar
+Aloe Yogurt|Dish|Beginner 6|400|5 Aloe; 2 Milk; 3 Sugar; 3 Leavening Agent
+Beer|Drink|Beginner 1|400|5 Cereals; 6 Mineral Water; 1 Sugar; 2 Leavening Agent
+Boiled Bird Eggs|Dish|Beginner 6|400|3 Egg; 6 Mineral Water; 1 Cooking Wine; 1 Salt
+Dressing|Ingredient Dish|Beginner 1|400|1 Olive Oil; 1 Mineral Water; 1 Egg; 2 Salt
+Essence of Liquor|Ingredient Dish|Beginner 1|400|1 Flour; 1 Fruits; 1 Leavening Agent
+Makgeolli|Drink|Beginner 1|400|3 Dough; 1 Essence of Liquor; 5 Mineral Water; 2 Leavening Agent
+Fried Fish|Dish|Beginner 1|400|1 Fish; 3 Flour; 2 Deep Frying Oil
+Fried Vegetables|Dish|Beginner 6|400|4 Vegetables; 3 Dough; 2 Egg; 6 Deep Frying Oil
+Fruit Juice|Drink|Beginner 6|400|4 Fruits; 3 Sugar; 5 Mineral Water; 1 Salt
+Fruit Pudding|Dish|Beginner 6|400|5 Fruits; 1 Cream; 3 Milk; 2 Sugar
+Grain Soup|Dish|Beginner 1|400|6 Cereals; 1 Purified Water; 3 Cooking Wine; 1 Salt
+Grilled Sausage|Dish|Beginner 6|400|6 Meat; 1 Onion; 2 Pepper; 2 Salt
+High-Quality Carrot Juice|Drink|Beginner 1|400|1 High-Quality Carrot; 3 Flour; 3 Sugar; 4 Mineral Water
+Lizard Kebab|Dish|Beginner 6|400|6 Reptile Meat; 2 Red Sauce; 3 Onion; 7 Cereals
+Meat Soup|Dish|Beginner 6|400|5 Meat; 1 Pepper; 2 Cream; 4 Mineral Water
+Meat Stew|Dish|Beginner 1|400|5 Meat; 2 Flour; 2 Cooking Wine; 3 Mineral Water
+Red Sauce|Ingredient Dish|Beginner 1|400|1 Base Sauce; 2 Sugar; 1 Meat; 2 Mineral Water
+Seafood Grilled with Butter|Dish|Beginner 6|400|1 Seafood; 3 Butter; 2 Salt; 1 Olive Oil
+Seafood Mushroom Salad|Dish|Beginner 6|400|1 Seafood; 1 Mushrooms; 2 Dressing
+Soft Bread|Ingredient Dish|Beginner 6|400|6 Dough; 2 Leavening Agent; 2 Egg; 3 Milk
+Steamed Fish|Dish|Beginner 6|400|2 Dried Fish; 2 Garlic; 2 Salt; 3 Mineral Water
+Stir-Fried Seafood|Dish|Beginner 6|400|1 Seafood; 4 Vegetables; 2 White Sauce; 2 Hot Pepper
+Stir-Fried Vegetables|Dish|Beginner 6|400|5 Vegetables; 2 Hot Pepper; 2 Olive Oil; 1 Salt
+Teff Bread|Ingredient Dish|Beginner 6|400|5 Teff Flour; 3 Mineral Water; 2 Salt; 2 Leavening Agent
+Vinegar|Ingredient Dish|Beginner 1|400|1 Cereals; 1 Fruits; 1 Leavening Agent; 1 Sugar
+White Sauce|Ingredient Dish|Beginner 1|400|1 Base Sauce; 1 Milk; 1 Fruits; 2 Cooking Wine
+Borscht|Dish|Apprentice 1|700|7 Fragrant Jerky; 3 Milk; 1 Cinnamon; 2 Mineral Water
+Desert Dumpling|Dish|Apprentice 1|700|6 Reptile Meat; 6 Dough; 1 Cinnamon; 2 Olive Oil
+Fig Pie|Dish|Apprentice 1|700|5 Fig; 3 Dough; 3 Sugar; 2 Olive Oil
+Fish Fillet Chips|Dish|Apprentice 1|700|2 Dried Fish; 3 White Sauce; 7 Flour; 2 Salt
+Fish Fillet Salad|Dish|Apprentice 1|700|1 Fish; 2 Dressing; 3 Onion; 2 Cheese
+Fish Soup|Dish|Apprentice 1|700|1 Fish; 3 Flour; 2 Cream; 6 Mineral Water
+Freekeh Snake Stew|Dish|Apprentice 1|700|5 Mineral Water; 6 Freekeh; 3 Snake Meat; 2 Star Anise
+Fried Bird|Dish|Apprentice 1|700|7 Bird Meat; 4 Flour; 2 Egg; 3 Pepper
+Fruit and Vegetable Salad|Dish|Apprentice 1|700|4 Fruits; 4 Vegetables; 1 Vinegar; 2 Cooking Wine
+Fruit Wine|Drink|Apprentice 1|700|1 Makgeolli; 5 Fruits; 3 Essence of Liquor; 2 Mineral Water
+Honey Wine|Drink|Apprentice 1|700|3 Cooking Honey; 2 Essence of Liquor; 2 Sugar; 6 Mineral Water
+Meat Pasta|Dish|Apprentice 1|700|5 Meat; 4 Dough; 3 Pepper; 2 Garlic
+Meat Pie|Dish|Apprentice 1|700|4 Meat; 6 Dough; 2 Sugar; 2 Olive Oil
+Oatmeal|Dish|Apprentice 1|700|9 Flour; 3 Milk; 3 Onion; 2 Cooking Honey
+Omelet|Dish|Apprentice 1|700|5 Cereals; 2 Olive Oil; 5 Egg; 2 Salt
+Pickled Fish|Dish|Apprentice 1|700|1 Fish; 2 Vinegar; 4 Salt; 2 Leavening Agent
+Pickled Vegetables|Dish|Apprentice 1|700|8 Vegetables; 4 Vinegar; 2 Leavening Agent; 2 Sugar
+Seafood Pasta|Dish|Apprentice 1|700|1 Seafood; 5 Dough; 3 Cooking Wine; 3 Garlic
+Smoked Fish Steak|Dish|Apprentice 1|700|1 Fish; 1 Olive Oil; 2 Salt
+Special Carrot Juice|Drink|Beginner 6|700|1 Special Carrot; 3 Flour; 3 Sugar; 4 Mineral Water
+Steak|Dish|Apprentice 1|700|8 Meat; 2 Salt; 2 Garlic; 2 Red Sauce
+Steamed Bird|Dish|Apprentice 1|700|5 Bird Meat; 3 Vegetables; 2 Vinegar; 2 Essence of Liquor; 2 Salt
+Steamed Seafood|Dish|Apprentice 1|700|1 Seafood; 3 Hot Pepper; 6 Mineral Water; 2 Salt
+Stir-Fried Meat|Dish|Apprentice 1|700|7 Meat; 2 Base Sauce; 2 Onion; 3 Hot Pepper
+Tea With Fine Scent|Drink|Apprentice 1|700|4 Plants; 4 Fruits; 7 Mineral Water; 3 Cooking Honey
+Butter-Roasted Lobster|Dish|Skilled 1|800|1 Lobster; 4 Butter; 5 Salt; 5 Olive Oil; 3 Garlic
+Coconut Cocktail|Drink|Professional 1|800|2 Coconut; 1 Makgeolli; 2 Essence of Liquor; 1 Fruits; 5 Mineral Water
+Coconut Fried Fish|Dish|Professional 1|800|3 Coconut; 1 Fish; 2 Egg; 3 Dough; 4 Deep Frying Oil
+Coconut Pasta|Dish|Professional 1|800|2 Coconut; 2 Onion; 5 Dough; 4 Garlic; 1 White Sauce
+Good Feed|Feed|Apprentice 1|800|6 Meat; 1 Fish; 3 Mineral Water; 4 Flour
+Hard-Boiled Shellfish|Dish|Skilled 1|800|2 Seafood; 3 Essence of Liquor; 4 Garlic; 2 Hot Pepper; 5 Olive Oil
+Hunter's Salad|Dish|Apprentice 1|800|1 Meat; 2 Vinegar; 2 Dressing; 5 Garlic
+Pan-Fried Oyster|Dish|Skilled 1|800|3 Oyster; 2 Egg; 5 Wheat Flour; 2 Vinegar; 3 Olive Oil
+Prawn Salad|Dish|Skilled 1|800|2 Shrimp; 3 Olive Oil; 2 Salt; 3 Egg; 2 Fruit and Vegetable Salad
+Rainbow Button Mushroom Cheese Melt|Dish|Professional 1|800|1 Rainbow Button Mushroom; 2 Meat; 2 Cheese; 3 Salt; 4 Olive Oil
+Rainbow Button Mushroom Sandwich|Dish|Professional 1|800|1 Rainbow Button Mushroom; 1 Soft Bread; 2 Cream; 2 Onion; 4 Olive Oil
+Steamed Prawn|Dish|Skilled 1|800|4 Shrimp; 3 Paprika; 2 Hot Pepper; 3 Cooking Wine; 4 Mineral Water
+Assorted Side Dishes|Dish|Apprentice 6|1000|1 Fried Bird; 2 Seafood; 3 Cheese; 5 Fruits
+Cheese Gratin|Dish|Apprentice 6|1000|1 Grilled Sausage; 5 Dough; 4 Vegetables; 3 Cheese; 3 Red Sauce
+Cheese Pie|Dish|Apprentice 6|1000|4 Dough; 7 Cheese; 3 Butter; 3 Egg
+Dark Pudding|Dish|Skilled 1|1000|1 Oatmeal; 1 Pickled Vegetables; 5 Bird Meat; 7 Pig Blood
+Date Palm Wine|Drink|Apprentice 6|1000|5 Date Palm; 2 Essence of Liquor; 1 Sugar; 4 Leavening Agent
+Fruit Pie|Dish|Apprentice 6|1000|6 Dough; 6 Fruits; 3 Cream; 4 Sugar
+Grilled Scorpion|Dish|Skilled 1|1000|3 Scorpion Meat; 2 Butter; 3 Nutmeg; 3 Hot Pepper
+Ham Sandwich|Dish|Skilled 1|1000|2 Soft Bread; 2 Grilled Sausage; 5 Vegetables; 4 Egg
+Honeycomb Cookie|Dish|Apprentice 6|1000|4 Dough; 6 Cooking Honey; 2 Egg; 4 Milk
+Lean Meat Salad|Dish|Apprentice 6|1000|8 Meat; 2 Vinegar; 3 Pepper; 4 Dressing
+Meat Croquette|Dish|Apprentice 6|1000|8 Meat; 5 Flour; 2 Egg; 2 Cheese; 4 Deep Frying Oil
+Meat Sandwich|Dish|Apprentice 6|1000|1 Soft Bread; 7 Meat; 6 Vegetables; 3 Cheese
+Milk Tea|Drink|Skilled 1|1000|2 Tea With Fine Scent; 2 Flour; 3 Milk; 3 Cooking Honey
+Pistachio Fried Rice|Dish|Apprentice 6|1000|4 Pistachio; 6 Teff; 2 Cinnamon; 2 Salt
+Steamed Whale Meat|Dish|Skilled 1|1000|1 Blue Whale Meat; 1 Honey Wine; 4 Garlic; 2 Salt; 6 Mineral Water
+Stir-fried Gazelle Hind Leg|Dish|Skilled 1|1000|1 Gazelle Hind Leg; 3 Garlic; 5 Olive Oil; 3 Cabbage; 5 Salt
+Sute Tea|Drink|Skilled 1|1000|2 Tea With Fine Scent; 2 Butter; 3 Milk; 1 Salt
+Whale Meat Salad|Dish|Skilled 1|1000|1 Blue Whale Meat; 6 Vegetables; 2 Dressing; 3 Egg; 4 Pepper
+Couscous|Dish|Skilled 6|1200|1 Freekeh Snake Stew; 6 Teff Flour Dough; 3 Nutmeg; 4 Vegetables
+Organic Feed|Feed|Apprentice 6|1200|2 Oatmeal; 5 Meat; 4 Bird Meat; 1 Dried Fish
+Balenos Meal|Meal|Skilled 6|1600|1 Cheese Gratin; 1 Meat Croquette; 1 Smoked Fish Steak; 2 Stir-Fried Vegetables; 2 Beer
+Calpheon Meal|Meal|Skilled 6|1600|2 Soft Bread; 1 Milk Tea; 1 Fish Fillet Salad; 1 Cheese Pie; 1 Meat Pasta
+Khalk's Fermented Wine|Drink|Professional 1|1600|1 Fugitive Khalk's Horn; 5 Honey Wine; 6 Date Palm; 6 Leavening Agent; 6 Sugar
+King of Jungle Hamburg|Dish|Professional 1|1600|4 Lion Meat; 4 Teff Bread; 2 Pickled Vegetables; 3 Nutmeg
+Mediah Meal|Meal|Skilled 6|1600|1 Dark Pudding; 1 Oatmeal; 2 Grilled Sausage; 1 Lean Meat Salad; 2 Makgeolli
+Serendia Meal|Meal|Skilled 6|1600|1 Ham Sandwich; 1 Meat Pie; 1 Honeycomb Cookie; 2 Boiled Bird Eggs; 2 Fruit Wine
+Teff Sandwich|Dish|Professional 1|1600|1 Teff Bread; 1 Grilled Scorpion; 1 Freekeh Snake Stew; 3 Red Sauce
+Kamasylvia Meal|Meal|Professional 6|2400|1 Rainbow Button Mushroom Sandwich; 1 Coconut Pasta; 1 Fig Pie; 2 Fruit Wine; 1 Rainbow Button Mushroom Cheese Melt
+Knight Combat Rations|Meal|Skilled 6|2400|1 Dark Pudding; 1 Ham Sandwich; 1 Meat Croquette; 1 Fruit Wine
+Margoria Seafood Meal|Meal|Artisan 1|2400|1 Prawn Salad; 1 Steamed Prawn; 1 Pan-Fried Oyster; 1 Butter-Roasted Lobster; 2 Fruit Wine
+Special Arehaza Meal|Meal|Artisan 1|2400|2 Coconut Cocktail; 1 Coconut Pasta; 1 Coconut Fried Fish; 1 Meat Stew; 1 Steak
+Valencia Meal|Meal|Professional 6|2400|1 Teff Sandwich; 1 King of Jungle Hamburg; 1 Couscous; 2 Fig Pie; 2 Date Palm Wine
