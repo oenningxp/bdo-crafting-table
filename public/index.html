@@ -135,6 +135,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .mk span{position:absolute;left:14px;top:-4px;white-space:nowrap;font-size:12px;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 .mappop{position:absolute;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));background:var(--win);border:1px solid var(--frame2);border-radius:6px;padding:10px 12px;box-shadow:0 8px 30px #000a}.mappop small{color:var(--mute)}.mappop .slots{margin-top:8px}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.slot.hasimg>svg{display:none}
 </style>
 </head>
 <body>
@@ -143,7 +144,6 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
     <h1><img src="icon-192.png" alt="" width="30" height="30" onerror="this.style.display='none'">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn">List</button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd></div>
-    <select id="icMode" aria-label="Item icons" title="Where item icons come from"><option value="local">Icons: game</option><option value="web">Icons: game + BDOCodex</option><option value="off">Icons: drawn only</option></select>
     <button id="mapBtn">Map</button>
     <button id="newBtn">+ Item</button>
     <button id="ioBtn">Export / Import</button>
@@ -1001,15 +1001,14 @@ const CI={"Elixir":["flask","#a68bf0"],"Draught":["flask","#5fc9b8"],"Potion":["
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function slot(id,size,qty){const it=DB[id]||{};const [g,c]=CI[it.c]||["box","#a99f8a"];size=size||44;const s=Math.round(size*.64);
   const srcs=iconSrcs(it);const img=srcs.length?`<img src="${esc(srcs[0])}" data-alt="${esc(srcs.slice(1).join("|"))}" alt="" loading="lazy" onerror="nextIcon(this)">`:"";
-  return `<span class="slot g${it.gr||0}" style="width:${size}px;height:${size}px"><svg width="${s}" height="${s}" viewBox="0 0 24 24" style="color:${c}" aria-hidden="true">${G[g]}</svg>${img}${qty!=null?`<b>${esc(qty)}</b>`:""}</span>`}
+  return `<span class="slot g${it.gr||0}${img?" hasimg":""}" style="width:${size}px;height:${size}px"><svg width="${s}" height="${s}" viewBox="0 0 24 24" style="color:${c}" aria-hidden="true">${G[g]}</svg>${img}${qty!=null?`<b>${esc(qty)}</b>`:""}</span>`}
 
 /* icon sources, tried in order; the drawn icon stays underneath as fallback */
 const PAD=n=>String(n).padStart(8,"0");
 function iconSrcs(it){const out=[];if(it.ic&&/^(https?:\/\/|icons\/|data:)/.test(it.ic))out.push(it.ic);
-  if(it.gid&&settings.icons!=="off"){if(!it.noic)out.push(`icons/${it.gid}.webp`);
-    if(settings.icons==="web")["03_etc/07_productmaterial","03_etc/08_potion","03_etc/11_enchant_material","03_etc"].forEach(f=>out.push(`https://bdocodex.com/items/new_icon/${f}/${PAD(it.gid)}.png`))}
+  if(it.gid&&!it.noic)out.push(`icons/${it.gid}.webp`);
   return out}
-window.nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){img.remove();return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
+window.nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){const p=img.parentNode;img.remove();if(p)p.classList.remove("hasimg");return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
 
 /* ================= STATE ================= */
 const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering"];
@@ -1227,7 +1226,6 @@ $("#ioClose").addEventListener("click",()=>$("#ioDlg").classList.remove("open"))
 $("#ioCopy").addEventListener("click",()=>{const t=$("#ioText");navigator.clipboard.writeText(t.value).then(()=>$("#ioMsg").textContent="Copied.",()=>{t.select();$("#ioMsg").textContent="Selected — press Ctrl+C."})});
 $("#ioDown").addEventListener("click",()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([exportText()],{type:"application/json"}));a.download="bdo-crafting-table.json";a.click();$("#ioMsg").textContent="If the download didn't start, use Copy."}catch(e){$("#ioMsg").textContent="Download not available here — use Copy."}});
 $("#ioImp").addEventListener("click",()=>doImport($("#ioText").value));
-$("#icMode").value=settings.icons;$("#icMode").addEventListener("change",e=>{settings.icons=e.target.value;LS.set("bdoct-set",settings);route()});
 $("#ioFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(doImport)});
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   if(e.target.id==="edBtn")openEditor(id);
