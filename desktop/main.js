@@ -55,11 +55,15 @@ function serveFile(url) {
 }
 
 // ---- auto-update from GitHub releases (downloads in the background, installs on restart)
-let updateReady = "";
+let updateReady = "", updater = null;
+const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
+  for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function startUpdater() {
   let autoUpdater;
   try { ({ autoUpdater } = require("electron-updater")); } catch { return; }
+  updater = autoUpdater;
   autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on("download-progress", (p) => { if (win) win.webContents.send("update-progress", Math.round(p.percent || 0)); });
   autoUpdater.on("update-downloaded", (info) => {
     updateReady = info.version;
     if (win) win.webContents.send("update-ready", info.version);
@@ -68,6 +72,18 @@ function startUpdater() {
   setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 6 * 3600 * 1000);
 }
 
+// clicking the version number in the app checks for updates right away
+ipcMain.handle("check-update", async () => {
+  if (updateReady) return { state: "ready", version: updateReady };
+  if (!updater) return { state: app.isPackaged ? "error" : "dev", msg: "Updater not available" };
+  try {
+    const r = await updater.checkForUpdates();
+    const v = r && r.updateInfo && r.updateInfo.version;
+    if (updateReady) return { state: "ready", version: updateReady };
+    if (v && newer(v, app.getVersion())) return { state: "downloading", version: v };
+    return { state: "latest", version: app.getVersion() };
+  } catch (e) { return { state: "error", msg: String(e && e.message || e).slice(0, 120) }; }
+});
 ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER }; });
 ipcMain.handle("open-external", (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle("win", (_e, cmd) => {

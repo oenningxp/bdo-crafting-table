@@ -137,6 +137,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 [hidden]{display:none!important}
 .inapp #dlBtn{display:none}
+button.appchip{border:0;min-height:0;cursor:pointer;font:600 10px/1 "Segoe UI",sans-serif;-webkit-app-region:no-drag}button.appchip:hover{filter:brightness(1.15)}
 .navb{display:flex;gap:2px}.navb button{min-height:30px;width:30px;padding:0;font-size:20px;line-height:1;color:var(--gold)}
 .best{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:6px 0 10px;border:1px solid #4f7a3a;background:linear-gradient(90deg,#1f2b1a,#15171a);border-radius:3px}
 .best .bp{font:600 11px/1 "Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#6bbf4e;color:#0d140a;padding:4px 7px;border-radius:2px}
@@ -1490,7 +1491,17 @@ window.BDOCT={db:()=>DB,gen:GEN_IDS,usedIn};
 /* ---- running inside the desktop app ---- */
 const APP=window.BDOCT_APP||null;
 if(APP){document.body.classList.add("inapp");
-  const h=document.querySelector(".bar h1");if(h)h.insertAdjacentHTML("beforeend",` <span class="appchip" title="Desktop app">APP v${esc(APP.version)}</span>`);
+  const h=document.querySelector(".bar h1");if(h)h.insertAdjacentHTML("beforeend",APP.checkUpdate?` <button class="appchip" id="appVer" title="Check for updates">APP v${esc(APP.version)}</button>`:` <span class="appchip" title="Desktop app">APP v${esc(APP.version)}</span>`);
+  if(APP.checkUpdate){const vb=$("#appVer"),base=`APP v${APP.version}`;let busy=false,downloading="";
+    const say=(t,ms)=>{vb.textContent=t;if(ms)setTimeout(()=>{if(!busy&&!downloading)vb.textContent=base},ms)};
+    if(APP.onProgress)APP.onProgress(p=>{if(downloading)vb.textContent=`Downloading v${downloading} · ${p}%`});
+    vb.addEventListener("click",async()=>{if(busy)return;busy=true;say("Checking for updates…");
+      const r=await APP.checkUpdate().catch(e=>({state:"error",msg:e.message}));busy=false;
+      if(r.state==="latest")say("✓ Up to date",3500);
+      else if(r.state==="downloading"){downloading=r.version;say(`Downloading v${r.version}…`)}
+      else if(r.state==="ready"){say(`v${r.version} ready — click to restart`);vb.onclick=()=>APP.win("restart-update")}
+      else say(r.state==="dev"?"Dev build":"Couldn't check — try later",3500)});
+    if(APP.onUpdate)APP.onUpdate(v=>{downloading="";vb.textContent=`v${v} ready — click to restart`;vb.onclick=()=>APP.win("restart-update")})}
   if(APP.update)document.body.insertAdjacentHTML("afterbegin",`<div class="upbar">A new version of the app is ready (v${esc(APP.update.version)}). <a href="#" id="upGo">Download update</a></div>`);
   if(APP.win){document.body.classList.add("frameless");
     const bar=document.querySelector(".bar");

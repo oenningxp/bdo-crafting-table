@@ -10,4 +10,6 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
   win: (cmd) => ipcRenderer.invoke("win", cmd), // min | max | close | state | restart-update → resolves to "is maximized"
   onState: (fn) => ipcRenderer.on("win-state", (_e, max) => fn(max)),
   onUpdate: (fn) => ipcRenderer.on("update-ready", (_e, v) => fn(v)),
+  checkUpdate: () => ipcRenderer.invoke("check-update"), // → {state: latest|downloading|ready|error, version}
+  onProgress: (fn) => ipcRenderer.on("update-progress", (_e, pct) => fn(pct)),
 });
