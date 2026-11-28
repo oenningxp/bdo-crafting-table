@@ -137,6 +137,11 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 [hidden]{display:none!important}
 .inapp #dlBtn{display:none}
+#setBtn{min-height:34px;width:36px;padding:0;font-size:17px;-webkit-app-region:no-drag}
+.sc{cursor:pointer;caret-color:transparent;font-weight:600;letter-spacing:.03em}
+.ovchip{font:600 10px/1 "Segoe UI",sans-serif;letter-spacing:.08em;color:#e8e1cf;background:#3a5a7a;padding:3px 6px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.overlaymode #dlBtn,.overlaymode #sugBtn,.overlaymode #authBtn,.overlaymode .appchip,.overlaymode footer{display:none!important}
+.overlaymode .win{border:1px solid var(--frame2)!important}
 button.appchip{border:0;min-height:0;cursor:pointer;font:600 10px/1 "Segoe UI",sans-serif;-webkit-app-region:no-drag}button.appchip:hover{filter:brightness(1.15)}
 .navb{display:flex;gap:2px}.navb button{min-height:30px;width:30px;padding:0;font-size:20px;line-height:1;color:var(--gold)}
 .best{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:6px 0 10px;border:1px solid #4f7a3a;background:linear-gradient(90deg,#1f2b1a,#15171a);border-radius:3px}
@@ -265,6 +270,19 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <label>Nickname (shown to others instead of your login name)<input id="auNick2" maxlength="24"></label>
     <div class="acts"><button class="pri" id="auNickSave">Save nickname</button><span class="note" id="auNickMsg"></span></div>
     <div class="acts"><button id="auOut">Log out</button></div></div>
+</div></div>
+
+<div class="dlg" id="setDlg"><div>
+  <div class="atabs"><b style="font-family:Cinzel,Georgia,serif;color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
+  <h3>Shortcuts</h3>
+  <p class="note">Work everywhere, even while you play. Click a box and press the keys (e.g. Alt+Q). Backspace clears it.</p>
+  <label>Open / close the overlay<input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
+  <label>Show the app window<input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
+  <p class="note" id="scMsg"></p>
+  <h3>Window</h3>
+  <label class="chk"><input type="checkbox" id="setTray"> The ✕ button hides the app to the system tray (Alt+F4 always quits)</label>
+  <p class="note">The overlay stays on top of the game. Black Desert must be in <b>Windowed Fullscreen</b> (Borderless) mode — Windows doesn't let any app draw over true fullscreen.</p>
+  <div class="acts"><button class="pri" id="setOverlayNow">Open overlay now</button></div>
 </div></div>
 
 <div class="dlg" id="sugDlg"><div>
@@ -813,6 +831,29 @@ if(APP){document.body.classList.add("inapp");
       bar.addEventListener("dblclick",e=>{if(!interactive(e.target))APP.win("max").then(setMax)})}
     document.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b)APP.win(b.dataset.w).then(setMax)});
     document.addEventListener("mousedown",e=>{const r=e.target.closest("[data-rz]");if(r&&e.button===0){e.preventDefault();APP.win("resize-"+r.dataset.rz)}})}
+  if(APP.overlay){document.body.classList.add("overlaymode");
+    const ttl=document.querySelector(".bar h1");if(ttl)ttl.insertAdjacentHTML("beforeend",` <span class="ovchip">OVERLAY</span>`);
+    const wc=document.querySelector(".wctl");if(wc)wc.innerHTML=`<button data-w="open-main" title="Open the full app" aria-label="Open the full app"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg></button><button data-w="close" class="wx" title="Hide overlay (Esc)" aria-label="Hide overlay"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>`;
+    const q=()=>{const i=$("#q");if(i){i.focus();i.select()}};
+    if(APP.onOverlayShown)APP.onOverlayShown(q);setTimeout(q,300);
+    addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(document.querySelector(".dlg.open")||!$("#mapWrap").hidden)return;e.preventDefault();APP.win("close")})}
+  else if(APP.getSettings){const bar=document.querySelector(".bar"),ref=document.querySelector(".wctl");
+    if(ref)ref.insertAdjacentHTML("beforebegin",`<button id="setBtn" title="App settings & shortcuts" aria-label="App settings">⚙</button>`);
+    const nice=a=>a||"";
+    async function openSet(){const st=await APP.getSettings();$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#setTray").checked=st.closeToTray!==false;$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
+    $("#setBtn").addEventListener("click",openSet);$("#setX").addEventListener("click",()=>$("#setDlg").classList.remove("open"));
+    $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
+    $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));
+    const keyName=e=>{const k=e.key;if(/^F\d{1,2}$/.test(k))return k;if(k===" ")return"Space";if(k.length===1)return k.toUpperCase();
+      return{ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right",Enter:"Return",Tab:"Tab",Insert:"Insert",Delete:"Delete",Home:"Home",End:"End",PageUp:"PageUp",PageDown:"PageDown"}[k]||null};
+    document.querySelectorAll(".sc").forEach(inp=>inp.addEventListener("keydown",async e=>{e.preventDefault();
+      if(e.key==="Backspace"||e.key==="Delete"&&!e.ctrlKey&&!e.altKey){inp.value="";}
+      else{if(["Control","Alt","Shift","Meta"].includes(e.key))return;const k=keyName(e);if(!k)return;
+        const mods=[e.ctrlKey&&"Control",e.altKey&&"Alt",e.shiftKey&&"Shift",e.metaKey&&"Super"].filter(Boolean);
+        if(!mods.length&&!/^F\d/.test(k)){$("#scMsg").textContent="Use Ctrl, Alt or Shift with a key (or an F-key alone).";return}
+        inp.value=[...mods,k].join("+")}
+      const r=await APP.setSettings({shortcuts:{[inp.dataset.sc]:inp.value}});
+      $("#scMsg").textContent=r.ok[inp.dataset.sc]===false?`“${inp.value}” is already used by another program — pick another.`:inp.value?`Saved: ${inp.value}`:"Shortcut removed."}))}
   document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;const u=a.getAttribute("href");
     if(/^https?:/.test(u)){e.preventDefault();APP.open(u)}
     if(e.target.id==="upGo"){e.preventDefault();APP.open(APP.update.url)}

@@ -12,4 +12,8 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
   onUpdate: (fn) => ipcRenderer.on("update-ready", (_e, v) => fn(v)),
   checkUpdate: () => ipcRenderer.invoke("check-update"), // → {state: latest|downloading|ready|error, version}
   onProgress: (fn) => ipcRenderer.on("update-progress", (_e, pct) => fn(pct)),
+  overlay: info.overlay || location.search.includes("overlay=1"),
+  getSettings: () => ipcRenderer.invoke("get-settings"),
+  setSettings: (s) => ipcRenderer.invoke("set-settings", s), // → {settings, ok:{overlay:true,...}}
+  onOverlayShown: (fn) => ipcRenderer.on("overlay-shown", () => fn()),
 });

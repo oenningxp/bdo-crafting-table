@@ -4,7 +4,7 @@
 // through the private app:// scheme, so it opens instantly and works offline.
 // Live things — accounts, suggestions, Central Market prices — go to the server through
 // the main process, which keeps the login cookie itself.
-const { app, BrowserWindow, protocol, ipcMain, shell, Menu } = require("electron");
+const { app, BrowserWindow, protocol, ipcMain, shell, Menu, Tray, globalShortcut, screen } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
@@ -84,14 +84,86 @@ ipcMain.handle("check-update", async () => {
     return { state: "latest", version: app.getVersion() };
   } catch (e) { return { state: "error", msg: String(e && e.message || e).slice(0, 120) }; }
 });
-ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER }; });
+// ---- app settings: shortcuts, close-to-tray
+const settingsFile = () => path.join(app.getPath("userData"), "settings.json");
+const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "" }, closeToTray: true };
+let settings = DEFAULTS;
+function loadSettings() {
+  try { const s = JSON.parse(fs.readFileSync(settingsFile(), "utf8")); settings = { ...DEFAULTS, ...s, shortcuts: { ...DEFAULTS.shortcuts, ...(s.shortcuts || {}) } }; }
+  catch { settings = JSON.parse(JSON.stringify(DEFAULTS)); }
+}
+function registerShortcuts() {
+  globalShortcut.unregisterAll();
+  const ok = {};
+  const actions = { overlay: toggleOverlay, show: showMain };
+  for (const [name, acc] of Object.entries(settings.shortcuts)) {
+    if (!acc) { ok[name] = true; continue; }
+    try { ok[name] = globalShortcut.register(acc, actions[name]); } catch { ok[name] = false; }
+  }
+  return ok;
+}
+
+// ---- tray: the close button hides the app here; Alt+F4 or "Quit" ends it
+let tray = null, quitting = false;
+function showMain() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+function makeTray() {
+  tray = new Tray(path.join(__dirname, "build", "icon.ico"));
+  tray.setToolTip("BDO Crafting Table");
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: "Open BDO Crafting Table", click: showMain },
+    { label: "Overlay", click: toggleOverlay },
+    { type: "separator" },
+    { label: "Quit", click: () => { quitting = true; app.quit(); } },
+  ]));
+  tray.on("click", showMain);
+}
+
+// ---- overlay: a small always-on-top window to look up a recipe while playing
+let overlay = null;
+function createOverlay() {
+  const { workArea } = screen.getPrimaryDisplay();
+  const w = Math.min(1280, Math.round(workArea.width * 0.72)), h = Math.min(820, Math.round(workArea.height * 0.8));
+  overlay = new BrowserWindow({
+    width: w, height: h, x: workArea.x + Math.round((workArea.width - w) / 2), y: workArea.y + Math.round((workArea.height - h) / 2),
+    frame: false, show: false, skipTaskbar: true, resizable: true, alwaysOnTop: true, backgroundColor: "#141517",
+    title: "BDO Crafting Table — Overlay", icon: path.join(__dirname, "build", "icon.ico"),
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: false },
+  });
+  overlay.setAlwaysOnTop(true, "screen-saver");
+  overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  overlay.setOpacity(0.97);
+  overlay.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
+  overlay.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("app://")) { e.preventDefault(); shell.openExternal(url); } });
+  overlay.on("close", (e) => { if (!quitting) { e.preventDefault(); overlay.hide(); } });
+  overlay.loadURL("app://bdoct/?overlay=1");
+}
+function toggleOverlay() {
+  if (!overlay) createOverlay();
+  if (overlay.isVisible() && overlay.isFocused()) { overlay.hide(); return; }
+  const show = () => { overlay.show(); overlay.focus(); overlay.webContents.send("overlay-shown"); };
+  if (overlay.webContents.isLoading()) overlay.webContents.once("did-finish-load", show); else show();
+}
+
+ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER, overlay: !!(overlay && e.sender === overlay.webContents) }; });
 ipcMain.handle("open-external", (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
-ipcMain.handle("win", (_e, cmd) => {
+ipcMain.handle("get-settings", () => settings);
+ipcMain.handle("set-settings", (_e, s) => {
+  settings = { ...settings, ...s, shortcuts: { ...settings.shortcuts, ...((s && s.shortcuts) || {}) } };
+  try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ }
+  return { settings, ok: registerShortcuts() };
+});
+ipcMain.handle("win", (e, cmd) => {
+  if (overlay && e.sender === overlay.webContents) { // overlay: every window button just hides it
+    if (cmd === "close" || cmd === "min") overlay.hide();
+    if (cmd === "open-main") { overlay.hide(); showMain(); }
+    return false;
+  }
   if (!win) return false;
   if (cmd === "min") win.minimize();
   if (cmd === "max") win.isMaximized() ? win.unmaximize() : win.maximize();
-  if (cmd === "close") win.close();
-  if (cmd === "restart-update") { try { require("electron-updater").autoUpdater.quitAndInstall(); } catch { /* ignore */ } }
+  if (cmd === "close") { if (settings.closeToTray) win.hide(); else { quitting = true; app.quit(); } }
+  if (cmd === "overlay") toggleOverlay();
+  if (cmd === "restart-update") { quitting = true; try { require("electron-updater").autoUpdater.quitAndInstall(); } catch { /* ignore */ } }
   return win.isMaximized();
 });
 
@@ -105,6 +177,8 @@ function createWindow() {
   win.once("ready-to-show", () => { win.maximize(); win.show(); });
   const state = () => win.webContents.send("win-state", win.isMaximized());
   ["maximize", "unmaximize", "restore"].forEach((ev) => win.on(ev, state));
+  // Alt+F4 (the system close) ends the app; the app's own X button hides it to the tray
+  win.on("close", () => { quitting = true; app.quit(); });
   // links to other sites open in the normal browser
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("app://")) { e.preventDefault(); shell.openExternal(url); } });
@@ -112,14 +186,19 @@ function createWindow() {
   win.loadURL("app://bdoct/");
 }
 
-app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.on("second-instance", showMain);
+app.on("before-quit", () => { quitting = true; });
+app.on("will-quit", () => globalShortcut.unregisterAll());
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   protocol.handle("app", (request) => {
     const url = new URL(request.url);
     return url.pathname.startsWith("/api/") ? apiProxy(request, url) : serveFile(url);
   });
+  loadSettings();
   createWindow();
+  makeTray();
+  registerShortcuts();
   if (app.isPackaged) startUpdater();
 });
-app.on("window-all-closed", () => app.quit());
+app.on("window-all-closed", () => { if (quitting) app.quit(); });
