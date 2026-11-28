@@ -1,5 +1,7 @@
 # BDO Crafting Table
 
+**Live site:** https://bdo-crafting-table.8rc845p6gg.workers.dev/
+
 A Black Desert Online crafting reference in the style of the in-game Crafting Notes — with search that actually works.
 
 - 7 tabs: Nodes, Fishing, Alchemy, Cooking, Processing, Craft House, Gathering
