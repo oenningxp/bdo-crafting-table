@@ -15,5 +15,8 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
   overlay: info.overlay || location.search.includes("overlay=1"),
   getSettings: () => ipcRenderer.invoke("get-settings"),
   setSettings: (s) => ipcRenderer.invoke("set-settings", s), // → {settings, ok:{overlay:true,...}}
+  onSiteUpdate: (fn) => ipcRenderer.on("site-update", (_e, t) => fn(t)),
+  applySite: () => ipcRenderer.invoke("site-apply"), // downloads the newer site (if any) and reloads
+  checkSite: () => ipcRenderer.invoke("site-check"),
   onOverlayShown: (fn) => ipcRenderer.on("overlay-shown", () => fn()),
 });

@@ -137,6 +137,8 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 [hidden]{display:none!important}
 .inapp #dlBtn{display:none}
+.siteup{min-height:0;border:0;cursor:pointer;font:700 10px/1 "Segoe UI",sans-serif;letter-spacing:.06em;color:#0d140a;background:#6bbf4e;padding:4px 7px;border-radius:2px;vertical-align:middle;margin-left:4px;-webkit-app-region:no-drag;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #6bbf4e33}}
 #setBtn{min-height:34px;width:36px;padding:0;font-size:17px;-webkit-app-region:no-drag}
 .sc{cursor:pointer;caret-color:transparent;font-weight:600;letter-spacing:.03em}
 .ovchip{font:600 10px/1 "Segoe UI",sans-serif;letter-spacing:.08em;color:#e8e1cf;background:#3a5a7a;padding:3px 6px;border-radius:2px;vertical-align:middle;margin-left:6px}
@@ -1523,6 +1525,11 @@ if(APP){document.body.classList.add("inapp");
       else if(r.state==="ready"){say(`v${r.version} ready — click to restart`);vb.onclick=()=>APP.win("restart-update")}
       else say(r.state==="dev"?"Dev build":"Couldn't check — try later",3500)});
     if(APP.onUpdate)APP.onUpdate(v=>{downloading="";vb.textContent=`v${v} ready — click to restart`;vb.onclick=()=>APP.win("restart-update")})}
+  /* site-only updates: green "Ctrl+R" next to the version; Ctrl+R (or a click) applies and reloads */
+  if(APP.applySite){const go=async b=>{if(b){b.textContent="Updating…";b.disabled=true}const r=await APP.applySite();if(r&&r.ok===false&&b){b.textContent="Retry Ctrl+R";b.disabled=false}};
+    const showR=()=>{if($("#siteUp"))return;const h=document.querySelector(".bar h1");if(!h)return;h.insertAdjacentHTML("beforeend",` <button class="siteup" id="siteUp" title="New site data is ready — press Ctrl+R or click to load it">Ctrl+R</button>`);$("#siteUp").addEventListener("click",e=>go(e.currentTarget))};
+    if(APP.onSiteUpdate)APP.onSiteUpdate(showR);
+    addEventListener("keydown",e=>{if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&(e.key==="r"||e.key==="R")){e.preventDefault();go($("#siteUp"))}})}
   if(APP.update)document.body.insertAdjacentHTML("afterbegin",`<div class="upbar">A new version of the app is ready (v${esc(APP.update.version)}). <a href="#" id="upGo">Download update</a></div>`);
   if(APP.win){document.body.classList.add("frameless");
     const bar=document.querySelector(".bar");

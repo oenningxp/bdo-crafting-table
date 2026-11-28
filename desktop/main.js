@@ -47,10 +47,54 @@ async function apiProxy(request, url) {
   }
 }
 
-function serveFile(url) {
-  let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
-  let file = path.normalize(path.join(SITE, rel || "index.html"));
-  if (!file.startsWith(SITE) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(SITE, "index.html");
+// ---- site-only updates: newer site files are downloaded into a cache that wins over the packed copy
+const CACHE = () => path.join(app.getPath("userData"), "site-cache");
+const stamp = (dir) => { try { return JSON.parse(fs.readFileSync(path.join(dir, "site-version.json"), "utf8")).t || 0; } catch { return 0; } };
+const useCache = () => stamp(CACHE()) > stamp(SITE);
+let siteUpdate = null;
+async function checkSite() {
+  try {
+    const r = await fetch(SERVER + "/site-version.json?ts=" + Date.now());
+    const v = await r.json();
+    const cur = Math.max(stamp(SITE), useCache() ? stamp(CACHE()) : 0);
+    siteUpdate = v.t > cur ? v : null;
+  } catch { /* offline */ }
+  for (const w of [win, overlay]) if (w && siteUpdate) w.webContents.send("site-update", siteUpdate.t);
+  return !!siteUpdate;
+}
+async function applySite() {
+  const dir = CACHE(), tmp = dir + "-new";
+  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.mkdirSync(tmp, { recursive: true });
+  for (const f of ["index.html", "game.json", "app-version.json", "site-version.json"]) {
+    const r = await fetch(SERVER + "/" + f + "?ts=" + Date.now());
+    if (!r.ok) throw new Error(f + " " + r.status);
+    fs.writeFileSync(path.join(tmp, f), Buffer.from(await r.arrayBuffer()));
+  }
+  // keep icons/tiles already fetched on demand
+  if (fs.existsSync(dir)) for (const d of fs.readdirSync(dir)) if (!fs.existsSync(path.join(tmp, d))) fs.renameSync(path.join(dir, d), path.join(tmp, d));
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.renameSync(tmp, dir);
+  siteUpdate = null;
+}
+async function serveFile(url) {
+  const rel = decodeURIComponent(url.pathname).replace(/^\/+/, "") || "index.html";
+  const pick = (base) => { const f = path.normalize(path.join(base, rel)); return f.startsWith(base) && fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
+  let file = (useCache() && pick(CACHE())) || pick(SITE) || (rel !== "index.html" && pick(CACHE()));
+  if (!file && /\.(webp|png|json)$/.test(rel)) { // a newer site may use files the packed copy doesn't have
+    try {
+      const r = await fetch(SERVER + "/" + rel);
+      if (r.ok && !(r.headers.get("content-type") || "").includes("text/html")) {
+        const buf = Buffer.from(await r.arrayBuffer()), out = path.join(CACHE(), rel);
+        fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, buf);
+        return new Response(buf, { headers: { "content-type": MIME[path.extname(rel)] || "application/octet-stream" } });
+      }
+    } catch { /* offline */ }
+  }
+  if (!file) { // single-page app: unknown paths get the page
+    const c = path.join(CACHE(), "index.html");
+    file = useCache() && fs.existsSync(c) ? c : path.join(SITE, "index.html");
+  }
   return new Response(fs.readFileSync(file), { headers: { "content-type": MIME[path.extname(file)] || "application/octet-stream" } });
 }
 
@@ -147,6 +191,12 @@ function toggleOverlay() {
 ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER, overlay: !!(overlay && e.sender === overlay.webContents) }; });
 ipcMain.handle("open-external", (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle("get-settings", () => settings);
+ipcMain.handle("site-check", () => checkSite());
+ipcMain.handle("site-apply", async () => {
+  if (siteUpdate || (await checkSite())) { try { await applySite(); } catch (e) { return { ok: false, msg: String(e.message || e) }; } }
+  for (const w of [win, overlay]) if (w) w.webContents.reloadIgnoringCache();
+  return { ok: true };
+});
 ipcMain.handle("set-settings", (_e, s) => {
   settings = { ...settings, ...s, shortcuts: { ...settings.shortcuts, ...((s && s.shortcuts) || {}) } };
   try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ }
@@ -182,7 +232,10 @@ function createWindow() {
   // links to other sites open in the normal browser
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("app://")) { e.preventDefault(); shell.openExternal(url); } });
-  win.webContents.on("did-finish-load", () => { if (updateReady) win.webContents.send("update-ready", updateReady); });
+  win.webContents.on("did-finish-load", () => {
+    if (updateReady) win.webContents.send("update-ready", updateReady);
+    if (siteUpdate) win.webContents.send("site-update", siteUpdate.t);
+  });
   win.loadURL("app://bdoct/");
 }
 
@@ -200,5 +253,7 @@ app.whenReady().then(() => {
   makeTray();
   registerShortcuts();
   if (app.isPackaged) startUpdater();
+  setTimeout(checkSite, 8000);
+  setInterval(checkSite, 15 * 60 * 1000);
 });
 app.on("window-all-closed", () => { if (quitting) app.quit(); });
