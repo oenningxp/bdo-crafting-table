@@ -135,7 +135,21 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .mk span{position:absolute;left:14px;top:-4px;white-space:nowrap;font-size:12px;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 .mappop{position:absolute;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));background:var(--win);border:1px solid var(--frame2);border-radius:6px;padding:10px 12px;box-shadow:0 8px 30px #000a}.mappop small{color:var(--mute)}.mappop .slots{margin-top:8px}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+[hidden]{display:none!important}
 .slot.hasimg>svg{display:none}
+.atabs{display:flex;gap:6px;align-items:center;margin-bottom:10px}.atabs .x{margin-left:auto;min-width:36px;padding:0}
+.atabs [data-am].on{border-color:var(--gold);color:var(--gold)}
+.qr{display:flex;justify-content:center;margin:10px 0}.qr svg{width:220px;height:220px;border-radius:4px}
+code{background:#0f1012;border:1px solid var(--frame);padding:1px 6px;border-radius:2px;letter-spacing:.08em}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;color:var(--ink)!important;font-size:13px!important}
+.sug{border:1px solid #2a2620;background:#131416;padding:8px 10px;margin:6px 0;border-radius:3px}.sug p{margin:4px 0 0;white-space:pre-wrap}
+.sug .sh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sug small{color:var(--mute);margin-left:auto}.sug .sa button{min-height:28px;font-size:12px;padding:0 8px}
+.sug.done{opacity:.6}.sug.rejected{opacity:.45}
+.bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.bcard{display:flex;gap:10px;align-items:center;padding:7px 8px;border:1px solid #2a2620;background:linear-gradient(#18191c,#121315);border-radius:2px}
+.bcard .bt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.bcard .bt a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.bq{display:flex;gap:8px;align-items:center}.bq input{width:96px;font-size:13px;padding:3px 6px;text-align:right}.bq b{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}
+
 /* ---- wide layout: the whole window fits the screen, list and page scroll inside ---- */
 @media(min-width:801px){
  body{height:100vh;overflow:hidden}
@@ -178,8 +192,8 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <button class="menu-btn" id="menuBtn">List</button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd></div>
     <button id="mapBtn">Map</button>
-    <button id="newBtn">+ Item</button>
-    <button id="ioBtn">Export / Import</button>
+    <button id="sugBtn">Suggestions</button>
+    <button id="authBtn" class="pri">Login / Register</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
   <div class="body">
@@ -202,34 +216,30 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
   <div class="mappop" id="mapPop" hidden></div>
 </div>
 
-<div class="dlg" id="edDlg"><div>
-  <h3 style="margin-top:0" id="edTitle">Item</h3>
-  <label>Name (NA/EU)<input id="edName"></label>
-  <label>Category<input id="edCat" list="cats" placeholder="Perfume, Elixir, Dish…"></label>
-  <datalist id="cats"></datalist>
-  <label>Life skill / tab<select id="edSk"><option>Alchemy</option><option>Cooking</option><option>Processing</option><option>Gathering</option><option>Fishing</option><option>Nodes</option><option>Craft House</option></select></label>
-  <label>Grade<select id="edGr"><option value="0">White</option><option value="1">Green</option><option value="2">Blue</option><option value="3">Yellow</option><option value="4">Red</option></select></label>
-  <label>Effect (optional)<input id="edFx"></label>
-  <label>Icon image URL (optional — shows in the PC/web build; blocked inside Claude)<input id="edIc" placeholder="https://…/icon.png"></label>
-  <label>How to obtain (one per line)<textarea id="edOb"></textarea></label>
-  <label>Recipe type<input id="edRt" placeholder="Alchemy, Simple Alchemy, Cooking…"></label>
-  <label>Required level<input id="edLv" placeholder="Skilled 1"></label>
-  <label>Ingredients — one per line: "4 x Purified Water". Alternatives with |: "1 x Wild Grass | Weeds"<textarea id="edIn"></textarea></label>
-  <label>Output per craft<input id="edOut" type="number" min="1" value="1"></label>
-  <p class="note">Ingredients that don't exist yet are created automatically. Saved in this browser.</p>
-  <div class="acts"><button class="pri" id="edSave">Save</button><button id="edCancel">Cancel</button><button id="edReset" style="margin-left:auto">Restore original</button></div>
+<div class="dlg" id="authDlg"><div>
+  <div class="atabs"><button data-am="login" class="on">Login</button><button data-am="register">Register</button><button id="authX" class="x" aria-label="Close">✕</button></div>
+  <form id="authForm" autocomplete="on">
+    <label>Username<input id="auUser" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"></label>
+    <label>Password<input id="auPass" type="password" autocomplete="current-password" required minlength="10"></label>
+    <label id="auPass2L" hidden>Repeat password<input id="auPass2" type="password" autocomplete="new-password"></label>
+    <div id="auQR" hidden></div>
+    <label id="auCodeL">Authenticator code (6 digits)<input id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
+    <p class="note" id="auMsg"></p>
+    <div class="acts"><button class="pri" id="auGo" type="submit">Log in</button></div>
+  </form>
+  <div id="auIn" hidden><p>Logged in as <b id="auName"></b>.</p><div class="acts"><button id="auOut">Log out</button></div></div>
 </div></div>
 
-<div class="dlg" id="ioDlg"><div>
-  <h3 style="margin-top:0">Export / Import</h3>
-  <p class="note">Exports your added/edited items, prices and favourites. Paste an exported file here to import it.</p>
-  <textarea id="ioText" style="width:100%;min-height:200px"></textarea>
-  <div class="acts">
-    <button id="ioCopy">Copy</button><button id="ioDown">Download .json</button>
-    <label style="display:inline-flex"><input type="file" id="ioFile" accept=".json,application/json" style="max-width:220px"></label>
-    <button class="pri" id="ioImp">Import text</button><button id="ioClose" style="margin-left:auto">Close</button>
+<div class="dlg" id="sugDlg"><div>
+  <div class="atabs"><b style="font-family:Cinzel,Georgia,serif;color:var(--gold)">Suggestions</b><button id="sugX" class="x" aria-label="Close">✕</button></div>
+  <p class="note">Found a wrong recipe, a missing item or have an idea? Tell us.</p>
+  <div id="sugNeed" class="note" hidden>You need to <a href="#" id="sugLogin" style="color:var(--gold)">log in or register</a> to send suggestions.</div>
+  <div id="sugForm">
+    <label class="chk"><input type="checkbox" id="sugAbout" checked> About <b id="sugItem"></b></label>
+    <textarea id="sugText" maxlength="2000" placeholder="What should change?" style="width:100%;min-height:120px"></textarea>
+    <div class="acts"><button class="pri" id="sugSend">Send</button><span class="note" id="sugMsg"></span></div>
   </div>
-  <p class="note" id="ioMsg"></p>
+  <div id="sugList"></div>
 </div></div>
 
 <script>
@@ -1050,7 +1060,7 @@ window.nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean
 /* ================= STATE ================= */
 const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering"];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let custom=LS.get("bdoct-custom",{}),prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,yld:1,vp:true,icons:"local"},LS.get("bdoct-set",{}));
+let custom={},prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,yld:1,vp:true,icons:"local"},LS.get("bdoct-set",{}));
 let tab=LS.get("bdoct-tab","Alchemy");
 let DB={};
 let USED={},TABN={};
@@ -1115,10 +1125,10 @@ function treeHTML(n,root){const r=recipe(n.id);
   return `<li><span class="tn"><b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}</span>${n.kids?`<ul class="tree">${n.kids.map(k=>treeHTML(k)).join("")}</ul>`:""}</li>`}
 function renderCalc(id){const box=$("#calcOut");if(!box)return;const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
   const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||vendorPrice(k),sub=p?p*tot[k]:0;cost+=sub;if(!p)missing++;
-    return `<tr><td><span class="tn">${slot(k,24)}<a href="#${esc(k)}">${esc(nm(k))}</a></span></td><td class="n">${fmt(tot[k])}</td><td class="n"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${vendorPrice(k)?fmt(vendorPrice(k)):"price"}"></td><td class="n">${p?fmt(sub):"—"}</td></tr>`}).join("");
+    return `<div class="bcard">${slot(k,40,fmt(tot[k]))}<div class="bt"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><span class="bq"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${vendorPrice(k)?fmt(vendorPrice(k)):"price"}" aria-label="Unit price"><b>${p?fmt(sub):"—"}</b></span></div></div>`}).join("");
   const sell=prices[id]||0,tax=settings.vp?.845:.65,rev=sell*settings.qty*tax,profit=rev-cost;
-  box.innerHTML=`<ul class="tree">${treeHTML(tree,true)}</ul><h3>Base materials needed</h3>
-  <div class="scroll"><table><thead><tr><th>Material</th><th class="n">Qty</th><th class="n">Unit price</th><th class="n">Subtotal</th></tr></thead><tbody>${rows}</tbody></table></div>
+  box.innerHTML=`<ul class="tree">${treeHTML(tree,true)}</ul>`;const bo=$("#baseOut");if(!bo)return;
+  bo.innerHTML=`<h3>Base materials for ${fmt(settings.qty)}× ${esc(nm(id))}</h3><div class="bcards">${rows}</div>
   <div class="prow" style="margin-top:12px"><label>Sell price of ${esc(nm(id))} (each)<input type="number" min="0" inputmode="numeric" data-price="${esc(id)}" value="${sell||""}" placeholder="market price"></label></div>
   <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
@@ -1153,7 +1163,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${it.fish&&it.fish.length?`<h3>Fishing spots (${it.fish.length})</h3><p class="note">Where your float lands decides the fish. Nearby: ${esc([...new Set(it.fish.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}</p><div class="acts"><button class="pri" data-fish="${esc(id)}">🎣 Show on map</button></div>`:""}
   ${it.nodes&&it.nodes.length?`<h3>Worker nodes (${it.nodes.length})</h3><div class="nodes">${it.nodes.slice(0,30).map(k=>`<span class="chip">${esc(NODES[k]?NODES[k].n:"Node "+k)}${NODES[k]&&NODES[k].cp?` · ${NODES[k].cp} CP`:""}</span>`).join("")}</div><div class="acts"><button class="pri" data-map="${esc(id)}">📍 Show on map</button></div>`:""}
   ${ui.length?`<h3>Used in (${ui.length})</h3><div class="slots">${ui.map(u=>`<a href="#${esc(u)}" title="${esc(nm(u))}">${slot(u,44)}</a>`).join("")}</div>`:""}
-  <div class="acts"><button id="edBtn">Edit this item</button></div>
+  ${r?`<div id="baseOut"></div>`:""}
   </div><div class="colB">
   ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
@@ -1167,33 +1177,6 @@ function renderItem(id){const it=DB[id],v=$("#view");
 }
 function route(){const id=location.hash.slice(1);if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
   renderTabs();renderItem(id);renderList();$("#aside").classList.remove("show")}
-
-/* ================= EDITOR ================= */
-let editing=null;
-function openEditor(id){editing=id;const it=DB[id]||{n:"",c:""},r=id?recipe(id):null;
-  $("#edTitle").textContent=id?"Edit item":"New item";
-  $("#edName").value=it.n||"";$("#edCat").value=it.c||"";$("#edFx").value=it.fx||"";$("#edIc").value=it.ic||"";$("#edOb").value=(it.ob||[]).join("\n");
-  $("#edSk").value=r?(r.sk||"Alchemy"):(tab==="Craft House"?"Craft House":tab);$("#edGr").value=String(it.gr||0);
-  $("#edRt").value=r?r.t:"";$("#edLv").value=r?r.lv:"";$("#edOut").value=r?r.o||1:1;
-  $("#edIn").value=r?r.i.map(([c,q,a])=>`${q} x ${nm(c)}${a&&a.length?" | "+a.map(nm).join(" | "):""}`).join("\n"):"";
-  $("#edReset").style.display=id&&BASE[id]&&custom[id]?"":"none";$("#edDlg").classList.add("open");$("#edName").focus()}
-const findId=name=>{const s=norm(name);return Object.keys(DB).find(k=>norm(DB[k].n)===s||(DB[k].a||[]).some(a=>norm(a)===s))};
-function ensure(name){let id=findId(name);if(!id){id=slug(name);custom[id]={n:name.trim(),c:"Material",s:"g",ob:[],sk:$("#edSk").value};rebuild()}return id}
-function saveEditor(){const name=$("#edName").value.trim();if(!name){$("#edName").focus();return}
-  const id=editing||findId(name)||slug(name);const sk=$("#edSk").value;
-  const inputs=$("#edIn").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+)\s*[x×]?\s*(.+)$/i);const q=m?+m[1]:1;const ids=(m?m[2]:l).split("|").map(s=>s.trim()).filter(Boolean).map(ensure);return ids.length>1?[ids[0],q,ids.slice(1)]:[ids[0],q]});
-  const base=DB[id]||{},ri=Math.min(rsel[id]||0,Math.max((base.r||[]).length-1,0));
-  const item={n:name,c:$("#edCat").value.trim()||"Other",s:base.s||"g",gr:+$("#edGr").value,sk,fx:$("#edFx").value.trim(),ic:$("#edIc").value.trim(),ob:$("#edOb").value.split("\n").map(s=>s.trim()).filter(Boolean)};
-  ["a","note","ed"].forEach(f=>{if(base[f])item[f]=base[f]});
-  if(inputs.length){const old=(base.r||[])[ri]||{};item.r=(base.r||[]).slice();item.r[ri]={sk:sk==="Craft House"?sk:sk,t:$("#edRt").value.trim()||sk,lv:$("#edLv").value.trim(),exp:old.exp||0,i:inputs,o:Math.max(1,+$("#edOut").value||1),by:old.by}}
-  else if(base.r&&base.r.length){item.r=base.r.filter((_,i)=>i!==ri);if(!item.r.length)delete item.r}
-  item.tabs=[...new Set([...(base.tabs||[]),sk])];
-  custom[id]=item;LS.set("bdoct-custom",custom);rebuild();$("#edDlg").classList.remove("open");if(location.hash.slice(1)===id)route();else location.hash=id}
-
-/* ================= EXPORT / IMPORT ================= */
-const exportText=()=>JSON.stringify({app:"bdo-crafting-table",v:3,custom,prices,fav},null,1);
-function doImport(txt){try{const d=JSON.parse(txt);if(d.custom)Object.assign(custom,d.custom);if(d.prices)Object.assign(prices,d.prices);if(Array.isArray(d.fav))fav=[...new Set([...fav,...d.fav])];
-  LS.set("bdoct-custom",custom);LS.set("bdoct-prices",prices);LS.set("bdoct-fav",fav);rebuild();route();$("#ioMsg").textContent="Imported "+Object.keys(d.custom||{}).length+" items."}catch(e){$("#ioMsg").textContent="Couldn't read that text as JSON."}}
 
 /* nearest town/main node, for naming spots */
 function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)){if(!n.main)continue;const d=(n.x-x)**2+(n.z-z)**2;if(d<bd){bd=d;best=n}}return best&&bd<200000**2?best.n:""}
@@ -1253,6 +1236,122 @@ function nodePop(k){const n=NODES[k],p=$("#mapPop");if(!n)return;const its=(NODE
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#mapWrap").hidden)closeMap()});
 })();
 
+/* ================= ACCOUNTS (login, register with 2FA, suggestions) ================= */
+/* Minimal QR Code encoder (byte mode, error correction M, versions 1-10).
+   qrMatrix(text) -> array of rows of booleans (true = dark). qrSVG(text) -> SVG string. */
+const QR=(()=>{
+  // [ec codewords per block, [blocks, data codewords], [blocks, data codewords]] for level M
+  const TAB=[null,[10,[1,16]],[16,[1,28]],[26,[1,44]],[18,[2,32]],[24,[2,43]],[16,[4,27]],[18,[4,31]],[22,[2,38],[2,39]],[22,[3,36],[2,37]],[26,[4,43],[1,44]]];
+  const ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  const REM=[0,0,7,7,7,7,7,0,0,0,0];
+  // GF(256) with 0x11d
+  const EXP=new Array(512),LOG=new Array(256);let x=1;
+  for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  function genPoly(n){let p=[1];for(let i=0;i<n;i++){const q=new Array(p.length+1).fill(0);for(let j=0;j<p.length;j++){q[j]^=p[j];q[j+1]^=mul(p[j],EXP[i])}p=q}return p}
+  function ecc(data,n){const g=genPoly(n),r=data.concat(new Array(n).fill(0));
+    for(let i=0;i<data.length;i++){const c=r[i];if(c)for(let j=0;j<g.length;j++)r[i+j]^=mul(g[j],c)}return r.slice(data.length)}
+  const dataCap=v=>{const t=TAB[v];return t[1][0]*t[1][1]+(t[2]?t[2][0]*t[2][1]:0)};
+  function encode(text){
+    const bytes=[...new TextEncoder().encode(text)];
+    let v=1;for(;v<=10;v++){const cc=v<10?8:16;if(4+cc+bytes.length*8<=dataCap(v)*8)break}
+    if(v>10)throw new Error("QR: text too long");
+    const cc=v<10?8:16,cap=dataCap(v)*8;const bits=[];
+    const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+    put(4,4);put(bytes.length,cc);bytes.forEach(b=>put(b,8));
+    put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+    for(let pad=0xec;bits.length<cap;pad^=0xec^0x11)put(pad,8);
+    const cw=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];cw.push(b)}
+    // split into blocks, add ECC, interleave
+    const t=TAB[v],blocks=[];let k=0;
+    for(const g of [t[1],t[2]].filter(Boolean))for(let b=0;b<g[0];b++){const d=cw.slice(k,k+g[1]);k+=g[1];blocks.push([d,ecc(d,t[0])])}
+    const out=[];const maxD=Math.max(...blocks.map(b=>b[0].length));
+    for(let i=0;i<maxD;i++)blocks.forEach(b=>{if(i<b[0].length)out.push(b[0][i])});
+    for(let i=0;i<t[0];i++)blocks.forEach(b=>out.push(b[1][i]));
+    return {v,cw:out};
+  }
+  function matrix(text){
+    const {v,cw}=encode(text);const N=17+4*v;
+    const M=Array.from({length:N},()=>new Array(N).fill(false)),F=Array.from({length:N},()=>new Array(N).fill(false));
+    const set=(r,c,d)=>{M[r][c]=d;F[r][c]=true};
+    const finder=(r,c)=>{for(let i=-1;i<=7;i++)for(let j=-1;j<=7;j++){const y=r+i,x=c+j;if(y<0||x<0||y>=N||x>=N)continue;
+      const d=i>=0&&i<=6&&j>=0&&j<=6&&(i===0||i===6||j===0||j===6||(i>=2&&i<=4&&j>=2&&j<=4));set(y,x,d)}};
+    finder(0,0);finder(0,N-7);finder(N-7,0);
+    for(let i=8;i<N-8;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    const al=ALIGN[v],L=al.length-1;al.forEach((r,ri)=>al.forEach((c,ci)=>{if((ri===0&&ci===0)||(ri===0&&ci===L)||(ri===L&&ci===0))return;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)set(r+i,c+j,Math.max(Math.abs(i),Math.abs(j))!==1)}))
+    // reserve format + version areas
+    for(let i=0;i<9;i++){if(!F[8][i])set(8,i,false);if(!F[i][8])set(i,8,false)}
+    for(let i=0;i<8;i++){set(8,N-1-i,false);set(N-1-i,8,false)}
+    set(N-8,8,true); // dark module
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>11)*0x1f25);const vb=v<<12|r;
+      for(let i=0;i<18;i++){const b=(vb>>i&1)===1,a=Math.floor(i/3),c=N-11+i%3;set(a,c,b);set(c,a,b)}}
+    // data
+    const bits=[];cw.forEach(b=>{for(let i=7;i>=0;i--)bits.push((b>>i)&1)});for(let i=0;i<REM[v];i++)bits.push(0);
+    let bi=0;
+    for(let right=N-1;right>=1;right-=2){if(right===6)right=5;
+      for(let vert=0;vert<N;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?N-1-vert:vert;
+        if(!F[y][x]&&bi<bits.length){M[y][x]=bits[bi]===1;bi++}}}
+    const MASKS=[(y,x)=>(x+y)%2===0,(y)=>y%2===0,(y,x)=>x%3===0,(y,x)=>(x+y)%3===0,(y,x)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(y,x)=>x*y%2+x*y%3===0,(y,x)=>(x*y%2+x*y%3)%2===0,(y,x)=>((x+y)%2+x*y%3)%2===0];
+    const applyMask=(m,mask)=>m.map((row,y)=>row.map((d,x)=>F[y][x]?d:d!==MASKS[mask](y,x)));
+    const format=(m,mask)=>{const data=0<<3|mask;let r=data;for(let i=0;i<10;i++)r=(r<<1)^((r>>9)*0x537);const b=(data<<10|r)^0x5412;
+      const g=i=>(b>>i&1)===1;
+      for(let i=0;i<=5;i++)m[i][8]=g(i);m[7][8]=g(6);m[8][8]=g(7);m[8][7]=g(8);for(let i=9;i<15;i++)m[8][14-i]=g(i);
+      for(let i=0;i<8;i++)m[8][N-1-i]=g(i);for(let i=8;i<15;i++)m[N-15+i][8]=g(i);m[N-8][8]=true;return m};
+    const penalty=m=>{let p=0;
+      for(let pass=0;pass<2;pass++)for(let a=0;a<N;a++){let run=1;for(let b=1;b<N;b++){const c=pass?m[b][a]:m[a][b],pv=pass?m[b-1][a]:m[a][b-1];if(c===pv){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+      for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const c=m[y][x];if(c===m[y][x+1]&&c===m[y+1][x]&&c===m[y+1][x+1])p+=3}
+      const pat=[true,false,true,true,true,false,true];
+      for(let y=0;y<N;y++)for(let x=0;x+6<N;x++){let h=true,vv=true;for(let k=0;k<7;k++){if(m[y][x+k]!==pat[k])h=false;if(m[x+k][y]!==pat[k])vv=false}if(h)p+=40;if(vv)p+=40}
+      let dark=0;m.forEach(r=>r.forEach(d=>{if(d)dark++}));p+=Math.floor(Math.abs(dark*20-N*N*10)/(N*N))*10;return p};
+    let best=null,bp=1e9;for(let k=0;k<8;k++){const m=format(applyMask(M,k),k);const p=penalty(m);if(p<bp){bp=p;best=m}}
+    return best;
+  }
+  function svg(text,scale){const m=matrix(text),N=m.length,q=4;let d="";
+    m.forEach((row,y)=>row.forEach((on,x)=>{if(on)d+=`M${x+q} ${y+q}h1v1h-1z`}));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N+2*q} ${N+2*q}" width="${(N+2*q)*(scale||5)}" height="${(N+2*q)*(scale||5)}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+  return {matrix,svg};
+})();
+
+
+let ME=null,authMode="login",pending=null;
+const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
+  .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw new Error(d.error||"Something went wrong.");return d});
+function paintMe(){$("#authBtn").textContent=ME?"👤 "+ME.name:"Login / Register"}
+api("me").then(d=>{ME=d.user;paintMe()}).catch(()=>{});
+function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
+  $("#auPass2L").hidden=m!=="register";$("#auQR").hidden=true;$("#auCodeL").hidden=m!=="login";$("#auUser").disabled=$("#auPass").disabled=false;
+  $("#auPass").autocomplete=m==="register"?"new-password":"current-password";$("#auGo").textContent=m==="login"?"Log in":"Create account";$("#auMsg").textContent=m==="register"?"Password: at least 10 characters. An authenticator app (Google Authenticator, Authy, Microsoft Authenticator…) is required.":""}
+function openAuth(){$("#authDlg").classList.add("open");const inn=!!ME;$("#authForm").hidden=inn;$("#auIn").hidden=!inn;document.querySelector(".atabs").style.display=inn?"none":"";
+  if(inn)$("#auName").textContent=ME.name;else{setAuthMode(authMode);$("#auUser").focus()}}
+$("#authBtn").addEventListener("click",openAuth);
+$("#authX").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
+document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.am)));
+$("#authForm").addEventListener("submit",async e=>{e.preventDefault();const u=$("#auUser").value.trim(),p=$("#auPass").value,c=$("#auCode").value.trim(),msg=$("#auMsg");msg.textContent="…";
+  try{
+    if(authMode==="login"){const d=await api("login",{username:u,password:p,code:c});ME=d.user}
+    else if(!pending){if(p!==$("#auPass2").value)throw new Error("The passwords don't match.");
+      const d=await api("register",{username:u,password:p});pending=d;
+      $("#auQR").innerHTML=`<p class="note"><b>Step 2 of 2 — turn on 2FA.</b> Scan this QR code with your authenticator app, then type the 6-digit code it shows.</p><div class="qr">${QR.svg(d.uri,4)}</div><p class="note">Can't scan? Enter this key by hand: <code>${esc(d.secret.replace(/(.{4})/g,"$1 ").trim())}</code></p>`;
+      $("#auQR").hidden=false;$("#auCodeL").hidden=false;$("#auPass2L").hidden=true;$("#auUser").disabled=$("#auPass").disabled=true;$("#auGo").textContent="Confirm and log in";msg.textContent="";$("#auCode").value="";$("#auCode").focus();return}
+    else{const d=await api("register/confirm",{username:u,password:p,code:c});ME=d.user}
+    paintMe();$("#authDlg").classList.remove("open");$("#auPass").value=$("#auPass2").value=$("#auCode").value="";pending=null;msg.textContent=""}
+  catch(err){msg.textContent=err.message}});
+$("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{ME=null;paintMe();$("#authDlg").classList.remove("open")}));
+const when=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+async function loadSug(){const box=$("#sugList");box.innerHTML="";if(!ME)return;
+  try{const d=await api("suggestions");if(!d.list.length)return;
+    box.innerHTML=`<h3>${d.admin?"All suggestions":"Your suggestions"} (${d.list.length})</h3>`+d.list.map(x=>`<div class="sug ${x.status}"><div class="sh"><b>${esc(x.name)}</b>${x.item?` · <a href="#${esc(x.item)}" data-close-sug>${esc(nm(x.item))}</a>`:""}<small>${when(x.created)} · ${esc(x.status)}</small>${d.admin?`<span class="sa"><button data-st="done" data-id="${x.id}">Done</button><button data-st="rejected" data-id="${x.id}">Reject</button></span>`:""}</div><p>${esc(x.text)}</p></div>`).join("")}catch(e){}}
+function openSug(){const id=location.hash.slice(1);$("#sugDlg").classList.add("open");$("#sugNeed").hidden=!!ME;$("#sugForm").hidden=!ME;
+  $("#sugItem").textContent=DB[id]?DB[id].n:"";$("#sugAbout").parentNode.hidden=!DB[id];$("#sugMsg").textContent="";loadSug();if(ME)$("#sugText").focus()}
+$("#sugBtn").addEventListener("click",openSug);
+$("#sugX").addEventListener("click",()=>$("#sugDlg").classList.remove("open"));
+$("#sugLogin").addEventListener("click",e=>{e.preventDefault();$("#sugDlg").classList.remove("open");openAuth()});
+$("#sugSend").addEventListener("click",async()=>{const id=location.hash.slice(1),t=$("#sugText").value.trim();
+  try{await api("suggestions",{text:t,item:$("#sugAbout").checked&&DB[id]?id:""});$("#sugText").value="";$("#sugMsg").textContent="Thanks! Sent.";loadSug()}catch(e){$("#sugMsg").textContent=e.message}});
+$("#sugList").addEventListener("click",async e=>{const b=e.target.closest("[data-st]");if(b){await api("suggestions/"+b.dataset.id,{status:b.dataset.st}).catch(()=>{});loadSug()}
+  if(e.target.closest("[data-close-sug]"))$("#sugDlg").classList.remove("open")});
+
 /* ================= EVENTS ================= */
 $("#list").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.g){openG[d.dataset.g]=d.open;LS.set("bdoct-open",openG);if(d.open&&!d.querySelector(".row"))renderList()}},true);
 window.addEventListener("hashchange",route);
@@ -1268,18 +1367,7 @@ $("#q").addEventListener("keydown",e=>{const rows=[...document.querySelectorAll(
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
   if(e.key==="Escape")document.querySelectorAll(".dlg.open").forEach(d=>d.classList.remove("open"))});
 $("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"));
-$("#newBtn").addEventListener("click",()=>openEditor(null));
-$("#edCancel").addEventListener("click",()=>$("#edDlg").classList.remove("open"));
-$("#edSave").addEventListener("click",saveEditor);
-$("#edReset").addEventListener("click",()=>{delete custom[editing];LS.set("bdoct-custom",custom);rebuild();$("#edDlg").classList.remove("open");route()});
-$("#ioBtn").addEventListener("click",()=>{$("#ioText").value=exportText();$("#ioMsg").textContent="";$("#ioDlg").classList.add("open")});
-$("#ioClose").addEventListener("click",()=>$("#ioDlg").classList.remove("open"));
-$("#ioCopy").addEventListener("click",()=>{const t=$("#ioText");navigator.clipboard.writeText(t.value).then(()=>$("#ioMsg").textContent="Copied.",()=>{t.select();$("#ioMsg").textContent="Selected — press Ctrl+C."})});
-$("#ioDown").addEventListener("click",()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([exportText()],{type:"application/json"}));a.download="bdo-crafting-table.json";a.click();$("#ioMsg").textContent="If the download didn't start, use Copy."}catch(e){$("#ioMsg").textContent="Download not available here — use Copy."}});
-$("#ioImp").addEventListener("click",()=>doImport($("#ioText").value));
-$("#ioFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(doImport)});
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
-  if(e.target.id==="edBtn")openEditor(id);
   if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);renderItem(id);renderList()}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const mb=e.target.closest("[data-map]");if(mb){const it=DB[mb.dataset.map];openMap(it.nodes||[],it.n);return}
