@@ -272,8 +272,8 @@ export class Accounts extends DurableObject {
     const st = path.match(/^\/api\/suggestions\/(\d+)$/);
     if (st && method === "POST") {
       if (!me || !me.admin) return json({ error: "Not allowed." }, 403);
-      const status = ["new", "done", "rejected"].includes(body.status) ? body.status : "new";
-      this.sql.exec("UPDATE suggestions SET status=? WHERE id=?", status, +st[1]);
+      // done or rejected: the suggestion is handled, so it is removed
+      if (["done", "rejected"].includes(body.status)) this.sql.exec("DELETE FROM suggestions WHERE id=?", +st[1]);
       return json({ ok: true });
     }
     return json({ error: "Not found." }, 404);
