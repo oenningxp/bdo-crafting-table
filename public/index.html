@@ -136,6 +136,8 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .mappop{position:absolute;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));background:var(--win);border:1px solid var(--frame2);border-radius:6px;padding:10px 12px;box-shadow:0 8px 30px #000a}.mappop small{color:var(--mute)}.mappop .slots{margin-top:8px}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 [hidden]{display:none!important}
+a.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--frame2);border-radius:3px;background:linear-gradient(#2a251c,#1b1813);color:#f1d79a;text-decoration:none;white-space:nowrap}a.btn:hover{border-color:var(--gold)}
+@media(max-width:800px){#dlBtn{display:none}}
 .chip.mkt{background:#1d2a1f;border-color:#3d5c3f;color:#b9e0b5}
 .tw{min-height:0;width:20px;height:20px;padding:0;font-size:11px;line-height:1;display:inline-grid;place-items:center;color:var(--gold);border-color:#3a342a}.tw.on{background:#2a251c}.tw0{display:inline-block;width:20px}
 .tacts{display:flex;gap:6px;margin:4px 0 8px}.tacts button{min-height:28px;font-size:12px;padding:0 10px}
@@ -195,6 +197,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <h1><img src="icon-192.png" alt="" width="30" height="30" onerror="this.style.display='none'">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn">List</button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd></div>
+    <a id="dlBtn" class="btn" href="download/BDO-Crafting-Table-PC.zip" download title="Windows 10/11 app">⬇ Download APP</a>
     <button id="mapBtn">Map</button>
     <button id="sugBtn">Suggestions</button>
     <button id="authBtn" class="pri">Login / Register</button>
