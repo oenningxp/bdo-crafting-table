@@ -85,6 +85,10 @@ for i in d["items"]:
 
 nodes = []
 for n in d.get("nodes") or []:
+    for pid in n.get("p") or []:  # worker products -> item's node list
+        e = out_items.get(pid)
+        if e is not None and n["k"] not in e.setdefault("gn", []):
+            e["gn"].append(n["k"])
     nodes.append([n["k"], n["n"], n.get("kind") or 0, 1 if n.get("main") else 0, round(n["x"]), round(n["z"]), n.get("l") or [], n.get("cp") or 0])
 
 # ---------------------------------------------------------------- icons
