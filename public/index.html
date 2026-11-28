@@ -137,6 +137,13 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 [hidden]{display:none!important}
 .inapp #dlBtn{display:none}
+.navb{display:flex;gap:2px}.navb button{min-height:30px;width:30px;padding:0;font-size:20px;line-height:1;color:var(--gold)}
+.best{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:6px 0 10px;border:1px solid #4f7a3a;background:linear-gradient(90deg,#1f2b1a,#15171a);border-radius:3px}
+.best .bp{font:600 11px/1 "Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#6bbf4e;color:#0d140a;padding:4px 7px;border-radius:2px}
+.best b{font-size:16px;color:#e6f5d8}.best small{color:#b5c9a8}.best button{margin-left:auto}
+.ntab{width:100%;border-collapse:collapse;font-size:13.5px}.ntab th,.ntab td{padding:5px 8px;border-bottom:1px solid #24221d;text-align:left}.ntab .n{text-align:right}
+.ntab tr.top td{color:#d9f0c8}.mini{min-height:26px;width:30px;padding:0}
+.mchk{margin-right:6px}
 .electron .bar{-webkit-app-region:drag}.electron .bar input,.electron .bar button,.electron .bar a,.electron .bar select,.electron .bar label,.electron .wctl{-webkit-app-region:no-drag}
 .frameless,.frameless body{height:100vh;overflow:hidden}
 .frameless .win{max-width:none;margin:0;height:100vh;border:0;border-radius:0}
@@ -210,6 +217,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 <body>
 <div class="win">
   <div class="bar">
+    <span class="navb"><button id="navBack" title="Back (Alt+←)" aria-label="Back">‹</button><button id="navFwd" title="Forward (Alt+→)" aria-label="Forward">›</button></span>
     <h1><img src="icon-192.png" alt="" width="30" height="30" onerror="this.style.display='none'">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn">List</button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd></div>
@@ -234,7 +242,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div>
 
 <div class="mapwrap" id="mapWrap" hidden>
-  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
+  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><label class="chk mchk" id="mapOthersL"><input type="checkbox" id="mapOthers"> Other nodes</label><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
   <div id="map"><div id="mapTiles"></div><div id="mapMarks"></div></div>
   <div class="mappop" id="mapPop" hidden></div>
 </div>
@@ -1207,7 +1215,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}`:(!r?`<h3>How to obtain</h3><p class="note">Not added yet. Use “Edit this item” to add it.</p>`:"")}
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
   ${it.fish&&it.fish.length?`<h3>Fishing spots (${it.fish.length})</h3><p class="note">Where your float lands decides the fish. Nearby: ${esc([...new Set(it.fish.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}</p><div class="acts"><button class="pri" data-fish="${esc(id)}">🎣 Show on map</button></div>`:""}
-  ${it.nodes&&it.nodes.length?`<h3>Worker nodes (${it.nodes.length})</h3><div class="nodes">${it.nodes.slice(0,30).map(k=>`<span class="chip">${esc(NODES[k]?NODES[k].n:"Node "+k)}${NODES[k]&&NODES[k].cp?` · ${NODES[k].cp} CP`:""}</span>`).join("")}</div><div class="acts"><button class="pri" data-map="${esc(id)}">📍 Show on map</button></div>`:""}
+  ${it.nodes&&it.nodes.length?nodeAdvice(id,it):""}
   ${ui.length?`<h3>Used in (${ui.length})</h3><div class="slots">${ui.map(u=>`<a href="#${esc(u)}" title="${esc(nm(u))}">${slot(u,44)}</a>`).join("")}</div>`:""}
   ${r?`<div id="baseOut"></div>`:""}
   </div><div class="colB">
@@ -1224,12 +1232,29 @@ function renderItem(id){const it=DB[id],v=$("#view");
 function route(){const id=location.hash.slice(1);if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
   renderTabs();renderItem(id);renderList();$("#aside").classList.remove("show")}
 
+/* ---- "How to find": rank worker nodes for an item ----
+   cost to unlock = the node's CP + its connection node's CP; workers walk from the nearest town,
+   so a closer town is faster. Score = CP + 1 per km. Lower is better. */
+const isTown=n=>n.main&&!n.cp&&!/Sea|Margoria|Battlefield|Ocean/i.test(n.n);
+function nearestTown(n){let best=null,bd=1e18;for(const t of Object.values(NODES)){if(!isTown(t))continue;const d=Math.hypot(t.x-n.x,t.z-n.z);if(d<bd){bd=d;best=t}}return best?{t:best,km:bd/100000}:null}
+function rankNodes(keys){return keys.map(k=>NODES[k]).filter(Boolean).map(n=>{const par=(n.l||[]).map(k=>NODES[k]).find(q=>q&&q.main&&q!==n);
+  const cp=(n.cp||0)+(par&&!n.main?par.cp||0:0),town=nearestTown(n),others=(NODE_ITEMS[n.k]||[]).length-1;
+  return {n,cp,town,others,score:cp+(town?town.km:20)}}).sort((a,b)=>a.score-b.score)}
+function nodeAdvice(id,it){const r=rankNodes(it.nodes);if(!r.length)return"";const b=r[0];
+  const why=[`${b.cp} CP to unlock`,b.town?`${b.town.km.toFixed(1)} km from ${b.town.t.n}`:"",b.others>0?`also gives ${b.others} other item${b.others>1?"s":""}`:""].filter(Boolean).join(" · ");
+  return `<h3>How to find — worker nodes (${r.length})</h3>
+  <div class="best"><span class="bp">Best pick</span><b>${esc(b.n.n)}</b><small>${esc(why)}</small><button data-node1="${b.n.k}" data-for="${esc(id)}">📍 Show</button></div>
+  <table class="ntab"><thead><tr><th>#</th><th>Node</th><th class="n">CP</th><th>Nearest town</th><th class="n">Other items</th><th></th></tr></thead><tbody>
+  ${r.slice(0,25).map((x,i)=>`<tr class="${i?"":"top"}"><td>${i+1}</td><td>${esc(x.n.n)}</td><td class="n">${x.cp}</td><td>${x.town?`${esc(x.town.t.n)} · ${x.town.km.toFixed(1)} km`:"—"}</td><td class="n">${x.others>0?x.others:"—"}</td><td><button class="mini" data-node1="${x.n.k}" data-for="${esc(id)}" title="Show this node">📍</button></td></tr>`).join("")}</tbody></table>
+  <p class="note">Ranked by CP to unlock (node + its connection) and the walk from the nearest town. Worker speed, lodging and yield aren't in the game files, so check the node in-game before investing.</p>
+  <div class="acts"><button class="pri" data-map="${esc(id)}">📍 Show all on map</button></div>`}
 /* nearest town/main node, for naming spots */
 function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)){if(!n.main)continue;const d=(n.x-x)**2+(n.z-z)**2;if(d<bd){bd=d;best=n}}return best&&bd<200000**2?best.n:""}
 /* ================= WORLD MAP (tiles from the game client) ================= */
 const MAP={meta:null,cx:0,cz:0,k:0,hl:new Set(),tiles:new Map(),marks:null,raf:0,ptr:new Map()};
 const mapEl=()=>$("#map");
-function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);MAP.pts=pts||[];MAP.ptName=title||"";
+MAP.others=LS.get("bdoct-mapothers",false);
+function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;$("#mapOthers").checked=MAP.others;$("#mapOthersL").hidden=!(keys&&keys.length)&&!(pts&&pts.length);document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);MAP.pts=pts||[];MAP.ptName=title||"";
   $("#mapTitle").textContent=title?title+(pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
   $("#mapInfo").textContent=pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
   const go=()=>{buildMarks();fitMap();drawMap()};
@@ -1256,7 +1281,8 @@ function drawMap(){MAP.raf=0;const m=MAP.meta;if(!m||$("#mapWrap").hidden)return
   for(const [key,img] of MAP.tiles)if(!need.has(key)){img.remove();MAP.tiles.delete(key)}
   const showAll=k*m.worldZ0>256*2**4;
   for(const [n,el] of MAP.marks){const sx=(n.x-MAP.cx)*k+W/2,sy=(MAP.cz-n.z)*k+H/2;
-    const vis=sx>-60&&sx<W+60&&sy>-30&&sy<H+30&&(n.pt||MAP.hl.has(n.k)||n.main||showAll);
+    const focus=MAP.hl.size||(MAP.pts&&MAP.pts.length);
+    const vis=sx>-60&&sx<W+60&&sy>-30&&sy<H+30&&(n.pt||MAP.hl.has(n.k)||(focus&&!MAP.others?false:(n.main||showAll)));
     el.style.display=vis?"":"none";if(vis)el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`}}
 const redraw=()=>{if(!MAP.raf)MAP.raf=requestAnimationFrame(drawMap)};
 function zoomAt(f,sx,sy){const el=mapEl(),W=el.clientWidth,H=el.clientHeight;const k2=Math.max(kMin(),Math.min(kMax(),MAP.k*f));
@@ -1276,6 +1302,7 @@ function nodePop(k){const n=NODES[k],p=$("#mapPop");if(!n)return;const its=(NODE
   $("#mapZin").addEventListener("click",()=>zoomAt(1.6,el.clientWidth/2,el.clientHeight/2));
   $("#mapZout").addEventListener("click",()=>zoomAt(1/1.6,el.clientWidth/2,el.clientHeight/2));
   $("#mapFit").addEventListener("click",()=>{fitMap();redraw()});
+  $("#mapOthers").addEventListener("change",e=>{MAP.others=e.target.checked;LS.set("bdoct-mapothers",MAP.others);redraw()});
   $("#mapClose").addEventListener("click",closeMap);
   $("#mapBtn").addEventListener("click",()=>openMap([],""));
   window.addEventListener("resize",redraw);
@@ -1399,6 +1426,10 @@ $("#sugSend").addEventListener("click",async()=>{const id=location.hash.slice(1)
 $("#sugList").addEventListener("click",async e=>{const b=e.target.closest("[data-st]");if(b){await api("suggestions/"+b.dataset.id,{status:b.dataset.st}).catch(()=>{});loadSug()}
   if(e.target.closest("[data-close-sug]"))$("#sugDlg").classList.remove("open")});
 
+/* back / forward (the app has no browser buttons) — also mouse side buttons and Alt+arrows */
+$("#navBack").addEventListener("click",()=>history.back());$("#navFwd").addEventListener("click",()=>history.forward());
+addEventListener("mouseup",e=>{if(e.button===3){e.preventDefault();history.back()}if(e.button===4){e.preventDefault();history.forward()}});
+addEventListener("keydown",e=>{if(e.altKey&&e.key==="ArrowLeft"){e.preventDefault();history.back()}if(e.altKey&&e.key==="ArrowRight"){e.preventDefault();history.forward()}});
 /* ================= EVENTS ================= */
 $("#list").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.g){openG[d.dataset.g]=d.open;LS.set("bdoct-open",openG);if(d.open&&!d.querySelector(".row"))renderList()}},true);
 window.addEventListener("hashchange",route);
@@ -1419,6 +1450,7 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
+  const n1=e.target.closest("[data-node1]");if(n1){const it=DB[n1.dataset.for];openMap([+n1.dataset.node1],it.n);return}
   const mb=e.target.closest("[data-map]");if(mb){const it=DB[mb.dataset.map];openMap(it.nodes||[],it.n);return}
   const b=e.target.closest("[data-rsel]");if(b){rsel[id]=+b.dataset.rsel;LS.set("bdoct-rsel",rsel);renderItem(id)}});
 $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice(1);
