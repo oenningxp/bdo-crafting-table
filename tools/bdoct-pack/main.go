@@ -322,7 +322,8 @@ func pack(data, out string) {
 					c = 1
 				}
 				pr.In = append(pr.In, [2]int{id, c})
-				want[id] = true
+				// enhanced gear keeps its level in the top byte of the id; the item itself is the low part
+				want[id&0xFFFFFF] = true
 			}
 		}
 		want[o] = true

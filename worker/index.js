@@ -26,7 +26,7 @@ async function prices(request, env, url) {
   const hit = await cache.match(key);
   if (hit) return new Response(await hit.text(), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
   const g = await (await env.ASSETS.fetch(new Request(new URL("/game.json", url)))).json();
-  const ids = Object.entries(g.items).filter(([, v]) => v.mc).map(([k]) => k);
+  const ids = Object.entries(g.items).filter(([, v]) => v.mc).map(([k]) => k).sort((a, b) => a - b);
   const out = {};
   const parse = (msg) => {
     for (const row of String(msg || "").split("|")) {
@@ -52,9 +52,10 @@ async function prices(request, env, url) {
       failed.push(`${r.status} code=${d.resultCode} ${String(d.resultMsg || txt).slice(0, 80)}`);
     } catch (e) { failed.push("error " + e.message); }
   }));
-  const diag = { requests: chunks.length, failed: failed.length, sample: failed.slice(0, 3) };
+  const diag = { requests: chunks.length, failed: failed.length, skipped: Math.max(0, ids.length - chunks.length * 100), sample: failed.slice(0, 3) };
   const res = new Response(JSON.stringify({ region, t: Date.now(), n: Object.keys(out).length, diag, p: out }), {
-    headers: { "content-type": "application/json", "cache-control": `public, max-age=${Object.keys(out).length ? 900 : 30}` },
+    headers: { "content-type": "application/json", // a partial sweep is retried sooner
+    "cache-control": `public, max-age=${!Object.keys(out).length ? 30 : failed.length ? 120 : 900}` },
   });
   await cache.put(key, res.clone());
   // browsers keep it only a minute; the edge copy above is what saves the market from load
@@ -181,13 +182,14 @@ export class Accounts extends DurableObject {
     if (!validNick(nick)) return "Nickname: 3–24 letters, numbers, spaces, _ or -.";
     const low = nick.toLowerCase();
     if (low === uid) return "Pick a nickname that is different from your login name.";
-    if (this.one("SELECT id FROM users WHERE lower(nick)=? AND id<>?", low, uid) || this.one("SELECT id FROM users WHERE id=? AND id<>? AND active=1", low, uid))
+    const fresh = Date.now() - 30 * 60000;
+    if (this.one("SELECT id FROM users WHERE lower(nick)=? AND id<>? AND (active=1 OR created>?)", low, uid, fresh) || this.one("SELECT id FROM users WHERE id=? AND id<>? AND active=1", low, uid))
       return "That nickname is taken.";
     return "";
   }
   async fetch(request) {
     try { return await this.route(request); }
-    catch (e) { return json({ error: "Server error." }, 500); }
+    catch (e) { console.error("accounts:", e && e.stack || e); return json({ error: "Server error." }, 500); }
   }
   async route(request) {
     const url = new URL(request.url), path = url.pathname, method = request.method;
@@ -236,6 +238,8 @@ export class Accounts extends DurableObject {
       const ex = this.one("SELECT active, created FROM users WHERE id=?", id);
       if (ex && (ex.active || ex.created > Date.now() - 30 * 60000)) return json({ error: "That username is taken." }, 409);
       this.fail("reg:" + ip); // counts sign-ups per IP (locks after a burst)
+      this.sql.exec("DELETE FROM users WHERE active=0 AND created<?", Date.now() - 864e5);
+      this.sql.exec("DELETE FROM fails WHERE until>0 AND until<?", Date.now());
       const { salt, hash } = await hashPassword(password);
       const secret = base32(rand(20));
       this.sql.exec("INSERT OR REPLACE INTO users(id,name,nick,salt,hash,totp,last_step,active,admin,created) VALUES(?,?,?,?,?,?,0,0,0,?)",
@@ -252,7 +256,8 @@ export class Accounts extends DurableObject {
       if (this.locked("u:" + id) || this.locked("ip:" + ip)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
       const u = this.one("SELECT * FROM users WHERE id=?", id);
       const confirming = path === "/api/register/confirm";
-      const ok = u && (confirming ? !u.active : u.active) && same((await hashPassword(password, u.salt)).hash, u.hash);
+      const ph = (await hashPassword(password, u ? u.salt : "00".repeat(16))).hash;
+      const ok = u && (confirming ? !u.active : u.active) && same(ph, u.hash);
       const step = ok ? await checkTotp(u.totp, String(code || ""), u.last_step) : 0;
       if (!step) { this.fail("u:" + id); this.fail("ip:" + ip); return json({ error: "Wrong username, password or code." }, 401); }
       this.clear("u:" + id);

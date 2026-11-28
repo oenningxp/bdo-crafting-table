@@ -17,7 +17,8 @@ protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
 
-if (!app.requestSingleInstanceLock()) app.quit();
+// a second copy just brings the running one to the front (see "second-instance") and exits at once
+if (!app.requestSingleInstanceLock()) app.exit(0);
 let win = null;
 
 // ---- login cookie kept by the app (the server sets it for its own domain)
@@ -78,10 +79,13 @@ async function applySite() {
   siteUpdate = null;
 }
 async function serveFile(url) {
-  const rel = decodeURIComponent(url.pathname).replace(/^\/+/, "") || "index.html";
-  const pick = (base) => { const f = path.normalize(path.join(base, rel)); return f.startsWith(base) && fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
+  let rel;
+  try { rel = decodeURIComponent(url.pathname).replace(/^\/+/, "") || "index.html"; } catch { rel = "index.html"; }
+  // never leave the site folders (e.g. %2e%2e/ in the path)
+  const inside = (base, f) => f.startsWith(base + path.sep);
+  const pick = (base) => { const f = path.normalize(path.join(base, rel)); return inside(base, f) && fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
   let file = (useCache() && pick(CACHE())) || pick(SITE) || (rel !== "index.html" && pick(CACHE()));
-  if (!file && /\.(webp|png|json)$/.test(rel)) { // a newer site may use files the packed copy doesn't have
+  if (!file && /\.(webp|png|json)$/.test(rel) && inside(CACHE(), path.normalize(path.join(CACHE(), rel)))) { // a newer site may use files the packed copy doesn't have
     try {
       const r = await fetch(SERVER + "/" + rel);
       if (r.ok && !(r.headers.get("content-type") || "").includes("text/html")) {
@@ -171,7 +175,7 @@ function createOverlay() {
     width: w, height: h, x: workArea.x + Math.round((workArea.width - w) / 2), y: workArea.y + Math.round((workArea.height - h) / 2),
     frame: false, show: false, skipTaskbar: true, resizable: true, alwaysOnTop: true, backgroundColor: "#141517",
     title: "BDO Crafting Table — Overlay", icon: path.join(__dirname, "build", "icon.ico"),
-    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: false },
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
   overlay.setAlwaysOnTop(true, "screen-saver");
   overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -222,7 +226,7 @@ function createWindow() {
     width: 1600, height: 950, minWidth: 1000, minHeight: 640,
     frame: false, backgroundColor: "#141517", show: false,
     title: "BDO Crafting Table", icon: path.join(__dirname, "build", "icon.ico"),
-    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: false },
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
   win.once("ready-to-show", () => { win.maximize(); win.show(); });
   const state = () => win.webContents.send("win-state", win.isMaximized());

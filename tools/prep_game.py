@@ -138,6 +138,7 @@ print(f"game.json: {len(out_items)} items, {len(recipes)} recipes (from {len(d['
 
 # ---------------------------------------------------------------- map tiles
 from PIL import Image
+import numpy as np
 mroot = os.path.join(src, "map", "world")
 if os.path.isdir(mroot):
     meta = json.load(open(os.path.join(mroot, "meta.json")))
@@ -162,6 +163,10 @@ if os.path.isdir(mroot):
                     if p:
                         t = Image.open(p).convert("RGBA")
                         img.paste(t, (qx * 128, (1 - qy) * 128), t)  # north (odd y) on top
+            # near-ocean pixels get the exact ocean colour, so tiles don't show seams against the background
+            a = np.array(img).astype(np.int16)
+            a[np.abs(a - np.array(ocean, dtype=np.int16)).max(axis=2) <= 9] = ocean
+            img = Image.fromarray(a.astype(np.uint8))
             od = os.path.join(out_root, str(L), str(X))
             os.makedirs(od, exist_ok=True)
             img.save(os.path.join(od, f"{Y}.webp"), "WEBP", quality=78, method=4)
