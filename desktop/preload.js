@@ -1,0 +1,13 @@
+// Gives the page a small, safe bridge to the app (window.BDOCT_APP).
+const { contextBridge, ipcRenderer } = require("electron");
+const info = ipcRenderer.sendSync("app-info");
+contextBridge.exposeInMainWorld("BDOCT_APP", {
+  version: info.version,
+  platform: "windows",
+  engine: "electron",
+  server: info.server,
+  open: (url) => ipcRenderer.invoke("open-external", url),
+  win: (cmd) => ipcRenderer.invoke("win", cmd), // min | max | close | state | restart-update → resolves to "is maximized"
+  onState: (fn) => ipcRenderer.on("win-state", (_e, max) => fn(max)),
+  onUpdate: (fn) => ipcRenderer.on("update-ready", (_e, v) => fn(v)),
+});

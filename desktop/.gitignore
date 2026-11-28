@@ -1,3 +1,4 @@
+node_modules/
 site/
-*.exe
-go.sum
+dist/
+package-lock.json
