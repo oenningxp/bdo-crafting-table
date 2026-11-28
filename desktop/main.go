@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	version = "1.1.0"
+	version = "1.2.0"
 	title   = "BDO Crafting Table"
 	server  = "https://bdo-crafting-table.8rc845p6gg.workers.dev"
 )
@@ -62,14 +62,18 @@ func main() {
 		os.Exit(1)
 	}
 	defer w.Destroy()
-	user32.NewProc("ShowWindow").Call(uintptr(w.Window()), 3) // maximized
+	hwnd := uintptr(w.Window())
+	customFrame(hwnd)
+	w.SetSize(1000, 640, webview2.HintMin)
+	user32.NewProc("ShowWindow").Call(hwnd, 3) // maximized
+	_ = w.Bind("bdoctWin", func(cmd string) bool { return windowCmd(hwnd, cmd) })
 
 	info := map[string]any{"version": version, "platform": "windows", "server": server}
 	if u := checkUpdate(); u != nil {
 		info["update"] = u
 	}
 	js, _ := json.Marshal(info)
-	w.Init(`window.BDOCT_APP=` + string(js) + `;window.BDOCT_APP.open=u=>window.bdoctOpen(u);`)
+	w.Init(`window.BDOCT_APP=` + string(js) + `;window.BDOCT_APP.open=u=>window.bdoctOpen(u);window.BDOCT_APP.win=c=>window.bdoctWin(c);`)
 	_ = w.Bind("bdoctOpen", func(u string) { openExternal(u) })
 	w.Navigate(addr)
 	w.Run()
