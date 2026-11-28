@@ -51,9 +51,11 @@ func main() {
 		game := findGame(*gameFlag)
 		fmt.Println("Game folder:", game)
 		common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
+		openLog(data)
 		step("1/3 Reading items, recipes and nodes (build)", extractor, append([]string{"build"}, common...)...)
 		tryStep("2/3 Decoding item icons (this one takes a while)", extractor, append([]string{"icons"}, common...)...)
-		tryStep("3/3 Decoding the world map", extractor, append([]string{"worldmap-files", filepath.Join(data, "worldmap-files")}, common...)...)
+		// flags must come before the positional output folder
+		tryStep("3/3 Decoding the world map", extractor, append(append([]string{"worldmap-files"}, common...), filepath.Join(data, "worldmap-files"))...)
 	}
 
 	fmt.Println("\nPacking what the site needs…")
@@ -99,9 +101,33 @@ func isGame(dir string) bool {
 func step(title, exe string, args ...string) {
 	fmt.Println("\n>>", title)
 	cmd := exec.Command(exe, args...)
-	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	logf("\n>> %s\n", title)
+	cmd.Stdout, cmd.Stderr = outW(), outW()
 	if err := cmd.Run(); err != nil {
 		fail("the extractor failed: %v", err)
+	}
+}
+
+var logFile *os.File
+
+func openLog(data string) {
+	_ = os.MkdirAll(data, 0o755)
+	f, err := os.Create(filepath.Join(data, "bdoct-log.txt"))
+	if err == nil {
+		logFile = f
+	}
+}
+
+func outW() io.Writer {
+	if logFile == nil {
+		return os.Stdout
+	}
+	return io.MultiWriter(os.Stdout, logFile)
+}
+
+func logf(format string, a ...any) {
+	if logFile != nil {
+		fmt.Fprintf(logFile, format, a...)
 	}
 }
 
@@ -109,9 +135,12 @@ func step(title, exe string, args ...string) {
 func tryStep(title, exe string, args ...string) {
 	fmt.Println("\n>>", title)
 	cmd := exec.Command(exe, args...)
-	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	logf("\n>> %s\n", title)
+	cmd.Stdout, cmd.Stderr = outW(), outW()
 	if err := cmd.Run(); err != nil {
-		fmt.Printf("WARNING: this step failed (%v) — continuing without it. Please send a screenshot of the error above.\n", err)
+		msg := fmt.Sprintf("WARNING: this step failed (%v) — continuing without it (the log goes in the zip).\n", err)
+		fmt.Print(msg)
+		logf("%s", msg)
 	}
 }
 
@@ -190,6 +219,7 @@ type packItem struct {
 	Vendors  int      `json:"v,omitempty"`
 	BuyPrice float64  `json:"bp,omitempty"`
 	Icon     bool     `json:"ic,omitempty"`
+	iconPath string
 }
 type packRecipe struct {
 	Out     int      `json:"o"`
@@ -289,8 +319,18 @@ func pack(data, out string) {
 			}
 		}
 		pi.Vendors = len(refList(it["vendors"]))
-		if _, err := os.Stat(filepath.Join(iconDir, fmt.Sprintf("%d.webp", id))); err == nil {
-			pi.Icon = true
+		// the extractor names icons after the game texture path, not the item id
+		if raw := str(it["icon"]); raw != "" {
+			rel := strings.TrimSuffix(strings.ToLower(strings.ReplaceAll(raw, "\\", "/")), ".dds") + ".webp"
+			p := filepath.Join(iconDir, filepath.FromSlash(rel))
+			if _, err := os.Stat(p); err == nil {
+				pi.Icon, pi.iconPath = true, p
+			}
+		}
+		if !pi.Icon {
+			if p := filepath.Join(iconDir, fmt.Sprintf("%d.webp", id)); fileExists(p) {
+				pi.Icon, pi.iconPath = true, p
+			}
 		}
 		outItems = append(outItems, pi)
 	}
@@ -309,9 +349,15 @@ func pack(data, out string) {
 	// files to zip: name inside zip -> source path (or bytes)
 	var files []zipEntry
 	files = append(files, zipEntry{name: "site-data.json", data: siteJSON})
+	if logFile != nil {
+		_ = logFile.Sync()
+	}
+	if _, err := os.Stat(filepath.Join(data, "bdoct-log.txt")); err == nil {
+		files = append(files, zipEntry{name: "bdoct-log.txt", path: filepath.Join(data, "bdoct-log.txt")})
+	}
 	for _, it := range outItems {
 		if it.Icon {
-			files = append(files, zipEntry{name: fmt.Sprintf("icons/%d.webp", it.ID), path: filepath.Join(iconDir, fmt.Sprintf("%d.webp", it.ID))})
+			files = append(files, zipEntry{name: fmt.Sprintf("icons/%d.webp", it.ID), path: it.iconPath})
 		}
 	}
 	// world map: whole zoom levels from 0 upward while they fit in the budget
@@ -456,6 +502,11 @@ func must0(err error) {
 		fail("%v", err)
 	}
 }
+func fileExists(p string) bool {
+	_, err := os.Stat(p)
+	return err == nil
+}
+
 func fail(f string, a ...any) {
 	fmt.Printf("\nERROR: "+f+"\n", a...)
 	pause()
