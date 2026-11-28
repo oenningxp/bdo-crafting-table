@@ -100,6 +100,20 @@ for n in d.get("nodes") or []:
             e["gn"].append(n["k"])
     nodes.append([n["k"], n["n"], n.get("kind") or 0, 1 if n.get("main") else 0, round(n["x"]), round(n["z"]), n.get("l") or [], n.get("cp") or 0])
 
+# fishing spots (waypoints by flockenberger/bdo-fish-waypoints, from the game's fishing bitmap)
+fp = os.path.join(root, "tools", "fishing.json")
+if os.path.exists(fp):
+    for name, f in json.load(open(fp, encoding="utf-8")).items():
+        gid = f.get("id")
+        if not gid:
+            continue
+        e = out_items.get(gid)
+        if e is None:
+            e = out_items[gid] = {"n": name, "g": f.get("g") or 0, "c": "Fish"}
+            if f.get("d") and "{TextBind" not in f["d"]:
+                e["d"] = " ".join(re.sub(r"<PA[^>]*>", "", f["d"]).split())
+        e["fs"] = f["pts"]
+
 # ---------------------------------------------------------------- icons
 icon_src = os.path.join(src, "icons")
 icon_dst = os.path.join(pub, "icons")

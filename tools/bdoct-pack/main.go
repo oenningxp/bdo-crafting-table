@@ -239,6 +239,7 @@ type packItem struct {
 	BuyPrice float64  `json:"bp,omitempty"`
 	Icon     bool     `json:"ic,omitempty"`
 	iconPath string
+	fish     bool
 }
 type packRecipe struct {
 	Out     int      `json:"o"`
@@ -320,10 +321,11 @@ func pack(data, out string) {
 	var outItems []packItem
 	for _, it := range items {
 		id := int(num(it["id"]))
-		if !want[id] {
+		isFish := str(it["category"]) == "Fish"
+		if !want[id] && !isFish {
 			continue
 		}
-		pi := packItem{ID: id, Name: str(it["name"]), Grade: it["grade"], Cat: str(it["category"]), Market: str(it["marketCategory"]), MarketS: str(it["marketSubCategory"]), BuyPrice: num(it["buyPrice"])}
+		pi := packItem{fish: isFish, ID: id, Name: str(it["name"]), Grade: it["grade"], Cat: str(it["category"]), Market: str(it["marketCategory"]), MarketS: str(it["marketSubCategory"]), BuyPrice: num(it["buyPrice"])}
 		if d := str(it["description"]); len(d) < 400 {
 			pi.Desc = d
 		}
@@ -375,7 +377,7 @@ func pack(data, out string) {
 		files = append(files, zipEntry{name: "bdoct-log.txt", path: filepath.Join(data, "bdoct-log.txt")})
 	}
 	for _, it := range outItems {
-		if it.Icon && !reuseIcons {
+		if it.Icon && (!reuseIcons || it.fish) {
 			files = append(files, zipEntry{name: fmt.Sprintf("icons/%d.webp", it.ID), path: it.iconPath})
 		}
 	}
