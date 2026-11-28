@@ -294,12 +294,11 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 
 <div class="dlg" id="sugDlg"><div>
   <div class="atabs"><b style="font-family:Cinzel,Georgia,serif;color:var(--gold)">Suggestions</b><button id="sugX" class="x" aria-label="Close">✕</button></div>
-  <p class="note">Found a wrong recipe, a missing item or have an idea? Tell us.</p>
+  <p class="note">Have an idea, found a problem or missing something? Tell us.</p>
   <div id="sugForm">
     <div id="sugGuest"><label>Your name<input id="sugName" maxlength="24" autocomplete="nickname"></label>
       <input id="sugWeb" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <p class="note">Sending as a guest. <a href="#" id="sugLogin" style="color:var(--gold)">Log in</a> to follow your suggestions.</p></div>
-    <label class="chk"><input type="checkbox" id="sugAbout" checked> About <b id="sugItem"></b></label>
     <textarea id="sugText" maxlength="2000" placeholder="What should change?" style="width:100%;min-height:120px"></textarea>
     <div class="acts"><button class="pri" id="sugSend">Send</button><span class="note" id="sugMsg"></span></div>
   </div>
@@ -1495,12 +1494,12 @@ async function loadSug(){const box=$("#sugList");box.innerHTML="";if(!ME)return;
     window.__sugList=d.list;
     box.innerHTML=`<h3>${d.admin?"All suggestions":"Your suggestions"} (${d.list.length})</h3>${d.admin?`<div class="acts"><button id="sugCopy">Copy open suggestions</button><span class="note" id="sugCopyMsg"></span></div>`:""}`+d.list.map(x=>`<div class="sug ${x.status}"><div class="sh"><b>${esc(x.name)}</b>${x.guest?' <small class="gst">guest</small>':""}${x.item?` · <a href="#${esc(x.item)}" data-close-sug>${esc(nm(x.item))}</a>`:""}<small>${when(x.created)} · ${esc(x.status)}</small>${d.admin?`<span class="sa"><button data-st="done" data-id="${x.id}" title="Handled — removes it">Done</button><button data-st="rejected" data-id="${x.id}" title="Rejected — removes it">Reject</button></span>`:""}</div><p>${esc(x.text)}</p></div>`).join("")}catch(e){}}
 function openSug(){const id=location.hash.slice(1);$("#sugDlg").classList.add("open");$("#sugGuest").hidden=!!ME;$("#sugName").value=LS.get("bdoct-guestname","");
-  $("#sugItem").textContent=DB[id]?DB[id].n:"";$("#sugAbout").parentNode.hidden=!DB[id];$("#sugMsg").textContent="";loadSug();(ME||$("#sugName").value?$("#sugText"):$("#sugName")).focus()}
+$("#sugMsg").textContent="";loadSug();(ME||$("#sugName").value?$("#sugText"):$("#sugName")).focus()}
 $("#sugBtn").addEventListener("click",openSug);
 $("#sugX").addEventListener("click",()=>$("#sugDlg").classList.remove("open"));
 $("#sugLogin").addEventListener("click",e=>{e.preventDefault();$("#sugDlg").classList.remove("open");openAuth()});
 $("#sugSend").addEventListener("click",async()=>{const id=location.hash.slice(1),t=$("#sugText").value.trim();
-  const body={text:t,item:$("#sugAbout").checked&&DB[id]?id:""};if(!ME){body.name=$("#sugName").value.trim();body.website=$("#sugWeb").value;LS.set("bdoct-guestname",body.name)}
+  const body={text:t};if(!ME){body.name=$("#sugName").value.trim();body.website=$("#sugWeb").value;LS.set("bdoct-guestname",body.name)}
   try{await api("suggestions",body);$("#sugText").value="";$("#sugMsg").textContent="Thanks! Sent.";loadSug()}catch(e){$("#sugMsg").textContent=e.message}});
 $("#sugList").addEventListener("click",async e=>{if(e.target.id==="sugCopy"){const L=(window.__sugList||[]).filter(x=>x.status==="new");
     const txt=L.map(x=>`#${x.id} ${x.name}${x.guest?" (guest)":""}${x.item?" — item: "+nm(x.item):""} — ${when(x.created)}\n${x.text}`).join("\n\n")||"(no open suggestions)";
