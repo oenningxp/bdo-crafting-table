@@ -52,8 +52,8 @@ func main() {
 		fmt.Println("Game folder:", game)
 		common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
 		step("1/3 Reading items, recipes and nodes (build)", extractor, append([]string{"build"}, common...)...)
-		step("2/3 Decoding item icons (this one takes a while)", extractor, append([]string{"icons"}, common...)...)
-		step("3/3 Decoding the world map", extractor, append([]string{"worldmap-files", filepath.Join(data, "worldmap-files")}, common...)...)
+		tryStep("2/3 Decoding item icons (this one takes a while)", extractor, append([]string{"icons"}, common...)...)
+		tryStep("3/3 Decoding the world map", extractor, append([]string{"worldmap-files", filepath.Join(data, "worldmap-files")}, common...)...)
 	}
 
 	fmt.Println("\nPacking what the site needs…")
@@ -102,6 +102,16 @@ func step(title, exe string, args ...string) {
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		fail("the extractor failed: %v", err)
+	}
+}
+
+// tryStep runs an optional step; on failure it warns and carries on.
+func tryStep(title, exe string, args ...string) {
+	fmt.Println("\n>>", title)
+	cmd := exec.Command(exe, args...)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		fmt.Printf("WARNING: this step failed (%v) — continuing without it. Please send a screenshot of the error above.\n", err)
 	}
 }
 
