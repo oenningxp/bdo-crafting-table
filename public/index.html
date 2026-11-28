@@ -136,6 +136,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .mappop{position:absolute;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));background:var(--win);border:1px solid var(--frame2);border-radius:6px;padding:10px 12px;box-shadow:0 8px 30px #000a}.mappop small{color:var(--mute)}.mappop .slots{margin-top:8px}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 [hidden]{display:none!important}
+.chip.mkt{background:#1d2a1f;border-color:#3d5c3f;color:#b9e0b5}
 .tw{min-height:0;width:20px;height:20px;padding:0;font-size:11px;line-height:1;display:inline-grid;place-items:center;color:var(--gold);border-color:#3a342a}.tw.on{background:#2a251c}.tw0{display:inline-block;width:20px}
 .tacts{display:flex;gap:6px;margin:4px 0 8px}.tacts button{min-height:28px;font-size:12px;padding:0 10px}
 .slot.hasimg>svg{display:none}
@@ -1118,6 +1119,11 @@ function favRecent(){const f=fav.filter(k=>DB[k]),r=recent.filter(k=>DB[k]&&!f.i
 const DEF_BUY=["salt","cooking-honey"];const vendorPrice=id=>{const x=DB[id]&&DB[id].gm;return x&&x.v&&x.bp?x.bp:0};
 const GEAR=new Set(["MainWeapon","SubWeapon","Armor","Accessory"]);
 const gearRecipe=id=>{const r=recipe(id);return !!r&&r.i.some(x=>{const g=DB[x[0]]&&DB[x[0]].gm;return g&&GEAR.has(g.c)})};
+/* Central Market prices (via our Worker, refreshed every 15 min) */
+let MARKET=null;const mkt=id=>{const g=DB[id]&&DB[id].gid,x=MARKET&&g&&MARKET.p[g];return x&&x[0]?x:null};
+const autoPrice=id=>vendorPrice(id)||(mkt(id)?mkt(id)[0]:0);
+function loadMarket(){fetch("/api/prices?region="+(settings.region||"na")).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MARKET=d;const id=location.hash.slice(1);if(DB[id])renderItem(id)}).catch(()=>{MARKET=null})}
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
 const isBuy=id=>buy[id]??(DEF_BUY.includes(id)||!!vendorPrice(id)||gearRecipe(id));
 function calc(id,qty,seen){const r=recipe(id);if(!r||(seen.size&&isBuy(id))||seen.has(id))return{id,qty,leaf:true};const s2=new Set(seen);s2.add(id);
   const crafts=Math.ceil(qty/((r.o||1)*Math.max(settings.yld,.01)));return{id,qty,crafts,kids:r.i.map(([c,q])=>calc(c,crafts*q,s2))}}
@@ -1132,13 +1138,14 @@ function treeHTML(n,root,path){const r=recipe(n.id);path=(path||"")+"/"+n.id;con
   return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}</span>${n.kids&&open?`<ul class="tree">${n.kids.map(k=>treeHTML(k,false,path)).join("")}</ul>`:""}</li>`}
 function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path);n.kids.forEach(k=>allPaths(k,path,out))}return out}
 function renderCalc(id){const box=$("#calcOut");if(!box)return;const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
-  const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||vendorPrice(k),sub=p?p*tot[k]:0;cost+=sub;if(!p)missing++;
-    return `<div class="bcard">${slot(k,40,fmt(tot[k]))}<div class="bt"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><span class="bq"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${vendorPrice(k)?fmt(vendorPrice(k)):"price"}" aria-label="Unit price"><b>${p?fmt(sub):"—"}</b></span></div></div>`}).join("");
-  const sell=prices[id]||0,tax=settings.vp?.845:.65,rev=sell*settings.qty*tax,profit=rev-cost;
+  const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||autoPrice(k),sub=p?p*tot[k]:0;cost+=sub;if(!p)missing++;
+    return `<div class="bcard">${slot(k,40,fmt(tot[k]))}<div class="bt"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><span class="bq"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${autoPrice(k)?fmt(autoPrice(k)):"price"}" aria-label="Unit price" title="${vendorPrice(k)?"NPC vendor price":mkt(k)?"Central Market price":"No price yet"} — type to use your own"><b>${p?fmt(sub):"—"}</b></span></div></div>`}).join("");
+  const sell=prices[id]||(mkt(id)?mkt(id)[0]:0),tax=settings.vp?.845:.65,rev=sell*settings.qty*tax,profit=rev-cost;
   const subs=allPaths(tree,"",[]).length-1;
   box.innerHTML=(subs>0?`<div class="tacts"><button data-tall="1">Expand all</button><button data-tall="0">Collapse all</button></div>`:"")+`<ul class="tree">${treeHTML(tree,true)}</ul>`;CUR_TREE=tree;const bo=$("#baseOut");if(!bo)return;
   bo.innerHTML=`<h3>Base materials for ${fmt(settings.qty)}× ${esc(nm(id))}</h3><div class="bcards">${rows}</div>
-  <div class="prow" style="margin-top:12px"><label>Sell price of ${esc(nm(id))} (each)<input type="number" min="0" inputmode="numeric" data-price="${esc(id)}" value="${sell||""}" placeholder="market price"></label></div>
+  <div class="prow" style="margin-top:12px"><label>Sell price of ${esc(nm(id))} (each)<input type="number" min="0" inputmode="numeric" data-price="${esc(id)}" value="${prices[id]||""}" placeholder="${mkt(id)?fmt(mkt(id)[0]):"market price"}"></label></div>
+  <p class="note">${MARKET?`Prices: Central Market ${MARKET.region.toUpperCase()} (base price), updated ${ago(MARKET.t)}. NPC items use the vendor price. Type a price to use your own.`:"Market prices are loading or unavailable here — type prices by hand."}</p>
   <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
@@ -1161,7 +1168,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   const tabsR=rs.length>6?`<div class="rtabs"><select id="rSel" aria-label="Recipe">${rs.map((x,i)=>`<option value="${i}" ${i===ri?"selected":""}>${i+1}. ${esc(rlab(x))} — ${esc(x.i.map(m=>nm(m[0])).join(", ").slice(0,70))}</option>`).join("")}</select> <small class="note">${rs.length} recipes</small></div>`:rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(x.pt||x.sk)}${x.o>1?" ×"+x.o:""}</button>`).join("")}</div>`:"";
   const isFav=fav.includes(id);
   v.innerHTML=`${crumbs}<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
-   <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${r&&r.lv?`<span class="chip">${esc(r.lv)}</span>`:""}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<a class="chip" href="https://bdocodex.com/us/item/${it.gid}/" target="_blank" rel="noopener">BDOCodex #${it.gid} ↗</a>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span>${custom[id]?`<span class="chip">edited by you</span>`:""}</div>
+   <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${r&&r.lv?`<span class="chip">${esc(r.lv)}</span>`:""}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<a class="chip" href="https://bdocodex.com/us/item/${it.gid}/" target="_blank" rel="noopener">BDOCodex #${it.gid} ↗</a>`:""}${mkt(id)?`<span class="chip mkt" title="Central Market ${esc((MARKET.region||"").toUpperCase())} · ${fmt(mkt(id)[2])} sold in total">Market ${fmt(mkt(id)[0])} · stock ${fmt(mkt(id)[1])}</span>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span>${custom[id]?`<span class="chip">edited by you</span>`:""}</div>
    ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?`<p class="fx">${esc(it.d)}</p>`:""}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
    <button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} favourites" title="Favourite">${isFav?"★":"☆"}</button></div>
   <div class="cols"><div class="colA">
@@ -1177,7 +1184,8 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
       <label>Avg. output per craft<input type="number" id="cYld" min="0.1" step="0.05" value="${settings.yld}"></label>
-      <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
+      <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label>
+      <label>Market<select id="cReg"><option value="na" ${(settings.region||"na")==="na"?"selected":""}>NA</option><option value="eu" ${settings.region==="eu"?"selected":""}>EU</option></select></label></div>
       <p class="note">Keep output at 1 for the base recipe; high mastery gives more per craft (e.g. 1.5). Tick “buy instead” to skip a sub-recipe.</p>
       <div id="calcOut"></div></div>`:""}
   </div></div>
@@ -1389,11 +1397,13 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
   else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
   else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
   else if(t.id==="cYld"){settings.yld=Math.max(.1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
-  else if(t.id==="cVp"){settings.vp=t.checked;LS.set("bdoct-set",settings);renderCalc(id)}});
+  else if(t.id==="cVp"){settings.vp=t.checked;LS.set("bdoct-set",settings);renderCalc(id)}
+  else if(t.id==="cReg"){settings.region=t.value;LS.set("bdoct-set",settings);MARKET=null;renderCalc(id);loadMarket()}});
 
 if(!location.hash)history.replaceState(null,"","#perfume-of-courage");
 route();
-fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();route()}).catch(()=>{});
+fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();route();loadMarket()}).catch(()=>{});
+setInterval(()=>{if(MARKET&&Date.now()-MARKET.t>16*60000)loadMarket()},60000);
 }
 </script>
 </body>

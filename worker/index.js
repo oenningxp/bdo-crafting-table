@@ -6,6 +6,7 @@ import { DurableObject } from "cloudflare:workers";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/prices") return prices(request, env, url);
     if (url.pathname.startsWith("/api/")) {
       const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main"));
       return stub.fetch(request);
@@ -13,6 +14,50 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+// ---------------------------------------------------------------- Central Market prices
+// One upstream sweep per region every 15 minutes, shared by every visitor through the edge cache.
+const REGIONS = { na: "na-trade.naeu.playblackdesert.com", eu: "eu-trade.naeu.playblackdesert.com" };
+async function prices(request, env, url) {
+  const region = REGIONS[url.searchParams.get("region")] ? url.searchParams.get("region") : "na";
+  const cache = caches.default;
+  const key = new Request(`https://cache.bdoct/prices-${region}-v1`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const g = await (await env.ASSETS.fetch(new Request(new URL("/game.json", url)))).json();
+  const ids = Object.entries(g.items).filter(([, v]) => v.mc).map(([k]) => k);
+  const out = {};
+  const parse = (msg) => {
+    for (const row of String(msg || "").split("|")) {
+      const f = row.split("-").map(Number);
+      if (f.length >= 4 && f[0]) out[f[0]] = [f[2], f[1], f[3]]; // [price, stock, total trades]
+    }
+  };
+  const chunks = [];
+  for (let i = 0; i < ids.length; i += 1500) chunks.push(ids.slice(i, i + 1500));
+  let ok = 0;
+  await Promise.all(chunks.map(async (c) => {
+    try {
+      const r = await fetch(`https://${REGIONS[region]}/Trademarket/GetWorldMarketSearchList`, {
+        method: "POST", headers: { "content-type": "application/json", "user-agent": "BlackDesert" },
+        body: JSON.stringify({ searchResult: c.join(",") }),
+      });
+      const d = await r.json();
+      if (d.resultCode === 0) { parse(d.resultMsg); ok++; return; }
+    } catch (e) { /* try the community mirror below */ }
+    try { // fallback: api.arsha.io (cached wrapper of the same market)
+      const r = await fetch(`https://api.arsha.io/v2/${region}/GetWorldMarketSearchList?ids=${c.join(",")}`);
+      const d = await r.json();
+      for (const x of [].concat(d)) if (x && x.id) out[x.id] = [x.basePrice, x.currentStock, x.totalTrades];
+      ok++;
+    } catch (e) { /* leave these ids without a price */ }
+  }));
+  const res = new Response(JSON.stringify({ region, t: Date.now(), n: Object.keys(out).length, p: out }), {
+    headers: { "content-type": "application/json", "cache-control": `public, max-age=${ok ? 900 : 60}` },
+  });
+  await cache.put(key, res.clone());
+  return res;
+}
 
 const enc = new TextEncoder();
 const ISSUER = "BDO Crafting Table";
