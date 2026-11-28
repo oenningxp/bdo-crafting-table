@@ -137,6 +137,11 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 [hidden]{display:none!important}
 .inapp #dlBtn{display:none}
+.mat{position:relative}.swap{margin-left:auto;min-height:30px;width:32px;padding:0;font-size:16px;color:var(--gold);flex:none}
+.swappop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;max-height:300px;overflow:auto;background:var(--win);border:1px solid var(--frame2);border-radius:4px;box-shadow:0 10px 30px #000a;padding:4px}
+.swappop .sh{font-size:12px;color:var(--mute);padding:4px 6px}
+.swappop button{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;border:0;background:transparent;text-align:left;padding:3px 6px}
+.swappop button:hover,.swappop button.on{background:#2a251c}.swappop small{margin-left:auto;color:var(--mute)}
 .siteup{min-height:0;border:0;cursor:pointer;font:700 10px/1 "Segoe UI",sans-serif;letter-spacing:.06em;color:#0d140a;background:#6bbf4e;padding:4px 7px;border-radius:2px;vertical-align:middle;margin-left:4px;-webkit-app-region:no-drag;animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px #6bbf4e33}}
 #setBtn{min-height:34px;width:36px;padding:0;font-size:17px;-webkit-app-region:no-drag}
@@ -948,6 +953,20 @@ Valencia Meal|Meal|Professional 6|2400|1 Teff Sandwich; 1 King of Jungle Hamburg
 const GENERIC={"Meat":"Meat (any)","Fish":"Fish (any)","Dried Fish":"Dried Fish (any)","Seafood":"Seafood (any)","Fruits":"Fruits (any)","Vegetables":"Vegetables (any)","Cereals":"Cereals (any)","Bird Meat":"Bird Meat (any)","Reptile Meat":"Reptile Meat (any)","Mushrooms":"Mushrooms (any)","Plants":"Plants (any)","Flour":"Flour (any)","Dough":"Dough (any)"};
 const GEN_INFO={"Meat (any)":"Any meat of the matching group (e.g. Pork, Beef, Chicken)","Fish (any)":"Any fresh fish","Dried Fish (any)":"Any dried fish (1 fresh = 2 dried)","Seafood (any)":"Any seafood (Clam, Starfish, Hermit Crab…)","Fruits (any)":"Any fruit (Strawberry is the cheapest)","Vegetables (any)":"Any vegetable (Paprika works for all)","Cereals (any)":"Any grain (Wheat, Barley, Corn, Potato, Sweet Potato)","Bird Meat (any)":"Any bird meat","Reptile Meat (any)":"Any reptile meat","Mushrooms (any)":"Any edible mushroom","Plants (any)":"Any herb/plant","Flour (any)":"Any flour (Wheat, Barley, Corn, Potato, Sweet Potato)","Dough (any)":"Any dough","Plywood (any)":"Any plywood (Ash, Pine, Maple…)","Coral (any)":"Any coral (Red, Blue, Golden, Green, White)"};
 
+/* real items behind each "any …" ingredient; the first one found is the default pick */
+const GROUPS={"Cereals (any)":["any grain",["Wheat","Barley","Corn","Potato","Sweet Potato","Rice","Teff","Freekeh"]],
+  "Flour (any)":["any flour",["Wheat Flour","Barley Flour","Corn Flour","Potato Flour","Sweet Potato Flour","Rice Flour","Teff Flour","Freekeh Flour"]],
+  "Dough (any)":["any dough",["Wheat Dough","Barley Dough","Corn Dough","Potato Dough","Sweet Potato Dough","Rice Dough","Teff Flour Dough","Freekeh Flour Dough"]],
+  "Vegetables (any)":["any vegetable",["Paprika","Pumpkin","Cabbage","Olive","Tomato","Napa Cabbage","Radish"]],
+  "Fruits (any)":["any fruit",["Strawberry","Grape","Apple","Citron","Wild Berry","Persimmon","Fig","Date Palm","Pistachio","Coconut"]],
+  "Meat (any)":["any meat",["Pork","Beef","Lamb Meat","Deer Meat","Fox Meat","Raccoon Meat","Weasel Meat","Bear Meat","Wolf Meat","Cheetah Dragon Meat","Gazelle Meat","Yak Meat","Marmot Meat","Llama Meat","Lion Meat","Tiger Meat"]],
+  "Bird Meat (any)":["any bird meat",["Chicken Meat","Flamingo Meat","Kuku Bird Meat","Waragon Meat","Bird Meat","Ground Bird Meat"]],
+  "Reptile Meat (any)":["any reptile meat",["Lizard Meat","Rhino Meat","Worm Meat","Snake Meat","Scorpion Meat","Crocodile Meat","Dinosaur Meat"]],
+  "Seafood (any)":["any seafood",["Starfish","Oyster","Shrimp","Clam","Hermit Crab","Sea Urchin","Sea Cucumber"]],
+  "Dried Fish (any)":["any dried fish",null],"Fish (any)":["any fresh fish",null]};
+let GROUP_PICK={};
+function applyGroups(){const G=window.GMEM||{};for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{if(!x.grp)return;
+  const all=[x.def,...G[x.grp].mem.filter(m=>m!==x.def)],pick=GROUP_PICK[x.grp];const cur=pick&&all.includes(pick)?pick:x.def;x[0]=cur;x[2]=all.filter(m=>m!==cur)}))}
 /* ================= BUILD DATABASE ================= */
 const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"item";
 const BASE={};
@@ -1078,9 +1097,21 @@ function mergeGame(g){
   for(const [k,n,kind,main,x,z,l,cp] of g.nodes)NODES[k]={k,n,kind,main,x,z,l,cp};
   /* "Mining", "Farming"… → "Mining · <nearby town node>" */
   for(const n of Object.values(NODES))if(!n.main){const p=(n.l||[]).map(k=>NODES[k]).find(q=>q&&q.main);if(p)n.n=p.n+" · "+n.n}
+  /* "any …" ingredients become real items with a swap button */
+  const byN={};for(const id in BASE)if(BASE[id].gm)byN[BASE[id].n]??=id;
+  const GMEM={};
+  for(const [gname,[label,names]] of Object.entries(GROUPS)){const gid=slug(gname);let mem;
+    if(names)mem=names.map(n=>byN[n]).filter(Boolean);
+    else if(gname==="Dried Fish (any)")mem=Object.keys(BASE).filter(id=>BASE[id].gm&&/^Dried /.test(BASE[id].n)&&BASE[id].gm.ms==="Seafood").sort((a,b)=>BASE[a].n.localeCompare(BASE[b].n));
+    else mem=Object.keys(BASE).filter(id=>BASE[id].fish&&(BASE[id].gr||0)<=1).sort((a,b)=>BASE[a].n.localeCompare(BASE[b].n));
+    if(mem.length)GMEM[gid]={label,mem}}
+  window.GMEM=GMEM;
+  for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{const G=GMEM[x[0]];if(!G)return;
+    const hint=(x[2]||[]).find(a=>G.mem.includes(a));x.grp=x[0];x.def=hint||G.mem[0];x[0]=x.def;x[2]=G.mem.filter(m=>m!==x[0])}));
+  GROUP_PICK=LS.get("bdoct-grp",{});applyGroups();
   /* anything that is not in the game files (old guesses, removed items) goes away,
      except the "any meat / any cereal" groups; recipes that need a removed item go too */
-  const gone=new Set(Object.keys(BASE).filter(id=>!BASE[id].gm&&!GEN_IDS.has(id)));
+  const gone=new Set(Object.keys(BASE).filter(id=>!BASE[id].gm&&(!GEN_IDS.has(id)||GMEM[id])));
   gone.forEach(id=>delete BASE[id]);
   for(const id in BASE){const it=BASE[id];if(it.r)it.r=it.r.filter(r=>r.i.every(x=>!gone.has(x[0])));
     if(it.r)it.r.forEach(r=>r.i.forEach(x=>{if(x[2])x[2]=x[2].filter(a=>!gone.has(a))}));
@@ -1200,7 +1231,7 @@ function bestCost(id,seen){if(id in COST)return COST[id];if(seen.has(id))return 
   else{const cc=(DEF_BUY.includes(id)||vendorPrice(id)||gearRecipe(id))?null:craftCost(id,s2);v=mk!=null&&(cc==null||mk<=cc)?mk:cc}
   return COST[id]=v}
 /* "any of" slots: use the cheapest priced option */
-function pickAlt(x,seen){if(!x[2]||!x[2].length)return x[0];let best=x[0],bc=bestCost(x[0],seen||new Set());
+function pickAlt(x,seen){if(!x[2]||!x[2].length||(x.grp&&GROUP_PICK[x.grp]))return x[0];let best=x[0],bc=bestCost(x[0],seen||new Set());
   for(const a of x[2]){const c=bestCost(a,seen||new Set());if(c!=null&&(bc==null||c<bc)){bc=c;best=a}}return best}
 function isBuy(id){if(id in buy)return buy[id];if(!recipe(id))return true;if(DEF_BUY.includes(id)||vendorPrice(id)||gearRecipe(id))return true;
   const mk=unitPrice(id);if(!mk)return false;const cc=craftCost(id,new Set([id]));return cc==null||mk<=cc}
@@ -1242,7 +1273,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   recent=[id,...recent.filter(x=>x!==id)].slice(0,12);LS.set("bdoct-recent",recent);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
   const crumbs=trail.length>1?`<nav class="crumbs" aria-label="Path">${trail.map((t,i)=>`<a href="#${esc(t)}" title="${esc(nm(t))}" class="${i===trail.length-1?"cur":""}">${slot(t,34)}</a>`).join("<span>›</span>")}<b>${esc(nm(id))}</b></nav>`:"";
-  const mat=([c,q,alts])=>`<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${esc(nm(c))}</span><small>${DB[c]&&DB[c].r?"craftable":"base material"}</small>${alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span></div>`;
+  const mat=x=>{let [c,q,alts]=x;const G=x.grp&&window.GMEM&&GMEM[x.grp];const auto=G&&!GROUP_PICK[x.grp];if(auto){COST={};c=pickAlt(x,new Set())}return `<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${esc(nm(c))}</span><small>${G?`${esc(G.label)} · ${auto?"cheapest":"your pick"}`:DB[c]&&DB[c].r?"craftable":"base material"}</small>${G?"":alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span>${G?`<button class="swap" data-swap="${esc(x.grp)}" title="Swap for another ${esc(G.label.replace(/^any /,""))}" aria-label="Swap ingredient">⇄</button>`:""}</div>`};
   const rlab=x=>(x.pt||x.sk)+(x.o>1?" ×"+x.o:"");
   const tabsR=rs.length>6?`<div class="rtabs"><select id="rSel" aria-label="Recipe">${rs.map((x,i)=>`<option value="${i}" ${i===ri?"selected":""}>${i+1}. ${esc(rlab(x))} — ${esc(x.i.map(m=>nm(m[0])).join(", ").slice(0,70))}</option>`).join("")}</select> <small class="note">${rs.length} recipes</small></div>`:rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(x.pt||x.sk)}${x.o>1?" ×"+x.o:""}</button>`).join("")}</div>`:"";
   const isFav=fav.includes(id);
@@ -1289,6 +1320,11 @@ function nodeAdvice(id,it){const r=rankNodes(it.nodes);if(!r.length)return"";con
   ${r.slice(0,25).map((x,i)=>`<tr class="${i?"":"top"}"><td>${i+1}</td><td>${esc(x.n.n)}</td><td class="n">${x.cp}</td><td>${x.town?`${esc(x.town.t.n)} · ${x.town.km.toFixed(1)} km`:"—"}</td><td class="n">${x.others>0?x.others:"—"}</td><td><button class="mini" data-node1="${x.n.k}" data-for="${esc(id)}" title="Show this node">📍</button></td></tr>`).join("")}</tbody></table>
   <p class="note">Ranked by CP to unlock (node + its connection) and the walk from the nearest town. Worker speed, lodging and yield aren't in the game files, so check the node in-game before investing.</p>
   <div class="acts"><button class="pri" data-map="${esc(id)}">📍 Show all on map</button></div>`}
+function openSwap(btn){document.querySelectorAll(".swappop").forEach(p=>p.remove());const grp=btn.dataset.swap,G=GMEM[grp];if(!G)return;
+  const cur=(GROUP_PICK[grp]&&G.mem.includes(GROUP_PICK[grp]))?GROUP_PICK[grp]:null;
+  const html=`<div class="swappop" role="listbox"><div class="sh">Pick ${esc(G.label.replace(/^any /,"a "))}</div>${G.mem.map(m=>{const p=unitPrice(m);return `<button data-pick="${esc(m)}" data-grp="${esc(grp)}" class="${m===cur?"on":""}">${slot(m,26)}<span class="n${(DB[m]||{}).gr||0}">${esc(nm(m))}</span><small>${p?fmt(p):""}</small></button>`}).join("")}</div>`;
+  btn.closest(".mat").insertAdjacentHTML("beforeend",html)}
+document.addEventListener("click",e=>{if(!e.target.closest(".swappop,[data-swap]"))document.querySelectorAll(".swappop").forEach(p=>p.remove())});
 /* nearest town/main node, for naming spots */
 function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)){if(!n.main)continue;const d=(n.x-x)**2+(n.z-z)**2;if(d<bd){bd=d;best=n}}return best&&bd<200000**2?best.n:""}
 /* ================= WORLD MAP (tiles from the game client) ================= */
@@ -1494,6 +1530,8 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);renderItem(id);renderList()}
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
+  const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}
+  const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const n1=e.target.closest("[data-node1]");if(n1){const it=DB[n1.dataset.for];openMap([+n1.dataset.node1],it.n);return}
   const mb=e.target.closest("[data-map]");if(mb){const it=DB[mb.dataset.map];openMap(it.nodes||[],it.n);return}
