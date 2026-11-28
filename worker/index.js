@@ -21,7 +21,7 @@ const REGIONS = { na: "na-trade.naeu.playblackdesert.com", eu: "eu-trade.naeu.pl
 async function prices(request, env, url) {
   const region = REGIONS[url.searchParams.get("region")] ? url.searchParams.get("region") : "na";
   const cache = caches.default;
-  const key = new Request(`https://cache.bdoct/prices-${region}-v1`);
+  const key = new Request(`https://cache.bdoct/prices-${region}-v2`);
   const hit = await cache.match(key);
   if (hit) return hit;
   const g = await (await env.ASSETS.fetch(new Request(new URL("/game.json", url)))).json();
@@ -36,24 +36,30 @@ async function prices(request, env, url) {
   const chunks = [];
   for (let i = 0; i < ids.length; i += 1500) chunks.push(ids.slice(i, i + 1500));
   let ok = 0;
+  const diag = [];
   await Promise.all(chunks.map(async (c) => {
     try {
       const r = await fetch(`https://${REGIONS[region]}/Trademarket/GetWorldMarketSearchList`, {
         method: "POST", headers: { "content-type": "application/json", "user-agent": "BlackDesert" },
         body: JSON.stringify({ searchResult: c.join(",") }),
       });
-      const d = await r.json();
+      const txt = await r.text();
+      let d = {};
+      try { d = JSON.parse(txt); } catch { /* not JSON */ }
+      diag.push(`official ${r.status} code=${d.resultCode} ${txt.slice(0, 120)}`);
       if (d.resultCode === 0) { parse(d.resultMsg); ok++; return; }
-    } catch (e) { /* try the community mirror below */ }
+    } catch (e) { diag.push("official error " + e.message); }
     try { // fallback: api.arsha.io (cached wrapper of the same market)
-      const r = await fetch(`https://api.arsha.io/v2/${region}/GetWorldMarketSearchList?ids=${c.join(",")}`);
-      const d = await r.json();
+      const r = await fetch(`https://api.arsha.io/v2/${region}/GetWorldMarketSearchList?ids=${c.slice(0, 300).join(",")}`);
+      const txt = await r.text();
+      diag.push(`arsha ${r.status} ${txt.slice(0, 120)}`);
+      const d = JSON.parse(txt);
       for (const x of [].concat(d)) if (x && x.id) out[x.id] = [x.basePrice, x.currentStock, x.totalTrades];
       ok++;
-    } catch (e) { /* leave these ids without a price */ }
+    } catch (e) { diag.push("arsha error " + e.message); }
   }));
-  const res = new Response(JSON.stringify({ region, t: Date.now(), n: Object.keys(out).length, p: out }), {
-    headers: { "content-type": "application/json", "cache-control": `public, max-age=${ok ? 900 : 60}` },
+  const res = new Response(JSON.stringify({ region, t: Date.now(), n: Object.keys(out).length, diag, p: out }), {
+    headers: { "content-type": "application/json", "cache-control": `public, max-age=${Object.keys(out).length ? 900 : 30}` },
   });
   await cache.put(key, res.clone());
   return res;
