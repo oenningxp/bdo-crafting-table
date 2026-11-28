@@ -300,6 +300,7 @@ func pack(data, out string) {
 	readJSONOptional(filepath.Join(data, "world.json"), &world)
 
 	want := map[int]bool{}
+	enhBase := map[int]bool{} // items that recipes use as enhanced gear (+N)
 	var outRecipes []packRecipe
 	for _, r := range recipes {
 		o, ok := itemID(r["output"])
@@ -324,6 +325,9 @@ func pack(data, out string) {
 				pr.In = append(pr.In, [2]int{id, c})
 				// enhanced gear keeps its level in the top byte of the id; the item itself is the low part
 				want[id&0xFFFFFF] = true
+				if id > 0xFFFFFF {
+					enhBase[id&0xFFFFFF] = true
+				}
 			}
 		}
 		want[o] = true
@@ -409,7 +413,7 @@ func pack(data, out string) {
 		files = append(files, zipEntry{name: "bdoct-log.txt", path: filepath.Join(data, "bdoct-log.txt")})
 	}
 	for _, it := range outItems {
-		if it.Icon && (!reuseIcons || it.fish) {
+		if it.Icon && (!reuseIcons || it.fish || enhBase[it.ID]) {
 			files = append(files, zipEntry{name: fmt.Sprintf("icons/%d.webp", it.ID), path: it.iconPath})
 		}
 	}

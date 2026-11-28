@@ -126,9 +126,10 @@ icon_dst = os.path.join(pub, "icons")
 os.makedirs(icon_dst, exist_ok=True)
 n_ic = 0
 for gid, e in out_items.items():
-    p = os.path.join(icon_src, f"{gid}.webp")
+    p, q = os.path.join(icon_src, f"{gid}.webp"), os.path.join(icon_dst, f"{gid}.webp")
     if os.path.exists(p):
-        shutil.copyfile(p, os.path.join(icon_dst, f"{gid}.webp"))
+        shutil.copyfile(p, q)
+    if os.path.exists(q):  # new in this pack, or kept from an earlier one (packs reuse icons)
         e["ic"] = 1
         n_ic += 1
 
