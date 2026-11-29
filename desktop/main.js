@@ -17,16 +17,8 @@ protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
 
-// a second copy just brings the running one to the front (see "second-instance") and exits at once.
-// A copy we restarted ourselves (as administrator) waits for the old one to finish closing first.
-{
-  let lock = app.requestSingleInstanceLock();
-  if (!lock && process.argv.includes("--relaunched")) {
-    const until = Date.now() + 8000, sab = new Int32Array(new SharedArrayBuffer(4));
-    while (!lock && Date.now() < until) { Atomics.wait(sab, 0, 0, 250); lock = app.requestSingleInstanceLock(); }
-  }
-  if (!lock) app.exit(0);
-}
+// a second copy just brings the running one to the front (see "second-instance") and exits at once
+if (!app.requestSingleInstanceLock()) app.exit(0);
 
 // ---- administrator: Black Desert runs elevated, and Windows doesn't pass key presses made in an
 // elevated window to a normal app's global shortcuts. Running the app elevated too fixes that.
@@ -38,10 +30,17 @@ function relaunchAsAdmin() {
   const quote = (a) => "'" + String(a).replace(/'/g, "''") + "'";
   const ps = `Start-Process -FilePath ${quote(process.execPath)} -Verb RunAs` + (args.length ? ` -ArgumentList ${args.map(quote).join(",")}` : "");
   try {
+    // free the single-instance lock first, so the elevated copy can start; take it back if Windows says no
+    app.releaseSingleInstanceLock();
     const child = spawn("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], { detached: true, stdio: "ignore", windowsHide: true });
-    child.on("exit", (code) => { if (code === 0) { quitting = true; app.exit(0); } }); // UAC refused: keep running as is
+    child.on("exit", (code) => {
+      if (code === 0) { quitting = true; app.exit(0); return; }
+      app.requestSingleInstanceLock(); // UAC refused: keep running as is
+      delete settings.adminTry; saveSettings();
+    });
+    child.on("error", () => app.requestSingleInstanceLock());
     return true;
-  } catch { return false; }
+  } catch { app.requestSingleInstanceLock(); return false; }
 }
 let win = null;
 
@@ -162,6 +161,7 @@ ipcMain.handle("check-update", async () => {
 const settingsFile = () => path.join(app.getPath("userData"), "settings.json");
 const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "" }, closeToTray: true, admin: false };
 let settings = DEFAULTS;
+function saveSettings() { try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ } }
 function loadSettings() {
   try { const s = JSON.parse(fs.readFileSync(settingsFile(), "utf8")); settings = { ...DEFAULTS, ...s, shortcuts: { ...DEFAULTS.shortcuts, ...(s.shortcuts || {}) } }; }
   catch { settings = JSON.parse(JSON.stringify(DEFAULTS)); }
@@ -242,7 +242,7 @@ ipcMain.handle("win", (e, cmd) => {
   if (cmd === "min") win.minimize();
   if (cmd === "max") win.isMaximized() ? win.unmaximize() : win.maximize();
   if (cmd === "close") { if (settings.closeToTray) win.hide(); else { quitting = true; app.quit(); } }
-  if (cmd === "relaunch") return relaunchAsAdmin();
+  if (cmd === "relaunch") { settings.adminTry = Date.now(); saveSettings(); return relaunchAsAdmin(); }
   if (cmd === "overlay") toggleOverlay();
   if (cmd === "restart-update") { quitting = true; try { require("electron-updater").autoUpdater.quitAndInstall(); } catch { /* ignore */ } }
   return win.isMaximized();
@@ -255,7 +255,7 @@ function createWindow() {
     title: "BDO Crafting Table", icon: path.join(__dirname, "build", "icon.ico"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
-  win.once("ready-to-show", () => { win.maximize(); win.show(); });
+  win.once("ready-to-show", () => { win.maximize(); win.show(); if (settings.adminTry) { delete settings.adminTry; saveSettings(); } });
   const state = () => win.webContents.send("win-state", win.isMaximized());
   ["maximize", "unmaximize", "restore"].forEach((ev) => win.on(ev, state));
   // Alt+F4 (the system close) ends the app; the app's own X button hides it to the tray
@@ -280,7 +280,9 @@ app.whenReady().then(() => {
     return url.pathname.startsWith("/api/") ? apiProxy(request, url) : serveFile(url);
   });
   loadSettings();
-  if (settings.admin && !elevated && !process.argv.includes("--relaunched")) relaunchAsAdmin();
+  // crash guard: an elevated start that never reached its window turns the option off
+  if (settings.adminTry && Date.now() - settings.adminTry > 60000) { settings.admin = false; delete settings.adminTry; saveSettings(); }
+  if (settings.admin && !elevated && !process.argv.includes("--relaunched")) { settings.adminTry = Date.now(); saveSettings(); relaunchAsAdmin(); }
   createWindow();
   makeTray();
   registerShortcuts();
