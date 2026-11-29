@@ -51,6 +51,8 @@ if os.path.exists(gsrc):
     REGFIX = {"Sycraia Ruins Lower Zone": "BALE", "Sycraia Ruins Upper Zone": "BALE", "Hermesia Inner Castle": "INNE",
               "Winter Tree Fossil (280)": "SNOW", "Gyfin Rhasia Underground": "KAMA", "Forest Ronaros Area": "KAMA",
               "Gyfin Rhasia Temple": "KAMA", "Mirumok Ruins": "KAMA", "Zephyrus Castle": "OUTE"}
+    gap_path = os.path.join(root, "tools", "garmoth-ap.json")
+    GAP = json.load(open(gap_path)) if os.path.exists(gap_path) else {}
     out, names, nb = [], {}, 0
     for sid, n, mins, ses, cat, note, hi, top, drops in G["sp"]:
         if cat == "Dead":
@@ -76,7 +78,11 @@ if os.path.exists(gsrc):
             if str(mk) not in g["items"]:
                 nm = G["names"].get(f"{mk}_{sk}")
                 if nm: names[str(mk)] = [nm[0], nm[1]]
-        out.append({"id": sid, "n": n, "r": REG.get(reg, ""), "c": cat, "nt": note, "h": round(mins / 60), "s": ses,
+        gap = GAP.get(str(sid))
+        ap = None
+        if (b < 0 or loose) and gap and gap[1]:
+            ap = {"ap": gap[0], "apl": gap[1], "dp": gap[2]}
+        out.append({**({"ap": ap} if ap else {}), "id": sid, "n": n, "r": REG.get(reg, ""), "c": cat, "nt": note, "h": round(mins / 60), "s": ses,
                     "t": [hi, top], "b": b, "lo": loose, "d": d})
     gg = {"from": G["s"], "to": G["e"], "spots": out, "names": names}
     noreg = [s["n"] for s in out if not s["r"]]
