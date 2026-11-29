@@ -35,6 +35,8 @@ var (
 	classFlag            = flag.Bool("classes", false, "only export the class symbol pictures")
 	fishFlag             = flag.Bool("fishzones", false, "only export the tables and maps behind fishing zones")
 	exploreFlag          = flag.Bool("explore", false, "export world map icons, the game text and the file list")
+	modelFlag            = flag.Bool("model", false, "copy the game files (3D models, textures, animations) whose path contains one of --terms")
+	termsFlag            = flag.String("terms", "darkspirit,blackspirit,black_spirit,dark_spirit", "comma-separated path fragments for --model")
 	reuseIcons, reuseMap bool
 )
 
@@ -51,6 +53,11 @@ func main() {
 	}
 	data := abs(exeDir, *dataFlag)
 	out := abs(exeDir, *outFlag)
+
+	if *modelFlag {
+		exportModels(extractor, data, out)
+		return
+	}
 
 	if *exploreFlag {
 		game := findGame(*gameFlag)
@@ -685,4 +692,77 @@ func fail(f string, a ...any) {
 func pause() {
 	fmt.Print("\nPress Enter to close…")
 	bufio.NewReader(os.Stdin).ReadString('\n')
+}
+
+// ---------------------------------------------------------------- --model
+
+// exportModels copies every game file whose path contains one of --terms into
+// <data>/model-raw (same folder layout as inside the game archives), skips audio,
+// and writes a file list plus zips of everything else to <out>.
+func exportModels(extractor, data, out string) {
+	game := findGame(*gameFlag)
+	fmt.Println("Game folder:", game)
+	openLog(data)
+	raw := filepath.Join(data, "model-raw")
+	_ = os.RemoveAll(raw)
+	_ = os.MkdirAll(data, 0o755)
+	all := filepath.Join(data, "all-files.txt")
+	tryStep("Listing every file in the game archives", extractor, "list", "--game", game, all)
+	for _, t := range strings.Split(*termsFlag, ",") {
+		t = strings.TrimSpace(t)
+		if t != "" {
+			tryStep("Copying game files with \""+t+"\" in the path", extractor, "extract", "--game", game, "--out", data, t, raw)
+		}
+	}
+	audio := map[string]bool{".wem": true, ".bnk": true, ".wav": true, ".ogg": true, ".mp3": true}
+	var files []zipEntry
+	var list strings.Builder
+	byExt := map[string]int{}
+	filepath.Walk(raw, func(p string, fi os.FileInfo, err error) error {
+		if err != nil || fi.IsDir() {
+			return nil
+		}
+		rel, _ := filepath.Rel(raw, p)
+		rel = filepath.ToSlash(rel)
+		ext := strings.ToLower(filepath.Ext(rel))
+		byExt[ext]++
+		fmt.Fprintf(&list, "%d\t%s\n", fi.Size(), rel)
+		if !audio[ext] {
+			files = append(files, zipEntry{name: "model-raw/" + rel, path: p})
+		}
+		return nil
+	})
+	exts := make([]string, 0, len(byExt))
+	for e := range byExt {
+		exts = append(exts, e)
+	}
+	sort.Strings(exts)
+	fmt.Println("\nFound by type:")
+	for _, e := range exts {
+		fmt.Printf("  %-10s %d\n", e, byExt[e])
+	}
+	files = append(files, zipEntry{name: "model-files.txt", data: []byte(list.String())})
+	// every 3D model / skeleton / animation path in the game, to find other names
+	if f, err := os.Open(all); err == nil {
+		var models strings.Builder
+		sc := bufio.NewScanner(f)
+		sc.Buffer(make([]byte, 1<<20), 1<<20)
+		for sc.Scan() {
+			l := strings.ToLower(sc.Text())
+			if strings.HasSuffix(l, ".pac") || strings.HasSuffix(l, ".pab") || strings.HasSuffix(l, ".paa") {
+				models.WriteString(sc.Text() + "\n")
+			}
+		}
+		f.Close()
+		files = append(files, zipEntry{name: "all-models.txt", data: []byte(models.String())})
+	}
+	if lp := filepath.Join(data, "bdoct-log.txt"); fileExists(lp) {
+		files = append(files, zipEntry{name: "bdoct-log.txt", path: lp})
+	}
+	os.RemoveAll(out)
+	must0(os.MkdirAll(out, 0o755))
+	writeZipsNamed(out, "bdo-model", files, int64(*maxZipMB)<<20)
+	fmt.Println("\nDone!")
+	fmt.Println("  Raw files (same folders as in the game):", raw)
+	fmt.Println("  Zips + file list:", out)
 }
