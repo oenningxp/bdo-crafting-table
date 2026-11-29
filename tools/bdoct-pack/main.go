@@ -86,6 +86,20 @@ func main() {
 			return nil
 		})
 		files = append(files, zipEntry{name: "fishraw-files.txt", data: []byte(list.String())})
+		// region names, sea flags and the world->map transform from the last full run
+		for _, j := range []string{"world.json", "zones.json", "worldmap.json", "fishingspots.json"} {
+			if p := filepath.Join(data, j); fileExists(p) {
+				files = append(files, zipEntry{name: "out/" + j, path: p})
+			}
+		}
+		if rm := filepath.Join(data, "regionmaps"); fileExists(rm) {
+			filepath.Walk(rm, func(p string, fi os.FileInfo, err error) error {
+				if err == nil && !fi.IsDir() && strings.HasPrefix(fi.Name(), "regionmap_new") {
+					files = append(files, zipEntry{name: "out/regionmaps/" + fi.Name(), path: p})
+				}
+				return nil
+			})
+		}
 		if lp := filepath.Join(data, "bdoct-log.txt"); fileExists(lp) {
 			files = append(files, zipEntry{name: "bdoct-log.txt", path: lp})
 		}
