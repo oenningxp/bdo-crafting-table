@@ -34,6 +34,7 @@ var (
 	fullFlag             = flag.Bool("full", false, "decode icons and the world map again even if they exist")
 	classFlag            = flag.Bool("classes", false, "only export the class symbol pictures")
 	fishFlag             = flag.Bool("fishzones", false, "only export the tables and maps behind fishing zones")
+	exploreFlag          = flag.Bool("explore", false, "export world map icons, the game text and the file list")
 	reuseIcons, reuseMap bool
 )
 
@@ -50,6 +51,41 @@ func main() {
 	}
 	data := abs(exeDir, *dataFlag)
 	out := abs(exeDir, *outFlag)
+
+	if *exploreFlag {
+		game := findGame(*gameFlag)
+		fmt.Println("Game folder:", game)
+		openLog(data)
+		common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
+		tex := filepath.Join(data, "maptex")
+		_ = os.RemoveAll(tex)
+		tryStep("1/3 File list of the game tables and UI pictures", extractor, append(append([]string{"index"}, common...), "--ignore-exts", "", "--only-dirs", "gamecommondata/,ui_texture/")...)
+		tryStep("2/3 World map pictures (node icons)", extractor, append(append([]string{"textures"}, common...), "worldmap", tex)...)
+		tryStep("3/3 Game text (names and descriptions)", extractor, append([]string{"loc"}, common...)...)
+		var files []zipEntry
+		var size int64
+		filepath.Walk(tex, func(p string, fi os.FileInfo, err error) error {
+			if err != nil || fi.IsDir() || fi.Size() > 2<<20 || size > 200<<20 {
+				return nil
+			}
+			rel, _ := filepath.Rel(tex, p)
+			files = append(files, zipEntry{name: "maptex/" + filepath.ToSlash(rel), path: p})
+			size += fi.Size()
+			return nil
+		})
+		for _, j := range []string{"paz_files.json", "paz_dirs.json", "loc_" + *langFlag + ".json", "bdoct-log.txt"} {
+			if p := filepath.Join(data, j); fileExists(p) {
+				files = append(files, zipEntry{name: j, path: p})
+			}
+		}
+		fmt.Printf("\n%d files. Packing…\n", len(files))
+		os.RemoveAll(out)
+		must0(os.MkdirAll(out, 0o755))
+		writeZipsNamed(out, "bdoct-explore", files, int64(*maxZipMB)<<20)
+		fmt.Println("\nDone! Upload every file inside this folder to the chat:")
+		fmt.Println("  ", out)
+		return
+	}
 
 	if *fishFlag {
 		game := findGame(*gameFlag)
@@ -566,7 +602,11 @@ func writeZipsNamed(out, prefix string, files []zipEntry, max int64) {
 			closeZ()
 			open()
 		}
-		w := must(zw.CreateHeader(&zip.FileHeader{Name: f.name, Method: zip.Store}))
+		method := zip.Store // pictures are already compressed
+		if ext := strings.ToLower(filepath.Ext(f.name)); ext == ".json" || ext == ".txt" || ext == ".bss" || ext == ".dbss" || ext == ".xml" || ext == ".bkd" {
+			method = zip.Deflate
+		}
+		w := must(zw.CreateHeader(&zip.FileHeader{Name: f.name, Method: method}))
 		if f.data != nil {
 			_, err := w.Write(f.data)
 			must0(err)
