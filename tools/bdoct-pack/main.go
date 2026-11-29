@@ -33,6 +33,7 @@ var (
 	regionFlag           = flag.String("region", "na", "service region")
 	fullFlag             = flag.Bool("full", false, "decode icons and the world map again even if they exist")
 	classFlag            = flag.Bool("classes", false, "only export the class symbol pictures")
+	fishFlag             = flag.Bool("fishzones", false, "only export the tables and maps behind fishing zones")
 	reuseIcons, reuseMap bool
 )
 
@@ -49,6 +50,49 @@ func main() {
 	}
 	data := abs(exeDir, *dataFlag)
 	out := abs(exeDir, *outFlag)
+
+	if *fishFlag {
+		game := findGame(*gameFlag)
+		fmt.Println("Game folder:", game)
+		openLog(data)
+		dir := filepath.Join(data, "fishraw")
+		_ = os.RemoveAll(dir)
+		for _, q := range []string{"fish", "regioninfo", "region_info", "regionclient", "regionmap", "itemmaingroup", "itemsubgroup", "waterzone", "oceanregion"} {
+			tryStep("Copying game files with \""+q+"\" in the path", extractor, "extract", "--game", game, "--out", data, q, dir)
+		}
+		keep := map[string]bool{".dbss": true, ".bss": true, ".xml": true, ".bin": true, ".bmp": true, ".rid": true, ".dat": true, ".txt": true, ".json": true, ".csv": true, ".png": true}
+		var files []zipEntry
+		var list strings.Builder
+		var size int64
+		filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+			if err != nil || fi.IsDir() {
+				return nil
+			}
+			rel, _ := filepath.Rel(dir, p)
+			rel = filepath.ToSlash(rel)
+			fmt.Fprintf(&list, "%d\t%s\n", fi.Size(), rel)
+			low := strings.ToLower(rel)
+			ext := filepath.Ext(low)
+			if keep[ext] || (ext == ".dds" && (strings.Contains(low, "map") || strings.Contains(low, "region"))) {
+				if fi.Size() < 64<<20 {
+					files = append(files, zipEntry{name: "fishraw/" + rel, path: p})
+					size += fi.Size()
+				}
+			}
+			return nil
+		})
+		files = append(files, zipEntry{name: "fishraw-files.txt", data: []byte(list.String())})
+		if lp := filepath.Join(data, "bdoct-log.txt"); fileExists(lp) {
+			files = append(files, zipEntry{name: "bdoct-log.txt", path: lp})
+		}
+		fmt.Printf("\n%d files (%d MB). Packing…\n", len(files), size>>20)
+		os.RemoveAll(out)
+		must0(os.MkdirAll(out, 0o755))
+		writeZipsNamed(out, "bdoct-fish", files, int64(*maxZipMB)<<20)
+		fmt.Println("\nDone! Upload every file inside this folder to the chat:")
+		fmt.Println("  ", out)
+		return
+	}
 
 	if *classFlag {
 		game := findGame(*gameFlag)
