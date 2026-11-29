@@ -179,3 +179,5 @@ if os.path.isdir(mroot):
     json.dump({"tile": 256, "worldZ0": meta["tileWorldSizeZ0"], "maxZoom": zs[-1] - 1, "ocean": list(ocean)},
               open(os.path.join(out_root, "meta.json"), "w"))
     print("map tiles:", total)
+# fixed output counts (tools/outputs.json) are applied by tools/prep_outputs.py
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prep_outputs.py")], check=False)

@@ -478,15 +478,15 @@ function mergeGame(g){
   /* enhanced gear keeps its level in the top byte of the id; an item missing from the pack still shows, by its id */
   const ref=(a,keep)=>{const b=a%16777216;if(G2ID[a]||G2ID[b])return G2ID[a]||G2ID[b];if(!keep)return null;
     const id="item-"+b;BASE[id]??={n:`Item #${b} (not in the game data yet)`,c:"Other",s:"v",ob:[],gid:b,noic:true,gm:{n:"",c:""}};return G2ID[b]=id};
-  const GR={};for(const [o,t,s,ins] of g.recipes)(GR[o]??=[]).push([t,s,ins]);
+  const GR={};for(const [o,t,s,ins,q] of g.recipes)(GR[o]??=[]).push([t,s,ins,q]);
   for(const [gs,list] of Object.entries(GR)){const id=G2ID[gs];if(!id)continue;const it=BASE[id];
     if(list.length>40&&list.every(x=>/^(COOK|ALCHEMY)$/.test(x[0]))){it.fail=1;continue}
     const old=it.r||[],sks=new Set(),nr=[];
-    for(const [t,s,ins] of list){const [sk,pt0,txt]=GT[t]||["Processing",t];const pt=pt0===null?s:pt0;sks.add(sk);
+    for(const [t,s,ins,q] of list){const [sk,pt0,txt]=GT[t]||["Processing",t];const pt=pt0===null?s:pt0;sks.add(sk);
       const cur=old.find(r=>r.sk===sk&&(r.pt||"")===pt);
       const i=ins.map(([a,q,alts])=>{const m=[ref(a,true),q];if(a>=16777216)m.en=Math.floor(a/16777216);if(alts&&alts.length)m.push(alts.map(x=>ref(x)).filter(Boolean));return m});
       if(cur)transplant(i,cur);
-      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:cur&&cur.o||1,i,g:1,by:cur&&cur.by?cur.by.slice():undefined})}
+      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:!!q,i,g:1,by:cur&&cur.by?cur.by.slice():undefined})}
     it.r=[...nr,...old.filter(r=>!sks.has(r.sk))];sortR(it)}
   /* byproducts, vendors, gathering, nodes */
   for(const gid of gids){const id=G2ID[gid],it=BASE[id],x=g.items[gid],ob=[];
@@ -630,9 +630,11 @@ const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<6
    lower than crafting it (or when its recipe can't be priced), crafted otherwise. */
 const unitPrice=id=>prices[id]||autoPrice(id)||0;
 let COST={};
+/* fixed exchanges (e.g. Heating Apeiron Ring → 10 Twilight) ignore the mastery yield */
+const outPer=r=>(r.o||1)*(r.fx?1:Math.max(settings.yld,.01));
 function craftCost(id,seen){const r=recipe(id);if(!r)return null;let sum=0;
   for(const x of r.i){const c=bestCost(pickAlt(x,seen),seen);if(c==null)return null;sum+=c*x[1]}
-  return sum/((r.o||1)*Math.max(settings.yld,.01))}
+  return sum/outPer(r)}
 function bestCost(id,seen){if(id in COST)return COST[id];if(seen.has(id))return unitPrice(id)||null;
   const s2=new Set(seen);s2.add(id);const mk=unitPrice(id)||null;let v;
   if(buy[id]===true)v=mk;else if(buy[id]===false)v=craftCost(id,s2);
@@ -644,7 +646,7 @@ function pickAlt(x,seen){if(!x[2]||!x[2].length||(x.grp&&GROUP_PICK[x.grp]))retu
 function isBuy(id){if(id in buy)return buy[id];if(!recipe(id))return true;if(DEF_BUY.includes(id)||vendorPrice(id)||gearRecipe(id))return true;
   const mk=unitPrice(id);if(!mk)return false;const cc=craftCost(id,new Set([id]));return cc==null||mk<=cc}
 function calc(id,qty,seen){if(!seen.size)COST={};const r=recipe(id);if(!r||(seen.size&&isBuy(id))||seen.has(id))return{id,qty,leaf:true};const s2=new Set(seen);s2.add(id);
-  const crafts=Math.ceil(qty/((r.o||1)*Math.max(settings.yld,.01)));return{id,qty,crafts,kids:r.i.map(x=>calc(pickAlt(x,s2),crafts*x[1],s2))}}
+  const crafts=Math.ceil(qty/outPer(r));return{id,qty,crafts,kids:r.i.map(x=>calc(pickAlt(x,s2),crafts*x[1],s2))}}
 function leaves(n,acc){if(n.leaf)acc[n.id]=(acc[n.id]||0)+n.qty;else n.kids.forEach(k=>leaves(k,acc));return acc}
 let CUR_TREE=null;
 /* sub-recipes start collapsed; open ones are remembered by their path in the tree */
@@ -689,7 +691,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
    ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?`<p class="fx">${esc(it.d)}</p>`:""}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
    <button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} favourites" title="Favourite">${isFav?"★":"☆"}</button></div>
   <div class="cols"><div class="colA">
-  ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · makes ${esc(r.o||1)} per craft (base, before mastery)</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
+  ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · ${r.fx?`always makes ${esc(r.o)} per craft`:`makes ${esc(r.o||1)} per craft (base, before mastery)`}</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
      ${r.by&&r.by.length?`<p class="note">Possible byproduct: ${r.by.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}`:""}
   ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
