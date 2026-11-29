@@ -571,7 +571,7 @@ function search(qRaw){const q=norm(qRaw);if(!q)return[];const mode=$("#fMode").v
   return out.sort((a,b)=>b[1]-a[1]||nm(a[0]).length-nm(b[0]).length).slice(0,80)}
 
 /* ================= TABS & SIDEBAR ================= */
-const inTab=(k,t)=>DB[k].tabs&&DB[k].tabs.has(t);
+const inTab=(k,t)=>!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
 function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>{const n=TABN[t]||0;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
 function passFilters(k){const it=DB[k],lvl=$("#fLvl").value,gr=$("#fGr").value;if($("#fEd").checked&&!it.ed)return false;if(gr!==""&&(it.gr||0)!==+gr)return false;if(lvl&&!(it.r||[]).some(r=>(r.lv||"").startsWith(lvl)))return false;return true}
 function rowHTML(k,sub){const it=DB[k];return `<div class="row ${k===location.hash.slice(1)?"on":""}" data-go="${esc(k)}">${slot(k,30)}<span class="nm n${it.gr||0}">${esc(it.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`}
@@ -875,7 +875,6 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
   else if(t.id==="cYld"){settings.yld=Math.max(.1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
   else if(t.id==="cVp"){settings.vp=t.checked;LS.set("bdoct-set",settings);renderCalc(id)}});
 
-if(!location.hash)history.replaceState(null,"","#perfume-of-courage");
 route();
 fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();route();loadMarket()}).catch(()=>{});
 setInterval(()=>{if(MARKET&&Date.now()-MARKET.t>16*60000)loadMarket()},60000);
