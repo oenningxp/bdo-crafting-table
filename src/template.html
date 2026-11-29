@@ -63,8 +63,6 @@ aside{border-right:1px solid var(--frame);background:#131417;display:flex;flex-d
 .row .sub{margin-left:auto;font-size:11px;color:var(--mute);white-space:nowrap}
 .hint{padding:6px 10px;font-size:12px;color:var(--mute)}
 main{padding:clamp(16px,2.4vw,30px);min-width:0}
-.crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mute);margin-bottom:12px}
-.crumbs span{opacity:.5}
 .tip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px;border:1px solid var(--frame);background:linear-gradient(#1d1f23,#16171a)}
 .star{font-size:22px;min-height:36px;width:40px;padding:0;color:var(--mute)}.star.on{color:var(--gold)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -216,9 +214,6 @@ code{background:#0f1012;border:1px solid var(--frame);padding:1px 6px;border-rad
 .row{padding:5px 8px;font-size:14.5px}
 .list .slot{width:34px!important;height:34px!important}
 main{background:radial-gradient(900px 400px at 30% -5%,#201d17 0,transparent 70%)}
-.crumbs{align-items:center;gap:4px;padding:8px 10px;margin-bottom:14px;border:1px solid #2a2620;background:#111214;border-radius:3px}
-.crumbs a{display:inline-flex;opacity:.8}.crumbs a:hover,.crumbs a.cur{opacity:1}.crumbs a.cur .slot{box-shadow:0 0 0 2px var(--gold)}
-.crumbs span{opacity:.6;margin:0 2px;color:var(--frame2)}.crumbs b{margin-left:10px;color:var(--ink);font-weight:500}
 .tip{padding:18px 20px;border-color:var(--frame2);background:linear-gradient(135deg,#24221d,#16171a 60%);box-shadow:inset 0 1px 0 #3a3426}
 .tip h2{font-size:clamp(26px,2.2vw,34px)}
 h3{display:flex;align-items:center;gap:8px}h3::before{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--gold);flex:none}
@@ -554,7 +549,7 @@ const fmt=n=>Math.round(n).toLocaleString("en-US");
 const recipe=id=>{const rs=DB[id]&&DB[id].r;if(!rs||!rs.length)return null;return rs[Math.min(rsel[id]||0,rs.length-1)]};
 const usedIn=id=>[...(USED[id]||[])].filter(k=>DB[k]);
 const $=s=>document.querySelector(s);
-let trail=[],kbIndex=-1;
+let kbIndex=-1;
 let openG=LS.get("bdoct-open",{});
 
 /* ================= SEARCH (fuzzy, aliases, typos) ================= */
@@ -654,15 +649,13 @@ function renderItem(id){const it=DB[id],v=$("#view");
     v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">Pick an item on the left, or search any name (old names work too). Press <kbd>/</kbd> to search.</p>
     <div class="sum"><div><small>Items in this tab</small><b>${fmt(ids.length)}</b></div><div><small>Craftable here</small><b>${fmt(withR.length)}</b></div>${byGr.map((n,g)=>n?`<div><small>${GRN[g]} grade</small><b class="n${g}">${fmt(n)}</b></div>`:"").join("")}</div>
     ${sec("★ Favourites",fav.filter(k=>DB[k]).slice(0,24))}${sec("Recently viewed",recent.filter(k=>DB[k]).slice(0,12))}${sec("Popular",pick)}</div>`;return}
-  if(trail[trail.length-1]!==id){const i=trail.indexOf(id);trail=i>=0?trail.slice(0,i+1):[...trail,id].slice(-8)}
   recent=[id,...recent.filter(x=>x!==id)].slice(0,12);LS.set("bdoct-recent",recent);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
-  const crumbs=trail.length>1?`<nav class="crumbs" aria-label="Path">${trail.map((t,i)=>`<a href="#${esc(t)}" title="${esc(nm(t))}" class="${i===trail.length-1?"cur":""}">${slot(t,34)}</a>`).join("<span>›</span>")}<b>${esc(nm(id))}</b></nav>`:"";
   const mat=x=>{let [c,q,alts]=x;const G=x.grp&&window.GMEM&&GMEM[x.grp];const auto=G&&!GROUP_PICK[x.grp];if(auto){COST={};c=pickAlt(x,new Set())}return `<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${x.en?`+${x.en} `:""}${esc(nm(c))}</span><small>${G?`${esc(G.label)} · ${auto?"cheapest":"your pick"}`:DB[c]&&DB[c].r?"craftable":"base material"}</small>${G?"":alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span>${G?`<button class="swap" data-swap="${esc(x.grp)}" title="Swap for another ${esc(G.label.replace(/^any /,""))}" aria-label="Swap ingredient">⇄</button>`:""}</div>`};
   const rlab=x=>(x.pt||x.sk)+(x.o>1?" ×"+x.o:"");
   const tabsR=rs.length>6?`<div class="rtabs"><select id="rSel" aria-label="Recipe">${rs.map((x,i)=>`<option value="${i}" ${i===ri?"selected":""}>${i+1}. ${esc(rlab(x))} — ${esc(x.i.map(m=>nm(m[0])).join(", ").slice(0,70))}</option>`).join("")}</select> <small class="note">${rs.length} recipes</small></div>`:rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(x.pt||x.sk)}${x.o>1?" ×"+x.o:""}</button>`).join("")}</div>`:"";
   const isFav=fav.includes(id);
-  v.innerHTML=`${crumbs}<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
+  v.innerHTML=`<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
    <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${skillChip(r)}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<a class="chip" href="https://bdocodex.com/us/item/${it.gid}/" target="_blank" rel="noopener">BDOCodex #${it.gid} ↗</a>`:""}${mkt(id)?`<span class="chip mkt" title="Central Market EU · ${fmt(mkt(id)[2])} sold in total">Market EU ${fmt(mkt(id)[0])} · stock ${fmt(mkt(id)[1])}</span>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span></div>
    ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?`<p class="fx">${esc(it.d)}</p>`:""}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
    <button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} favourites" title="Favourite">${isFav?"★":"☆"}</button></div>
