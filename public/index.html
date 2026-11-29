@@ -1305,6 +1305,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
      ${r.by&&r.by.length?`<p class="note">Possible byproduct: ${r.by.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}`:""}
   ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
+  ${!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
   ${it.fish&&it.fish.length?`<h3>Fishing spots (${it.fish.length})</h3><p class="note">Where your float lands decides the fish. Nearby: ${esc([...new Set(it.fish.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}</p><div class="acts"><button data-fzone="${esc(id)}">🗺 Fishing zones</button><button class="pri" data-fish="${esc(id)}">🎣 Show on map</button></div>`:""}
   ${it.nodes&&it.nodes.length?nodeAdvice(id,it):""}
   ${ui.length?`<h3>Used in (${ui.length})</h3><div class="slots">${ui.map(u=>`<a href="#${esc(u)}" title="${esc(nm(u))}">${slot(u,44)}</a>`).join("")}</div>`:""}
@@ -1317,7 +1318,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
       <p class="note">Keep output at 1 for the base recipe; high mastery gives more per craft (e.g. 1.5). Each sub-material is bought or crafted automatically — whichever is cheaper at market prices. Tick or untick “buy instead” to choose yourself.</p>
       <div id="calcOut"></div></div>`:""}
   </div></div>
-  <footer>Fishing spots: waypoints by flockenberger (bdo-fish-waypoints, from the game's fishing map). Data: read from the game client (NA, 28 Nov 2026) with bdo-data-extractor by iDevelopThings; levels, EXP and effects from BDOCodex, GrumpyG, Incendar, Garmoth, BDO Foundry and official patch notes. Market tax 35%, Value Pack returns 30% of it.</footer>`;
+  <footer>Fishing spots: waypoints by flockenberger (bdo-fish-waypoints); fishing zones: BDOCodex. Data: read from the game client (NA, 28 Nov 2026) with bdo-data-extractor by iDevelopThings; levels, EXP and effects from BDOCodex, GrumpyG, Incendar, Garmoth, BDO Foundry and official patch notes. Market tax 35%, Value Pack returns 30% of it.</footer>`;
   renderCalc(id);
 }
 function route(){const id=location.hash.slice(1);if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
@@ -1371,12 +1372,13 @@ function setZones(on){FZ.on=on;LS.set("bdoct-fzones",on);$("#mapZones").checked=
 function zoneAt(wx,wz){const m=FZ.m;if(!m)return null;const u=Math.floor((wx-m.x0)/(m.x1-m.x0)*m.w),v=Math.floor((wz-m.z0)/(m.z1-m.z0)*m.h);if(u<0||v<0||u>=m.w||v>=m.h)return null;return FZ.byZ[FZ.idx[v*m.w+u]]||null}
 let GIDX=null;const byGid=g=>{if(!GIDX){GIDX={};for(const k in DB)if(DB[k].gid)GIDX[DB[k].gid]=k}return GIDX[g]};
 function zonePop(z){const list=z.f.map(byGid).filter(Boolean).sort((a,b)=>(DB[b].gr||0)-(DB[a].gr||0)||nm(a).localeCompare(nm(b)));
-  $("#mapPop").innerHTML=`<b style="color:${zoneCol(z.z)}">${esc(z.n)}</b> <small>${z.fresh?(z.w?"river / lake":"rivers and lakes in this region"):"sea zone"} · ${list.length} fish</small>
+  $("#mapPop").innerHTML=`<b style="color:${zoneCol(z.z)}">${esc(z.n)}</b> <small>${z.fresh?"freshwater":"sea"} · ${list.length} fish${z.near&&z.near.length?" · near "+esc(z.near.join(", ")):""}</small>
   <div class="zfish">${list.map(k=>`<a href="#${esc(k)}" data-close>${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div>
-  <p class="note">${z.fresh?"Rivers and lakes share one fish table per territory (Kamasylvia excepted).":"Fish whose known spots fall in this zone."} The list can be incomplete.</p>`;$("#mapPop").hidden=false}
+  <p class="note">Fishing zones and their fish: BDOCodex. Where the float lands decides the zone.</p>`;$("#mapPop").hidden=false}
 function openFishZones(id){const it=DB[id];openMap([],"","");setZones(true);$("#mapTitle").textContent=it?it.n+" — fishing zones":"Fishing zones";
-  loadZones().then(()=>{if(!FZ.m)return;const g=it&&it.gid,hit=new Set(g?FZ.m.zones.filter(z=>z.f.includes(g)).map(z=>z.z):[]);FZ.hl=hit.size?hit:null;paintZones();
-    $("#mapInfo").textContent=hit.size?`found in ${hit.size} zone${hit.size>1?"s":""} (partial)`:"click a zone to see its fish";
+  const ready=()=>MAP.meta?Promise.resolve():new Promise(r=>{const t=setInterval(()=>{if(MAP.meta||$("#mapWrap").hidden){clearInterval(t);r()}},100)});
+  Promise.all([loadZones(),ready()]).then(()=>{if(!FZ.m||!MAP.meta)return;const g=it&&it.gid,hit=new Set(g?FZ.m.zones.filter(z=>z.f.includes(g)).map(z=>z.z):[]);FZ.hl=hit.size?hit:null;paintZones();
+    $("#mapInfo").textContent=hit.size?`found in ${hit.size} zone${hit.size>1?"s":""}`:"click a zone to see its fish";
     if(hit.size){const m=FZ.m;let a=1e9,b=-1e9,c=1e9,d=-1e9;const sx=(m.x1-m.x0)/m.w,sz=(m.z1-m.z0)/m.h;for(let i=0;i<FZ.idx.length;i++)if(hit.has(FZ.idx[i])){const x=m.x0+(i%m.w)*sx,z=m.z0+Math.floor(i/m.w)*sz;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,z);d=Math.max(d,z)}
       const el=mapEl();MAP.cx=(a+b)/2;MAP.cz=(c+d)/2;MAP.k=Math.max(kMin(),Math.min(el.clientWidth/((b-a)*1.3+40000),el.clientHeight/((d-c)*1.3+40000),kMax()/8));redraw()}})}
 function closeMap(){$("#mapWrap").hidden=true;document.body.style.overflow=""}

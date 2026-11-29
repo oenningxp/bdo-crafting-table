@@ -59,9 +59,8 @@ func main() {
 		common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
 		tex := filepath.Join(data, "maptex")
 		_ = os.RemoveAll(tex)
-		tryStep("1/3 File list of the game tables and UI pictures", extractor, append(append([]string{"index"}, common...), "--ignore-exts", "", "--only-dirs", "gamecommondata/,ui_texture/")...)
-		tryStep("2/3 World map pictures (node icons)", extractor, append(append([]string{"textures"}, common...), "worldmap", tex)...)
-		tryStep("3/3 Game text (names and descriptions)", extractor, append([]string{"loc"}, common...)...)
+		// the world map widget folder holds the node, town and house icons
+		tryStep("World map icons", extractor, append(append([]string{"textures"}, common...), "new_ui_common_forlua/widget/worldmap", tex)...)
 		var files []zipEntry
 		var size int64
 		filepath.Walk(tex, func(p string, fi os.FileInfo, err error) error {
@@ -73,7 +72,7 @@ func main() {
 			size += fi.Size()
 			return nil
 		})
-		for _, j := range []string{"paz_files.json", "paz_dirs.json", "loc_" + *langFlag + ".json", "bdoct-log.txt"} {
+		for _, j := range []string{"bdoct-log.txt"} {
 			if p := filepath.Join(data, j); fileExists(p) {
 				files = append(files, zipEntry{name: j, path: p})
 			}
