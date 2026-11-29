@@ -1108,16 +1108,17 @@ function mergeGame(g){
   /* enhanced gear keeps its level in the top byte of the id; an item missing from the pack still shows, by its id */
   const ref=(a,keep)=>{const b=a%16777216;if(G2ID[a]||G2ID[b])return G2ID[a]||G2ID[b];if(!keep)return null;
     const id="item-"+b;BASE[id]??={n:`Item #${b} (not in the game data yet)`,c:"Other",s:"v",ob:[],gid:b,noic:true,gm:{n:"",c:""}};return G2ID[b]=id};
-  const GR={};for(const [o,t,s,ins,q] of g.recipes)(GR[o]??=[]).push([t,s,ins,q]);
+  const GR={};for(const [o,t,s,ins,q,f] of g.recipes)(GR[o]??=[]).push([t,s,ins,q,f]);
   for(const [gs,list] of Object.entries(GR)){const id=G2ID[gs];if(!id)continue;const it=BASE[id];
     if(list.length>40&&list.every(x=>/^(COOK|ALCHEMY)$/.test(x[0]))){it.fail=1;continue}
     const old=it.r||[],sks=new Set(),nr=[];
-    for(const [t,s,ins,q] of list){const [sk,pt0,txt]=GT[t]||["Processing",t];const pt=pt0===null?s:pt0;sks.add(sk);
+    for(const [t,s,ins,q,f] of list){const [sk,pt0,txt]=GT[t]||["Processing",t];const pt=pt0===null?s:pt0;sks.add(sk);
       const cur=old.find(r=>r.sk===sk&&(r.pt||"")===pt);
       const i=ins.map(([a,q,alts])=>{const m=[ref(a,true),q];if(a>=16777216)m.en=Math.floor(a/16777216);if(alts&&alts.length)m.push(alts.map(x=>ref(x)).filter(Boolean));return m});
       if(cur)transplant(i,cur);
-      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:!!q,i,g:1,by:cur&&cur.by?cur.by.slice():undefined})}
-    it.r=[...nr,...old.filter(r=>!sks.has(r.sk))];sortR(it)}
+      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:!!f,i,g:1,by:cur&&cur.by?cur.by.slice():undefined})}
+    const sig=r=>r.i.map(x=>x[0]+":"+x[1]).sort().join(),have=new Set(nr.map(sig));
+    it.r=[...nr,...old.filter(r=>!sks.has(r.sk)&&!have.has(sig(r)))];sortR(it)}
   /* byproducts, vendors, gathering, nodes */
   for(const gid of gids){const id=G2ID[gid],it=BASE[id],x=g.items[gid],ob=[];
     if(x.by){it.byOf=x.by.map(b=>G2ID[b]).filter(Boolean);it.byOf.forEach(src=>(BASE[src].r||[]).forEach(r=>{if(r.g&&r.sk!=="Craft House"){r.by=r.by||[];if(!r.by.includes(id))r.by.push(id)}}))}
