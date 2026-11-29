@@ -134,6 +134,8 @@ function cleanSkills(o) {
   return r;
 }
 function parseSkills(t) { try { return cleanSkills(JSON.parse(t || "{}")); } catch { return {}; } }
+/* total AP / DP from the gear window */
+function parseGear(t) { try { const o = JSON.parse(t || "{}"), n = v => Math.max(0, Math.min(9999, Math.round(+v || 0))); return { ap: n(o.ap), dp: n(o.dp) }; } catch { return { ap: 0, dp: 0 }; } }
 // nickname: what other people see; never the login name
 const cleanNick = (n) => String(n || "").replace(/\s+/g, " ").trim();
 const validNick = (n) => /^[\p{L}\p{N}_\- ]{3,24}$/u.test(n);
@@ -155,6 +157,7 @@ export class Accounts extends DurableObject {
     try { this.sql.exec("ALTER TABLE suggestions ADD COLUMN iph TEXT"); } catch { /* already there */ }
     try { this.sql.exec("ALTER TABLE users ADD COLUMN skills TEXT"); } catch { /* already there */ }
     try { this.sql.exec("ALTER TABLE users ADD COLUMN cls TEXT"); } catch { /* already there */ }
+    try { this.sql.exec("ALTER TABLE users ADD COLUMN gear TEXT"); } catch { /* already there */ }
   }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
   locked(k) { const r = this.one("SELECT n, until FROM fails WHERE k=?", k); return r && r.until > Date.now(); }
@@ -174,7 +177,7 @@ export class Accounts extends DurableObject {
     if (!m) return null;
     const s = this.one("SELECT uid, expires FROM sessions WHERE token=?", await sha256(m[1]));
     if (!s || s.expires < Date.now()) return null;
-    const u = this.one("SELECT id, name, nick, skills, cls FROM users WHERE id=? AND active=1", s.uid);
+    const u = this.one("SELECT id, name, nick, skills, cls, gear FROM users WHERE id=? AND active=1", s.uid);
     if (u) u.admin = ADMINS.includes(u.id) ? 1 : 0;
     return u;
   }
@@ -202,13 +205,20 @@ export class Accounts extends DurableObject {
     const me = await this.user(request);
 
     if (path === "/api/me" && method === "GET")
-      return json({ user: me ? { nick: me.nick || "", admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "" } : null });
+      return json({ user: me ? { nick: me.nick || "", admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "", gear: parseGear(me.gear) } : null });
 
     if (path === "/api/skills" && method === "POST") {
       if (!me) return json({ error: "Log in first." }, 401);
       const sk = cleanSkills(body.skills);
       this.sql.exec("UPDATE users SET skills=? WHERE id=?", JSON.stringify(sk), me.id);
       return json({ skills: sk });
+    }
+
+    if (path === "/api/gear" && method === "POST") {
+      if (!me) return json({ error: "Log in first." }, 401);
+      const g = parseGear(JSON.stringify(body.gear || {}));
+      this.sql.exec("UPDATE users SET gear=? WHERE id=?", JSON.stringify(g), me.id);
+      return json({ gear: g });
     }
 
     if (path === "/api/class" && method === "POST") {
@@ -224,7 +234,7 @@ export class Accounts extends DurableObject {
       const nick = cleanNick(body.nickname), bad = this.nickProblem(nick, me.id);
       if (bad) return json({ error: bad }, 400);
       this.sql.exec("UPDATE users SET nick=? WHERE id=?", nick, me.id);
-      return json({ user: { nick, admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "" } });
+      return json({ user: { nick, admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "", gear: parseGear(me.gear) } });
     }
 
     if (path === "/api/register" && method === "POST") {
@@ -264,7 +274,7 @@ export class Accounts extends DurableObject {
       const admin = ADMINS.includes(id) ? 1 : 0;
       this.sql.exec("UPDATE users SET last_step=?, active=1, admin=? WHERE id=?", step, admin, id);
       this.sql.exec("DELETE FROM sessions WHERE expires<?", Date.now());
-      return json({ user: { nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "" } }, 200, { "set-cookie": await this.session(id) });
+      return json({ user: { nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear) } }, 200, { "set-cookie": await this.session(id) });
     }
 
     if (path === "/api/logout" && method === "POST") {

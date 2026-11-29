@@ -129,6 +129,8 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 #map{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#1b3133}#map:active{cursor:grabbing}
 #mapZ{position:absolute;pointer-events:none;image-rendering:pixelated}
 .mappop h4{margin:8px 0 2px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.zfish small{margin-left:auto;color:var(--mute);font-size:11px}.mk.hot{width:18px;height:18px;margin:-9px 0 0 -9px;background:#3a1d12;border:1px solid #f08a4b;display:grid;place-items:center;font-size:11px;z-index:3}
+.apok{color:#72d572!important}.apno{color:#ec6a5c!important}.apcap{color:#6aaeff!important}
+.gearset{display:flex;gap:12px;flex-wrap:wrap}.gearset label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gearset input{width:120px}
 .gset{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gset label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}.gset input{width:90px}
 .tscroll{overflow-x:auto}.gtab td,.gtab th{white-space:nowrap}.gtab td:not(:first-child),.gtab th:not(:first-child){text-align:right}.gtab .gi{display:flex;align-items:center;gap:8px}
 .gico{width:30px;text-align:center;flex:none}.gico.big{font-size:40px;width:64px}
@@ -301,6 +303,10 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <div class="acts"><button class="pri" id="auNickSave">Save nickname</button><span class="note" id="auNickMsg"></span></div>
     <h3>Main class</h3><p class="note">Shown on your profile button. <b id="auClsName"></b></p>
     <div class="clsgrid" id="auCls"></div>
+    <h3>Gear</h3>
+    <p class="note">Your total AP and DP — grind spots then show green when you meet the recommended AP, red when you don't, blue when you're past the spot's AP cap.</p>
+    <div class="gearset"><label>Total AP<input type="number" id="auAP" min="0" max="9999" placeholder="e.g. 2400"></label><label>Total DP<input type="number" id="auDP" min="0" max="9999" placeholder="e.g. 850"></label></div>
+    <div class="acts"><button class="pri" id="auGearSave">Save gear</button><span class="note" id="auGearMsg"></span></div>
     <h3>Life skills</h3>
     <p class="note">Set your levels — recipes then show whether you can make them.</p>
     <div class="skills" id="auSkills"></div>
@@ -1330,11 +1336,11 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
   ${!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
   ${it.gg&&it.gg.length?`<h3>Drop rates while grinding (${it.gg.length})</h3>${grindSet()}
-    <div class="tscroll"><table class="gtab"><thead><tr><th>Grind spot</th><th>Per kill</th><th>Per hour</th><th>1 every</th></tr></thead><tbody>${[...it.gg].sort((a,b)=>b[1]/b[0].trash-a[1]/a[0].trash).map(([sp,rate])=>{const r=gRate(sp,rate,false);return `<tr><td><a href="#grind-${sp.id}">${esc(sp.n)}</a> <small class="note">${esc(sp.r)}</small></td><td>${pct(gChance(sp,rate))}</td><td>${num(r)}</td><td>${every(r)}</td></tr>`}).join("")}</tbody></table></div>
+    <div class="tscroll"><table class="gtab"><thead><tr><th>Grind spot</th><th>Per kill</th><th>Per hour</th><th>1 every</th></tr></thead><tbody>${[...it.gg].sort((a,b)=>b[1]/b[0].trash-a[1]/a[0].trash).map(([sp,rate])=>{const r=gRate(sp,rate,false);return `<tr><td><a href="#grind-${sp.id}" class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</a> <small class="note">${esc(sp.r)}</small></td><td>${pct(gChance(sp,rate))}</td><td>${num(r)}</td><td>${every(r)}</td></tr>`}).join("")}</tbody></table></div>
     <p class="note">Community averages from garmoth.com Grind Tracker sessions, scaled to your drop rate.</p>`:""}
   ${it.grind&&it.grind.length?`<h3>Grind spots (${it.grind.length})</h3>
-    <div class="gspots">${[...it.grind].sort((a,b)=>a.ap-b.ap).map(sp=>`<div class="gs"><b>${esc(sp.n)}</b><span class="chip">AP ${sp.ap}${sp.apl&&sp.apl!==sp.ap?`–${sp.apl}`:""} · DP ${sp.dp}</span><small>${esc(sp.m.slice(0,4).join(", "))}${sp.m.length>4?"…":""} · near ${esc(nearTown(sp.x,sp.z)||"—")}</small></div>`).join("")}</div>
-    <p class="note">AP shown is the recommended range. Grind spots and drops: bdolytics.</p>
+    <div class="gspots">${[...it.grind].sort((a,b)=>a.ap-b.ap).map(sp=>`<div class="gs"><b class="${apCls(sp)}"${apTip(sp)}>${esc(sp.n)}</b><span class="chip">AP ${sp.ap}${sp.apl&&sp.apl!==sp.ap?`–${sp.apl}`:""} · DP ${sp.dp}</span><small>${esc(sp.m.slice(0,4).join(", "))}${sp.m.length>4?"…":""} · near ${esc(nearTown(sp.x,sp.z)||"—")}</small></div>`).join("")}</div>
+    ${apLegend()}<p class="note">AP shown is the recommended range. Grind spots and drops: bdolytics.</p>
     <div class="acts"><button class="pri" data-grind="${esc(id)}">⚔ Show on map</button></div>`:""}
   ${it.fish&&it.fish.length?`<h3>Fishing spots (${it.fish.length})</h3><p class="note">Where your float lands decides the fish. Nearby: ${esc([...new Set(it.fish.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}</p><div class="acts"><button data-fzone="${esc(id)}">🗺 Fishing zones</button><button class="pri" data-fish="${esc(id)}">🎣 Show on map</button></div>`:""}
   ${it.nodes&&it.nodes.length?nodeAdvice(id,it):""}
@@ -1355,6 +1361,11 @@ function renderItem(id){const it=DB[id],v=$("#view");
 /* garmoth's community items/hour, normalised to no buffs (+0%). In-game bonuses are additive:
    item drop rate +X% multiplies every non-trash drop by (1+X/100), drop amount +Y% the trash.
    With no amount bonus a kill gives one trash, so base trash/h ≈ kills/h. */
+/* your total AP vs a spot: red below the recommended AP, green inside, blue past the AP cap */
+const apCls=sp=>!sp||!MYGEAR.ap?"":MYGEAR.ap<sp.ap?"apno":sp.apl&&MYGEAR.ap>sp.apl?"apcap":"apok";
+const apTip=sp=>!sp||!MYGEAR.ap?"":` title="Your AP ${MYGEAR.ap} · recommended ${sp.ap}${sp.apl?` · cap ${sp.apl}`:""}${MYGEAR.dp&&sp.dp&&MYGEAR.dp<sp.dp?` · your DP ${MYGEAR.dp} is below ${sp.dp}`:""}"`;
+const apLegend=()=>MYGEAR.ap?`<p class="note aplg">Your AP ${MYGEAR.ap}${MYGEAR.dp?" · DP "+MYGEAR.dp:""}: <span class="apok">enough</span> · <span class="apno">below recommended</span> · <span class="apcap">above the AP cap</span></p>`:`<p class="note">Set your AP/DP in your profile to see which spots fit your gear.</p>`;
+const gBs=sp=>sp.bs&&!sp.lo?sp.bs:null;
 let GSET=Object.assign({dr:100,amt:100,tr:{}},LS.get("bdoct-grind",{}));
 const GREG=["Balenos","Serendia","Calpheon","Mediah","Valencia","Kamasylvia","Drieghan","O'dyllita","Mountain of Eternal Winter","Ulukita","Land of the Morning Light","Outer Edania","Inner Edania",""];
 const gM=p=>1+p/100;const gKills=sp=>{const t=GSET.tr[sp.id];return t>0?t/gM(GSET.amt)/sp.trash:1};
@@ -1370,19 +1381,19 @@ const gSilver=sp=>sp.d.reduce((a,d)=>a+gRate(sp,d[1],d[2])*gPrice(d),0);
 function grindSet(sp){return `<div class="gset"><label title="The Item Drop Rate bonus from your buffs window (scrolls, pets, node war, Eye of Arsha…)">Item drop rate +<input type="number" min="0" max="2000" step="5" data-gset="dr" value="${GSET.dr}"> %</label><label title="Drop amount bonus: loot scrolls, Agris, Agris coins — affects trash only">Drop amount +<input type="number" min="0" max="1000" step="50" data-gset="amt" value="${GSET.amt}"> %</label>${sp?`<label>Your trash/h <input type="number" min="0" step="100" data-gset="tr" data-sp="${sp.id}" value="${GSET.tr[sp.id]||""}" placeholder="${fmt(sp.trash*gM(GSET.amt))}"></label>`:""}</div>`}
 function grindList(){if(!GG)return `<div class="hint">Loading grind spots…</div>`;const cur=location.hash.slice(1);const by={};GG.spots.forEach(sp=>(by[sp.r]??=[]).push(sp));
   return GREG.filter(r=>by[r]).map(r=>{const key="Grind|"+r,list=by[r].sort((a,b)=>((a.bs&&!a.lo?a.bs.ap:999)-(b.bs&&!b.lo?b.bs.ap:999))||a.n.localeCompare(b.n));const open=list.some(sp=>"grind-"+sp.id===cur)||(key in openG?openG[key]:true);
-    return `<details class="grp" data-g="${esc(key)}" ${open?"open":""}><summary><span>${esc(r||"Other")}</span><small>${list.length}</small></summary>${list.map(sp=>`<div class="row ${"grind-"+sp.id===cur?"on":""}" data-go="grind-${sp.id}"><span class="gico">⚔</span><span class="nm">${esc(sp.n)}</span><span class="sub">${sp.bs&&!sp.lo?"AP "+sp.bs.ap:esc(sp.c)}</span></div>`).join("")}</details>`}).join("")}
+    return `<details class="grp" data-g="${esc(key)}" ${open?"open":""}><summary><span>${esc(r||"Other")}</span><small>${list.length}</small></summary>${list.map(sp=>`<div class="row ${"grind-"+sp.id===cur?"on":""}" data-go="grind-${sp.id}"><span class="gico">⚔</span><span class="nm ${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</span><span class="sub">${sp.bs&&!sp.lo?"AP "+sp.bs.ap:esc(sp.c)}</span></div>`).join("")}</details>`}).join("")}
 function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">Loading grind spots…</p></div>`;return}
   const sp=GG.spots.find(x=>x.id===sid);
   if(!sp){const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]);
     v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">${GG.spots.length} grind spots with real drop data. Pick one on the left to see the chance of every drop and how many you'd get per hour with your buffs.</p>${grindSet()}
-    <h3>Silver per hour (base Central Market price)</h3><div class="tscroll"><table class="gtab"><thead><tr><th>Grind spot</th><th>Region</th><th>Rec. AP</th><th>Trash/h</th><th>Silver/h</th></tr></thead><tbody>${rows.map(([sp,s])=>`<tr><td><a href="#grind-${sp.id}">${esc(sp.n)}</a>${sp.c==="Dead"?` <small class="note">(dead)</small>`:""}</td><td>${esc(sp.r)}</td><td>${sp.bs&&!sp.lo?sp.bs.ap:"—"}</td><td>${fmt(gRate(sp,sp.trash,true))}</td><td><b>${short(Math.round(s))}</b></td></tr>`).join("")}</tbody></table></div>
+    <h3>Silver per hour (base Central Market price)</h3><div class="tscroll"><table class="gtab"><thead><tr><th>Grind spot</th><th>Region</th><th>Rec. AP</th><th>Trash/h</th><th>Silver/h</th></tr></thead><tbody>${rows.map(([sp,s])=>`<tr><td><a href="#grind-${sp.id}" class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</a>${sp.c==="Dead"?` <small class="note">(dead)</small>`:""}</td><td>${esc(sp.r)}</td><td>${sp.bs&&!sp.lo?sp.bs.ap:"—"}</td><td>${fmt(gRate(sp,sp.trash,true))}</td><td><b>${short(Math.round(s))}</b></td></tr>`).join("")}</tbody></table></div>
     <p class="note">Community averages from garmoth.com Grind Tracker (${esc(GG.from)} – ${esc(GG.to)}), normalised to no buffs and scaled to the bonuses you set above. They come from real players' sessions, so spots with few hours are less reliable.</p></div>`;return}
   const tr=gRate(sp,sp.trash,true),items=sp.d.map(d=>({d,r:gRate(sp,d[1],d[2]),p:gPrice(d)})).map(x=>Object.assign(x,{s:x.r*x.p})).sort((a,b)=>b.d[2]-a.d[2]||b.s-a.s||b.r-a.r);const tot=items.reduce((a,x)=>a+x.s,0);
   const bs=sp.bs&&!sp.lo?sp.bs:null;
-  v.innerHTML=`<div class="tip"><span class="gico big">⚔</span><div><h2>${esc(sp.n)}</h2>
+  v.innerHTML=`<div class="tip"><span class="gico big">⚔</span><div><h2 class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</h2>
    <div class="meta">${sp.r?`<span class="chip">${esc(sp.r)}</span>`:""}<span class="chip">${esc(sp.c)}</span>${bs?`<span class="chip">AP ${bs.ap}${bs.apl&&bs.apl!==bs.ap?"–"+bs.apl:""} · DP ${bs.dp}</span>`:""}<span class="chip" title="Data from ${esc(GG.from)} to ${esc(GG.to)}">${fmt(sp.h)} h · ${fmt(sp.s)} sessions</span>${sp.t[0]?`<span class="chip">High tier ${fmt(sp.t[0])}${sp.t[1]?" · Top "+fmt(sp.t[1]):""} trash/h</span>`:""}</div>
    ${sp.nt?`<p class="fx">${esc(sp.nt)}</p>`:""}${sp.bs?`<p class="note">${esc(sp.bs.m.slice(0,8).join(", "))}${sp.lo?` · position from ${esc(sp.bs.n)}`:""}</p>`:""}</div></div>
-  ${grindSet(sp)}
+  ${grindSet(sp)}${gBs(sp)?apLegend():""}
   <div class="sum"><div><small>Trash per hour</small><b>${fmt(tr)}</b></div><div><small>Silver per hour</small><b>${short(Math.round(tot))}</b></div><div><small>Drop rate · amount</small><b>+${GSET.dr}% · +${GSET.amt}%</b></div></div>
   <div class="tscroll"><table class="gtab"><thead><tr><th>Item</th><th>Per kill</th><th>Per hour</th><th>1 every</th><th>Price</th><th>Silver/h</th></tr></thead><tbody>${items.map(({d,r,p,s})=>`<tr><td class="gi">${d.id?slot(d.id,28):""}${d.id?`<a href="#${esc(d.id)}" class="n${gGrade(d)}">${esc(gName(d))}</a>`:`<span class="n${gGrade(d)}">${esc(gName(d))}</span>`}${d[2]?` <small class="note">trash</small>`:""}</td><td>${d[2]?"—":pct(gChance(sp,d[1]))}</td><td>${num(r)}</td><td>${d[2]?"—":every(r)}</td><td>${p?short(p):"—"}</td><td>${s?short(Math.round(s)):"—"}</td></tr>`).join("")}</tbody></table></div>
   <p class="note">Per kill ≈ chance per trash loot (a kill gives one trash with no amount bonus). Rates are community averages from garmoth.com Grind Tracker (${fmt(sp.h)} hours of sessions), scaled to your drop rate, drop amount and trash/h. Prices: Central Market EU base price${MARKET?"":" (garmoth's, market not loaded)"}; trash at its vendor price.</p>
@@ -1600,7 +1611,7 @@ const CLASSES=["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
 function paintMe(){const b=$("#authBtn");if(!ME){b.textContent="Login / Register";return}
   const c=ME.cls||"";b.innerHTML=(c?`<img class="clsic" src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤")+" "+esc(ME.nick||"Set a nickname");b.title=c?CLASSES.find(x=>x.toLowerCase()===c)||"":""}
-api("me").then(d=>{ME=d.user;paintMe();if(ME)setSkills(ME.skills||{})}).catch(()=>{});
+api("me").then(d=>{ME=d.user;paintMe();if(ME){setSkills(ME.skills||{});if(ME.gear&&(ME.gear.ap||ME.gear.dp))setGear(ME.gear)}}).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
   $("#auPass2L").hidden=m!=="register";$("#auNickL").hidden=m!=="register";$("#auQR").hidden=true;$("#auCodeL").hidden=m!=="login";$("#auUser").disabled=$("#auPass").disabled=false;
   $("#auPass").autocomplete=m==="register"?"new-password":"current-password";$("#auGo").textContent=m==="login"?"Log in":"Create account";$("#auMsg").textContent=m==="register"?"Password: at least 10 characters. An authenticator app (Google Authenticator, Authy, Microsoft Authenticator…) is required.":""}
@@ -1608,6 +1619,8 @@ const LS_NAMES=["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing"
 const LS_RANKS=[["Beginner",10],["Apprentice",10],["Skilled",10],["Professional",10],["Artisan",10],["Master",30],["Guru",100]];
 function lvToN(s){const m=String(s||"").trim().match(/^(\w+)\s*(\d+)?/);if(!m)return 0;let base=0;for(const[r,n]of LS_RANKS){if(r.toLowerCase()===m[1].toLowerCase())return base+Math.max(1,Math.min(n,+(m[2]||1)));base+=n}return 0}
 function nToLv(n){for(const[r,c]of LS_RANKS){if(n<=c)return r+" "+n;n-=c}return "Guru 100"}
+let MYGEAR={ap:0,dp:0};try{MYGEAR=Object.assign(MYGEAR,JSON.parse(localStorage.getItem("bdoct-gear")||"{}"))}catch(e){}
+function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}route()}
 let SKILLS={};try{SKILLS=JSON.parse(localStorage.getItem("bdoct-skills")||"{}")||{}}catch(e){}
 function setSkills(o){SKILLS=o||{};try{localStorage.setItem("bdoct-skills",JSON.stringify(SKILLS))}catch(e){}const id=location.hash.slice(1);if(DB[id])renderItem(id)}
 function skillChip(r){if(!r||!r.lv)return "";const need=lvToN(r.lv),key=String(r.sk||"").toLowerCase(),have=SKILLS[key];
@@ -1618,7 +1631,7 @@ function paintSkills(){$("#auSkills").innerHTML=LS_NAMES.map(n=>{const k=n.toLow
   $("#auSkills").querySelectorAll(".sk").forEach(l=>{const sel=l.querySelector("select"),inp=l.querySelector("input");const fix=()=>{const c=(LS_RANKS.find(x=>x[0]===sel.value)||[0,10])[1];inp.max=c;if(sel.value&&!inp.value)inp.value=1;if(+inp.value>c)inp.value=c;if(!sel.value)inp.value=""};sel.addEventListener("change",fix);inp.addEventListener("change",fix)})}
 function readSkills(){const o={};$("#auSkills").querySelectorAll(".sk").forEach(l=>{const r=l.querySelector("select").value,v=+l.querySelector("input").value||1;if(r){const n=lvToN(r+" "+v);if(n)o[l.dataset.k]=n}});return o}
 function openAuth(){$("#authDlg").classList.add("open");const inn=!!ME;$("#authForm").hidden=inn;$("#auIn").hidden=!inn;document.querySelector("#authDlg>div>.atabs").style.display=inn?"none":"";
-  if(inn){paintCls();paintSkills();$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
+  if(inn){paintCls();paintSkills();$("#auAP").value=MYGEAR.ap||"";$("#auDP").value=MYGEAR.dp||"";$("#auGearMsg").textContent="";$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
 $("#authBtn").addEventListener("click",openAuth);
 $("#authX").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
 function paintCls(){const cur=ME.cls||"";$("#auClsName").textContent=cur?CLASSES.find(x=>x.toLowerCase()===cur)||"":"None picked yet.";
@@ -1626,11 +1639,12 @@ function paintCls(){const cur=ME.cls||"";$("#auClsName").textContent=cur?CLASSES
 $("#auCls").addEventListener("click",async e=>{const b=e.target.closest("[data-cls]");if(!b)return;const v=b.classList.contains("on")?"":b.dataset.cls;
   try{const d=await api("class",{cls:v});ME.cls=d.cls;paintMe();paintCls()}catch(err){$("#auSkMsg").textContent=err.message}});
 $("#authX2").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
+$("#auGearSave").addEventListener("click",async()=>{const m=$("#auGearMsg");try{const d=await api("gear",{gear:{ap:$("#auAP").value,dp:$("#auDP").value}});ME.gear=d.gear;setGear(d.gear);m.textContent="Saved."}catch(e){m.textContent=e.message}});
 $("#auSkSave").addEventListener("click",async()=>{const m=$("#auSkMsg");try{const d=await api("skills",{skills:readSkills()});ME.skills=d.skills;setSkills(d.skills);m.textContent="Saved."}catch(e){m.textContent=e.message}});
 document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.am)));
 $("#authForm").addEventListener("submit",async e=>{e.preventDefault();const u=$("#auUser").value.trim(),p=$("#auPass").value,c=$("#auCode").value.trim(),msg=$("#auMsg");msg.textContent="…";
   try{
-    if(authMode==="login"){const d=await api("login",{username:u,password:p,code:c});ME=d.user;setSkills(ME.skills||{})}
+    if(authMode==="login"){const d=await api("login",{username:u,password:p,code:c});ME=d.user;setSkills(ME.skills||{});if(ME.gear&&(ME.gear.ap||ME.gear.dp))setGear(ME.gear)}
     else if(!pending){if(p!==$("#auPass2").value)throw new Error("The passwords don't match.");
       const d=await api("register",{username:u,password:p,nickname:$("#auNick").value});pending=d;
       $("#auQR").innerHTML=`<p class="note"><b>Step 2 of 2 — turn on 2FA.</b> Scan this QR code with your authenticator app, then type the 6-digit code it shows.</p><div class="qr">${QR.svg(d.uri,4)}</div><p class="note">Can't scan? Enter this key by hand: <code>${esc(d.secret.replace(/(.{4})/g,"$1 ").trim())}</code></p>`;
