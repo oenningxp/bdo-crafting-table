@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* Strong Sword is Pearl Abyss's font and can't be shipped with the site: it is used when installed on this PC, Noto Sans otherwise */
+@font-face{font-family:"Strong Sword";src:local("Strong Sword"),local("StrongSword-Regular");font-display:swap}
 /* VOICE: the game's own Crafting Notes window, but with an index that works
    IDEA: a BDO UI window — dark translucent panels, thin bronze frames, beige text, grade-coloured item slots
    PICTURE: the item tooltip panel with its ingredient slots and crafting tree
@@ -22,8 +24,8 @@
 --g0:#d9d9d9;--g1:#79c35a;--g2:#4d9be6;--g3:#e6c14e;--g4:#e8743a;--bad:#e0605e}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1d1a15 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,h3{font-family:"Noto Sans",system-ui,sans-serif;margin:0;line-height:1.2;color:var(--gold);font-weight:600}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1d1a15 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 "Strong Sword","Noto Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Strong Sword","Noto Sans",system-ui,sans-serif;margin:0;line-height:1.2;color:var(--gold);font-weight:600}
 h2{font-size:clamp(24px,3vw,32px);text-wrap:balance}h3{font-size:15px;letter-spacing:.04em;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--frame)}
 a{color:var(--ink);text-decoration:none}a:hover{color:var(--gold)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -123,7 +125,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}td input{width:90px}.srch kbd{display:none}}
 @media(prefers-reduced-motion:no-preference){.tip{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 .mapwrap{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}.mapwrap[hidden]{display:none}
-.mapbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--frame);background:var(--win)}.mapbar b{font-family:"Noto Sans",system-ui,sans-serif;color:var(--gold)}.mapbar small{color:var(--mute)}.mapbar .sp{flex:1}
+.mapbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--frame);background:var(--win)}.mapbar b{font-family:"Strong Sword","Noto Sans",system-ui,sans-serif;color:var(--gold)}.mapbar small{color:var(--mute)}.mapbar .sp{flex:1}
 #map{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#1b3133}#map:active{cursor:grabbing}
 #mapTiles img{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
 #mapMarks{position:absolute;inset:0;pointer-events:none}
@@ -140,17 +142,17 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .swappop .sh{font-size:12px;color:var(--mute);padding:4px 6px}
 .swappop button{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;border:0;background:transparent;text-align:left;padding:3px 6px}
 .swappop button:hover,.swappop button.on{background:#2a251c}.swappop small{margin-left:auto;color:var(--mute)}
-.siteup{min-height:0;border:0;cursor:pointer;font:700 10px/1 "Noto Sans",system-ui,sans-serif;letter-spacing:.06em;color:#0d140a;background:#6bbf4e;padding:4px 7px;border-radius:2px;vertical-align:middle;margin-left:4px;-webkit-app-region:no-drag;animation:pulse 2s infinite}
+.siteup{min-height:0;border:0;cursor:pointer;font:700 10px/1 "Strong Sword","Noto Sans",system-ui,sans-serif;letter-spacing:.06em;color:#0d140a;background:#6bbf4e;padding:4px 7px;border-radius:2px;vertical-align:middle;margin-left:4px;-webkit-app-region:no-drag;animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px #6bbf4e33}}
 #setBtn{min-height:34px;width:36px;padding:0;font-size:17px;-webkit-app-region:no-drag}
 .sc{cursor:pointer;caret-color:transparent;font-weight:600;letter-spacing:.03em}
-.ovchip{font:600 10px/1 "Noto Sans",system-ui,sans-serif;letter-spacing:.08em;color:#e8e1cf;background:#3a5a7a;padding:3px 6px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.ovchip{font:600 10px/1 "Strong Sword","Noto Sans",system-ui,sans-serif;letter-spacing:.08em;color:#e8e1cf;background:#3a5a7a;padding:3px 6px;border-radius:2px;vertical-align:middle;margin-left:6px}
 .overlaymode #dlBtn,.overlaymode #sugBtn,.overlaymode #authBtn,.overlaymode .appchip,.overlaymode footer{display:none!important}
 .overlaymode .win{border:1px solid var(--frame2)!important}
-button.appchip{border:0;min-height:0;cursor:pointer;font:600 10px/1 "Noto Sans",system-ui,sans-serif;-webkit-app-region:no-drag}button.appchip:hover{filter:brightness(1.15)}
+button.appchip{border:0;min-height:0;cursor:pointer;font:600 10px/1 "Strong Sword","Noto Sans",system-ui,sans-serif;-webkit-app-region:no-drag}button.appchip:hover{filter:brightness(1.15)}
 .navb{display:flex;gap:2px}.navb button{min-height:30px;width:30px;padding:0;font-size:20px;line-height:1;color:var(--gold)}
 .best{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:6px 0 10px;border:1px solid #4f7a3a;background:linear-gradient(90deg,#1f2b1a,#15171a);border-radius:3px}
-.best .bp{font:600 11px/1 "Noto Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#6bbf4e;color:#0d140a;padding:4px 7px;border-radius:2px}
+.best .bp{font:600 11px/1 "Strong Sword","Noto Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#6bbf4e;color:#0d140a;padding:4px 7px;border-radius:2px}
 .best b{font-size:16px;color:#e6f5d8}.best small{color:#b5c9a8}.best button{margin-left:auto}
 .ntab{width:100%;border-collapse:collapse;font-size:13.5px}.ntab th,.ntab td{padding:5px 8px;border-bottom:1px solid #24221d;text-align:left}.ntab .n{text-align:right}
 .ntab tr.top td{color:#d9f0c8}.mini{min-height:26px;width:30px;padding:0}
@@ -168,7 +170,7 @@ button.appchip{border:0;min-height:0;cursor:pointer;font:600 10px/1 "Noto Sans",
 .rz-l{left:0;top:6px;bottom:6px;width:5px;cursor:ew-resize}.rz-r{right:0;top:6px;bottom:6px;width:5px;cursor:ew-resize}
 .rz-tl{left:0;top:0;width:8px;height:8px;cursor:nwse-resize}.rz-br{right:0;bottom:0;width:8px;height:8px;cursor:nwse-resize}
 .rz-tr{right:0;top:0;width:8px;height:8px;cursor:nesw-resize}.rz-bl{left:0;bottom:0;width:8px;height:8px;cursor:nesw-resize}
-.appchip{font:600 10px/1 "Noto Sans",system-ui,sans-serif;letter-spacing:.08em;color:#141517;background:var(--gold);padding:3px 6px;border-radius:2px;vertical-align:middle;margin-left:8px}
+.appchip{font:600 10px/1 "Strong Sword","Noto Sans",system-ui,sans-serif;letter-spacing:.08em;color:#141517;background:var(--gold);padding:3px 6px;border-radius:2px;vertical-align:middle;margin-left:8px}
 .upbar{background:#2a3b1f;border-bottom:1px solid #4f7a3a;color:#d9f0c8;text-align:center;padding:6px;font-size:14px}.upbar a{color:#fff;font-weight:600}
 a.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--frame2);border-radius:3px;background:linear-gradient(#2a251c,#1b1813);color:#f1d79a;text-decoration:none;white-space:nowrap}a.btn:hover{border-color:var(--gold)}
 @media(max-width:800px){#dlBtn{display:none}}
@@ -209,7 +211,7 @@ code{background:#0f1012;border:1px solid var(--frame);padding:1px 6px;border-rad
 .bar h1{letter-spacing:.06em;text-transform:uppercase;font-size:17px}
 .bar{background:linear-gradient(#26241f,#17181b);box-shadow:inset 0 -1px 0 #000}
 .tabs{background:linear-gradient(#1a1814,#111214)}
-.tabs button{font-family:"Noto Sans",system-ui,sans-serif;font-size:14px;font-weight:500}
+.tabs button{font-family:"Strong Sword","Noto Sans",system-ui,sans-serif;font-size:14px;font-weight:500}
 .tabs button.on{background:linear-gradient(#3a3122,#1d1a15);color:#f1d79a}
 .row{padding:5px 8px;font-size:14.5px}
 .list .slot{width:34px!important;height:34px!important}
@@ -275,7 +277,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <p class="note" id="auMsg"></p>
     <div class="acts"><button class="pri" id="auGo" type="submit">Log in</button></div>
   </form>
-  <div id="auIn" hidden><div class="atabs"><b style="font-family:"Noto Sans",system-ui,sans-serif;color:var(--gold)">Profile</b><button id="authX2" class="x" aria-label="Close">✕</button></div>
+  <div id="auIn" hidden><div class="atabs"><b style="font-family:"Strong Sword","Noto Sans",system-ui,sans-serif;color:var(--gold)">Profile</b><button id="authX2" class="x" aria-label="Close">✕</button></div>
     <p>Logged in as <b id="auName"></b>.</p>
     <label>Nickname (shown to others instead of your login name)<input id="auNick2" maxlength="24"></label>
     <div class="acts"><button class="pri" id="auNickSave">Save nickname</button><span class="note" id="auNickMsg"></span></div>
@@ -289,7 +291,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div></div>
 
 <div class="dlg" id="setDlg"><div>
-  <div class="atabs"><b style="font-family:"Noto Sans",system-ui,sans-serif;color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
+  <div class="atabs"><b style="font-family:"Strong Sword","Noto Sans",system-ui,sans-serif;color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
   <h3>Shortcuts</h3>
   <p class="note">Work everywhere, even while you play. Click a box and press the keys (e.g. Alt+Q). Backspace clears it.</p>
   <label>Open / close the overlay<input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
@@ -302,7 +304,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div></div>
 
 <div class="dlg" id="sugDlg"><div>
-  <div class="atabs"><b style="font-family:"Noto Sans",system-ui,sans-serif;color:var(--gold)">Suggestions</b><button id="sugX" class="x" aria-label="Close">✕</button></div>
+  <div class="atabs"><b style="font-family:"Strong Sword","Noto Sans",system-ui,sans-serif;color:var(--gold)">Suggestions</b><button id="sugX" class="x" aria-label="Close">✕</button></div>
   <p class="note">Have an idea, found a problem or missing something? Tell us.</p>
   <div id="sugForm">
     <div id="sugGuest"><label>Your name<input id="sugName" maxlength="24" autocomplete="nickname"></label>
