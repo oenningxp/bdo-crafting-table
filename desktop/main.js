@@ -17,8 +17,24 @@ protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
 
-// a second copy just brings the running one to the front (see "second-instance") and exits at once
-if (!app.requestSingleInstanceLock()) app.exit(0);
+// ---- small log in the app's data folder (startup steps and crashes), kept short
+const logFile = () => path.join(app.getPath("userData"), "main.log");
+function log(...a) {
+  try {
+    const f = logFile();
+    if (fs.existsSync(f) && fs.statSync(f).size > 200000) fs.renameSync(f, f + ".old");
+    fs.appendFileSync(f, new Date().toISOString() + " [" + process.pid + "] " + a.map(String).join(" ") + "\n");
+  } catch { /* ignore */ }
+}
+process.on("uncaughtException", (e) => { log("uncaught", e && e.stack || e); });
+process.on("unhandledRejection", (e) => { log("unhandled", e && e.stack || e); });
+log("start", app.getVersion(), JSON.stringify(process.argv.slice(1)));
+
+// a second copy just brings the running one to the front (see "second-instance") and exits at once.
+// A copy we restarted as administrator may find the old one still closing: it waits a little (in whenReady).
+let gotLock = app.requestSingleInstanceLock();
+const relaunched = process.argv.includes("--relaunched");
+if (!gotLock && !relaunched) { log("second copy, exiting"); app.exit(0); }
 
 // ---- administrator: Black Desert runs elevated, and Windows doesn't pass key presses made in an
 // elevated window to a normal app's global shortcuts. Running the app elevated too fixes that.
@@ -34,6 +50,7 @@ function relaunchAsAdmin() {
     app.releaseSingleInstanceLock();
     const child = spawn("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], { detached: true, stdio: "ignore", windowsHide: true });
     child.on("exit", (code) => {
+      log("powershell exit", code);
       if (code === 0) { quitting = true; app.exit(0); return; }
       app.requestSingleInstanceLock(); // UAC refused: keep running as is
       delete settings.adminTry; saveSettings();
@@ -255,7 +272,8 @@ function createWindow() {
     title: "BDO Crafting Table", icon: path.join(__dirname, "build", "icon.ico"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
-  win.once("ready-to-show", () => { win.maximize(); win.show(); if (settings.adminTry) { delete settings.adminTry; saveSettings(); } });
+  win.webContents.on("render-process-gone", (_e, d) => log("renderer gone", JSON.stringify(d)));
+  win.once("ready-to-show", () => { log("window shown"); win.maximize(); win.show(); if (settings.adminTry) { delete settings.adminTry; saveSettings(); } });
   const state = () => win.webContents.send("win-state", win.isMaximized());
   ["maximize", "unmaximize", "restore"].forEach((ev) => win.on(ev, state));
   // Alt+F4 (the system close) ends the app; the app's own X button hides it to the tray
@@ -273,7 +291,10 @@ function createWindow() {
 app.on("second-instance", showMain);
 app.on("before-quit", () => { quitting = true; });
 app.on("will-quit", () => globalShortcut.unregisterAll());
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  for (let i = 0; !gotLock && i < 40; i++) { await new Promise((r) => setTimeout(r, 250)); gotLock = app.requestSingleInstanceLock(); }
+  if (!gotLock) { log("no lock after waiting, exiting"); app.exit(0); return; }
+  log("ready, elevated:", elevated);
   Menu.setApplicationMenu(null);
   protocol.handle("app", (request) => {
     const url = new URL(request.url);
@@ -282,7 +303,7 @@ app.whenReady().then(() => {
   loadSettings();
   // crash guard: an elevated start that never reached its window turns the option off
   if (settings.adminTry && Date.now() - settings.adminTry > 60000) { settings.admin = false; delete settings.adminTry; saveSettings(); }
-  if (settings.admin && !elevated && !process.argv.includes("--relaunched")) { settings.adminTry = Date.now(); saveSettings(); relaunchAsAdmin(); }
+  if (settings.admin && !elevated && !relaunched) { settings.adminTry = Date.now(); saveSettings(); log("relaunching as administrator"); relaunchAsAdmin(); }
   createWindow();
   makeTray();
   registerShortcuts();
@@ -290,4 +311,5 @@ app.whenReady().then(() => {
   setTimeout(checkSite, 8000);
   setInterval(checkSite, 15 * 60 * 1000);
 });
+app.on("child-process-gone", (_e, d) => log("child gone", JSON.stringify(d)));
 app.on("window-all-closed", () => { if (quitting) app.quit(); });
