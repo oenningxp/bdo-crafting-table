@@ -289,7 +289,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <p class="note" id="auMsg"></p>
     <div class="acts"><button class="pri" id="auGo" type="submit">Log in</button></div>
   </form>
-  <div id="auIn" hidden><div class="atabs"><b style="font-family:"Strong Sword","Noto Sans",system-ui,sans-serif;color:var(--gold)">Profile</b><button id="authX2" class="x" aria-label="Close">✕</button></div>
+  <div id="auIn" hidden><div class="atabs"><b style="color:var(--gold)">Profile</b><button id="authX2" class="x" aria-label="Close">✕</button></div>
     <p>Logged in as <b id="auName"></b>.</p>
     <label>Nickname (shown to others instead of your login name)<input id="auNick2" maxlength="24"></label>
     <div class="acts"><button class="pri" id="auNickSave">Save nickname</button><span class="note" id="auNickMsg"></span></div>
@@ -303,7 +303,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div></div>
 
 <div class="dlg" id="setDlg"><div>
-  <div class="atabs"><b style="font-family:"Strong Sword","Noto Sans",system-ui,sans-serif;color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
+  <div class="atabs"><b style="color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
   <h3>Shortcuts</h3>
   <p class="note">Work everywhere, even while you play. Click a box and press the keys (e.g. Alt+Q). Backspace clears it.</p>
   <label>Open / close the overlay<input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
@@ -311,12 +311,14 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
   <p class="note" id="scMsg"></p>
   <h3>Window</h3>
   <label class="chk"><input type="checkbox" id="setTray"> The ✕ button hides the app to the system tray (Alt+F4 always quits)</label>
+  <label class="chk"><input type="checkbox" id="setAdmin"> <span>Run as administrator — needed for the shortcuts to work while Black Desert (which runs as administrator) is in front. Windows asks for permission each time the app starts.</span></label>
+  <p class="note" id="setAdminMsg"></p>
   <p class="note">The overlay stays on top of the game. Black Desert must be in <b>Windowed Fullscreen</b> (Borderless) mode — Windows doesn't let any app draw over true fullscreen.</p>
   <div class="acts"><button class="pri" id="setOverlayNow">Open overlay now</button></div>
 </div></div>
 
 <div class="dlg" id="sugDlg"><div>
-  <div class="atabs"><b style="font-family:"Strong Sword","Noto Sans",system-ui,sans-serif;color:var(--gold)">Suggestions</b><button id="sugX" class="x" aria-label="Close">✕</button></div>
+  <div class="atabs"><b style="color:var(--gold)">Suggestions</b><button id="sugX" class="x" aria-label="Close">✕</button></div>
   <p class="note">Have an idea, found a problem or missing something? Tell us.</p>
   <div id="sugForm">
     <div id="sugGuest"><label>Your name<input id="sugName" maxlength="24" autocomplete="nickname"></label>
@@ -1676,10 +1678,12 @@ if(APP){document.body.classList.add("inapp");
   else if(APP.getSettings){const bar=document.querySelector(".bar"),ref=document.querySelector(".wctl");
     if(ref)ref.insertAdjacentHTML("beforebegin",`<button id="setBtn" title="App settings & shortcuts" aria-label="App settings">⚙</button>`);
     const nice=a=>a||"";
-    async function openSet(){const st=await APP.getSettings();$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#setTray").checked=st.closeToTray!==false;$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
+    async function openSet(){const st=await APP.getSettings();$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#setTray").checked=st.closeToTray!==false;$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
     $("#setBtn").addEventListener("click",openSet);$("#setX").addEventListener("click",()=>$("#setDlg").classList.remove("open"));
     $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
     $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));
+    $("#setAdmin").addEventListener("change",async e=>{await APP.setSettings({admin:e.target.checked});const st=await APP.getSettings();
+      if(e.target.checked&&!st.elevated){$("#setAdminMsg").textContent="Restarting as administrator…";APP.win("relaunch")}else $("#setAdminMsg").textContent=e.target.checked?"The app is running as administrator.":"Takes effect next time the app starts."});
     const keyName=e=>{const k=e.key;if(/^F\d{1,2}$/.test(k))return k;if(k===" ")return"Space";if(k.length===1)return k.toUpperCase();
       return{ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right",Enter:"Return",Tab:"Tab",Insert:"Insert",Delete:"Delete",Home:"Home",End:"End",PageUp:"PageUp",PageDown:"PageDown"}[k]||null};
     document.querySelectorAll(".sc").forEach(inp=>inp.addEventListener("keydown",async e=>{e.preventDefault();

@@ -17,8 +17,32 @@ protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
 
-// a second copy just brings the running one to the front (see "second-instance") and exits at once
-if (!app.requestSingleInstanceLock()) app.exit(0);
+// a second copy just brings the running one to the front (see "second-instance") and exits at once.
+// A copy we restarted ourselves (as administrator) waits for the old one to finish closing first.
+{
+  let lock = app.requestSingleInstanceLock();
+  if (!lock && process.argv.includes("--relaunched")) {
+    const until = Date.now() + 8000, sab = new Int32Array(new SharedArrayBuffer(4));
+    while (!lock && Date.now() < until) { Atomics.wait(sab, 0, 0, 250); lock = app.requestSingleInstanceLock(); }
+  }
+  if (!lock) app.exit(0);
+}
+
+// ---- administrator: Black Desert runs elevated, and Windows doesn't pass key presses made in an
+// elevated window to a normal app's global shortcuts. Running the app elevated too fixes that.
+const { execFileSync, spawn } = require("child_process");
+let elevated = false;
+try { execFileSync("net", ["session"], { stdio: "ignore", windowsHide: true }); elevated = true; } catch { /* not admin */ }
+function relaunchAsAdmin() {
+  const args = process.argv.slice(1).filter((a) => a !== "--relaunched").concat("--relaunched");
+  const quote = (a) => "'" + String(a).replace(/'/g, "''") + "'";
+  const ps = `Start-Process -FilePath ${quote(process.execPath)} -Verb RunAs` + (args.length ? ` -ArgumentList ${args.map(quote).join(",")}` : "");
+  try {
+    const child = spawn("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], { detached: true, stdio: "ignore", windowsHide: true });
+    child.on("exit", (code) => { if (code === 0) { quitting = true; app.exit(0); } }); // UAC refused: keep running as is
+    return true;
+  } catch { return false; }
+}
 let win = null;
 
 // ---- login cookie kept by the app (the server sets it for its own domain)
@@ -136,7 +160,7 @@ ipcMain.handle("check-update", async () => {
 });
 // ---- app settings: shortcuts, close-to-tray
 const settingsFile = () => path.join(app.getPath("userData"), "settings.json");
-const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "" }, closeToTray: true };
+const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "" }, closeToTray: true, admin: false };
 let settings = DEFAULTS;
 function loadSettings() {
   try { const s = JSON.parse(fs.readFileSync(settingsFile(), "utf8")); settings = { ...DEFAULTS, ...s, shortcuts: { ...DEFAULTS.shortcuts, ...(s.shortcuts || {}) } }; }
@@ -196,7 +220,7 @@ function toggleOverlay() {
 
 ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER, overlay: !!(overlay && e.sender === overlay.webContents) }; });
 ipcMain.handle("open-external", (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
-ipcMain.handle("get-settings", () => settings);
+ipcMain.handle("get-settings", () => ({ ...settings, elevated }));
 ipcMain.handle("site-check", () => checkSite());
 ipcMain.handle("site-apply", async () => {
   if (siteUpdate || (await checkSite())) { try { await applySite(); } catch (e) { return { ok: false, msg: String(e.message || e) }; } }
@@ -218,6 +242,7 @@ ipcMain.handle("win", (e, cmd) => {
   if (cmd === "min") win.minimize();
   if (cmd === "max") win.isMaximized() ? win.unmaximize() : win.maximize();
   if (cmd === "close") { if (settings.closeToTray) win.hide(); else { quitting = true; app.quit(); } }
+  if (cmd === "relaunch") return relaunchAsAdmin();
   if (cmd === "overlay") toggleOverlay();
   if (cmd === "restart-update") { quitting = true; try { require("electron-updater").autoUpdater.quitAndInstall(); } catch { /* ignore */ } }
   return win.isMaximized();
@@ -255,6 +280,7 @@ app.whenReady().then(() => {
     return url.pathname.startsWith("/api/") ? apiProxy(request, url) : serveFile(url);
   });
   loadSettings();
+  if (settings.admin && !elevated && !process.argv.includes("--relaunched")) relaunchAsAdmin();
   createWindow();
   makeTray();
   registerShortcuts();
