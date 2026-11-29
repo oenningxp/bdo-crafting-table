@@ -53,6 +53,8 @@ if os.path.exists(gsrc):
               "Gyfin Rhasia Temple": "KAMA", "Mirumok Ruins": "KAMA", "Zephyrus Castle": "OUTE"}
     out, names, nb = [], {}, 0
     for sid, n, mins, ses, cat, note, hi, top, drops in G["sp"]:
+        if cat == "Dead":
+            continue  # garmoth marks these as no longer grindable
         dk = "dehkia" in n.lower(); k = key(n)
         cand = bl.get(k) or bl.get(re.sub(r"\s*\(.*?\)", "", k).strip()) or []
         loose = 0
