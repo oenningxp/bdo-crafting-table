@@ -41,24 +41,50 @@ if (!gotLock && !relaunched) { log("second copy, exiting"); app.exit(0); }
 const { execFileSync, spawn } = require("child_process");
 let elevated = false;
 try { execFileSync("net", ["session"], { stdio: "ignore", windowsHide: true }); elevated = true; } catch { /* not admin */ }
-function relaunchAsAdmin() {
-  const args = process.argv.slice(1).filter((a) => a !== "--relaunched").concat("--relaunched");
-  const quote = (a) => "'" + String(a).replace(/'/g, "''") + "'";
-  const ps = `Start-Process -FilePath ${quote(process.execPath)} -Verb RunAs` + (args.length ? ` -ArgumentList ${args.map(quote).join(",")}` : "");
+// Windows' own "Run this program as an administrator" (the Compatibility tab) for this exe, per user
+const LAYERS = "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers";
+function adminFlag(on) {
   try {
-    // free the single-instance lock first, so the elevated copy can start; take it back if Windows says no
-    app.releaseSingleInstanceLock();
-    const child = spawn("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], { detached: true, stdio: "ignore", windowsHide: true });
-    child.on("exit", (code) => {
-      log("powershell exit", code);
-      if (code === 0) { quitting = true; app.exit(0); return; }
-      app.requestSingleInstanceLock(); // UAC refused: keep running as is
-      delete settings.adminTry; saveSettings();
-    });
-    child.on("error", () => app.requestSingleInstanceLock());
+    if (on) execFileSync("reg", ["add", LAYERS, "/v", process.execPath, "/t", "REG_SZ", "/d", "~ RUNASADMIN", "/f"], { stdio: "ignore", windowsHide: true });
+    else execFileSync("reg", ["delete", LAYERS, "/v", process.execPath, "/f"], { stdio: "ignore", windowsHide: true });
     return true;
-  } catch { app.requestSingleInstanceLock(); return false; }
+  } catch (e) { log("reg", on, e.message); return false; }
 }
+function hasAdminFlag() {
+  try { return /RUNASADMIN/.test(execFileSync("reg", ["query", LAYERS, "/v", process.execPath], { encoding: "utf8", windowsHide: true })); } catch { return false; }
+}
+// start an elevated copy; this copy only quits once the new one has really taken over (it holds the lock)
+let relaunching = false;
+function relaunchAsAdmin() {
+  if (relaunching) return true;
+  relaunching = true;
+  const quote = (a) => "'" + String(a).replace(/'/g, "''") + "'";
+  const ps = `try { $p = Start-Process -FilePath ${quote(process.execPath)} -ArgumentList '--relaunched' -Verb RunAs -PassThru -ErrorAction Stop; "started " + $p.Id } catch { "failed: " + $_.Exception.Message; exit 2 }`;
+  app.releaseSingleInstanceLock();
+  let out = "";
+  const done = (why) => {
+    relaunching = false;
+    if (app.requestSingleInstanceLock()) { log("elevated copy did not take over:", why, out.trim()); notify("admin-failed", why); return; }
+    log("elevated copy took over"); quitting = true; app.exit(0);
+  };
+  try {
+    const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (out += d));
+    child.on("error", (e) => { out += e.message; done("powershell error"); });
+    child.on("exit", (code) => {
+      log("powershell exit", code, out.trim());
+      if (code !== 0) return done("refused or failed");
+      // wait for the new copy to grab the lock (up to 20 s)
+      let n = 0; const t = setInterval(() => {
+        if (++n > 80) { clearInterval(t); return done("timeout"); }
+        if (!app.requestSingleInstanceLock()) { clearInterval(t); log("elevated copy took over"); quitting = true; app.exit(0); }
+        else app.releaseSingleInstanceLock();
+      }, 250);
+    });
+    return true;
+  } catch (e) { out += e.message; done("spawn failed"); return false; }
+}
+function notify(kind, msg) { for (const w of [win, overlay]) if (w) w.webContents.send("app-notice", kind, msg); }
 let win = null;
 
 // ---- login cookie kept by the app (the server sets it for its own domain)
@@ -237,7 +263,7 @@ function toggleOverlay() {
 
 ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER, overlay: !!(overlay && e.sender === overlay.webContents) }; });
 ipcMain.handle("open-external", (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
-ipcMain.handle("get-settings", () => ({ ...settings, elevated }));
+ipcMain.handle("get-settings", () => ({ ...settings, admin: hasAdminFlag() || (elevated && settings.admin), elevated }));
 ipcMain.handle("site-check", () => checkSite());
 ipcMain.handle("site-apply", async () => {
   if (siteUpdate || (await checkSite())) { try { await applySite(); } catch (e) { return { ok: false, msg: String(e.message || e) }; } }
@@ -259,7 +285,8 @@ ipcMain.handle("win", (e, cmd) => {
   if (cmd === "min") win.minimize();
   if (cmd === "max") win.isMaximized() ? win.unmaximize() : win.maximize();
   if (cmd === "close") { if (settings.closeToTray) win.hide(); else { quitting = true; app.quit(); } }
-  if (cmd === "relaunch") { settings.adminTry = Date.now(); saveSettings(); return relaunchAsAdmin(); }
+  if (cmd === "relaunch") { log("relaunching as administrator"); return relaunchAsAdmin(); }
+  if (cmd === "admin-off") { adminFlag(false); settings.admin = false; saveSettings(); return true; }
   if (cmd === "overlay") toggleOverlay();
   if (cmd === "restart-update") { quitting = true; try { require("electron-updater").autoUpdater.quitAndInstall(); } catch { /* ignore */ } }
   return win.isMaximized();
@@ -273,7 +300,7 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
   win.webContents.on("render-process-gone", (_e, d) => log("renderer gone", JSON.stringify(d)));
-  win.once("ready-to-show", () => { log("window shown"); win.maximize(); win.show(); if (settings.adminTry) { delete settings.adminTry; saveSettings(); } });
+  win.once("ready-to-show", () => { log("window shown"); win.maximize(); win.show(); });
   const state = () => win.webContents.send("win-state", win.isMaximized());
   ["maximize", "unmaximize", "restore"].forEach((ev) => win.on(ev, state));
   // Alt+F4 (the system close) ends the app; the app's own X button hides it to the tray
@@ -301,9 +328,11 @@ app.whenReady().then(async () => {
     return url.pathname.startsWith("/api/") ? apiProxy(request, url) : serveFile(url);
   });
   loadSettings();
-  // crash guard: an elevated start that never reached its window turns the option off
-  if (settings.adminTry && Date.now() - settings.adminTry > 60000) { settings.admin = false; delete settings.adminTry; saveSettings(); }
-  if (settings.admin && !elevated && !relaunched) { settings.adminTry = Date.now(); saveSettings(); log("relaunching as administrator"); relaunchAsAdmin(); }
+  // "Run as administrator" is Windows' own per-exe flag: it is set only once an elevated copy really started
+  delete settings.adminTry;
+  if (elevated && relaunched && settings.admin) adminFlag(true);
+  settings.admin = hasAdminFlag() || (elevated && relaunched && settings.admin);
+  saveSettings();
   createWindow();
   makeTray();
   registerShortcuts();

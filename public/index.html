@@ -1682,8 +1682,12 @@ if(APP){document.body.classList.add("inapp");
     $("#setBtn").addEventListener("click",openSet);$("#setX").addEventListener("click",()=>$("#setDlg").classList.remove("open"));
     $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
     $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));
-    $("#setAdmin").addEventListener("change",async e=>{await APP.setSettings({admin:e.target.checked});const st=await APP.getSettings();
-      if(e.target.checked&&!st.elevated){$("#setAdminMsg").textContent="Restarting as administrator…";APP.win("relaunch")}else $("#setAdminMsg").textContent=e.target.checked?"The app is running as administrator.":"Takes effect next time the app starts."});
+    $("#setAdmin").addEventListener("change",async e=>{const on=e.target.checked;await APP.setSettings({admin:on});
+      if(!on){APP.win("admin-off");$("#setAdminMsg").textContent="Turned off. Takes effect next time the app starts.";return}
+      const st=await APP.getSettings();if(st.elevated){$("#setAdminMsg").textContent="The app is running as administrator.";return}
+      $("#setAdminMsg").textContent="Windows will ask for permission — the app restarts as administrator…";APP.win("relaunch")});
+    if(APP.onNotice)APP.onNotice((kind,msg)=>{if(kind!=="admin-failed")return;$("#setAdmin").checked=false;APP.setSettings({admin:false});
+      $("#setAdminMsg").textContent="Windows didn't start the app as administrator ("+msg+"). You can also right-click the app's shortcut › Properties › Compatibility › Run this program as an administrator.";$("#setDlg").classList.add("open")});
     const keyName=e=>{const k=e.key;if(/^F\d{1,2}$/.test(k))return k;if(k===" ")return"Space";if(k.length===1)return k.toUpperCase();
       return{ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right",Enter:"Return",Tab:"Tab",Insert:"Insert",Delete:"Delete",Home:"Home",End:"End",PageUp:"PageUp",PageDown:"PageDown"}[k]||null};
     document.querySelectorAll(".sc").forEach(inp=>inp.addEventListener("keydown",async e=>{e.preventDefault();

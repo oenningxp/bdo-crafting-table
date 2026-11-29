@@ -1,7 +1,7 @@
 {
   "name": "bdo-crafting-table",
   "productName": "BDO Crafting Table",
-  "version": "1.4.7",
+  "version": "1.4.8",
   "description": "Black Desert Online crafting notes, calculator and map",
   "author": "BDO Crafting Table",
   "main": "main.js",

@@ -19,4 +19,5 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
   applySite: () => ipcRenderer.invoke("site-apply"), // downloads the newer site (if any) and reloads
   checkSite: () => ipcRenderer.invoke("site-check"),
   onOverlayShown: (fn) => ipcRenderer.on("overlay-shown", () => fn()),
+  onNotice: (fn) => ipcRenderer.on("app-notice", (_e, kind, msg) => fn(kind, msg)),
 });
