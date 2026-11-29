@@ -129,6 +129,9 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 #map{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#1b3133}#map:active{cursor:grabbing}
 #mapZ{position:absolute;pointer-events:none;image-rendering:pixelated}
 .mappop h4{margin:8px 0 2px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.zfish small{margin-left:auto;color:var(--mute);font-size:11px}.mk.hot{width:18px;height:18px;margin:-9px 0 0 -9px;background:#3a1d12;border:1px solid #f08a4b;display:grid;place-items:center;font-size:11px;z-index:3}
+.gset{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gset label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}.gset input{width:90px}
+.tscroll{overflow-x:auto}.gtab td,.gtab th{white-space:nowrap}.gtab td:not(:first-child),.gtab th:not(:first-child){text-align:right}.gtab .gi{display:flex;align-items:center;gap:8px}
+.gico{width:30px;text-align:center;flex:none}.gico.big{font-size:40px;width:64px}
 .gspots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin:6px 0}
 .gs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gs small{flex-basis:100%;color:var(--mute)}
 .mk.fish.lbl span{display:block}
@@ -1075,7 +1078,7 @@ const GT={ALCHEMY:["Alchemy","","Alchemy (Alchemy Tool in a residence)"],SIMPLE_
   HEAT:["Processing","Heating"],DRY:["Processing","Drying"],GRIND:["Processing","Grinding"],SHAKE:["Processing","Shaking"],FIREWOOD:["Processing","Chopping"],THINNING:["Processing","Filtering"],CRAFT:["Processing","Manufacture"],GUILD:["Processing","Guild Processing"],HOUSE:["Craft House",null]};
 const GCAT={Potion:"Potion",Cook:"Dish",Etc:"Material",Mine:"Ore",Wood:"Wood",Fish:"Fish",Leather:"Hide & Leather",Seed:"Seed",Jewel:"Magic Crystal",SpecialGoods:"Special",Housing:"Furniture",Vehicle:"Mount, Ship & Wagon",Armor:"Armor",MainWeapon:"Weapon",SubWeapon:"Sub-weapon",Accessory:"Accessory",PearlGoods:"Pearl Item",BlackStone:"Black Stone"};
 const GEN_IDS=new Set([...Object.values(GENERIC),"Plywood (any)","Coral (any)"].map(slug));
-let GAME=null;const NODES={},NODE_ITEMS={};
+let GAME=null;const NODES={},NODE_ITEMS={};let GG=null;
 /* keep the "any meat / any cereal" groups from our checked recipes: the game file only names one example item */
 function transplant(ins,cur){const used=new Set();
   ins.forEach(m=>{const k=cur.i.findIndex((c,ix)=>!used.has(ix)&&c[0]===m[0]);if(k>=0){used.add(k);m.ok=1}});
@@ -1126,6 +1129,10 @@ function mergeGame(g){
     if(x.gn&&x.gn.length){it.nodes=x.gn;x.gn.forEach(k=>(NODE_ITEMS[k]??=[]).push(id))}
     if(ob.length){it.ob=[...ob,...(it.rule?[]:(it.ob||[]).filter(o=>!ob.includes(o)))];it.rule=false}}
   for(const [k,n,kind,main,x,z,l,cp] of g.nodes)NODES[k]={k,n,kind,main,x,z,l,cp};
+  /* garmoth community grind data: items/hour per spot */
+  if(g.gg&&g.gg.spots){GG=g.gg;for(const sp of GG.spots){sp.bs=sp.b>=0&&g.grind?g.grind[sp.b]:null;
+    sp.trash=sp.d.reduce((a,d)=>a+(d[2]?d[1]:0),0)||1;
+    for(const d of sp.d){d.id=G2ID[d[0]]||null;if(d.id&&!d[2]){const it=BASE[d.id];(it.gg??=[]).push([sp,d[1]]);if(!it.grind&&!(it.ob||[]).some(o=>/grind/.test(o))){it.ob=["Drops while grinding — see the grind spots below",...(it.rule?[]:(it.ob||[]))];it.rule=false}}}}}
   /* "Mining", "Farming"… → "Mining · <nearby town node>" */
   for(const n of Object.values(NODES))if(!n.main){const p=(n.l||[]).map(k=>NODES[k]).find(q=>q&&q.main);if(p)n.n=p.n+" · "+n.n}
   /* "any …" ingredients become real items with a swap button */
@@ -1186,7 +1193,7 @@ function iconSrcs(it){const out=[];if(it.ic&&/^(https?:\/\/|icons\/|data:)/.test
 window.nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){const p=img.parentNode;img.remove();if(p)p.classList.remove("hasimg");return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
 
 /* ================= STATE ================= */
-const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering"];
+const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Grind"];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,yld:1,vp:true},LS.get("bdoct-set",{}));delete settings.icons;
 let tab=LS.get("bdoct-tab","Alchemy");
@@ -1217,7 +1224,7 @@ function search(qRaw){const q=norm(qRaw);if(!q)return[];const mode=$("#fMode").v
 
 /* ================= TABS & SIDEBAR ================= */
 const inTab=(k,t)=>!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
-function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>{const n=TABN[t]||0;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
+function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>{const n=t==="Grind"?(GG?GG.spots.length:0):TABN[t]||0;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
 function passFilters(k){const it=DB[k],lvl=$("#fLvl").value,gr=$("#fGr").value;if($("#fEd").checked&&!it.ed)return false;if(gr!==""&&(it.gr||0)!==+gr)return false;if(lvl&&!(it.r||[]).some(r=>(r.lv||"").startsWith(lvl)))return false;return true}
 function rowHTML(k,sub){const it=DB[k];return `<div class="row ${k===location.hash.slice(1)?"on":""}" data-go="${esc(k)}">${slot(k,30)}<span class="nm n${it.gr||0}">${esc(it.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`}
 const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","Reagent","Essence","Alchemy Stone","Lightstone","Magic Crystal","Edania Crystal","Crystal","Special"],Cooking:["Meal","Dish","Drink","Ingredient Dish","Feed"],Processing:["Plank & Plywood","Shard & Ingot","Pure Crystal","Gem","Crystal","Coral","Hide & Leather","Feather","Fabric & Thread","Cooking Ingredient","Jerky","Water","Powder"],"Craft House":["Life Skill Tool","Gathering Tool","Fishing Rod","Matchlock"]};
@@ -1225,6 +1232,7 @@ function renderList(){
   const q=$("#q").value.trim();const L=$("#list");kbIndex=-1;
   if(q){const res=search(q).filter(x=>passFilters(x[0]));
     L.innerHTML=res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
+  if(tab==="Grind"){L.innerHTML=grindList();return}
   const ids=Object.keys(DB).filter(k=>inTab(k,tab)&&passFilters(k));
   const prods={},mats={};
   const byPt=tab==="Processing"||tab==="Craft House";
@@ -1292,6 +1300,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;const tree=calc(i
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Red"];
 function renderItem(id){const it=DB[id],v=$("#view");
+  if(!it&&tab==="Grind"){renderGrind(null);return}
   if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>r.sk===tab));
     const byGr=[0,1,2,3,4].map(g=>ids.filter(k=>(DB[k].gr||0)===g).length);
     const pick=["perfume-of-courage","elixir-of-edania","strong-elixir-of-edania","perfume-of-envy","great-ocean-oil","trace-of-nature","beer","balacs-lunchbox"].filter(k=>DB[k]);
@@ -1315,6 +1324,9 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
   ${!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
+  ${it.gg&&it.gg.length?`<h3>Drop rates while grinding (${it.gg.length})</h3>${grindSet()}
+    <div class="tscroll"><table class="gtab"><thead><tr><th>Grind spot</th><th>Per kill</th><th>Per hour</th><th>1 every</th></tr></thead><tbody>${[...it.gg].sort((a,b)=>b[1]/b[0].trash-a[1]/a[0].trash).map(([sp,rate])=>{const r=gRate(sp,rate,false);return `<tr><td><a href="#grind-${sp.id}">${esc(sp.n)}</a> <small class="note">${esc(sp.r)}</small></td><td>${pct(gChance(sp,rate))}</td><td>${num(r)}</td><td>${every(r)}</td></tr>`}).join("")}</tbody></table></div>
+    <p class="note">Community averages from garmoth.com Grind Tracker sessions, scaled to your drop rate.</p>`:""}
   ${it.grind&&it.grind.length?`<h3>Grind spots (${it.grind.length})</h3>
     <div class="gspots">${[...it.grind].sort((a,b)=>a.ap-b.ap).map(sp=>`<div class="gs"><b>${esc(sp.n)}</b><span class="chip">AP ${sp.ap}${sp.apl&&sp.apl!==sp.ap?`–${sp.apl}`:""} · DP ${sp.dp}</span><small>${esc(sp.m.slice(0,4).join(", "))}${sp.m.length>4?"…":""} · near ${esc(nearTown(sp.x,sp.z)||"—")}</small></div>`).join("")}</div>
     <p class="note">AP shown is the recommended range. Grind spots and drops: bdolytics.</p>
@@ -1331,10 +1343,48 @@ function renderItem(id){const it=DB[id],v=$("#view");
       <p class="note">Keep output at 1 for the base recipe; high mastery gives more per craft (e.g. 1.5). Each sub-material is bought or crafted automatically — whichever is cheaper at market prices. Tick or untick “buy instead” to choose yourself.</p>
       <div id="calcOut"></div></div>`:""}
   </div></div>
-  <footer>Fishing spots: waypoints by flockenberger (bdo-fish-waypoints); fishing zones: bdolytics and BDOCodex. Data: read from the game client (NA, 28 Nov 2026) with bdo-data-extractor by iDevelopThings; levels, EXP and effects from BDOCodex, GrumpyG, Incendar, Garmoth, BDO Foundry and official patch notes. Market tax 35%, Value Pack returns 30% of it.</footer>`;
+  <footer>Fishing spots: waypoints by flockenberger (bdo-fish-waypoints); fishing zones: bdolytics and BDOCodex; grind spots: bdolytics; grind drop rates: garmoth.com Grind Tracker. Data: read from the game client (NA, 28 Nov 2026) with bdo-data-extractor by iDevelopThings; levels, EXP and effects from BDOCodex, GrumpyG, Incendar, Garmoth, BDO Foundry and official patch notes. Market tax 35%, Value Pack returns 30% of it.</footer>`;
   renderCalc(id);
 }
-function route(){const id=location.hash.slice(1);if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
+/* ================= GRIND ================= */
+/* garmoth's community items/hour, normalised to no buffs (+0%). In-game bonuses are additive:
+   item drop rate +X% multiplies every non-trash drop by (1+X/100), drop amount +Y% the trash.
+   With no amount bonus a kill gives one trash, so base trash/h ≈ kills/h. */
+let GSET=Object.assign({dr:100,amt:100,tr:{}},LS.get("bdoct-grind",{}));
+const GREG=["Balenos","Serendia","Calpheon","Mediah","Valencia","Kamasylvia","Drieghan","O'dyllita","Mountain of Eternal Winter","Ulukita","Land of the Morning Light","Outer Edania","Inner Edania",""];
+const gM=p=>1+p/100;const gKills=sp=>{const t=GSET.tr[sp.id];return t>0?t/gM(GSET.amt)/sp.trash:1};
+const gRate=(sp,rate,trash)=>rate*gKills(sp)*gM(trash?GSET.amt:GSET.dr);
+const gChance=(sp,rate)=>Math.min(1,rate/sp.trash*gM(GSET.dr));
+const gPrice=d=>{if(d.id&&!d[2]){const m=mkt(d.id);if(m)return m[0]}return d[3]||0};
+const gName=d=>d.id?nm(d.id):((GG.names[d[0]]||[])[0]||"Item #"+d[0]);
+const gGrade=d=>d.id?(DB[d.id].gr||0):Math.min((GG.names[d[0]]||[])[1]||0,4);
+const pct=p=>p>=.1?(p*100).toFixed(1)+"%":p>=.001?(p*100).toFixed(3)+"%":p>0?(p*100).toPrecision(2)+"%":"—";
+const num=n=>n>=100?fmt(n):n>=1?n.toFixed(1):n>0?n.toPrecision(2):"0";
+const every=r=>r<=0?"—":r>=1?Math.max(1,Math.round(60/r))+" min":r>=1/48?(1/r).toFixed(1)+" h":Math.round(1/r/24)+" days";
+const gSilver=sp=>sp.d.reduce((a,d)=>a+gRate(sp,d[1],d[2])*gPrice(d),0);
+function grindSet(sp){return `<div class="gset"><label title="The Item Drop Rate bonus from your buffs window (scrolls, pets, node war, Eye of Arsha…)">Item drop rate +<input type="number" min="0" max="2000" step="5" data-gset="dr" value="${GSET.dr}"> %</label><label title="Drop amount bonus: loot scrolls, Agris, Agris coins — affects trash only">Drop amount +<input type="number" min="0" max="1000" step="50" data-gset="amt" value="${GSET.amt}"> %</label>${sp?`<label>Your trash/h <input type="number" min="0" step="100" data-gset="tr" data-sp="${sp.id}" value="${GSET.tr[sp.id]||""}" placeholder="${fmt(sp.trash*gM(GSET.amt))}"></label>`:""}</div>`}
+function grindList(){if(!GG)return `<div class="hint">Loading grind spots…</div>`;const cur=location.hash.slice(1);const by={};GG.spots.forEach(sp=>(by[sp.r]??=[]).push(sp));
+  return GREG.filter(r=>by[r]).map(r=>{const key="Grind|"+r,list=by[r].sort((a,b)=>((a.bs&&!a.lo?a.bs.ap:999)-(b.bs&&!b.lo?b.bs.ap:999))||a.n.localeCompare(b.n));const open=list.some(sp=>"grind-"+sp.id===cur)||(key in openG?openG[key]:true);
+    return `<details class="grp" data-g="${esc(key)}" ${open?"open":""}><summary><span>${esc(r||"Other")}</span><small>${list.length}</small></summary>${list.map(sp=>`<div class="row ${"grind-"+sp.id===cur?"on":""}" data-go="grind-${sp.id}"><span class="gico">⚔</span><span class="nm">${esc(sp.n)}</span><span class="sub">${sp.bs&&!sp.lo?"AP "+sp.bs.ap:esc(sp.c)}</span></div>`).join("")}</details>`}).join("")}
+function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">Loading grind spots…</p></div>`;return}
+  const sp=GG.spots.find(x=>x.id===sid);
+  if(!sp){const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]);
+    v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">${GG.spots.length} grind spots with real drop data. Pick one on the left to see the chance of every drop and how many you'd get per hour with your buffs.</p>${grindSet()}
+    <h3>Silver per hour (base Central Market price)</h3><div class="tscroll"><table class="gtab"><thead><tr><th>Grind spot</th><th>Region</th><th>Rec. AP</th><th>Trash/h</th><th>Silver/h</th></tr></thead><tbody>${rows.map(([sp,s])=>`<tr><td><a href="#grind-${sp.id}">${esc(sp.n)}</a>${sp.c==="Dead"?` <small class="note">(dead)</small>`:""}</td><td>${esc(sp.r)}</td><td>${sp.bs&&!sp.lo?sp.bs.ap:"—"}</td><td>${fmt(gRate(sp,sp.trash,true))}</td><td><b>${short(Math.round(s))}</b></td></tr>`).join("")}</tbody></table></div>
+    <p class="note">Community averages from garmoth.com Grind Tracker (${esc(GG.from)} – ${esc(GG.to)}), normalised to no buffs and scaled to the bonuses you set above. They come from real players' sessions, so spots with few hours are less reliable.</p></div>`;return}
+  const tr=gRate(sp,sp.trash,true),items=sp.d.map(d=>({d,r:gRate(sp,d[1],d[2]),p:gPrice(d)})).map(x=>Object.assign(x,{s:x.r*x.p})).sort((a,b)=>b.d[2]-a.d[2]||b.s-a.s||b.r-a.r);const tot=items.reduce((a,x)=>a+x.s,0);
+  const bs=sp.bs&&!sp.lo?sp.bs:null;
+  v.innerHTML=`<div class="tip"><span class="gico big">⚔</span><div><h2>${esc(sp.n)}</h2>
+   <div class="meta">${sp.r?`<span class="chip">${esc(sp.r)}</span>`:""}<span class="chip">${esc(sp.c)}</span>${bs?`<span class="chip">AP ${bs.ap}${bs.apl&&bs.apl!==bs.ap?"–"+bs.apl:""} · DP ${bs.dp}</span>`:""}<span class="chip" title="Data from ${esc(GG.from)} to ${esc(GG.to)}">${fmt(sp.h)} h · ${fmt(sp.s)} sessions</span>${sp.t[0]?`<span class="chip">High tier ${fmt(sp.t[0])}${sp.t[1]?" · Top "+fmt(sp.t[1]):""} trash/h</span>`:""}</div>
+   ${sp.nt?`<p class="fx">${esc(sp.nt)}</p>`:""}${sp.bs?`<p class="note">${esc(sp.bs.m.slice(0,8).join(", "))}${sp.lo?` · position from ${esc(sp.bs.n)}`:""}</p>`:""}</div></div>
+  ${grindSet(sp)}
+  <div class="sum"><div><small>Trash per hour</small><b>${fmt(tr)}</b></div><div><small>Silver per hour</small><b>${short(Math.round(tot))}</b></div><div><small>Drop rate · amount</small><b>+${GSET.dr}% · +${GSET.amt}%</b></div></div>
+  <div class="tscroll"><table class="gtab"><thead><tr><th>Item</th><th>Per kill</th><th>Per hour</th><th>1 every</th><th>Price</th><th>Silver/h</th></tr></thead><tbody>${items.map(({d,r,p,s})=>`<tr><td class="gi">${d.id?slot(d.id,28):""}${d.id?`<a href="#${esc(d.id)}" class="n${gGrade(d)}">${esc(gName(d))}</a>`:`<span class="n${gGrade(d)}">${esc(gName(d))}</span>`}${d[2]?` <small class="note">trash</small>`:""}</td><td>${d[2]?"—":pct(gChance(sp,d[1]))}</td><td>${num(r)}</td><td>${d[2]?"—":every(r)}</td><td>${p?short(p):"—"}</td><td>${s?short(Math.round(s)):"—"}</td></tr>`).join("")}</tbody></table></div>
+  <p class="note">Per kill ≈ chance per trash loot (a kill gives one trash with no amount bonus). Rates are community averages from garmoth.com Grind Tracker (${fmt(sp.h)} hours of sessions), scaled to your drop rate, drop amount and trash/h. Prices: Central Market EU base price${MARKET?"":" (garmoth's, market not loaded)"}; trash at its vendor price.</p>
+  ${sp.bs?`<div class="acts"><button class="pri" data-gmap="${sp.id}">⚔ Show on map</button></div>`:""}`}
+function route(){const id=location.hash.slice(1);
+  if(/^grind-\d+$/.test(id)){tab="Grind";LS.set("bdoct-tab",tab);renderTabs();renderGrind(+id.slice(6));renderList();$("#aside").classList.remove("show");return}
+  if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
   renderTabs();renderItem(id);renderList();$("#aside").classList.remove("show")}
 
 /* ---- "How to find": rank worker nodes for an item ----
@@ -1630,11 +1680,13 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grind spots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
+  const gm=e.target.closest("[data-gmap]");if(gm){const sp=GG.spots.find(x=>x.id===+gm.dataset.gmap);openMap([],sp.n,[[sp.bs.x,sp.bs.z,sp.n,"⚔"]]);return}
   const fz=e.target.closest("[data-fzone]");if(fz){openFishZones(fz.dataset.fzone);return}
   const n1=e.target.closest("[data-node1]");if(n1){const it=DB[n1.dataset.for];openMap([+n1.dataset.node1],it.n);return}
   const mb=e.target.closest("[data-map]");if(mb){const it=DB[mb.dataset.map];openMap(it.nodes||[],it.n);return}
   const b=e.target.closest("[data-rsel]");if(b){rsel[id]=+b.dataset.rsel;LS.set("bdoct-rsel",rsel);renderItem(id)}});
 $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice(1);
+  if(t.dataset.gset){const v=Math.max(0,+t.value||0);if(t.dataset.gset==="tr"){if(v>0)GSET.tr[t.dataset.sp]=v;else delete GSET.tr[t.dataset.sp]}else GSET[t.dataset.gset]=t.value===""?0:v;LS.set("bdoct-grind",GSET);const y=$("#view").scrollTop;route();$("#view").scrollTop=y;return}
   if(t.id==="rSel"){rsel[id]=+t.value;LS.set("bdoct-rsel",rsel);renderItem(id);return}
   if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id)}
   else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
