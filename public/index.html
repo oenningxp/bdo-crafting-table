@@ -1291,13 +1291,15 @@ function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path)
 function renderCalc(id){const box=$("#calcOut");if(!box)return;const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
   const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||autoPrice(k),sub=p?p*tot[k]:0;cost+=sub;if(!p)missing++;
     return `<div class="bcard">${slot(k,40,fmt(tot[k]))}<div class="bt"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><span class="bq"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${autoPrice(k)?fmt(autoPrice(k)):"price"}" aria-label="Unit price" title="${vendorPrice(k)?"NPC vendor price":mkt(k)?"Central Market price":"No price yet"} — type to use your own"><b>${p?fmt(sub):"—"}</b></span></div></div>`}).join("");
-  const sell=prices[id]||(mkt(id)?mkt(id)[0]:0),tax=settings.vp?.845:.65,rev=sell*settings.qty*tax,profit=rev-cost;
+  /* a craft can make more than asked (10 Twilight per Apeiron, mass ×10): every item made is sold */
+  const made=tree.crafts&&recipe(id)?Math.max(settings.qty,tree.crafts*outPer(recipe(id))):settings.qty;
+  const sell=prices[id]||(mkt(id)?mkt(id)[0]:0),tax=settings.vp?.845:.65,rev=sell*made*tax,profit=rev-cost;
   const subs=allPaths(tree,"",[]).length-1;
   box.innerHTML=(subs>0?`<div class="tacts"><button data-tall="1">Expand all</button><button data-tall="0">Collapse all</button></div>`:"")+`<ul class="tree">${treeHTML(tree,true)}</ul>`;CUR_TREE=tree;const bo=$("#baseOut");if(!bo)return;
-  bo.innerHTML=`<h3>Base materials for ${fmt(settings.qty)}× ${esc(nm(id))}</h3><div class="bcards">${rows}</div>
+  bo.innerHTML=`<h3>Base materials for ${fmt(settings.qty)}× ${esc(nm(id))}</h3>${made>settings.qty?`<p class="note">${fmt(tree.crafts)} craft${tree.crafts>1?"s":""} make${tree.crafts>1?"":"s"} ${fmt(made)} — the extra ones are counted in the sale.</p>`:""}<div class="bcards">${rows}</div>
   <div class="prow" style="margin-top:12px"><label>Sell price of ${esc(nm(id))} (each)<input type="number" min="0" inputmode="numeric" data-price="${esc(id)}" value="${prices[id]||""}" placeholder="${mkt(id)?fmt(mkt(id)[0]):"market price"}"></label></div>
   <p class="note">${MARKET?`Prices: Central Market EU (base price), updated ${ago(MARKET.t)}. NPC items use the vendor price. Type a price to use your own.`:"Market prices are loading or unavailable here — type prices by hand."}</p>
-  <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
+  <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale of ${fmt(made)} (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
 /* ================= ITEM PANEL ================= */
