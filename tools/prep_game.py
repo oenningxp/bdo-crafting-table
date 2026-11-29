@@ -135,6 +135,9 @@ for gid, e in out_items.items():
 
 json.dump({"v": 1, "items": out_items, "recipes": recipes, "nodes": nodes},
           open(os.path.join(pub, "game.json"), "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
+# grind spots (bdolytics) are merged in by tools/prep_grind.py
+import subprocess, sys
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prep_grind.py")], check=False)
 print(f"game.json: {len(out_items)} items, {len(recipes)} recipes (from {len(d['recipes'])}), {len(nodes)} nodes, {n_ic} icons")
 
 # ---------------------------------------------------------------- map tiles

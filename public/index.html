@@ -129,6 +129,9 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 #map{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#1b3133}#map:active{cursor:grabbing}
 #mapZ{position:absolute;pointer-events:none;image-rendering:pixelated}
 .mappop h4{margin:8px 0 2px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.zfish small{margin-left:auto;color:var(--mute);font-size:11px}.mk.hot{width:18px;height:18px;margin:-9px 0 0 -9px;background:#3a1d12;border:1px solid #f08a4b;display:grid;place-items:center;font-size:11px;z-index:3}
+.gspots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin:6px 0}
+.gs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gs small{flex-basis:100%;color:var(--mute)}
+.mk.fish.lbl span{display:block}
 .zfish{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 6px;max-height:none;overflow:auto;margin:8px 0 4px}
 .zfish a{display:flex;align-items:center;gap:6px;font-size:13px;text-decoration:none;padding:2px;border-radius:3px}.zfish a:hover{background:#2a251c}
 #mapTiles img{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
@@ -1119,6 +1122,7 @@ function mergeGame(g){
     if(x.v)ob.push("Sold by NPC vendors"+(x.bp?` — ${Math.round(x.bp).toLocaleString("en-US")} silver each`:""));
     if(it.fail)ob.push("Result of a failed Cooking/Alchemy attempt");
     if(x.fs&&x.fs.length){it.fish=x.fs;ob.push("Fishing — see the fishing spots below")}
+    if(x.gs&&x.gs.length&&g.grind){it.grind=x.gs.map(i=>g.grind[i]).filter(Boolean);ob.push("Drops while grinding — see the grind spots below")}
     if(x.gn&&x.gn.length){it.nodes=x.gn;x.gn.forEach(k=>(NODE_ITEMS[k]??=[]).push(id))}
     if(ob.length){it.ob=[...ob,...(it.rule?[]:(it.ob||[]).filter(o=>!ob.includes(o)))];it.rule=false}}
   for(const [k,n,kind,main,x,z,l,cp] of g.nodes)NODES[k]={k,n,kind,main,x,z,l,cp};
@@ -1311,6 +1315,10 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
   ${!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
+  ${it.grind&&it.grind.length?`<h3>Grind spots (${it.grind.length})</h3>
+    <div class="gspots">${[...it.grind].sort((a,b)=>a.ap-b.ap).map(sp=>`<div class="gs"><b>${esc(sp.n)}</b><span class="chip">AP ${sp.ap}${sp.apl&&sp.apl!==sp.ap?`–${sp.apl}`:""} · DP ${sp.dp}</span><small>${esc(sp.m.slice(0,4).join(", "))}${sp.m.length>4?"…":""} · near ${esc(nearTown(sp.x,sp.z)||"—")}</small></div>`).join("")}</div>
+    <p class="note">AP shown is the recommended range. Grind spots and drops: bdolytics.</p>
+    <div class="acts"><button class="pri" data-grind="${esc(id)}">⚔ Show on map</button></div>`:""}
   ${it.fish&&it.fish.length?`<h3>Fishing spots (${it.fish.length})</h3><p class="note">Where your float lands decides the fish. Nearby: ${esc([...new Set(it.fish.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}</p><div class="acts"><button data-fzone="${esc(id)}">🗺 Fishing zones</button><button class="pri" data-fish="${esc(id)}">🎣 Show on map</button></div>`:""}
   ${it.nodes&&it.nodes.length?nodeAdvice(id,it):""}
   ${ui.length?`<h3>Used in (${ui.length})</h3><div class="slots">${ui.map(u=>`<a href="#${esc(u)}" title="${esc(nm(u))}">${slot(u,44)}</a>`).join("")}</div>`:""}
@@ -1357,8 +1365,9 @@ const MAP={meta:null,cx:0,cz:0,k:0,hl:new Set(),tiles:new Map(),marks:null,raf:0
 const mapEl=()=>$("#map");
 MAP.others=LS.get("bdoct-mapothers",false);MAP.cities=LS.get("bdoct-mapcities",true);
 function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;FZ.hl=null;$("#mapZones").checked=FZ.on;$("#mapCities").checked=MAP.cities;$("#mapZ").hidden=!FZ.on;if(FZ.on)loadZones().then(paintZones);$("#mapOthers").checked=MAP.others;$("#mapOthersL").hidden=!(keys&&keys.length)&&!(pts&&pts.length);document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);MAP.pts=pts||[];MAP.ptName=title||"";
-  $("#mapTitle").textContent=title?title+(pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
-  $("#mapInfo").textContent=pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
+  const grind=pts&&pts.length&&pts[0][3]==="⚔";
+  $("#mapTitle").textContent=title?title+(grind?"":pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
+  $("#mapInfo").textContent=grind?`${pts.length} grind spot${pts.length>1?"s":""}`:pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
   const go=()=>{buildMarks();fitMap();drawMap()};
   if(MAP.meta)go();else fetch("map/meta.json").then(r=>r.json()).then(m=>{MAP.meta=m;mapEl().style.background=`rgb(${m.ocean.join(",")})`;go()}).catch(()=>{$("#mapInfo").textContent="The map is only available on the website."})}
 /* ---- Fishing zones: the game's regions, each with the fish whose known spots fall in it (partial lists) ---- */
@@ -1405,7 +1414,7 @@ function buildMarks(){const box=$("#mapMarks");box.innerHTML="";MAP.marks=[];
     el.className="mk"+(n.kind>=0&&n.kind<=15?" ni":"")+(city?" city"+(city==="major"?" major":""):(n.main?" main":""))+(h?" hl":"")+(NODE_ITEMS[n.k]&&!city?" has":"");if(n.kind>=0&&n.kind<=15)el.style.backgroundImage=`url(map/icons/k${n.kind}.webp)`;el.dataset.node=n.k;el.title=n.n+(city?` (${city==="major"?"Major city":"City"})`:"");
     if(h||city)el.innerHTML=`<span>${esc(n.n)}${city&&!h?`<small>${city==="major"?"Major city":"City"}</small>`:""}</span>`;box.appendChild(el);MAP.marks.push([n,el])}
   setTimeout(addHotMarks,0);
-  (MAP.pts||[]).forEach((p,i)=>{const el=document.createElement("button");el.className="mk fish";el.dataset.pt=i;el.title=MAP.ptName;el.innerHTML="<i>🎣</i>";box.appendChild(el);MAP.marks.push([{x:p[0],z:p[1],k:-1-i,pt:1},el])})}
+  (MAP.pts||[]).forEach((p,i)=>{const el=document.createElement("button");el.className="mk fish"+(p[2]?" lbl":"");el.dataset.pt=i;el.title=p[2]||MAP.ptName;el.innerHTML=`<i>${p[3]||"🎣"}</i>${p[2]?`<span>${esc(p[2])}</span>`:""}`;box.appendChild(el);MAP.marks.push([{x:p[0],z:p[1],k:-1-i,pt:1},el])})}
 function drawMap(){MAP.raf=0;const m=MAP.meta;if(!m||$("#mapWrap").hidden)return;const el=mapEl(),W=el.clientWidth,H=el.clientHeight,k=MAP.k;
   const L=Math.max(0,Math.min(m.maxZoom,Math.round(Math.log2(k*m.worldZ0/256)))),S=m.worldZ0/2**L,px=S*k;
   const x0=MAP.cx-W/2/k,x1=MAP.cx+W/2/k,z0=MAP.cz-H/2/k,z1=MAP.cz+H/2/k;
@@ -1620,6 +1629,7 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}
   const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
+  const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grind spots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
   const fz=e.target.closest("[data-fzone]");if(fz){openFishZones(fz.dataset.fzone);return}
   const n1=e.target.closest("[data-node1]");if(n1){const it=DB[n1.dataset.for];openMap([+n1.dataset.node1],it.n);return}
   const mb=e.target.closest("[data-map]");if(mb){const it=DB[mb.dataset.map];openMap(it.nodes||[],it.n);return}
