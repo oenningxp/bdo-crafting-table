@@ -44,7 +44,8 @@ CATS = ["price", "rare", "big", "general", "treasure"]
 zones = []
 for c in cs:
     z = info.get(c, {"n": c})
-    drops = {k: [[i, round(s, 4)] for i, s, w in z.get(k, []) if w] for k in CATS}
+    # weight 0 = caught there but the rate isn't known: kept, shown without a percentage
+    drops = {k: [[i, round(s, 4) if w and s else 0] for i, s, w in z.get(k, [])] for k in CATS}
     zones.append({"z": num[c], "c": c, "n": z["n"], "d": {k: v for k, v in drops.items() if v},
                   "f": sorted({i for k in CATS for i, s in drops[k]})})
 def region_name(mask):

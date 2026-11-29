@@ -73,7 +73,9 @@ async function applySite() {
     fs.writeFileSync(path.join(tmp, f), Buffer.from(await r.arrayBuffer()));
   }
   // keep icons/tiles already fetched on demand
-  if (fs.existsSync(dir)) for (const d of fs.readdirSync(dir)) if (!fs.existsSync(path.join(tmp, d))) fs.renameSync(path.join(dir, d), path.join(tmp, d));
+  // keep pictures fetched on demand; data files (.json) are fetched again so they are never stale
+  const dropJson = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) dropJson(p); else if (e.name.endsWith(".json")) fs.rmSync(p, { force: true }); } };
+  if (fs.existsSync(dir)) for (const d of fs.readdirSync(dir)) if (!fs.existsSync(path.join(tmp, d))) { fs.renameSync(path.join(dir, d), path.join(tmp, d)); if (fs.statSync(path.join(tmp, d)).isDirectory()) dropJson(path.join(tmp, d)); }
   fs.rmSync(dir, { recursive: true, force: true });
   fs.renameSync(tmp, dir);
   siteUpdate = null;
