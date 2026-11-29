@@ -135,6 +135,12 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .mk{position:absolute;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;padding:0;min-height:0;border-radius:50%;border:1px solid #000a;background:#c9c2b0;pointer-events:auto;cursor:pointer}
 .mk.main{width:10px;height:10px;margin:-5px 0 0 -5px;background:#e2d3a8}.mk.has{background:#8fd3c4}
 .mk.hl{width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 3px #d7b67366,0 0 14px #d7b673;z-index:2}
+.mk.city{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:1px;transform-origin:0 0;background:#e9dcb8;border:1px solid #000;z-index:4}
+.mk.city::before{content:"";position:absolute;inset:-1px;transform:rotate(45deg);background:inherit;border:inherit}
+.mk.city.major{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--gold);box-shadow:0 0 8px #d7b67399;z-index:5}
+.mk.city span{left:13px;top:-5px;font-size:12px;color:#efe6cf}.mk.city.major span{left:17px;top:-4px;font-size:14px;font-weight:600;color:#f3d99a}
+.mk.city span small{display:block;font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#cbb98f;margin-top:-1px}
+.mk.city.far span{display:none}
 .mk span{position:absolute;left:14px;top:-4px;white-space:nowrap;font-size:12px;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 .mappop{position:absolute;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));background:var(--win);border:1px solid var(--frame2);border-radius:6px;padding:10px 12px;box-shadow:0 8px 30px #000a}.mappop small{color:var(--mute)}.mappop .slots{margin-top:8px}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -263,7 +269,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div>
 
 <div class="mapwrap" id="mapWrap" hidden>
-  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><label class="chk mchk"><input type="checkbox" id="mapZones"> Fishing zones</label><label class="chk mchk" id="mapOthersL"><input type="checkbox" id="mapOthers"> Other nodes</label><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
+  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><label class="chk mchk"><input type="checkbox" id="mapCities"> Cities</label><label class="chk mchk"><input type="checkbox" id="mapZones"> Fishing zones</label><label class="chk mchk" id="mapOthersL"><input type="checkbox" id="mapOthers"> Other nodes</label><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
   <div id="map"><div id="mapTiles"></div><canvas id="mapZ" hidden></canvas><div id="mapMarks"></div></div>
   <div class="mappop" id="mapPop" hidden></div>
 </div>
@@ -690,7 +696,7 @@ function route(){const id=location.hash.slice(1);if(DB[id]&&!inTab(id,tab)&&!$("
 /* ---- "How to find": rank worker nodes for an item ----
    cost to unlock = the node's CP + its connection node's CP; workers walk from the nearest town,
    so a closer town is faster. Score = CP + 1 per km. Lower is better. */
-const isTown=n=>n.main&&!n.cp&&!/Sea|Margoria|Battlefield|Ocean/i.test(n.n);
+const isTown=n=>n.kind===1||n.kind===2;
 function nearestTown(n){let best=null,bd=1e18;for(const t of Object.values(NODES)){if(!isTown(t))continue;const d=Math.hypot(t.x-n.x,t.z-n.z);if(d<bd){bd=d;best=t}}return best?{t:best,km:bd/100000}:null}
 function rankNodes(keys){return keys.map(k=>NODES[k]).filter(Boolean).map(n=>{const par=(n.l||[]).map(k=>NODES[k]).find(q=>q&&q.main&&q!==n);
   const cp=(n.cp||0)+(par&&!n.main?par.cp||0:0),town=nearestTown(n),others=(NODE_ITEMS[n.k]||[]).length-1;
@@ -713,8 +719,8 @@ function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)
 /* ================= WORLD MAP (tiles from the game client) ================= */
 const MAP={meta:null,cx:0,cz:0,k:0,hl:new Set(),tiles:new Map(),marks:null,raf:0,ptr:new Map()};
 const mapEl=()=>$("#map");
-MAP.others=LS.get("bdoct-mapothers",false);
-function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;FZ.hl=null;$("#mapZones").checked=FZ.on;$("#mapZ").hidden=!FZ.on;if(FZ.on)loadZones().then(paintZones);$("#mapOthers").checked=MAP.others;$("#mapOthersL").hidden=!(keys&&keys.length)&&!(pts&&pts.length);document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);MAP.pts=pts||[];MAP.ptName=title||"";
+MAP.others=LS.get("bdoct-mapothers",false);MAP.cities=LS.get("bdoct-mapcities",true);
+function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;FZ.hl=null;$("#mapZones").checked=FZ.on;$("#mapCities").checked=MAP.cities;$("#mapZ").hidden=!FZ.on;if(FZ.on)loadZones().then(paintZones);$("#mapOthers").checked=MAP.others;$("#mapOthersL").hidden=!(keys&&keys.length)&&!(pts&&pts.length);document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);MAP.pts=pts||[];MAP.ptName=title||"";
   $("#mapTitle").textContent=title?title+(pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
   $("#mapInfo").textContent=pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
   const go=()=>{buildMarks();fitMap();drawMap()};
@@ -735,9 +741,9 @@ function setZones(on){FZ.on=on;LS.set("bdoct-fzones",on);$("#mapZones").checked=
 function zoneAt(wx,wz){const m=FZ.m;if(!m)return null;const u=Math.floor((wx-m.x0)/(m.x1-m.x0)*m.w),v=Math.floor((wz-m.z0)/(m.z1-m.z0)*m.h);if(u<0||v<0||u>=m.w||v>=m.h)return null;return FZ.byZ[FZ.idx[v*m.w+u]]||null}
 let GIDX=null;const byGid=g=>{if(!GIDX){GIDX={};for(const k in DB)if(DB[k].gid)GIDX[DB[k].gid]=k}return GIDX[g]};
 function zonePop(z){const list=z.f.map(byGid).filter(Boolean).sort((a,b)=>(DB[b].gr||0)-(DB[a].gr||0)||nm(a).localeCompare(nm(b)));
-  $("#mapPop").innerHTML=`<b style="color:${zoneCol(z.z)}">${esc(z.n)}</b> <small>${z.w?"fishing zone":"rivers and lakes in this region"} · ${list.length} fish</small>
+  $("#mapPop").innerHTML=`<b style="color:${zoneCol(z.z)}">${esc(z.n)}</b> <small>${z.fresh?(z.w?"river / lake":"rivers and lakes in this region"):"sea zone"} · ${list.length} fish</small>
   <div class="zfish">${list.map(k=>`<a href="#${esc(k)}" data-close>${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div>
-  <p class="note">Partial list: only the fish whose known spots fall in this zone.</p>`;$("#mapPop").hidden=false}
+  <p class="note">${z.fresh?"Rivers and lakes share one fish table per territory (Kamasylvia excepted).":"Fish whose known spots fall in this zone."} The list can be incomplete.</p>`;$("#mapPop").hidden=false}
 function openFishZones(id){const it=DB[id];openMap([],"","");setZones(true);$("#mapTitle").textContent=it?it.n+" — fishing zones":"Fishing zones";
   loadZones().then(()=>{if(!FZ.m)return;const g=it&&it.gid,hit=new Set(g?FZ.m.zones.filter(z=>z.f.includes(g)).map(z=>z.z):[]);FZ.hl=hit.size?hit:null;paintZones();
     $("#mapInfo").textContent=hit.size?`found in ${hit.size} zone${hit.size>1?"s":""} (partial)`:"click a zone to see its fish";
@@ -752,8 +758,9 @@ function fitMap(){const el=mapEl(),W=el.clientWidth,H=el.clientHeight;
   MAP.cx=(a+b)/2;MAP.cz=(c+d)/2;MAP.k=Math.max(kMin(),Math.min(W/((b-a)*1.3+40000),H/((d-c)*1.3+40000),kMax()/8))}
 function buildMarks(){const box=$("#mapMarks");box.innerHTML="";MAP.marks=[];
   for(const n of Object.values(NODES)){const h=MAP.hl.has(n.k);const el=document.createElement("button");
-    el.className="mk"+(n.main?" main":"")+(h?" hl":"")+(NODE_ITEMS[n.k]?" has":"");el.dataset.node=n.k;el.title=n.n;
-    if(h)el.innerHTML=`<span>${esc(n.n)}</span>`;box.appendChild(el);MAP.marks.push([n,el])}
+    const city=n.kind===2?"major":n.kind===1?"city":"";
+    el.className="mk"+(city?" city"+(city==="major"?" major":""):(n.main?" main":""))+(h?" hl":"")+(NODE_ITEMS[n.k]&&!city?" has":"");el.dataset.node=n.k;el.title=n.n+(city?` (${city==="major"?"Major city":"City"})`:"");
+    if(h||city)el.innerHTML=`<span>${esc(n.n)}${city&&!h?`<small>${city==="major"?"Major city":"City"}</small>`:""}</span>`;box.appendChild(el);MAP.marks.push([n,el])}
   (MAP.pts||[]).forEach((p,i)=>{const el=document.createElement("button");el.className="mk fish";el.dataset.pt=i;el.title=MAP.ptName;el.innerHTML="<i>🎣</i>";box.appendChild(el);MAP.marks.push([{x:p[0],z:p[1],k:-1-i,pt:1},el])})}
 function drawMap(){MAP.raf=0;const m=MAP.meta;if(!m||$("#mapWrap").hidden)return;const el=mapEl(),W=el.clientWidth,H=el.clientHeight,k=MAP.k;
   const L=Math.max(0,Math.min(m.maxZoom,Math.round(Math.log2(k*m.worldZ0/256)))),S=m.worldZ0/2**L,px=S*k;
@@ -767,13 +774,16 @@ function drawMap(){MAP.raf=0;const m=MAP.meta;if(!m||$("#mapWrap").hidden)return
   const showAll=k*m.worldZ0>256*2**4;
   for(const [n,el] of MAP.marks){const sx=(n.x-MAP.cx)*k+W/2,sy=(MAP.cz-n.z)*k+H/2;
     const focus=MAP.hl.size||(MAP.pts&&MAP.pts.length);
-    const vis=sx>-60&&sx<W+60&&sy>-30&&sy<H+30&&!(FZ.on&&!n.pt&&!MAP.hl.has(n.k))&&(n.pt||MAP.hl.has(n.k)||(focus&&!MAP.others?false:(n.main||showAll)));
+    const city=n.kind===1||n.kind===2;
+    const vis=sx>-60&&sx<W+60&&sy>-30&&sy<H+30&&(city&&MAP.cities?true:!(FZ.on&&!n.pt&&!MAP.hl.has(n.k))&&(n.pt||MAP.hl.has(n.k)||(focus&&!MAP.others?false:(!city&&(n.main||showAll)))));
+    if(city)el.classList.toggle("far",n.kind===1&&k*m.worldZ0<=256*2**3&&!MAP.hl.has(n.k));
     el.style.display=vis?"":"none";if(vis)el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`}}
 const redraw=()=>{if(!MAP.raf)MAP.raf=requestAnimationFrame(drawMap)};
 function zoomAt(f,sx,sy){const el=mapEl(),W=el.clientWidth,H=el.clientHeight;const k2=Math.max(kMin(),Math.min(kMax(),MAP.k*f));
   const wx=MAP.cx+(sx-W/2)/MAP.k,wz=MAP.cz-(sy-H/2)/MAP.k;MAP.k=k2;MAP.cx=wx-(sx-W/2)/k2;MAP.cz=wz+(sy-H/2)/k2;redraw()}
 function nodePop(k){const n=NODES[k],p=$("#mapPop");if(!n)return;const its=(NODE_ITEMS[k]||[]).filter(id=>DB[id]);
-  p.innerHTML=`<b>${esc(n.n)}</b>${n.cp?` <small>${n.cp} CP</small>`:""}${its.length?`<div class="slots">${its.map(id=>`<a href="#${esc(id)}" title="${esc(nm(id))}" data-close>${slot(id,40)}</a>`).join("")}</div>`:`<p class="note">No worker products listed for this node.</p>`}`;p.hidden=false}
+  const city=n.kind===2?"Major city":n.kind===1?"City":"";
+  p.innerHTML=`<b>${esc(n.n)}</b>${city?` <small>${city}</small>`:""}${n.cp?` <small>${n.cp} CP</small>`:""}${city&&!its.length?"":its.length?`<div class="slots">${its.map(id=>`<a href="#${esc(id)}" title="${esc(nm(id))}" data-close>${slot(id,40)}</a>`).join("")}</div>`:`<p class="note">No worker products listed for this node.</p>`}`;p.hidden=false}
 (()=>{const el=mapEl();
   el.addEventListener("wheel",e=>{e.preventDefault();const r=el.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
   el.addEventListener("pointerdown",e=>{if(e.target.closest(".mk"))return;el.setPointerCapture(e.pointerId);MAP.ptr.set(e.pointerId,[e.clientX,e.clientY]);MAP.moved=0});
@@ -784,6 +794,7 @@ function nodePop(k){const n=NODES[k],p=$("#mapPop");if(!n)return;const its=(NODE
   const up=e=>{MAP.ptr.delete(e.pointerId)};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
   el.addEventListener("click",e=>{const mk=e.target.closest(".mk");if(mk&&mk.dataset.pt){const p=MAP.pts[+mk.dataset.pt];$("#mapPop").innerHTML=`<b>${esc(MAP.ptName)}</b><p class="note">Spot ${+mk.dataset.pt+1} of ${MAP.pts.length}${nearTown(p[0],p[1])?" · near "+esc(nearTown(p[0],p[1])):""}<br>Game position X ${p[0]}, Z ${p[1]}</p>`;$("#mapPop").hidden=false}else if(mk)nodePop(+mk.dataset.node);else if(!MAP.moved){const r=el.getBoundingClientRect(),z=FZ.on&&zoneAt(MAP.cx+(e.clientX-r.left-el.clientWidth/2)/MAP.k,MAP.cz-(e.clientY-r.top-el.clientHeight/2)/MAP.k);if(z)zonePop(z);else $("#mapPop").hidden=true}});
   $("#mapZones").addEventListener("change",e=>setZones(e.target.checked));
+  $("#mapCities").addEventListener("change",e=>{MAP.cities=e.target.checked;LS.set("bdoct-mapcities",MAP.cities);redraw()});
   $("#mapPop").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeMap()});
   $("#mapZin").addEventListener("click",()=>zoomAt(1.6,el.clientWidth/2,el.clientHeight/2));
   $("#mapZout").addEventListener("click",()=>zoomAt(1/1.6,el.clientWidth/2,el.clientHeight/2));
