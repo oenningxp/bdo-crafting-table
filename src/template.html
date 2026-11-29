@@ -9,12 +9,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#15171a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: the game's own Crafting Notes window, but with an index that works
    IDEA: a BDO UI window — dark translucent panels, thin bronze frames, beige text, grade-coloured item slots
    PICTURE: the item tooltip panel with its ingredient slots and crafting tree
-   COLOUR and TYPE: near-black slate with bronze frame lines, beige ink, grade colours (white/green/blue/yellow/orange); Cinzel titles, Noto Sans body
+   COLOUR and TYPE: near-black slate with bronze frame lines, beige ink, grade colours (white/green/blue/yellow/orange); Noto Sans everywhere
    LAYOUT: title bar, 7 tabs, category tree left, tooltip panel right; stacks on phone */
 :root{color-scheme:dark;
 --bg:#0d0e10;--win:#15171a;--pan:#1b1d21;--pan2:#22252a;--frame:#4a4031;--frame2:#6d5d43;
@@ -23,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1d1a15 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.15;color:var(--gold);font-weight:700}
+h1,h2,h3{font-family:"Noto Sans",system-ui,sans-serif;margin:0;line-height:1.2;color:var(--gold);font-weight:600}
 h2{font-size:clamp(24px,3vw,32px);text-wrap:balance}h3{font-size:15px;letter-spacing:.04em;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--frame)}
 a{color:var(--ink);text-decoration:none}a:hover{color:var(--gold)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -123,7 +123,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}td input{width:90px}.srch kbd{display:none}}
 @media(prefers-reduced-motion:no-preference){.tip{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 .mapwrap{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}.mapwrap[hidden]{display:none}
-.mapbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--frame);background:var(--win)}.mapbar b{font-family:Cinzel,Georgia,serif;color:var(--gold)}.mapbar small{color:var(--mute)}.mapbar .sp{flex:1}
+.mapbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--frame);background:var(--win)}.mapbar b{font-family:"Noto Sans",system-ui,sans-serif;color:var(--gold)}.mapbar small{color:var(--mute)}.mapbar .sp{flex:1}
 #map{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#1b3133}#map:active{cursor:grabbing}
 #mapTiles img{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
 #mapMarks{position:absolute;inset:0;pointer-events:none}
@@ -209,7 +209,7 @@ code{background:#0f1012;border:1px solid var(--frame);padding:1px 6px;border-rad
 .bar h1{letter-spacing:.06em;text-transform:uppercase;font-size:17px}
 .bar{background:linear-gradient(#26241f,#17181b);box-shadow:inset 0 -1px 0 #000}
 .tabs{background:linear-gradient(#1a1814,#111214)}
-.tabs button{font-family:Cinzel,Georgia,serif;font-size:14px;letter-spacing:.03em}
+.tabs button{font-family:"Noto Sans",system-ui,sans-serif;font-size:14px;font-weight:500}
 .tabs button.on{background:linear-gradient(#3a3122,#1d1a15);color:#f1d79a}
 .row{padding:5px 8px;font-size:14.5px}
 .list .slot{width:34px!important;height:34px!important}
@@ -275,7 +275,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <p class="note" id="auMsg"></p>
     <div class="acts"><button class="pri" id="auGo" type="submit">Log in</button></div>
   </form>
-  <div id="auIn" hidden><div class="atabs"><b style="font-family:Cinzel,Georgia,serif;color:var(--gold)">Profile</b><button id="authX2" class="x" aria-label="Close">✕</button></div>
+  <div id="auIn" hidden><div class="atabs"><b style="font-family:"Noto Sans",system-ui,sans-serif;color:var(--gold)">Profile</b><button id="authX2" class="x" aria-label="Close">✕</button></div>
     <p>Logged in as <b id="auName"></b>.</p>
     <label>Nickname (shown to others instead of your login name)<input id="auNick2" maxlength="24"></label>
     <div class="acts"><button class="pri" id="auNickSave">Save nickname</button><span class="note" id="auNickMsg"></span></div>
@@ -289,7 +289,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div></div>
 
 <div class="dlg" id="setDlg"><div>
-  <div class="atabs"><b style="font-family:Cinzel,Georgia,serif;color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
+  <div class="atabs"><b style="font-family:"Noto Sans",system-ui,sans-serif;color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
   <h3>Shortcuts</h3>
   <p class="note">Work everywhere, even while you play. Click a box and press the keys (e.g. Alt+Q). Backspace clears it.</p>
   <label>Open / close the overlay<input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
@@ -302,7 +302,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div></div>
 
 <div class="dlg" id="sugDlg"><div>
-  <div class="atabs"><b style="font-family:Cinzel,Georgia,serif;color:var(--gold)">Suggestions</b><button id="sugX" class="x" aria-label="Close">✕</button></div>
+  <div class="atabs"><b style="font-family:"Noto Sans",system-ui,sans-serif;color:var(--gold)">Suggestions</b><button id="sugX" class="x" aria-label="Close">✕</button></div>
   <p class="note">Have an idea, found a problem or missing something? Tell us.</p>
   <div id="sugForm">
     <div id="sugGuest"><label>Your name<input id="sugName" maxlength="24" autocomplete="nickname"></label>
