@@ -51,6 +51,8 @@ if os.path.exists(gsrc):
     REGFIX = {"Sycraia Ruins Lower Zone": "BALE", "Sycraia Ruins Upper Zone": "BALE", "Hermesia Inner Castle": "INNE",
               "Winter Tree Fossil (280)": "SNOW", "Gyfin Rhasia Underground": "KAMA", "Forest Ronaros Area": "KAMA",
               "Gyfin Rhasia Temple": "KAMA", "Mirumok Ruins": "KAMA", "Zephyrus Castle": "OUTE"}
+    pic_path = os.path.join(root, "tools", "grind-pictures.json")
+    PIC = json.load(open(pic_path)) if os.path.exists(pic_path) else {}
     gap_path = os.path.join(root, "tools", "garmoth-ap.json")
     GAP = json.load(open(gap_path)) if os.path.exists(gap_path) else {}
     out, names, nb = [], {}, 0
@@ -82,7 +84,13 @@ if os.path.exists(gsrc):
         ap = None
         if (b < 0 or loose) and gap and gap[1]:
             ap = {"ap": gap[0], "apl": gap[1], "dp": gap[2]}
-        out.append({**({"ap": ap} if ap else {}), "id": sid, "n": n, "r": REG.get(reg, ""), "c": cat, "nt": note, "h": round(mins / 60), "s": ses,
+        pic = PIC.get(str(sid))
+        extra = {}
+        if pic:
+            extra["pic"] = pic[0]
+            if b < 0 or loose:
+                extra["pos"] = [pic[1], pic[2]]  # where the game's world map draws the zone
+        out.append({**({"ap": ap} if ap else {}), **extra, "id": sid, "n": n, "r": REG.get(reg, ""), "c": cat, "nt": note, "h": round(mins / 60), "s": ses,
                     "t": [hi, top], "b": b, "lo": loose, "d": d})
     gg = {"from": G["s"], "to": G["e"], "spots": out, "names": names}
     noreg = [s["n"] for s in out if not s["r"]]

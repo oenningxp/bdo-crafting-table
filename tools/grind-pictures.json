@@ -1,0 +1,373 @@
+{
+"_": "garmoth spot id -> [world-map picture (ui_texture/combine/etc/worldmapboss), x, z of that picture on the in-game map]; from worldmapmonsterstaticstatusmanager.bss",
+"3": [
+"worldmapmonster_119",
+1041968,
+-16677
+],
+"4": [
+"worldmapmonster_92",
+-332800,
+-550400
+],
+"5": [
+"worldmapmonster_93",
+-166400,
+-512000
+],
+"6": [
+"worldmapmonster_118",
+674336,
+145450
+],
+"8": [
+"worldmapmonster_94",
+-217600,
+-524800
+],
+"10": [
+"worldmapmonster_90",
+-340259,
+314085
+],
+"12": [
+"worldmapmonster_08",
+-86719,
+-30585
+],
+"14": [
+"worldmapmonster_05",
+15542,
+-127757
+],
+"15": [
+"worldmapmonster_04",
+-32336,
+-115862
+],
+"17": [
+"worldmapmonster_07",
+-80754,
+-108838
+],
+"18": [
+"worldmapmonster_06",
+-24304,
+-165281
+],
+"22": [
+"worldmapmonster_59",
+55696,
+-368214
+],
+"23": [
+"worldmapmonster_60",
+-143989,
+-375859
+],
+"24": [
+"worldmapmonster_58",
+110718,
+-286464
+],
+"25": [
+"worldmapmonster_48",
+-378378,
+-375520
+],
+"26": [
+"worldmapmonster_52",
+-589280,
+-321757
+],
+"27": [
+"worldmapmonster_78",
+-524795,
+-173816
+],
+"29": [
+"worldmapmonster_51",
+-597314,
+-425282
+],
+"37": [
+"worldmapmonster_72",
+32478,
+254519
+],
+"38": [
+"worldmapmonster_50",
+-576020,
+-229575
+],
+"43": [
+"worldmapmonster_39",
+626602,
+326645
+],
+"72": [
+"worldmapmonster_129",
+-198398,
+-253514
+],
+"82": [
+"worldmapmonster_38",
+564761,
+122168
+],
+"83": [
+"worldmapmonster_41",
+954724,
+-142610
+],
+"84": [
+"worldmapmonster_34",
+493339,
+-89727
+],
+"85": [
+"worldmapmonster_124",
+726588,
+-175107
+],
+"86": [
+"worldmapmonster_125",
+474798,
+96144
+],
+"89": [
+"worldmapmonster_36",
+369571,
+35774
+],
+"90": [
+"worldmapmonster_35",
+478483,
+39282
+],
+"91": [
+"worldmapmonster_120",
+1094420,
+434480
+],
+"92": [
+"worldmapmonster_121",
+1139677,
+-78517
+],
+"97": [
+"worldmapmonster_107",
+-481440,
+-503925
+],
+"110": [
+"worldmapmonster_103",
+142289,
+-471777
+],
+"119": [
+"worldmapmonster_60",
+-143989,
+-375859
+],
+"120": [
+"worldmapmonster_18",
+-142271,
+-205647
+],
+"121": [
+"worldmapmonster_14",
+-274218,
+18015
+],
+"124": [
+"worldmapmonster_24",
+-223549,
+-271107
+],
+"143": [
+"worldmapmonster_78",
+-524795,
+-173816
+],
+"144": [
+"worldmapmonster_93",
+-166400,
+-512000
+],
+"145": [
+"worldmapmonster_92",
+-332800,
+-550400
+],
+"146": [
+"worldmapmonster_91",
+-281600,
+-486400
+],
+"148": [
+"worldmapmonster_111",
+419113,
+-232709
+],
+"151": [
+"worldmapmonster_114",
+-372070,
+-273722
+],
+"153": [
+"worldmapmonster_115",
+428369,
+-311919
+],
+"155": [
+"worldmapmonster_118",
+674336,
+145450
+],
+"156": [
+"worldmapmonster_119",
+1041968,
+-16677
+],
+"157": [
+"worldmapmonster_116",
+288131,
+-381330
+],
+"158": [
+"worldmapmonster_120",
+1094420,
+434480
+],
+"159": [
+"worldmapmonster_121",
+1139677,
+-78517
+],
+"161": [
+"worldmapmonster_93",
+-166400,
+-512000
+],
+"162": [
+"worldmapmonster_78",
+-524795,
+-173816
+],
+"165": [
+"morningland_fieldmonster03_1",
+-1102736,
+1145267
+],
+"166": [
+"morningland_fieldmonster02",
+-1201415,
+1219828
+],
+"167": [
+"morningland_fieldmonster01",
+-1175680,
+1171390
+],
+"183": [
+"edania_fieldmonster01",
+556986,
+625053
+],
+"184": [
+"edania_fieldmonster02",
+528388,
+697643
+],
+"185": [
+"edania_fieldmonster04",
+637917,
+510097
+],
+"193": [
+"edania_fieldmonster03",
+638845,
+650667
+],
+"194": [
+"edania_fieldmonster05",
+691475,
+629618
+],
+"198": [
+"worldmapmonster_133",
+-462399,
+-544661
+],
+"199": [
+"worldmapmonster_136",
+-507640,
+-338326
+],
+"200": [
+"worldmapmonster_76",
+-499781,
+-89877
+],
+"201": [
+"worldmapmonster_135",
+143790,
+423527
+],
+"202": [
+"worldmapmonster_135",
+143790,
+423527
+],
+"208": [
+"edania_fieldmonster06",
+605349,
+529379
+],
+"209": [
+"edania_fieldmonster06",
+605349,
+529379
+],
+"210": [
+"edania_fieldmonster06",
+605349,
+529379
+],
+"212": [
+"worldmapmonster_140",
+1100350,
+536538
+],
+"213": [
+"edania_fieldmonster07",
+1164150,
+826701
+],
+"214": [
+"edania_fieldmonster08",
+1057490,
+800918
+],
+"215": [
+"edania_fieldmonster09",
+1003450,
+768312
+],
+"216": [
+"edania_fieldmonster10",
+871088,
+737206
+],
+"217": [
+"edania_fieldmonster12",
+938810,
+830117
+],
+"218": [
+"edania_fieldmonster11",
+855356,
+624374
+]
+}
