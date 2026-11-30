@@ -36,6 +36,7 @@ var (
 	classFlag            = flag.Bool("classes", false, "only export the class symbol pictures")
 	fishFlag             = flag.Bool("fishzones", false, "only export the tables and maps behind fishing zones")
 	exploreFlag          = flag.Bool("explore", false, "export world map icons, the game text and the file list")
+	zonesFlag            = flag.Bool("grindzones", false, "export the world map monster-zone pictures (and the list of every UI texture)")
 	modelFlag            = flag.Bool("model", false, "copy the game files (3D models, textures, animations) whose path contains one of --terms")
 	termsFlag            = flag.String("terms", "darkspirit,blackspirit,black_spirit,dark_spirit", "comma-separated path fragments for --model")
 	reuseIcons, reuseMap bool
@@ -60,6 +61,10 @@ func main() {
 
 	if *modelFlag {
 		exportModels(extractor, data, out)
+		return
+	}
+	if *zonesFlag {
+		exportZonePictures(extractor, data, out)
 		return
 	}
 
@@ -776,4 +781,76 @@ func exportModels(extractor, data, out string) {
 	fmt.Println("\nDone!")
 	fmt.Println("  Raw files (same folders as in the game):", raw)
 	fmt.Println("  Zips + file list:", out)
+}
+
+// ---------------------------------------------------------------- --grindzones
+
+// exportZonePictures finds UI textures that look like the world map's monster-zone pictures,
+// converts their folders to PNG and packs them with the list of every UI texture in the game
+// (so the right folder can be found if the guess misses).
+func exportZonePictures(extractor, data, out string) {
+	game := findGame(*gameFlag)
+	fmt.Println("Game folder:", game)
+	openLog(data)
+	_ = os.MkdirAll(data, 0o755)
+	all := filepath.Join(data, "all-files.txt")
+	tryStep("Listing every file in the game archives", extractor, "list", "--game", game, all)
+	words := []string{"monster", "grind", "hunting", "combatzone", "battlezone", "fieldzone", "recommend", "worldmap"}
+	var ui strings.Builder
+	dirs := map[string]int{}
+	if f, err := os.Open(all); err == nil {
+		sc := bufio.NewScanner(f)
+		sc.Buffer(make([]byte, 1<<20), 1<<20)
+		for sc.Scan() {
+			line := sc.Text()
+			tab := strings.IndexByte(line, '\t')
+			path := strings.ToLower(line[tab+1:])
+			if !strings.HasPrefix(path, "ui_texture/") || !strings.HasSuffix(path, ".dds") {
+				continue
+			}
+			ui.WriteString(line + "\n")
+			for _, w := range words {
+				if strings.Contains(path, w) && !strings.Contains(path, "widget/worldmap/") {
+					dirs[filepath.ToSlash(filepath.Dir(path[len("ui_texture/"):]))]++
+					break
+				}
+			}
+		}
+		f.Close()
+	}
+	tex := filepath.Join(data, "zonetex")
+	_ = os.RemoveAll(tex)
+	common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
+	keys := make([]string, 0, len(dirs))
+	for d := range dirs {
+		keys = append(keys, d)
+	}
+	sort.Slice(keys, func(a, b int) bool { return dirs[keys[a]] > dirs[keys[b]] })
+	if len(keys) > 40 {
+		keys = keys[:40]
+	}
+	for _, d := range keys {
+		tryStep(fmt.Sprintf("Pictures in %s (%d)", d, dirs[d]), extractor, append(append([]string{"textures"}, common...), d, tex)...)
+	}
+	var files []zipEntry
+	var size int64
+	filepath.Walk(tex, func(p string, fi os.FileInfo, err error) error {
+		if err != nil || fi.IsDir() || fi.Size() > 4<<20 || size > 300<<20 {
+			return nil
+		}
+		rel, _ := filepath.Rel(tex, p)
+		files = append(files, zipEntry{name: "zonetex/" + filepath.ToSlash(rel), path: p})
+		size += fi.Size()
+		return nil
+	})
+	files = append(files, zipEntry{name: "ui-textures.txt", data: []byte(ui.String())})
+	if p := filepath.Join(data, "bdoct-log.txt"); fileExists(p) {
+		files = append(files, zipEntry{name: "bdoct-log.txt", path: p})
+	}
+	fmt.Printf("\n%d files. Packing…\n", len(files))
+	os.RemoveAll(out)
+	must0(os.MkdirAll(out, 0o755))
+	writeZipsNamed(out, "bdoct-zones", files, int64(*maxZipMB)<<20)
+	fmt.Println("\nDone! Upload every file inside this folder to the chat:")
+	fmt.Println("  ", out)
 }
