@@ -799,10 +799,13 @@ func exportZonePictures(extractor, data, out string) {
 	common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
 	// the monster pictures the world map shows over each monster zone
 	tryStep("World map monster pictures", extractor, append(append([]string{"textures"}, common...), "combine/etc/worldmapboss", tex)...)
-	// tables / UI scripts that may say which picture belongs to which zone
-	for _, q := range []string{"worldmapmonsterstaticstatus", "dropuihuntinggroundinfo", "binary/fieldinfo", "worldmapfieldtypedata", "bossinfostaicstatus", "monsterbuffzone", "regionmonsterkillquest", "window/worldmap/", "window/worldmap_grand/"} {
+	// every small game table (≤3 MB each, ~70 MB) and the world map UI, so later features
+	// can be built from this one run instead of asking for another extraction
+	os.Setenv("BDOCT_MAXSIZE", "3000000")
+	for _, q := range []string{"gamecommondata/", "ui_data/window/worldmap", "luacscript/x64/window/worldmap"} {
 		tryStep("Copying game files with \""+q+"\" in the path", extractor, "extract", "--game", game, "--out", data, q, raw)
 	}
+	os.Unsetenv("BDOCT_MAXSIZE")
 	var files []zipEntry
 	for _, root := range []string{tex, raw} {
 		base := filepath.Base(root)
@@ -811,6 +814,9 @@ func exportZonePictures(extractor, data, out string) {
 				return nil
 			}
 			rel, _ := filepath.Rel(root, p)
+			if low := strings.ToLower(filepath.ToSlash(rel)); strings.Contains(low, "/waypoint") || strings.Contains(low, "/customization/") {
+				return nil
+			}
 			files = append(files, zipEntry{name: base + "/" + filepath.ToSlash(rel), path: p})
 			return nil
 		})
