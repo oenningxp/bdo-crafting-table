@@ -36,6 +36,7 @@ var (
 	classFlag            = flag.Bool("classes", false, "only export the class symbol pictures")
 	fishFlag             = flag.Bool("fishzones", false, "only export the tables and maps behind fishing zones")
 	exploreFlag          = flag.Bool("explore", false, "export world map icons, the game text and the file list")
+	extractFlag          = flag.String("extract", "", "copy every game file whose path contains one of these comma-separated fragments, as is")
 	zonesFlag            = flag.Bool("grindzones", false, "export the world map monster-zone pictures (and the list of every UI texture)")
 	modelFlag            = flag.Bool("model", false, "copy the game files (3D models, textures, animations) whose path contains one of --terms")
 	termsFlag            = flag.String("terms", "darkspirit,blackspirit,black_spirit,dark_spirit", "comma-separated path fragments for --model")
@@ -68,6 +69,10 @@ func main() {
 	}
 	if *zonesFlag {
 		exportZonePictures(extractor, data, out)
+		return
+	}
+	if *extractFlag != "" {
+		exportRaw(extractor, data, out)
 		return
 	}
 
@@ -848,6 +853,39 @@ func exportZonePictures(extractor, data, out string) {
 	os.RemoveAll(out)
 	must0(os.MkdirAll(out, 0o755))
 	writeZipsNamed(out, "bdoct-zones", files, int64(*maxZipMB)<<20)
+	fmt.Println("\nDone! Upload every file inside this folder to the chat:")
+	fmt.Println("  ", out)
+}
+
+// ---------------------------------------------------------------- --extract
+
+// exportRaw copies the game files whose path contains one of --extract's fragments and zips them.
+func exportRaw(extractor, data, out string) {
+	game := findGame(*gameFlag)
+	fmt.Println("Game folder:", game)
+	openLog(data)
+	raw := filepath.Join(data, "rawextract")
+	_ = os.RemoveAll(raw)
+	for _, q := range strings.Split(*extractFlag, ",") {
+		if q = strings.TrimSpace(q); q != "" {
+			tryStep("Copying game files with \""+q+"\" in the path", extractor, "extract", "--game", game, "--out", data, q, raw)
+		}
+	}
+	var files []zipEntry
+	filepath.Walk(raw, func(p string, fi os.FileInfo, err error) error {
+		if err == nil && !fi.IsDir() {
+			rel, _ := filepath.Rel(raw, p)
+			files = append(files, zipEntry{name: filepath.ToSlash(rel), path: p})
+		}
+		return nil
+	})
+	if p := filepath.Join(data, "bdoct-log.txt"); fileExists(p) {
+		files = append(files, zipEntry{name: "bdoct-log.txt", path: p})
+	}
+	fmt.Printf("\n%d files. Packing…\n", len(files))
+	os.RemoveAll(out)
+	must0(os.MkdirAll(out, 0o755))
+	writeZipsNamed(out, "bdoct-raw", files, int64(*maxZipMB)<<20)
 	fmt.Println("\nDone! Upload every file inside this folder to the chat:")
 	fmt.Println("  ", out)
 }
