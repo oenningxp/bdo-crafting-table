@@ -133,6 +133,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .apok{color:#72d572!important}.apno{color:#ec6a5c!important}.apcap{color:#6aaeff!important}
 .gearset{display:flex;gap:12px;flex-wrap:wrap}.gearset label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gearset input{width:120px}
 .vend{margin:4px 0 8px}.vchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.gall{display:flex;gap:6px;width:100%}.gall button{flex:1;padding:4px 8px;font-size:12px}
 .gset{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gset label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}.gset input{width:90px}
 .tscroll{overflow-x:auto}.gtab td,.gtab th{white-space:nowrap}.gtab td:not(:first-child),.gtab th:not(:first-child){text-align:right}.gtab .gi{display:flex;align-items:center;gap:8px}
 .gico{width:30px;text-align:center;flex:none}.gico.big{font-size:40px;width:64px}.gbig{width:88px;height:88px;flex:none}
@@ -275,6 +276,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
         <select id="fLvl" aria-label="Level"><option value="">All levels</option><option>Beginner</option><option>Apprentice</option><option>Skilled</option><option>Professional</option><option>Artisan</option><option>Master</option><option>Guru</option></select>
         <select id="fGr" aria-label="Item grade"><option value="">All grades</option><option value="0">White</option><option value="1">Green</option><option value="2">Blue</option><option value="3">Yellow</option><option value="4">Red</option></select>
         <label><input type="checkbox" id="fEd"> Edania</label>
+        <span class="gall"><button id="gOpenAll" type="button">Expand all</button><button id="gCloseAll" type="button">Collapse all</button></span>
       </div>
       <div class="list" id="list"></div>
     </aside>
@@ -1004,6 +1006,9 @@ $("#navBack").addEventListener("click",()=>history.back());$("#navFwd").addEvent
 addEventListener("mouseup",e=>{if(e.button===3){e.preventDefault();history.back()}if(e.button===4){e.preventDefault();history.forward()}});
 addEventListener("keydown",e=>{if(e.altKey&&e.key==="ArrowLeft"){e.preventDefault();history.back()}if(e.altKey&&e.key==="ArrowRight"){e.preventDefault();history.forward()}});
 /* ================= EVENTS ================= */
+/* expand / collapse every group of the current tab */
+const setAllGroups=open=>{document.querySelectorAll("#list details[data-g]").forEach(d=>openG[d.dataset.g]=open);LS.set("bdoct-open",openG);renderList()};
+$("#gOpenAll").addEventListener("click",()=>setAllGroups(true));$("#gCloseAll").addEventListener("click",()=>setAllGroups(false));
 $("#list").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.g){openG[d.dataset.g]=d.open;LS.set("bdoct-open",openG);if(d.open&&!d.querySelector(".row"))renderList()}},true);
 window.addEventListener("hashchange",route);
 $("#q").addEventListener("input",renderList);
