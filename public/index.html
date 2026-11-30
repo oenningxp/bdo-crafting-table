@@ -138,7 +138,8 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .gico{width:30px;text-align:center;flex:none}.gico.big{font-size:40px;width:64px}.gbig{width:88px;height:88px;flex:none}
 .gspots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin:6px 0}
 .gs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gs small{flex-basis:100%;color:var(--mute)}
-.mk.fish.lbl span{display:block}.mk.fish.gsp{width:22px;height:31px;margin:-31px 0 0 -11px;background:url(map/icons/grind.webp) center/contain no-repeat;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 1px 2px #000c)}.mk.fish.gsp i{display:none}.mk.fish.gsp.gpic{width:44px;height:44px;margin:-22px 0 0 -22px;filter:drop-shadow(0 2px 3px #000d)}.mk.fish.gsp.gpic.r-apok{filter:drop-shadow(0 0 4px #72d572)}.mk.fish.gsp.gpic.r-apno{filter:drop-shadow(0 0 4px #ec6a5c)}.mk.fish.gsp.gpic.r-apcap{filter:drop-shadow(0 0 4px #6aaeff)}.mk.fish.gsp.gpic span{margin-top:0}.mk.fish.gsp span{margin-top:-6px}
+.mk.fish.lbl span{display:block}.mk.fish.vnd{width:22px;height:22px;margin:-11px 0 0 -11px;background:radial-gradient(circle,#f6d34a 0 45%,#b8860b 46% 60%,#f6d34a 61%);border:2px solid #3a2a00;box-shadow:0 0 6px #000c}.mk.fish.vnd i{font-size:11px}.mk.fish.vnd span{left:26px;top:2px;font-size:13px;font-weight:700;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:none}
+.mk.fish.gsp{width:22px;height:31px;margin:-31px 0 0 -11px;background:url(map/icons/grind.webp) center/contain no-repeat;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 1px 2px #000c)}.mk.fish.gsp i{display:none}.mk.fish.gsp.gpic{width:44px;height:44px;margin:-22px 0 0 -22px;filter:drop-shadow(0 2px 3px #000d)}.mk.fish.gsp.gpic.r-apok{filter:drop-shadow(0 0 4px #72d572)}.mk.fish.gsp.gpic.r-apno{filter:drop-shadow(0 0 4px #ec6a5c)}.mk.fish.gsp.gpic.r-apcap{filter:drop-shadow(0 0 4px #6aaeff)}.mk.fish.gsp.gpic span{margin-top:0}.mk.fish.gsp span{margin-top:-6px}
 .zfish{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 6px;max-height:none;overflow:auto;margin:8px 0 4px}
 .zfish a{display:flex;align-items:center;gap:6px;font-size:13px;text-decoration:none;padding:2px;border-radius:3px}.zfish a:hover{background:#2a251c}
 #mapTiles img{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
@@ -282,7 +283,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div>
 
 <div class="mapwrap" id="mapWrap" hidden>
-  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><label class="chk mchk"><input type="checkbox" id="mapCities"> Cities</label><label class="chk mchk"><input type="checkbox" id="mapNodes"> Nodes</label><label class="chk mchk"><input type="checkbox" id="mapGrind"> Grind spots</label><label class="chk mchk"><input type="checkbox" id="mapZones"> Fishing zones</label><label class="chk mchk" id="mapOthersL"><input type="checkbox" id="mapOthers"> Other nodes</label><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
+  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><label class="chk mchk"><input type="checkbox" id="mapCities"> Cities</label><label class="chk mchk"><input type="checkbox" id="mapNodes"> Nodes</label><label class="chk mchk"><input type="checkbox" id="mapGrind"> Grindspots</label><label class="chk mchk"><input type="checkbox" id="mapZones"> Fishing zones</label><label class="chk mchk" id="mapOthersL"><input type="checkbox" id="mapOthers"> Other nodes</label><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
   <div id="map"><div id="mapTiles"></div><canvas id="mapZ" hidden></canvas><div id="mapMarks"></div></div>
   <div class="mappop" id="mapPop" hidden></div>
 </div>
@@ -306,7 +307,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <h3>Main class</h3><p class="note">Shown on your profile button. <b id="auClsName"></b></p>
     <div class="clsgrid" id="auCls"></div>
     <h3>Gear</h3>
-    <p class="note">Your total AP and DP — grind spots then show green when you meet the recommended AP, red when you don't, blue when you're past the spot's AP cap.</p>
+    <p class="note">Your total AP and DP — grindspots then show green when you meet the recommended AP, red when you don't, blue when you're past the spot's AP cap.</p>
     <div class="gearset"><label>Total AP<input type="number" id="auAP" min="0" max="9999" placeholder="e.g. 2400"></label><label>Total DP<input type="number" id="auDP" min="0" max="9999" placeholder="e.g. 850"></label></div>
     <div class="acts"><button class="pri" id="auGearSave">Save gear</button><span class="note" id="auGearMsg"></span></div>
     <h3>Life skills</h3>
@@ -1069,7 +1070,8 @@ function setTabs(it){
   if(it.tab)it.tabs.add(it.tab);
   const x=it.gm;
   if(x){if(x.gf&&x.gf.length)it.tabs.add("Gathering");if(it.nodes&&it.nodes.length)it.tabs.add("Nodes");if(x.c==="Fish"||it.fish||/^Fish/.test(x.ms||""))it.tabs.add("Fishing")}
-  else (it.ob||[]).forEach(o=>{if(/Gathering|Lumbering|Fluid Collecting|Mining|Butchering|Excavation/i.test(o))it.tabs.add("Gathering");if(/node/i.test(o))it.tabs.add("Nodes");if(/Fishing/i.test(o))it.tabs.add("Fishing");if(/Heating|Filtering|Processing/i.test(o))it.tabs.add("Processing")});
+  if(it.vd&&it.vd.length)it.tabs.add("Vendors");
+  if(!x)(it.ob||[]).forEach(o=>{if(/Gathering|Lumbering|Fluid Collecting|Mining|Butchering|Excavation/i.test(o))it.tabs.add("Gathering");if(/node/i.test(o))it.tabs.add("Nodes");if(/Fishing/i.test(o))it.tabs.add("Fishing");if(/Heating|Filtering|Processing/i.test(o))it.tabs.add("Processing")});
 }
 /* estimated grade from required level (border colour) */
 const LVG={Beginner:0,Apprentice:1,Skilled:2,Professional:3,Artisan:4,Master:4,Guru:4};
@@ -1134,7 +1136,7 @@ function mergeGame(g){
     if(x.v)ob.push("Sold by NPC vendors"+(x.bp?` — ${Math.round(x.bp).toLocaleString("en-US")} silver each`:""));
     if(it.fail)ob.push("Result of a failed Cooking/Alchemy attempt");
     if(x.fs&&x.fs.length){it.fish=x.fs;ob.push("Fishing — see the fishing spots below")}
-    if(x.gs&&x.gs.length&&g.grind){it.grind=x.gs.map(i=>g.grind[i]).filter(Boolean);ob.push("Drops while grinding — see the grind spots below")}
+    if(x.gs&&x.gs.length&&g.grind){it.grind=x.gs.map(i=>g.grind[i]).filter(Boolean);ob.push("Drops while grinding — see the grindspots below")}
     if(x.gn&&x.gn.length){it.nodes=x.gn;x.gn.forEach(k=>(NODE_ITEMS[k]??=[]).push(id))}
     if(ob.length){it.ob=[...ob,...(it.rule?[]:(it.ob||[]).filter(o=>!ob.includes(o)))];it.rule=false}}
   for(const [k,n,kind,main,x,z,l,cp] of g.nodes)NODES[k]={k,n,kind,main,x,z,l,cp};
@@ -1202,7 +1204,7 @@ function iconSrcs(it){const out=[];if(it.ic&&/^(https?:\/\/|icons\/|data:)/.test
 window.nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){const p=img.parentNode;img.remove();if(p)p.classList.remove("hasimg");return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
 
 /* ================= STATE ================= */
-const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Grind"];
+const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Vendors","Grind"];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,yld:1,vp:true},LS.get("bdoct-set",{}));delete settings.icons;
 let tab=LS.get("bdoct-tab","Alchemy");
@@ -1245,6 +1247,8 @@ function renderList(){
   const ids=Object.keys(DB).filter(k=>inTab(k,tab)&&passFilters(k));
   const prods={},mats={};
   const byPt=tab==="Processing"||tab==="Craft House";
+  if(tab==="Vendors"){ids.forEach(k=>{const g=vendorType(DB[k]);(mats[g]??=[]).push(k)});const st=L.scrollTop;const cur=location.hash.slice(1);
+    L.innerHTML=favRecent()+Object.keys(mats).sort().map(g=>{const key=tab+"|"+g;const isOpen=mats[g].includes(cur)||(key in openG?openG[key]:false);return `<details class="grp" data-g="${esc(key)}" ${isOpen?"open":""}><summary><span>${esc(g)}</span><small>${mats[g].length}</small></summary>${!isOpen?"":mats[g].sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>rowHTML(k,DB[k].bp?short(DB[k].bp):"")).join("")}</details>`}).join("");L.scrollTop=st;return}
   ids.forEach(k=>{const it=DB[k];const r=(it.r||[]).find(r=>r.sk===tab);const isProd=!!r;const g=isProd?(byPt&&r.pt?r.pt:(it.c||"Other")):((["Gathering","Nodes","Fishing"].includes(tab)?"":"Materials · ")+(it.c||"Other"));(isProd?prods:mats)[g]??=[];(isProd?prods:mats)[g].push(k)});
   const ord=CAT_ORDER[tab]||[];const sortG=o=>Object.keys(o).sort((a,b)=>{const ia=ord.indexOf(a),ib=ord.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
   const cur=location.hash.slice(1);
@@ -1338,11 +1342,11 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
   ${!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
   ${it.gg&&it.gg.length?`<h3>Drop rates while grinding (${it.gg.length})</h3>${grindSet()}
-    <div class="tscroll"><table class="gtab"><thead><tr><th>Grind spot</th><th>Per kill</th><th>Per hour</th><th>1 every</th></tr></thead><tbody>${[...it.gg].sort((a,b)=>b[1]/b[0].trash-a[1]/a[0].trash).map(([sp,rate])=>{const r=gRate(sp,rate,false);return `<tr><td><a href="#grind-${sp.id}" class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</a> <small class="note">${esc(sp.r)}</small></td><td>${pct(gChance(sp,rate))}</td><td>${num(r)}</td><td>${every(r)}</td></tr>`}).join("")}</tbody></table></div>
+    <div class="tscroll"><table class="gtab"><thead><tr><th>Grindspot</th><th>Per kill</th><th>Per hour</th><th>1 every</th></tr></thead><tbody>${[...it.gg].sort((a,b)=>b[1]/b[0].trash-a[1]/a[0].trash).map(([sp,rate])=>{const r=gRate(sp,rate,false);return `<tr><td><a href="#grind-${sp.id}" class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</a> <small class="note">${esc(sp.r)}</small></td><td>${pct(gChance(sp,rate))}</td><td>${num(r)}</td><td>${every(r)}</td></tr>`}).join("")}</tbody></table></div>
     <p class="note">Community averages from garmoth.com Grind Tracker sessions, scaled to your drop rate.</p>`:""}
-  ${it.grind&&it.grind.length?`<h3>Grind spots (${it.grind.length})</h3>
+  ${it.grind&&it.grind.length?`<h3>Grindspots (${it.grind.length})</h3>
     <div class="gspots">${[...it.grind].sort((a,b)=>a.ap-b.ap).map(sp=>`<div class="gs"><b class="${apCls(sp)}"${apTip(sp)}>${esc(sp.n)}</b><span class="chip">AP ${sp.ap}${sp.apl&&sp.apl!==sp.ap?`–${sp.apl}`:""} · DP ${sp.dp}</span><small>${esc(sp.m.slice(0,4).join(", "))}${sp.m.length>4?"…":""} · near ${esc(nearTown(sp.x,sp.z)||"—")}</small></div>`).join("")}</div>
-    ${apLegend()}<p class="note">AP shown is the recommended range. Grind spots and drops: bdolytics.</p>
+    ${apLegend()}<p class="note">AP shown is the recommended range. Grindspots and drops: bdolytics.</p>
     <div class="acts"><button class="pri" data-grind="${esc(id)}">⚔ Show on map</button></div>`:""}
   ${it.fish&&it.fish.length?`<h3>Fishing spots (${it.fish.length})</h3><p class="note">Where your float lands decides the fish. Nearby: ${esc([...new Set(it.fish.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}</p><div class="acts"><button data-fzone="${esc(id)}">🗺 Fishing zones</button><button class="pri" data-fish="${esc(id)}">🎣 Show on map</button></div>`:""}
   ${it.nodes&&it.nodes.length?nodeAdvice(id,it):""}
@@ -1356,14 +1360,14 @@ function renderItem(id){const it=DB[id],v=$("#view");
       <p class="note">Keep output at 1 for the base recipe; high mastery gives more per craft (e.g. 1.5). Each sub-material is bought or crafted automatically — whichever is cheaper at market prices. Tick or untick “buy instead” to choose yourself.</p>
       <div id="calcOut"></div></div>`:""}
   </div></div>
-  <footer>Fishing spots: waypoints by flockenberger (bdo-fish-waypoints); fishing zones: bdolytics and BDOCodex; grind spots: bdolytics; grind drop rates: garmoth.com Grind Tracker. Data: read from the game client (NA, 28 Nov 2026) with bdo-data-extractor by iDevelopThings; levels, EXP and effects from BDOCodex, GrumpyG, Incendar, Garmoth, BDO Foundry and official patch notes. Market tax 35%, Value Pack returns 30% of it.</footer>`;
+  <footer>Fishing spots: waypoints by flockenberger (bdo-fish-waypoints); fishing zones: bdolytics and BDOCodex; grindspots: bdolytics; grind drop rates: garmoth.com Grind Tracker. Data: read from the game client (NA, 28 Nov 2026) with bdo-data-extractor by iDevelopThings; levels, EXP and effects from BDOCodex, GrumpyG, Incendar, Garmoth, BDO Foundry and official patch notes. Market tax 35%, Value Pack returns 30% of it.</footer>`;
   renderCalc(id);
 }
 /* ================= GRIND ================= */
 /* links every grind drop to its item page (it.gg) */
 function linkGG(){for(const it of Object.values(BASE))if(it.gg)it.gg=null;
   for(const sp of GG.spots){sp.trash=sp.d.reduce((a,d)=>a+(d[2]?d[1]:0),0)||1;
-    for(const d of sp.d){d.id=GG.g2id[d[0]]||null;if(d.id&&!d[2]){const it=BASE[d.id];(it.gg??=[]).push([sp,d[1]]);if(!it.grind&&!(it.ob||[]).some(o=>/grind/.test(o))){it.ob=["Drops while grinding — see the grind spots below",...(it.rule?[]:(it.ob||[]))];it.rule=false}}}}}
+    for(const d of sp.d){d.id=GG.g2id[d[0]]||null;if(d.id&&!d[2]){const it=BASE[d.id];(it.gg??=[]).push([sp,d[1]]);if(!it.grind&&!(it.ob||[]).some(o=>/grind/.test(o))){it.ob=["Drops while grinding — see the grindspots below",...(it.rule?[]:(it.ob||[]))];it.rule=false}}}}}
 /* fresher garmoth averages through the worker (refreshed daily); prices stay from the bundled copy */
 function liveGG(){fetch("/api/grind-rates").then(r=>r.ok?r.json():null).then(L=>{if(!L||!L.spots)return;let n=0;
   for(const sp of GG.spots){const x=L.spots[sp.id];if(!x)continue;const price={};sp.d.forEach(d=>price[d[0]]=d[3]);
@@ -1391,14 +1395,14 @@ const num=n=>n>=100?fmt(n):n>=1?n.toFixed(1):n>0?n.toPrecision(2):"0";
 const every=r=>r<=0?"—":r>=1?Math.max(1,Math.round(60/r))+" min":r>=1/48?(1/r).toFixed(1)+" h":Math.round(1/r/24)+" days";
 const gSilver=sp=>sp.d.reduce((a,d)=>a+gRate(sp,d[1],d[2])*gPrice(d),0);
 function grindSet(sp){return `<div class="gset"><label title="The Item Drop Rate bonus from your buffs window (scrolls, pets, node war, Eye of Arsha…)">Item drop rate +<input type="number" min="0" max="2000" step="5" data-gset="dr" value="${GSET.dr}"> %</label><label title="Drop amount bonus: loot scrolls, Agris, Agris coins — affects trash only">Drop amount +<input type="number" min="0" max="1000" step="50" data-gset="amt" value="${GSET.amt}"> %</label>${sp?`<label>Your trash/h <input type="number" min="0" step="100" data-gset="tr" data-sp="${sp.id}" value="${GSET.tr[sp.id]||""}" placeholder="${fmt(sp.trash*gM(GSET.amt))}"></label>`:""}</div>`}
-function grindList(){if(!GG)return `<div class="hint">Loading grind spots…</div>`;const cur=location.hash.slice(1);const by={};GG.spots.forEach(sp=>(by[sp.r]??=[]).push(sp));
+function grindList(){if(!GG)return `<div class="hint">Loading grindspots…</div>`;const cur=location.hash.slice(1);const by={};GG.spots.forEach(sp=>(by[sp.r]??=[]).push(sp));
   return GREG.filter(r=>by[r]).map(r=>{const key="Grind|"+r,list=by[r].sort((a,b)=>((gBs(a)||{ap:9999}).ap-(gBs(b)||{ap:9999}).ap)||a.n.localeCompare(b.n));const open=list.some(sp=>"grind-"+sp.id===cur)||(key in openG?openG[key]:true);
     return `<details class="grp" data-g="${esc(key)}" ${open?"open":""}><summary><span>${esc(r||"Other")}</span><small>${list.length}</small></summary>${list.map(sp=>`<div class="row ${"grind-"+sp.id===cur?"on":""}" data-go="grind-${sp.id}"><span class="gico">⚔</span><span class="nm ${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</span><span class="sub">${gBs(sp)?"AP "+gBs(sp).ap:esc(sp.c)}</span></div>`).join("")}</details>`}).join("")}
-function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">Loading grind spots…</p></div>`;return}
+function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">Loading grindspots…</p></div>`;return}
   const sp=GG.spots.find(x=>x.id===sid);
   if(!sp){const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]);
-    v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">${GG.spots.length} grind spots with real drop data. Pick one on the left to see the chance of every drop and how many you'd get per hour with your buffs.</p>${grindSet()}<div class="acts"><button class="pri" data-gmap="all">⚔ Show all grind spots on the map</button></div>${apLegend()}
-    <h3>Silver per hour (base Central Market price)</h3><div class="tscroll"><table class="gtab"><thead><tr><th>Grind spot</th><th>Region</th><th>Rec. AP</th><th>Trash/h</th><th>Silver/h</th></tr></thead><tbody>${rows.map(([sp,s])=>`<tr><td><a href="#grind-${sp.id}" class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</a>${sp.c==="Dead"?` <small class="note">(dead)</small>`:""}</td><td>${esc(sp.r)}</td><td>${gBs(sp)?gBs(sp).ap:"—"}</td><td>${fmt(gRate(sp,sp.trash,true))}</td><td><b>${short(Math.round(s))}</b></td></tr>`).join("")}</tbody></table></div>
+    v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">${GG.spots.length} grindspots with real drop data. Pick one on the left to see the chance of every drop and how many you'd get per hour with your buffs.</p>${grindSet()}<div class="acts"><button class="pri" data-gmap="all">⚔ Show all grindspots on the map</button></div>${apLegend()}
+    <h3>Silver per hour (base Central Market price)</h3><div class="tscroll"><table class="gtab"><thead><tr><th>Grindspot</th><th>Region</th><th>Rec. AP</th><th>Trash/h</th><th>Silver/h</th></tr></thead><tbody>${rows.map(([sp,s])=>`<tr><td><a href="#grind-${sp.id}" class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</a>${sp.c==="Dead"?` <small class="note">(dead)</small>`:""}</td><td>${esc(sp.r)}</td><td>${gBs(sp)?gBs(sp).ap:"—"}</td><td>${fmt(gRate(sp,sp.trash,true))}</td><td><b>${short(Math.round(s))}</b></td></tr>`).join("")}</tbody></table></div>
     <p class="note">Community averages from garmoth.com Grind Tracker${GG.live?`, updated ${esc(new Date(GG.live).toLocaleDateString())}`:""}; each spot counts sessions since its last game change, normalised to no buffs and scaled to the bonuses you set above. They come from real players' sessions, so spots with few hours are less reliable.</p></div>`;return}
   const tr=gRate(sp,sp.trash,true),items=sp.d.map(d=>({d,r:gRate(sp,d[1],d[2]),p:gPrice(d)})).map(x=>Object.assign(x,{s:x.r*x.p})).sort((a,b)=>b.d[2]-a.d[2]||b.s-a.s||b.r-a.r);const tot=items.reduce((a,x)=>a+x.s,0);
   const bs=gBs(sp);
@@ -1442,6 +1446,8 @@ function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)
 const MAP={meta:null,cx:0,cz:0,k:0,hl:new Set(),tiles:new Map(),marks:null,raf:0,ptr:new Map()};
 const mapEl=()=>$("#map");
 MAP.others=LS.get("bdoct-mapothers",false);MAP.cities=LS.get("bdoct-mapcities",true);MAP.nodes=LS.get("bdoct-mapnodes",true);MAP.grind=LS.get("bdoct-mapgrind",false);
+/* the vendor type most of an item's sellers have ("Material Vendor", "Potion Vendor"…) */
+function vendorType(it){const c={};(it.vd||[]).forEach(k=>{const t=(VNPC[k]||[])[1];if(t)c[t]=(c[t]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||"Other vendors"}
 function vendorsHtml(it){const v=(it.vd||[]).map(k=>VNPC[k]).filter(Boolean);if(!v.length)return "";
   const by={};v.forEach(n=>(by[n[4]||"—"]??=[]).push(n));const areas=Object.keys(by).sort();
   return `<div class="vend"><p class="note">${v.length} vendor${v.length>1?"s":""} in ${areas.length} place${areas.length>1?"s":""}:</p><div class="vchips">${areas.slice(0,14).map(a=>`<span class="chip" title="${esc(by[a].map(n=>n[0]+(n[1]?" — "+n[1]:"")).join("\n"))}">${esc(a)}</span>`).join("")}${areas.length>14?`<span class="chip" title="${esc(areas.slice(14).join(", "))}">+${areas.length-14} more</span>`:""}</div><div class="acts"><button class="pri" data-vmap="${esc(it.k||"")}">🛒 Show vendors on map</button></div></div>`}
@@ -1454,7 +1460,7 @@ const gPicEl=(el,sp)=>{if(sp&&sp.pic){el.classList.add("gpic");el.style.backgrou
 function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;FZ.hl=null;$("#mapZones").checked=FZ.on;$("#mapCities").checked=MAP.cities;$("#mapNodes").checked=MAP.nodes;$("#mapGrind").checked=MAP.grind;$("#mapZ").hidden=!FZ.on;if(FZ.on)loadZones().then(paintZones);$("#mapOthers").checked=MAP.others;$("#mapOthersL").hidden=!(keys&&keys.length)&&!(pts&&pts.length);document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);MAP.pts=pts||[];MAP.ptName=title||"";
   const grind=pts&&pts.length&&pts[0][3]==="⚔",vend=pts&&pts.length&&pts[0][3]==="🛒";
   $("#mapTitle").textContent=title?title+(grind||vend?"":pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
-  $("#mapInfo").textContent=vend?`${pts.length} vendor${pts.length>1?"s":""}`:grind?`${pts.length} grind spot${pts.length>1?"s":""}`:pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
+  $("#mapInfo").textContent=vend?`${pts.length} vendor${pts.length>1?"s":""}`:grind?`${pts.length} grindspot${pts.length>1?"s":""}`:pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
   const go=()=>{buildMarks();fitMap();drawMap()};
   if(MAP.meta)go();else fetch("map/meta.json").then(r=>r.json()).then(m=>{MAP.meta=m;mapEl().style.background=`rgb(${m.ocean.join(",")})`;go()}).catch(()=>{$("#mapInfo").textContent="The map is only available on the website."})}
 /* ---- Fishing zones: the game's regions, each with the fish whose known spots fall in it (partial lists) ---- */
@@ -1504,7 +1510,7 @@ function buildMarks(){const box=$("#mapMarks");box.innerHTML="";MAP.marks=[];
   if(MAP.grind&&GG){const shown=new Set((MAP.pts||[]).map(p=>p[5]).filter(Boolean));
     for(const sp of GG.spots){const P=gPos(sp);if(!P||shown.has(sp.id))continue;const el=document.createElement("button");el.className="mk fish gsp";el.dataset.gs=sp.id;el.title=sp.n;
       el.innerHTML=`<i>⚔</i><span class="${apCls(gBs(sp))}">${esc(sp.n)}</span>`;gPicEl(el,sp);box.appendChild(el);MAP.marks.push([{x:P.x,z:P.z,k:-1000-sp.id,gs:1},el])}}
-  (MAP.pts||[]).forEach((p,i)=>{const el=document.createElement("button");el.className="mk fish"+(p[2]?" lbl":"")+(p[3]==="⚔"?" gsp":"");el.dataset.pt=i;el.title=p[2]||MAP.ptName;el.innerHTML=`<i>${p[3]||"🎣"}</i>${p[2]?`<span class="${p[4]||""}">${esc(p[2])}</span>`:""}`;if(p[5]&&GG)gPicEl(el,GG.spots.find(x=>x.id===p[5]));box.appendChild(el);MAP.marks.push([{x:p[0],z:p[1],k:-1-i,pt:1},el])})}
+  (MAP.pts||[]).forEach((p,i)=>{const el=document.createElement("button");el.className="mk fish"+(p[2]?" lbl":"")+(p[3]==="⚔"?" gsp":"");el.dataset.pt=i;el.title=p[2]||MAP.ptName;el.innerHTML=`<i>${p[3]||"🎣"}</i>${p[2]?`<span class="${p[4]||""}">${esc(p[2])}</span>`:""}`;if(p[5]&&GG)gPicEl(el,GG.spots.find(x=>x.id===p[5]));if(p[3]==="🛒")el.classList.add("vnd");box.appendChild(el);MAP.marks.push([{x:p[0],z:p[1],k:-1-i,pt:1},el])})}
 function drawMap(){MAP.raf=0;const m=MAP.meta;if(!m||$("#mapWrap").hidden)return;const el=mapEl(),W=el.clientWidth,H=el.clientHeight,k=MAP.k;
   const L=Math.max(0,Math.min(m.maxZoom,Math.round(Math.log2(k*m.worldZ0/256)))),S=m.worldZ0/2**L,px=S*k;
   const x0=MAP.cx-W/2/k,x1=MAP.cx+W/2/k,z0=MAP.cz-H/2/k,z1=MAP.cz+H/2/k;
@@ -1725,9 +1731,9 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}
   const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
-  const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grind spots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
+  const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grindspots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
   const vm=e.target.closest("[data-vmap]");if(vm){const it=DB[location.hash.slice(1)];if(it)openMap([],nm(location.hash.slice(1))+" — NPC vendors",(it.vd||[]).map(k=>VNPC[k]).filter(Boolean).map(n=>[n[2],n[3],n[0]+(n[1]?" · "+n[1]:""),"🛒"]));return}
-  const gm=e.target.closest("[data-gmap]");if(gm){if(gm.dataset.gmap==="all"){openMap([],"Grind spots",grindPts(GG.spots));return}const sp=GG.spots.find(x=>x.id===+gm.dataset.gmap);openMap([],sp.n,grindPts([sp]));return}
+  const gm=e.target.closest("[data-gmap]");if(gm){if(gm.dataset.gmap==="all"){openMap([],"Grindspots",grindPts(GG.spots));return}const sp=GG.spots.find(x=>x.id===+gm.dataset.gmap);openMap([],sp.n,grindPts([sp]));return}
   const fz=e.target.closest("[data-fzone]");if(fz){openFishZones(fz.dataset.fzone);return}
   const n1=e.target.closest("[data-node1]");if(n1){const it=DB[n1.dataset.for];openMap([+n1.dataset.node1],it.n);return}
   const mb=e.target.closest("[data-map]");if(mb){const it=DB[mb.dataset.map];openMap(it.nodes||[],it.n);return}

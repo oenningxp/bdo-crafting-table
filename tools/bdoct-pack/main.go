@@ -45,6 +45,9 @@ var (
 //go:embed extra-items.txt
 var extraItems string
 
+//go:embed vendor-icons.txt
+var vendorIcons string
+
 func main() {
 	flag.Parse()
 	defer pause()
@@ -799,6 +802,8 @@ func exportZonePictures(extractor, data, out string) {
 	common := []string{"--game", game, "--out", data, "--lang", *langFlag, "--region", *regionFlag}
 	// the monster pictures the world map shows over each monster zone
 	tryStep("World map monster pictures", extractor, append(append([]string{"textures"}, common...), "combine/etc/worldmapboss", tex)...)
+	// NPC icons used on the minimap (vendor types)
+	tryStep("Minimap NPC icons", extractor, append(append([]string{"textures"}, common...), "widget/minimap/icon/", tex)...)
 	// every small game table (≤3 MB each, ~70 MB) and the world map UI, so later features
 	// can be built from this one run instead of asking for another extraction
 	os.Setenv("BDOCT_MAXSIZE", "3000000")
@@ -821,6 +826,19 @@ func exportZonePictures(extractor, data, out string) {
 			return nil
 		})
 	}
+	// icons of vendor items the site doesn't have yet, from the last full run's data/icons
+	nIcons := 0
+	for _, l := range strings.Split(vendorIcons, "\n") {
+		f := strings.SplitN(strings.TrimSpace(l), "\t", 2)
+		if len(f) != 2 || strings.HasPrefix(f[0], "#") {
+			continue
+		}
+		if p := filepath.Join(data, "icons", filepath.FromSlash(f[1])); fileExists(p) {
+			files = append(files, zipEntry{name: "vendoricons/" + f[0] + ".webp", path: p})
+			nIcons++
+		}
+	}
+	fmt.Printf("vendor item icons: %d\n", nIcons)
 	if p := filepath.Join(data, "bdoct-log.txt"); fileExists(p) {
 		files = append(files, zipEntry{name: "bdoct-log.txt", path: p})
 	}
