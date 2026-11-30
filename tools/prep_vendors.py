@@ -19,3 +19,11 @@ for k, e in V.get("extraItems", {}).items():
 g["vendors"] = {"items": {k: v for k, v in V["items"].items() if k in g["items"]}, "npcs": V["npcs"]}
 json.dump(g, open(gp, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 print(f"vendors: {len(g['vendors']['items'])} items, {len(V['npcs'])} NPCs")
+
+# gathering points (bdolytics map): which sources have a points file in public/gather
+gi = os.path.join(root, "tools", "gather-index.json")
+if os.path.exists(gi):
+    g2 = json.load(open(gp, encoding="utf-8"))
+    g2["gsrc"] = json.load(open(gi, encoding="utf-8"))["src"]
+    json.dump(g2, open(gp, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
+    print(f"gather points: {len(g2['gsrc'])} sources")

@@ -1,0 +1,885 @@
+{
+"_": "bdolytics interactive map gather points (x,z in game coordinates), one file per source in public/gather",
+"src": {
+"Feldspar": [
+"feldspar",
+14612
+],
+"Noc Rock": [
+"noc-rock",
+6531
+],
+"Granite": [
+"granite",
+1592
+],
+"Diorite": [
+"diorite",
+18052
+],
+"Bryophyte": [
+"bryophyte",
+2590
+],
+"Copper": [
+"copper",
+1880
+],
+"Diamond": [
+"diamond",
+71
+],
+"Beryl": [
+"beryl",
+197
+],
+"Gold": [
+"gold",
+220
+],
+"Iron": [
+"iron",
+1627
+],
+"Lead": [
+"lead",
+521
+],
+"Platinum": [
+"platinum",
+226
+],
+"Tin": [
+"tin",
+645
+],
+"Ruby": [
+"ruby",
+156
+],
+"Sapphire": [
+"sapphire",
+199
+],
+"Silver": [
+"silver",
+350
+],
+"Topaz": [
+"topaz",
+178
+],
+"Zinc": [
+"zinc",
+109
+],
+"Black Quartz": [
+"black-quartz",
+146
+],
+"Green Quartz": [
+"green-quartz",
+116
+],
+"Muddy Quartz": [
+"muddy-quartz",
+57
+],
+"Red Quartz": [
+"red-quartz",
+223
+],
+"Strange Rock": [
+"strange-rock",
+51
+],
+"Clear Quartz": [
+"clear-quartz",
+73
+],
+"Coal": [
+"coal",
+819
+],
+"Opal": [
+"opal",
+260
+],
+"Rainbow Stone": [
+"rainbow-stone",
+90
+],
+"Bloodstone": [
+"bloodstone",
+4098
+],
+"Andesite": [
+"andesite",
+9688
+],
+"Sandstone": [
+"sandstone",
+2905
+],
+"Mudstone": [
+"mudstone",
+1521
+],
+"Soft Sandstone": [
+"soft-sandstone",
+4983
+],
+"Hard Sandstone": [
+"hard-sandstone",
+5010
+],
+"Vanadium Ore": [
+"vanadium-ore",
+6215
+],
+"Titanium Ore": [
+"titanium-ore",
+5466
+],
+"Mythril Ore": [
+"mythril-ore",
+87
+],
+"Blue Crystal": [
+"blue-crystal",
+67
+],
+"Violet Crystal": [
+"violet-crystal",
+92
+],
+"Sulfur": [
+"sulfur",
+619
+],
+"Vedelona": [
+"vedelona",
+251
+],
+"Purple Pink Flower": [
+"purple-pink-flower",
+99
+],
+"Yellow Flower": [
+"yellow-flower",
+11426
+],
+"Sunrise Herb": [
+"sunrise-herb",
+7881
+],
+"Sky Blue Flower": [
+"sky-blue-flower",
+5719
+],
+"Violet Flower": [
+"violet-flower",
+2148
+],
+"Aloe": [
+"aloe",
+13455
+],
+"Blue Flower": [
+"blue-flower",
+2156
+],
+"Audria": [
+"audria",
+1614
+],
+"Saffron": [
+"saffron",
+221
+],
+"Hazel Tree": [
+"hazel-tree",
+1991
+],
+"Mimosa": [
+"mimosa",
+4015
+],
+"Fruit Tree": [
+"fruit-tree",
+8831
+],
+"Rose": [
+"rose",
+539
+],
+"Tulip": [
+"tulip",
+687
+],
+"Sunflower": [
+"sunflower",
+438
+],
+"Cabbage": [
+"cabbage",
+351
+],
+"Barley": [
+"barley",
+2599
+],
+"Blue Rose": [
+"blue-rose",
+111
+],
+"Cinnamon": [
+"cinnamon",
+519
+],
+"Sweet Potato": [
+"sweet-potato",
+771
+],
+"Nolina": [
+"nolina",
+364
+],
+"Penestraria": [
+"penestraria",
+359
+],
+"Dalvenia Alrea": [
+"dalvenia-alrea",
+356
+],
+"Freekeh": [
+"freekeh",
+1911
+],
+"Teff": [
+"teff",
+6008
+],
+"Agar": [
+"agar",
+482
+],
+"Fortune Teller Mushroom": [
+"fortune-teller-mushroom",
+142
+],
+"Rainbow Button Mushroom": [
+"rainbow-button-mushroom",
+65
+],
+"Arrow Mushroom": [
+"arrow-mushroom",
+130
+],
+"Dwarf Mushroom": [
+"dwarf-mushroom",
+110
+],
+"Cloud Mushroom": [
+"cloud-mushroom",
+290
+],
+"Sky Mushroom": [
+"sky-mushroom",
+182
+],
+"Tiger Mushroom": [
+"tiger-mushroom",
+89
+],
+"Emperor Mushroom": [
+"emperor-mushroom",
+187
+],
+"Ghost Mushroom": [
+"ghost-mushroom",
+95
+],
+"Fog Mushroom": [
+"fog-mushroom",
+140
+],
+"Blue Umbrella Mushroom": [
+"blue-umbrella-mushroom",
+90
+],
+"Hump Mushroom": [
+"hump-mushroom",
+157
+],
+"Bluffer Mushroom": [
+"bluffer-mushroom",
+134
+],
+"Ancient Mushroom": [
+"ancient-mushroom",
+172
+],
+"Volcanic Umbrella Mushroom": [
+"volcanic-umbrella-mushroom",
+50
+],
+"Amanita Mushroom": [
+"amanita-mushroom",
+2936
+],
+"Pink Trumpet Mushroom": [
+"pink-trumpet-mushroom",
+37
+],
+"White Umbrella Mushroom": [
+"white-umbrella-mushroom",
+55
+],
+"Green Pendulous Mushroom": [
+"green-pendulous-mushroom",
+73
+],
+"White Flower Mushroom": [
+"white-flower-mushroom",
+25
+],
+"Truffle Mushroom": [
+"truffle-mushroom",
+227
+],
+"Everlasting Herb": [
+"everlasting-herb",
+470
+],
+"Silver Azalea": [
+"silver-azalea",
+1043
+],
+"Fire Flake Flower": [
+"fire-flake-flower",
+481
+],
+"Dry Mane Grass": [
+"dry-mane-grass",
+773
+],
+"Silk Honey Grass": [
+"silk-honey-grass",
+659
+],
+"Wild Flax": [
+"wild-flax",
+105
+],
+"Cotton": [
+"cotton",
+4935
+],
+"Potato": [
+"potato",
+1696
+],
+"Corn": [
+"corn",
+1765
+],
+"Pumpkin": [
+"pumpkin",
+1101
+],
+"Grape": [
+"grape",
+173
+],
+"Wheat": [
+"wheat",
+2124
+],
+"Tomato": [
+"tomato",
+337
+],
+"Paprika": [
+"paprika",
+141
+],
+"Insectivore Plant": [
+"insectivore-plant",
+142
+],
+"Mandragora": [
+"mandragora",
+107
+],
+"Nightshade": [
+"nightshade",
+144
+],
+"Evening Primrose": [
+"evening-primrose",
+139
+],
+"Autumn Bellflower": [
+"autumn-bellflower",
+142
+],
+"Mulberry": [
+"mulberry",
+55
+],
+"Fig Tree": [
+"fig-tree",
+455
+],
+"Star Anise Tree": [
+"star-anise-tree",
+363
+],
+"Nutmeg Tree": [
+"nutmeg-tree",
+345
+],
+"Pistachio Tree": [
+"pistachio-tree",
+116
+],
+"Toxic Watermelon": [
+"toxic-watermelon",
+691
+],
+"Desert Herb": [
+"desert-herb",
+4201
+],
+"Bouquet Mushroom": [
+"bouquet-mushroom",
+1976
+],
+"Leccinum": [
+"leccinum",
+343
+],
+"Purple Mushroom": [
+"purple-mushroom",
+337
+],
+"Pie Mushroom": [
+"pie-mushroom",
+377
+],
+"Eyelash Cup": [
+"eyelash-cup",
+364
+],
+"Star Anise Mushroom": [
+"star-anise-mushroom",
+336
+],
+"Olive Tree": [
+"olive-tree",
+2264
+],
+"Birch": [
+"birch",
+27939
+],
+"Fir": [
+"fir",
+13246
+],
+"Cedar Tree": [
+"cedar-tree",
+24698
+],
+"Apple Tree": [
+"apple-tree",
+139
+],
+"Maple": [
+"maple",
+10027
+],
+"Ash Tree": [
+"ash-tree",
+7575
+],
+"Pine Tree": [
+"pine-tree",
+30251
+],
+"Elder Tree": [
+"elder-tree",
+9987
+],
+"Acacia Tree": [
+"acacia-tree",
+2986
+],
+"Moss Tree": [
+"moss-tree",
+6135
+],
+"Dry Moss Tree": [
+"dry-moss-tree",
+1156
+],
+"White Cedar": [
+"white-cedar",
+4306
+],
+"Dried Old Tree": [
+"dried-old-tree",
+1432
+],
+"Date Palm Tree": [
+"date-palm-tree",
+7864
+],
+"Loopy Tree": [
+"loopy-tree",
+882
+],
+"Cactus": [
+"cactus",
+1627
+],
+"Palm Tree": [
+"palm-tree",
+4203
+],
+"Red Mushroom": [
+"red-mushroom",
+84
+],
+"Stalagmite": [
+"stalagmite",
+234
+],
+"Ancient Fossil": [
+"ancient-fossil",
+95
+],
+"Pile of Bones": [
+"pile-of-bones",
+1159
+],
+"Sea Anemone": [
+"sea-anemone",
+360
+],
+"Shellfish": [
+"shellfish",
+3781
+],
+"Clam": [
+"clam",
+2769
+],
+"Giant Pearl Clam": [
+"giant-pearl-clam",
+581
+],
+"Turban Shell": [
+"turban-shell",
+1623
+],
+"Tridana Giant Clam": [
+"tridana-giant-clam",
+81
+],
+"Pink Tentacle Sea Anemone": [
+"pink-tentacle-sea-anemone",
+81
+],
+"Blue Coral": [
+"blue-coral",
+95
+],
+"Green Coral": [
+"green-coral",
+116
+],
+"Rounded Purple Coral": [
+"rounded-purple-coral",
+165
+],
+"Rainbow Coral": [
+"rainbow-coral",
+8177
+],
+"Dead Coral": [
+"dead-coral",
+2421
+],
+"Red Coral": [
+"red-coral",
+6009
+],
+"Trumpet Coral": [
+"trumpet-coral",
+89
+],
+"Spirit-laden Caphras Tree": [
+"spirit-laden-caphras-tree",
+3005
+],
+"Sea Fan": [
+"sea-fan",
+6211
+],
+"Spotted Coral": [
+"spotted-coral",
+117
+],
+"King Starfish": [
+"king-starfish",
+143
+],
+"Oyster": [
+"oyster",
+14640
+],
+"Starfish": [
+"starfish",
+4687
+],
+"Basalt": [
+"basalt",
+123
+],
+"Marble": [
+"marble",
+104
+],
+"Kelp": [
+"kelp",
+14928
+],
+"Thuja": [
+"thuja",
+1020
+],
+"Bracken": [
+"bracken",
+2198
+],
+"Thornwood": [
+"thornwood",
+147
+],
+"Moonlight Stone": [
+"moonlight-stone",
+1604
+],
+"Delotia": [
+"delotia",
+753
+],
+"Rhyolite": [
+"rhyolite",
+655
+],
+"Snowfield Cedar Tree": [
+"snowfield-cedar-tree",
+1114
+],
+"Chanterelle": [
+"chanterelle",
+92
+],
+"Red-spotted Amanita": [
+"red-spotted-amanita",
+91
+],
+"Mesima": [
+"mesima",
+118
+],
+"Dictyophora": [
+"dictyophora",
+90
+],
+"Citron Tree": [
+"citron-tree",
+321
+],
+"Jadeite": [
+"jadeite",
+38
+],
+"Ice": [
+"ice",
+38
+],
+"Pink Rosebay": [
+"pink-rosebay",
+19838
+],
+"Scarlet Rosebay": [
+"scarlet-rosebay",
+15923
+],
+"Maehwa": [
+"maehwa",
+619
+],
+"Goosefoot": [
+"goosefoot",
+1116
+],
+"Rice Stalk": [
+"rice-stalk",
+4717
+],
+"Tigerflower": [
+"tigerflower",
+5464
+],
+"Wild Berry": [
+"wild-berry",
+4304
+],
+"Youngji Mushroom": [
+"youngji-mushroom",
+252
+],
+"Bamboo Sprout": [
+"bamboo-sprout",
+812
+],
+"Persimmon Tree": [
+"persimmon-tree",
+66
+],
+"Jujube Tree": [
+"jujube-tree",
+109
+],
+"Silver Apricot Tree": [
+"silver-apricot-tree",
+324
+],
+"Viola": [
+"viola",
+1014
+],
+"Napa Cabbage": [
+"napa-cabbage",
+866
+],
+"Radish": [
+"radish",
+650
+],
+"Perilla": [
+"perilla",
+1081
+],
+"Weasel": [
+"weasel",
+1960
+],
+"Fox": [
+"fox",
+768
+],
+"Wolf": [
+"wolf",
+1202
+],
+"Boar": [
+"boar",
+1992
+],
+"Balenos Bear": [
+"balenos-bear",
+173
+],
+"Kuku Bird": [
+"kuku-bird",
+828
+],
+"Triangle Head Lizard": [
+"triangle-head-lizard",
+1822
+],
+"Fan Flamingo": [
+"fan-flamingo",
+144
+],
+"Mountain Sheep": [
+"mountain-sheep",
+3402
+],
+"Calpheon Worm": [
+"calpheon-worm",
+311
+],
+"Bat": [
+"bat",
+281
+],
+"Brown Raccoon": [
+"brown-raccoon",
+427
+],
+"Elk": [
+"elk",
+2754
+],
+"Troll": [
+"troll",
+292
+],
+"Waragon": [
+"waragon",
+93
+],
+"Troll Cow": [
+"troll-cow",
+961
+],
+"Wasteland Cheetah Dragon": [
+"wasteland-cheetah-dragon",
+135
+],
+"Stone Rhino": [
+"stone-rhino",
+601
+],
+"Gorgo Cobra": [
+"gorgo-cobra",
+685
+],
+"Valencian Lion": [
+"valencian-lion",
+276
+],
+"Giant Desert Scorpion": [
+"giant-desert-scorpion",
+834
+],
+"Llama": [
+"llama",
+289
+],
+"Yak": [
+"yak",
+168
+],
+"Marmot": [
+"marmot",
+986
+],
+"Drieghan Male Goat": [
+"drieghan-male-goat",
+1084
+],
+"Ogre": [
+"ogre",
+10
+]
+}
+}
