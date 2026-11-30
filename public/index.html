@@ -1091,7 +1091,7 @@ const GT={ALCHEMY:["Alchemy","","Alchemy (Alchemy Tool in a residence)"],SIMPLE_
   HEAT:["Processing","Heating"],DRY:["Processing","Drying"],GRIND:["Processing","Grinding"],SHAKE:["Processing","Shaking"],FIREWOOD:["Processing","Chopping"],THINNING:["Processing","Filtering"],CRAFT:["Processing","Manufacture"],GUILD:["Processing","Guild Processing"],HOUSE:["Craft House",null]};
 const GCAT={Potion:"Potion",Cook:"Dish",Etc:"Material",Mine:"Ore",Wood:"Wood",Fish:"Fish",Leather:"Hide & Leather",Seed:"Seed",Jewel:"Magic Crystal",SpecialGoods:"Special",Housing:"Furniture",Vehicle:"Mount, Ship & Wagon",Armor:"Armor",MainWeapon:"Weapon",SubWeapon:"Sub-weapon",Accessory:"Accessory",PearlGoods:"Pearl Item",BlackStone:"Black Stone"};
 const GEN_IDS=new Set([...Object.values(GENERIC),"Plywood (any)","Coral (any)"].map(slug));
-let GAME=null;const NODES={},NODE_ITEMS={};let GG=null,VNPC={},GSRC={};
+let GAME=null;const NODES={},NODE_ITEMS={};let GG=null,VNPC={},GSRC={},GZ=[];
 /* keep the "any meat / any cereal" groups from our checked recipes: the game file only names one example item */
 function transplant(ins,cur){const used=new Set();
   ins.forEach(m=>{const k=cur.i.findIndex((c,ix)=>!used.has(ix)&&c[0]===m[0]);if(k>=0){used.add(k);m.ok=1}});
@@ -1110,6 +1110,7 @@ function mergeGame(g){
   /* exact names first, old names (aliases) only for what is left */
   for(const gid of gids){const c=byGid[gid]||byName[norm(g.items[gid].n)];if(c&&!taken[c]&&(byGid[gid]||!BASE[c].gid)){pre[gid]=c;taken[c]=1}}
   for(const gid of gids){if(pre[gid])continue;const c=byAlias[norm(g.items[gid].n)];if(c&&!taken[c]&&!BASE[c].gid){pre[gid]=c;taken[c]=1}}
+  const OZS=new Set([...(g.gz||[]).flatMap(z=>z.l),...((g.gg&&g.gg.spots)||[]).flatMap(sp=>sp.ol||[])]);
   for(const gid of gids){const x=g.items[gid];let id=pre[gid];
     if(!id){id=slug(x.n);if(taken[id]||(BASE[id]&&BASE[id].gid&&BASE[id].gid!==gid))id+="-"+gid}
     taken[id]=1;G2ID[gid]=id;
@@ -1139,6 +1140,7 @@ function mergeGame(g){
     if(x.v)ob.push("Sold by NPC vendors"+(x.bp?` — ${Math.round(x.bp).toLocaleString("en-US")} silver each`:""));
     if(it.fail)ob.push("Result of a failed Cooking/Alchemy attempt");
     if(x.fs&&x.fs.length){it.fish=x.fs;ob.push("Fishing — see the fishing spots below")}
+    if(!(x.gs&&x.gs.length)&&OZS.has(+gid))ob.push("Drops while grinding — see below");
     if(x.gs&&x.gs.length&&g.grind){it.grind=x.gs.map(i=>g.grind[i]).filter(Boolean);ob.push("Drops while grinding — see the grindspots below")}
     if(x.gn&&x.gn.length){it.nodes=x.gn;x.gn.forEach(k=>(NODE_ITEMS[k]??=[]).push(id))}
     if(ob.length){it.ob=[...ob,...(it.rule?[]:(it.ob||[]).filter(o=>!ob.includes(o)))];it.rule=false}}
@@ -1147,6 +1149,7 @@ function mergeGame(g){
   if(g.gsrc)GSRC=g.gsrc;
   if(g.vendors){VNPC=g.vendors.npcs;for(const [gid,ids] of Object.entries(g.vendors.items)){const id=G2ID[gid];if(id&&BASE[id])BASE[id].vd=ids}}
   /* garmoth community grind data: items/hour per spot */
+  GZ=g.gz||[];
   if(g.gg&&g.gg.spots){GG=g.gg;for(const sp of GG.spots){sp.bs=sp.b>=0&&g.grind?g.grind[sp.b]:null;sp.f=GG.from;sp.to=GG.to}GG.g2id=G2ID;linkGG();liveGG()}
   /* "Mining", "Farming"… → "Mining · <nearby town node>" */
   for(const n of Object.values(NODES))if(!n.main){const p=(n.l||[]).map(k=>NODES[k]).find(q=>q&&q.main);if(p)n.n=p.n+" · "+n.n}
@@ -1345,6 +1348,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}${vendorsHtml(it)}${gatherHtml(it)}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
   ${!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
+  ${ozHtml(it)}
   ${it.gg&&it.gg.length?`<h3>Drop rates while grinding (${it.gg.length})</h3>${grindSet()}
     <div class="tscroll"><table class="gtab"><thead><tr><th>Grindspot</th><th>Per kill</th><th>Per hour</th><th>1 every</th></tr></thead><tbody>${[...it.gg].sort((a,b)=>b[1]/b[0].trash-a[1]/a[0].trash).map(([sp,rate])=>{const r=gRate(sp,rate,false);return `<tr><td><a href="#grind-${sp.id}" class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</a> <small class="note">${esc(sp.r)}</small></td><td>${pct(gChance(sp,rate))}</td><td>${num(r)}</td><td>${every(r)}</td></tr>`}).join("")}</tbody></table></div>
     <p class="note">Community averages from garmoth.com Grind Tracker sessions, scaled to your drop rate.</p>`:""}
@@ -1369,9 +1373,13 @@ function renderItem(id){const it=DB[id],v=$("#view");
 }
 /* ================= GRIND ================= */
 /* links every grind drop to its item page (it.gg) */
-function linkGG(){for(const it of Object.values(BASE))if(it.gg)it.gg=null;
+function linkGG(){for(const it of Object.values(BASE)){if(it.gg)it.gg=null;if(it.oz)it.oz=null}
+  /* the game's own drop list per zone: grindspots without a community rate, and zones garmoth doesn't track */
+  const addOz=(gid,z)=>{const id=GG.g2id[gid];if(id&&BASE[id])(BASE[id].oz??=[]).push(z)};
+  for(const sp of GG.spots)if(sp.ol){const has=new Set(sp.d.map(d=>d[0]));sp.ol.forEach(gid=>{if(!has.has(gid))addOz(gid,{sp,n:sp.n,ap:sp.oap[0],apl:sp.oap[2],dp:sp.oap[1]})})}
+  for(const z of GZ)z.l.forEach(gid=>addOz(gid,{n:z.n||"Monster zone",ap:z.ap,apl:z.apl,dp:z.dp,x:z.x,z:z.z}));
   for(const sp of GG.spots){sp.trash=sp.d.reduce((a,d)=>a+(d[2]?d[1]:0),0)||1;
-    for(const d of sp.d){d.id=GG.g2id[d[0]]||null;if(d.id&&!d[2]){const it=BASE[d.id];(it.gg??=[]).push([sp,d[1]]);if(!it.grind&&!(it.ob||[]).some(o=>/grind/.test(o))){it.ob=["Drops while grinding — see the grindspots below",...(it.rule?[]:(it.ob||[]))];it.rule=false}}}}}
+    for(const d of sp.d){d.id=GG.g2id[d[0]]||null;if(d.id&&!d[2]){const it=BASE[d.id];(it.gg??=[]).push([sp,d[1]]);if(!it.grind&&!(it.ob||[]).some(o=>/grinding/.test(o))){it.ob=["Drops while grinding — see the grindspots below",...(it.rule?[]:(it.ob||[]))];it.rule=false}}}}}
 /* fresher garmoth averages through the worker (refreshed daily); prices stay from the bundled copy */
 function liveGG(){fetch("/api/grind-rates").then(r=>r.ok?r.json():null).then(L=>{if(!L||!L.spots)return;let n=0;
   for(const sp of GG.spots){const x=L.spots[sp.id];if(!x)continue;const price={};sp.d.forEach(d=>price[d[0]]=d[3]);
@@ -1385,7 +1393,7 @@ const apCls=sp=>!sp||!MYGEAR.ap?"":MYGEAR.ap<sp.ap?"apno":sp.apl&&MYGEAR.ap>sp.a
 const apTip=sp=>!sp||!MYGEAR.ap?"":` title="Your AP ${MYGEAR.ap} · recommended ${sp.ap}${sp.apl?` · cap ${sp.apl}`:""}${MYGEAR.dp&&sp.dp&&MYGEAR.dp<sp.dp?` · your DP ${MYGEAR.dp} is below ${sp.dp}`:""}"`;
 const apLegend=()=>MYGEAR.ap?`<p class="note aplg">Your AP ${MYGEAR.ap}${MYGEAR.dp?" · DP "+MYGEAR.dp:""}: <span class="apok">enough</span> · <span class="apno">below recommended</span> · <span class="apcap">above the AP cap</span></p>`:`<p class="note">Set your AP/DP in your profile to see which spots fit your gear.</p>`;
 /* AP data: bdolytics when its spot matches, else garmoth (starting AP, cap, DP) */
-const gBs=sp=>sp.ap||(sp.bs&&!sp.lo?sp.bs:null);
+const gBs=sp=>sp.oap?{ap:sp.oap[0],dp:sp.oap[1],apl:sp.oap[2],m:(sp.bs||{}).m}:sp.ap||(sp.bs&&!sp.lo?sp.bs:null);
 let GSET=Object.assign({dr:100,amt:100,tr:{}},LS.get("bdoct-grind",{}));
 const GREG=["Balenos","Serendia","Calpheon","Mediah","Valencia","Kamasylvia","Drieghan","O'dyllita","Mountain of Eternal Winter","Ulukita","Land of the Morning Light","Outer Edania","Inner Edania",""];
 const gM=p=>1+p/100;const gKills=sp=>{const t=GSET.tr[sp.id];return t>0?t/gM(GSET.amt)/sp.trash:1};
@@ -1416,6 +1424,7 @@ function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="ho
   ${grindSet(sp)}${gBs(sp)?apLegend():""}
   <div class="sum"><div><small>Trash per hour</small><b>${fmt(tr)}</b></div><div><small>Silver per hour</small><b>${short(Math.round(tot))}</b></div><div><small>Drop rate · amount</small><b>+${GSET.dr}% · +${GSET.amt}%</b></div></div>
   <div class="tscroll"><table class="gtab"><thead><tr><th>Item</th><th>Per kill</th><th>Per hour</th><th>1 every</th><th>Price</th><th>Silver/h</th></tr></thead><tbody>${items.map(({d,r,p,s})=>`<tr><td class="gi">${d.id?slot(d.id,28):""}${d.id?`<a href="#${esc(d.id)}" class="n${gGrade(d)}">${esc(gName(d))}</a>`:`<span class="n${gGrade(d)}">${esc(gName(d))}</span>`}${d[2]?` <small class="note">trash</small>`:""}</td><td>${d[2]?"—":pct(gChance(sp,d[1]))}</td><td>${num(r)}</td><td>${d[2]?"—":every(r)}</td><td>${p?short(p):"—"}</td><td>${s?short(Math.round(s)):"—"}</td></tr>`).join("")}</tbody></table></div>
+  ${sp.ol?(()=>{const has=new Set(sp.d.map(d=>d[0])),more=sp.ol.filter(g=>!has.has(g)).map(g=>GG.g2id[g]).filter(Boolean);return more.length?`<h3>Also in the in-game drop list (${more.length})</h3><div class="vchips">${more.map(k=>`<a class="chip" href="#${esc(k)}">${slot(k,20)} ${esc(nm(k))}</a>`).join("")}</div><p class="note">No community drop rate yet for these.</p>`:""})():""}
   <p class="note">Per kill ≈ chance per trash loot (a kill gives one trash with no amount bonus). Rates are community averages from garmoth.com Grind Tracker (${fmt(sp.h)} hours of sessions), scaled to your drop rate, drop amount and trash/h. Prices: Central Market EU base price${MARKET?"":" (garmoth's, market not loaded)"}; trash at its vendor price.</p>
   ${gPos(sp)?`<div class="acts"><button class="pri" data-gmap="${sp.id}">⚔ Show on map</button></div>`:""}`}
 function route(){const id=location.hash.slice(1);
@@ -1472,6 +1481,10 @@ function drawGather(W,H,k){const c=$("#mapG");if(!MAP.gpts||!MAP.gpts.length){c.
   for(const s of MAP.gpts){x.fillStyle=s.c;x.strokeStyle="#000a";x.lineWidth=1;x.beginPath();const p=s.p;
     for(let i=0;i<p.length;i+=2){const sx=(p[i]-MAP.cx)*k+W/2,sy=(MAP.cz-p[i+1])*k+H/2;if(sx<-5||sy<-5||sx>W+5||sy>H+5)continue;x.moveTo(sx+r,sy);x.arc(sx,sy,r,0,6.2832)}
     x.fill();if(r>2)x.stroke()}}
+/* zones whose in-game drop list has the item (no community rate for it there) */
+function ozHtml(it){const z=it.oz||[];if(!z.length)return "";const seen=new Set(),L=z.filter(o=>!seen.has(o.n+o.ap)&&seen.add(o.n+o.ap)).sort((a,b)=>a.ap-b.ap);
+  return `<h3>Drops at (in-game drop list) (${L.length})</h3><div class="gspots">${L.map(o=>`<div class="gs">${o.sp?`<a href="#grind-${o.sp.id}"><b class="${apCls(o)}"${apTip(o)}>${esc(o.n)}</b></a>`:`<b class="${apCls(o)}"${apTip(o)}>${esc(o.n)}</b>`} <span class="chip">AP ${o.ap}${o.apl&&o.apl!==o.ap?"–"+o.apl:""} · DP ${o.dp}</span></div>`).join("")}</div>
+  ${apLegend()}<p class="note">From the game's own monster-zone drop list — no drop rate is known for these.</p>${L.some(o=>o.x||(o.sp&&gPos(o.sp)))?`<div class="acts"><button class="pri" data-ozmap>⚔ Show on map</button></div>`:""}`}
 function vendorsHtml(it){const v=(it.vd||[]).map(k=>VNPC[k]).filter(Boolean);if(!v.length)return "";
   const by={};v.forEach(n=>(by[n[4]||"—"]??=[]).push(n));const areas=Object.keys(by).sort();
   return `<div class="vend"><p class="note">${v.length} vendor${v.length>1?"s":""} in ${areas.length} place${areas.length>1?"s":""}:</p><div class="vchips">${areas.slice(0,14).map(a=>`<span class="chip" title="${esc(by[a].map(n=>n[0]+(n[1]?" — "+n[1]:"")).join("\n"))}">${esc(a)}</span>`).join("")}${areas.length>14?`<span class="chip" title="${esc(areas.slice(14).join(", "))}">+${areas.length-14} more</span>`:""}</div><div class="acts"><button class="pri" data-vmap="${esc(it.k||"")}">🛒 Show vendors on map</button></div></div>`}
@@ -1760,6 +1773,7 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grindspots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
+  if(e.target.closest("[data-ozmap]")){const it=DB[location.hash.slice(1)];const pts=[];const seen=new Set();(it.oz||[]).forEach(o=>{const P=o.sp?gPos(o.sp):o.x?{x:o.x,z:o.z}:null;if(P&&!seen.has(o.n+o.ap)){seen.add(o.n+o.ap);pts.push([P.x,P.z,o.n,"⚔",apCls(o),o.sp?o.sp.id:0])}});openMap([],nm(location.hash.slice(1))+" — where it drops",pts);return}
   if(e.target.closest("[data-gather]")){openGather(location.hash.slice(1));return}
   const vm=e.target.closest("[data-vmap]");if(vm){const it=DB[location.hash.slice(1)];if(it)openMap([],nm(location.hash.slice(1))+" — NPC vendors",(it.vd||[]).map(k=>VNPC[k]).filter(Boolean).map(n=>[n[2],n[3],n[0]+(n[1]?" · "+n[1]:""),"🛒",npcIcon(n[1])]));return}
   const gm=e.target.closest("[data-gmap]");if(gm){if(gm.dataset.gmap==="all"){openMap([],"Grindspots",grindPts(GG.spots));return}const sp=GG.spots.find(x=>x.id===+gm.dataset.gmap);openMap([],sp.n,grindPts([sp]));return}

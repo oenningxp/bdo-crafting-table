@@ -1,0 +1,62 @@
+"""Official monster-zone data from the game (dropuihuntinggroundinfo, via the extractor's zones.json):
+recommended total AP/DP, AP cap and the in-game drop list of every zone. Each record is named by its
+world-map node. Records are matched to the garmoth grindspots (name + closest AP); the rest are kept
+as extra zones so items still show where they drop.
+Run after prep_grind.py:  python3 tools/prep_zones.py [path/to/zones.json]
+"""
+import json, os, re, sys, math
+
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+gp = os.path.join(root, "public", "game.json")
+src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "tools", "game-zones.json")
+Z = json.load(open(src, encoding="utf-8"))
+g = json.load(open(gp, encoding="utf-8"))
+N = {n[0]: n for n in g["nodes"]}
+ALIAS = {"zephyros castle": "zephyrus castle", "nymphamaré castle": "nymphamare castle", "great red spot": "dark energy floodlands",
+         "southern swamp": "swamp fogan habitat", "glish swamp": "swamp naga habitat", "racid island": "sycraia ruins",
+         "darkseekers' retreat": "darkseeker's retreat", "gahaz bandits' lair": "gahaz bandit's lair", "golden pig cave": "golden pig cave",
+         "sherekhan necropolis": "sherekhan", "loopy tree forest": "fadus habitat", "longleaf tree sentry post": "cyclops land",
+         "gyfin rhasia temple": "gyfin rhasia", "northern plain of serendia": "biraghi den", "ancado coast": "hystria ruins",
+         "taphtar plain": "centaurus herd", "weita island": "protty cave", "hasrah cliff": "kratuga ancient ruins",
+         "pilgrim's sanctum: obedience": "aakman temple"}
+def norm(n):
+    n = n.lower()
+    n = re.sub(r"\[[^\]]*\]|\([^)]*\)", "", n).strip()
+    return ALIAS.get(n, n)
+recs = []
+for z in Z:
+    nd = z.get("node") or {}
+    n = N.get(nd.get("key"))
+    if not n and not nd.get("pos"):
+        continue
+    pos = [n[4], n[5]] if n else [round(nd["pos"][0]), round(nd["pos"][2])]
+    loot = [int(u.split(":")[-1]) for u in ((z.get("loot") or {}).get("urns") or [])]
+    recs.append({"n": n[1] if n else "", "ap": int(float(z["totalAP"])), "dp": int(float(z["totalDP"])),
+                 "apl": int(z["effectiveLimit"]), "x": pos[0], "z": pos[1], "l": loot})
+spots = g["gg"]["spots"]
+def spot_ap(sp):
+    a = sp.get("ap") or (g["grind"][sp["b"]] if sp.get("b", -1) >= 0 and not sp.get("lo") else None)
+    return a["ap"] if a else None
+used = set()
+for sp in spots:
+    key = norm(sp["n"])
+    cand = [i for i, r in enumerate(recs) if r["n"] and (norm(r["n"]) in key or key in norm(r["n"]))]
+    ap = spot_ap(sp)
+    a = sp.get("ap") or (g["grind"][sp["b"]] if sp.get("b", -1) >= 0 and not sp.get("lo") else None)
+    cap = a.get("apl") if a else None
+    def score(i):  # closest AP or AP cap (garmoth's starting AP is lower than the game's recommended one)
+        r = recs[i]
+        return min(abs(r["ap"] - ap) if ap else 0, abs(r["apl"] - cap) if cap else 1e9)
+    if not cand and "pos" in sp:  # unnamed records: the game's own zone position
+        cand = [i for i, r in enumerate(recs) if math.dist((r["x"], r["z"]), sp["pos"]) < 30000]
+    if cand:
+        i = min(cand, key=score)
+        if ap and score(i) > max(250, ap * .25):
+            continue
+        sp["ol"] = recs[i]["l"]
+        sp["oap"] = [recs[i]["ap"], recs[i]["dp"], recs[i]["apl"]]
+        used.add(i)
+extra = [r for i, r in enumerate(recs) if i not in used and r["l"]]
+g["gz"] = extra
+json.dump(g, open(gp, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
+print(f"zones: {len(recs)} game monster zones, {sum(1 for s in spots if 'ol' in s)}/{len(spots)} grindspots matched, {len(extra)} extra zones")
