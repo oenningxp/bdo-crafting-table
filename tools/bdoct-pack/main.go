@@ -408,10 +408,11 @@ func pack(data, out string) {
 	readJSONOptional(filepath.Join(data, "world.json"), &world)
 
 	want := map[int]bool{}
+	extra := map[int]bool{}
 	// grind-spot drops have no recipe but the site shows them with name and icon
 	for _, l := range strings.Split(extraItems, "\n") {
 		if id, err := strconv.Atoi(strings.TrimSpace(l)); err == nil {
-			want[id] = true
+			want[id], extra[id] = true, true
 		}
 	}
 	enhBase := map[int]bool{} // items that recipes use as enhanced gear (+N)
@@ -527,7 +528,7 @@ func pack(data, out string) {
 		files = append(files, zipEntry{name: "bdoct-log.txt", path: filepath.Join(data, "bdoct-log.txt")})
 	}
 	for _, it := range outItems {
-		if it.Icon && (!reuseIcons || it.fish || enhBase[it.ID]) {
+		if it.Icon && (!reuseIcons || it.fish || enhBase[it.ID] || extra[it.ID]) {
 			files = append(files, zipEntry{name: fmt.Sprintf("icons/%d.webp", it.ID), path: it.iconPath})
 		}
 	}
