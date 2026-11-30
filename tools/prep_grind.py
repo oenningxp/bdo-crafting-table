@@ -95,16 +95,6 @@ if os.path.exists(gsrc):
     gg = {"from": G["s"], "to": G["e"], "spots": out, "names": names}
     noreg = [s["n"] for s in out if not s["r"]]
     print(f"garmoth: {len(out)} spots, {nb} matched to bdolytics, no region: {noreg}")
-if gg:
-    g["gg"] = gg
-    # garmoth prices non-trash drops at Central Market prices: ask the market for them too
-    # (some, like Ancient Spirit Dust, have no market category in the item table)
-    n_mc = 0
-    for sp in gg["spots"]:
-        for mk, rate, trash, price in sp["d"]:
-            it = g["items"].get(str(mk))
-            if it is not None and not trash and price > 0 and not it.get("mc"):
-                it["mc"] = 1; n_mc += 1
-    print(f"market: +{n_mc} grind drops priced by garmoth")
+if gg: g["gg"] = gg
 json.dump(g, open(gp, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 print(f"grind: {len(spots)} spots, {linked} item links, {sum(1 for v in g['items'].values() if v.get('gs'))} items")
