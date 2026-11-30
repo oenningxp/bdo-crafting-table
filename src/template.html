@@ -139,7 +139,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .gico{width:30px;text-align:center;flex:none}.gico.big{font-size:40px;width:64px}.gbig{width:88px;height:88px;flex:none}
 .gspots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin:6px 0}
 .gs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gs small{flex-basis:100%;color:var(--mute)}
-.mk.fish.lbl span{display:block}.mk.fish.vnd{width:22px;height:22px;margin:-11px 0 0 -11px;background:radial-gradient(circle,#f6d34a 0 45%,#b8860b 46% 60%,#f6d34a 61%);border:2px solid #3a2a00;box-shadow:0 0 6px #000c}.mk.fish.vnd i{font-size:11px}.mk.fish.vnd span{left:26px;top:2px;font-size:13px;font-weight:700;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:none}
+.mk.fish.lbl span{display:block}.mk.fish.vnd{width:22px;height:22px;margin:-11px 0 0 -11px;background:radial-gradient(circle,#f6d34a 0 45%,#b8860b 46% 60%,#f6d34a 61%);border:2px solid #3a2a00;box-shadow:0 0 6px #000c}.mk.fish.vnd i{font-size:0;width:16px;height:16px;background:var(--ni) center/contain no-repeat;image-rendering:pixelated}.mk.fish.vnd span{left:26px;top:2px;font-size:13px;font-weight:700;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:none}
 .mk.fish.gsp{width:22px;height:31px;margin:-31px 0 0 -11px;background:url(map/icons/grind.webp) center/contain no-repeat;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 1px 2px #000c)}.mk.fish.gsp i{display:none}.mk.fish.gsp.gpic{width:44px;height:44px;margin:-22px 0 0 -22px;filter:drop-shadow(0 2px 3px #000d)}.mk.fish.gsp.gpic.r-apok{filter:drop-shadow(0 0 4px #72d572)}.mk.fish.gsp.gpic.r-apno{filter:drop-shadow(0 0 4px #ec6a5c)}.mk.fish.gsp.gpic.r-apcap{filter:drop-shadow(0 0 4px #6aaeff)}.mk.fish.gsp.gpic span{margin-top:0}.mk.fish.gsp span{margin-top:-6px}
 .zfish{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 6px;max-height:none;overflow:auto;margin:8px 0 4px}
 .zfish a{display:flex;align-items:center;gap:6px;font-size:13px;text-decoration:none;padding:2px;border-radius:3px}.zfish a:hover{background:#2a251c}
@@ -819,6 +819,8 @@ const MAP={meta:null,cx:0,cz:0,k:0,hl:new Set(),tiles:new Map(),marks:null,raf:0
 const mapEl=()=>$("#map");
 MAP.others=LS.get("bdoct-mapothers",false);MAP.cities=LS.get("bdoct-mapcities",true);MAP.nodes=LS.get("bdoct-mapnodes",true);MAP.grind=LS.get("bdoct-mapgrind",false);
 /* the vendor type most of an item's sellers have ("Material Vendor", "Potion Vendor"…) */
+/* the game's minimap icon for an NPC's job */
+const npcIcon=t=>/Arms|Blacksmith|Weapon/i.test(t)?"store_weapon":/Armor|Tailor/i.test(t)?"store_armour":/Alchem|Potion|Cook|Food|Fruit|Herb|Mushroom|Spice|Liquor/i.test(t)?"store_liquid":/Stable|Wharf|Shipyard/i.test(t)?"stable":/Storage/i.test(t)?"warehouse":/Skill/i.test(t)?"skill":/Node Manage|Work Supervisor|Workshop|Timber|Labor/i.test(t)?"production":/Artisan|Jewel|Connoisseur|Art Dealer|Painter/i.test(t)?"artisan":"general";
 function vendorType(it){const c={};(it.vd||[]).forEach(k=>{const t=(VNPC[k]||[])[1];if(t)c[t]=(c[t]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||"Other vendors"}
 function vendorsHtml(it){const v=(it.vd||[]).map(k=>VNPC[k]).filter(Boolean);if(!v.length)return "";
   const by={};v.forEach(n=>(by[n[4]||"—"]??=[]).push(n));const areas=Object.keys(by).sort();
@@ -882,7 +884,7 @@ function buildMarks(){const box=$("#mapMarks");box.innerHTML="";MAP.marks=[];
   if(MAP.grind&&GG){const shown=new Set((MAP.pts||[]).map(p=>p[5]).filter(Boolean));
     for(const sp of GG.spots){const P=gPos(sp);if(!P||shown.has(sp.id))continue;const el=document.createElement("button");el.className="mk fish gsp";el.dataset.gs=sp.id;el.title=sp.n;
       el.innerHTML=`<i>⚔</i><span class="${apCls(gBs(sp))}">${esc(sp.n)}</span>`;gPicEl(el,sp);box.appendChild(el);MAP.marks.push([{x:P.x,z:P.z,k:-1000-sp.id,gs:1},el])}}
-  (MAP.pts||[]).forEach((p,i)=>{const el=document.createElement("button");el.className="mk fish"+(p[2]?" lbl":"")+(p[3]==="⚔"?" gsp":"");el.dataset.pt=i;el.title=p[2]||MAP.ptName;el.innerHTML=`<i>${p[3]||"🎣"}</i>${p[2]?`<span class="${p[4]||""}">${esc(p[2])}</span>`:""}`;if(p[5]&&GG)gPicEl(el,GG.spots.find(x=>x.id===p[5]));if(p[3]==="🛒")el.classList.add("vnd");box.appendChild(el);MAP.marks.push([{x:p[0],z:p[1],k:-1-i,pt:1},el])})}
+  (MAP.pts||[]).forEach((p,i)=>{const el=document.createElement("button");el.className="mk fish"+(p[2]?" lbl":"")+(p[3]==="⚔"?" gsp":"");el.dataset.pt=i;el.title=p[2]||MAP.ptName;el.innerHTML=`<i>${p[3]||"🎣"}</i>${p[2]?`<span class="${p[4]||""}">${esc(p[2])}</span>`:""}`;if(p[5]&&GG)gPicEl(el,GG.spots.find(x=>x.id===p[5]));if(p[3]==="🛒"){el.classList.add("vnd");el.style.setProperty("--ni",`url(map/npc/${p[4]||"general"}.webp)`);if(el.querySelector("span"))el.querySelector("span").className=""}box.appendChild(el);MAP.marks.push([{x:p[0],z:p[1],k:-1-i,pt:1},el])})}
 function drawMap(){MAP.raf=0;const m=MAP.meta;if(!m||$("#mapWrap").hidden)return;const el=mapEl(),W=el.clientWidth,H=el.clientHeight,k=MAP.k;
   const L=Math.max(0,Math.min(m.maxZoom,Math.round(Math.log2(k*m.worldZ0/256)))),S=m.worldZ0/2**L,px=S*k;
   const x0=MAP.cx-W/2/k,x1=MAP.cx+W/2/k,z0=MAP.cz-H/2/k,z1=MAP.cz+H/2/k;
@@ -1031,7 +1033,7 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grindspots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
-  const vm=e.target.closest("[data-vmap]");if(vm){const it=DB[location.hash.slice(1)];if(it)openMap([],nm(location.hash.slice(1))+" — NPC vendors",(it.vd||[]).map(k=>VNPC[k]).filter(Boolean).map(n=>[n[2],n[3],n[0]+(n[1]?" · "+n[1]:""),"🛒"]));return}
+  const vm=e.target.closest("[data-vmap]");if(vm){const it=DB[location.hash.slice(1)];if(it)openMap([],nm(location.hash.slice(1))+" — NPC vendors",(it.vd||[]).map(k=>VNPC[k]).filter(Boolean).map(n=>[n[2],n[3],n[0]+(n[1]?" · "+n[1]:""),"🛒",npcIcon(n[1])]));return}
   const gm=e.target.closest("[data-gmap]");if(gm){if(gm.dataset.gmap==="all"){openMap([],"Grindspots",grindPts(GG.spots));return}const sp=GG.spots.find(x=>x.id===+gm.dataset.gmap);openMap([],sp.n,grindPts([sp]));return}
   const fz=e.target.closest("[data-fzone]");if(fz){openFishZones(fz.dataset.fzone);return}
   const n1=e.target.closest("[data-node1]");if(n1){const it=DB[n1.dataset.for];openMap([+n1.dataset.node1],it.n);return}

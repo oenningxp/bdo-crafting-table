@@ -803,7 +803,9 @@ func exportZonePictures(extractor, data, out string) {
 	// the monster pictures the world map shows over each monster zone
 	tryStep("World map monster pictures", extractor, append(append([]string{"textures"}, common...), "combine/etc/worldmapboss", tex)...)
 	// NPC icons used on the minimap (vendor types)
-	tryStep("Minimap NPC icons", extractor, append(append([]string{"textures"}, common...), "widget/minimap/icon/", tex)...)
+	for _, q := range []string{"widget/minimap/icon/", "default/npcicon_", "npcnavigation/", "ui_icon/console_icon_npc"} {
+		tryStep("NPC icons ("+q+")", extractor, append(append([]string{"textures"}, common...), q, tex)...)
+	}
 	// every small game table (≤3 MB each, ~70 MB) and the world map UI, so later features
 	// can be built from this one run instead of asking for another extraction
 	os.Setenv("BDOCT_MAXSIZE", "3000000")
