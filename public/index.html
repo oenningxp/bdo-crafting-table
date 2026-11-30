@@ -137,7 +137,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .gico{width:30px;text-align:center;flex:none}.gico.big{font-size:40px;width:64px}
 .gspots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin:6px 0}
 .gs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gs small{flex-basis:100%;color:var(--mute)}
-.mk.fish.lbl span{display:block}
+.mk.fish.lbl span{display:block}.mk.fish.gsp{background:#5a1e1e;border-color:#e0a070;box-shadow:0 0 8px #e0a07088}
 .zfish{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 6px;max-height:none;overflow:auto;margin:8px 0 4px}
 .zfish a{display:flex;align-items:center;gap:6px;font-size:13px;text-decoration:none;padding:2px;border-radius:3px}.zfish a:hover{background:#2a251c}
 #mapTiles img{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
@@ -281,7 +281,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div>
 
 <div class="mapwrap" id="mapWrap" hidden>
-  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><label class="chk mchk"><input type="checkbox" id="mapCities"> Cities</label><label class="chk mchk"><input type="checkbox" id="mapZones"> Fishing zones</label><label class="chk mchk" id="mapOthersL"><input type="checkbox" id="mapOthers"> Other nodes</label><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
+  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><label class="chk mchk"><input type="checkbox" id="mapCities"> Cities</label><label class="chk mchk"><input type="checkbox" id="mapNodes"> Nodes</label><label class="chk mchk"><input type="checkbox" id="mapGrind"> Grind spots</label><label class="chk mchk"><input type="checkbox" id="mapZones"> Fishing zones</label><label class="chk mchk" id="mapOthersL"><input type="checkbox" id="mapOthers"> Other nodes</label><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
   <div id="map"><div id="mapTiles"></div><canvas id="mapZ" hidden></canvas><div id="mapMarks"></div></div>
   <div class="mappop" id="mapPop" hidden></div>
 </div>
@@ -1438,11 +1438,11 @@ function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)
 /* ================= WORLD MAP (tiles from the game client) ================= */
 const MAP={meta:null,cx:0,cz:0,k:0,hl:new Set(),tiles:new Map(),marks:null,raf:0,ptr:new Map()};
 const mapEl=()=>$("#map");
-MAP.others=LS.get("bdoct-mapothers",false);MAP.cities=LS.get("bdoct-mapcities",true);
+MAP.others=LS.get("bdoct-mapothers",false);MAP.cities=LS.get("bdoct-mapcities",true);MAP.nodes=LS.get("bdoct-mapnodes",true);MAP.grind=LS.get("bdoct-mapgrind",false);
 function gridPop(sid){const sp=GG.spots.find(x=>x.id===sid),a=gBs(sp);
   $("#mapPop").innerHTML=`<b class="${apCls(a)}">${esc(sp.n)}</b><p class="note">${esc(sp.r)} · ${esc(sp.c)}${a?` · AP ${a.ap}${a.apl?"–"+a.apl:""} · DP ${a.dp}`:""}<br>Silver/h ${short(Math.round(gSilver(sp)))} · ${fmt(Math.round(gRate(sp,sp.trash,true)))} trash/h</p>${a&&MYGEAR.ap?`<p class="note ${apCls(a)}">${MYGEAR.ap<a.ap?"Below the recommended AP":a.apl&&MYGEAR.ap>a.apl?"Above the AP cap":"Your AP fits"}</p>`:""}<div class="acts"><a class="pri" href="#grind-${sp.id}" data-close>Open spot</a></div>`;$("#mapPop").hidden=false}
 const grindPts=list=>list.filter(sp=>sp.bs).map(sp=>[sp.bs.x,sp.bs.z,sp.n,"⚔",apCls(gBs(sp)),sp.id]);
-function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;FZ.hl=null;$("#mapZones").checked=FZ.on;$("#mapCities").checked=MAP.cities;$("#mapZ").hidden=!FZ.on;if(FZ.on)loadZones().then(paintZones);$("#mapOthers").checked=MAP.others;$("#mapOthersL").hidden=!(keys&&keys.length)&&!(pts&&pts.length);document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);MAP.pts=pts||[];MAP.ptName=title||"";
+function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;FZ.hl=null;$("#mapZones").checked=FZ.on;$("#mapCities").checked=MAP.cities;$("#mapNodes").checked=MAP.nodes;$("#mapGrind").checked=MAP.grind;$("#mapZ").hidden=!FZ.on;if(FZ.on)loadZones().then(paintZones);$("#mapOthers").checked=MAP.others;$("#mapOthersL").hidden=!(keys&&keys.length)&&!(pts&&pts.length);document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);MAP.pts=pts||[];MAP.ptName=title||"";
   const grind=pts&&pts.length&&pts[0][3]==="⚔";
   $("#mapTitle").textContent=title?title+(grind?"":pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
   $("#mapInfo").textContent=grind?`${pts.length} grind spot${pts.length>1?"s":""}`:pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
@@ -1492,7 +1492,10 @@ function buildMarks(){const box=$("#mapMarks");box.innerHTML="";MAP.marks=[];
     el.className="mk"+(n.kind>=0&&n.kind<=15?" ni":"")+(city?" city"+(city==="major"?" major":""):(n.main?" main":""))+(h?" hl":"")+(NODE_ITEMS[n.k]&&!city?" has":"");if(n.kind>=0&&n.kind<=15)el.style.backgroundImage=`url(map/icons/k${n.kind}.webp)`;el.dataset.node=n.k;el.title=n.n+(city?` (${city==="major"?"Major city":"City"})`:"");
     if(h||city)el.innerHTML=`<span>${esc(n.n)}${city&&!h?`<small>${city==="major"?"Major city":"City"}</small>`:""}</span>`;box.appendChild(el);MAP.marks.push([n,el])}
   setTimeout(addHotMarks,0);
-  (MAP.pts||[]).forEach((p,i)=>{const el=document.createElement("button");el.className="mk fish"+(p[2]?" lbl":"");el.dataset.pt=i;el.title=p[2]||MAP.ptName;el.innerHTML=`<i>${p[3]||"🎣"}</i>${p[2]?`<span class="${p[4]||""}">${esc(p[2])}</span>`:""}`;box.appendChild(el);MAP.marks.push([{x:p[0],z:p[1],k:-1-i,pt:1},el])})}
+  if(MAP.grind&&GG){const shown=new Set((MAP.pts||[]).map(p=>p[5]).filter(Boolean));
+    for(const sp of GG.spots){if(!sp.bs||shown.has(sp.id))continue;const el=document.createElement("button");el.className="mk fish gsp";el.dataset.gs=sp.id;el.title=sp.n;
+      el.innerHTML=`<i>⚔</i><span class="${apCls(gBs(sp))}">${esc(sp.n)}</span>`;box.appendChild(el);MAP.marks.push([{x:sp.bs.x,z:sp.bs.z,k:-1000-sp.id,gs:1},el])}}
+  (MAP.pts||[]).forEach((p,i)=>{const el=document.createElement("button");el.className="mk fish"+(p[2]?" lbl":"")+(p[3]==="⚔"?" gsp":"");el.dataset.pt=i;el.title=p[2]||MAP.ptName;el.innerHTML=`<i>${p[3]||"🎣"}</i>${p[2]?`<span class="${p[4]||""}">${esc(p[2])}</span>`:""}`;box.appendChild(el);MAP.marks.push([{x:p[0],z:p[1],k:-1-i,pt:1},el])})}
 function drawMap(){MAP.raf=0;const m=MAP.meta;if(!m||$("#mapWrap").hidden)return;const el=mapEl(),W=el.clientWidth,H=el.clientHeight,k=MAP.k;
   const L=Math.max(0,Math.min(m.maxZoom,Math.round(Math.log2(k*m.worldZ0/256)))),S=m.worldZ0/2**L,px=S*k;
   const x0=MAP.cx-W/2/k,x1=MAP.cx+W/2/k,z0=MAP.cz-H/2/k,z1=MAP.cz+H/2/k;
@@ -1505,9 +1508,10 @@ function drawMap(){MAP.raf=0;const m=MAP.meta;if(!m||$("#mapWrap").hidden)return
   const showAll=k*m.worldZ0>256*2**4;
   for(const [n,el] of MAP.marks){const sx=(n.x-MAP.cx)*k+W/2,sy=(MAP.cz-n.z)*k+H/2;
     const focus=MAP.hl.size||(MAP.pts&&MAP.pts.length);
+    if(n.gs){const v=MAP.grind&&sx>-60&&sx<W+60&&sy>-30&&sy<H+30;el.style.display=v?"":"none";if(v){el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;el.classList.toggle("lbl",showAll)}continue}
     if(n.hot){const v=FZ.on&&sx>-30&&sx<W+30&&sy>-30&&sy<H+30&&k*m.worldZ0>256*2**3;el.style.display=v?"":"none";if(v)el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;continue}
     const city=n.kind===1||n.kind===2;
-    const vis=sx>-60&&sx<W+60&&sy>-30&&sy<H+30&&(city&&MAP.cities?true:!(FZ.on&&!n.pt&&!MAP.hl.has(n.k))&&(n.pt||MAP.hl.has(n.k)||(focus&&!MAP.others?false:(!city&&(n.main||showAll)))));
+    const vis=sx>-60&&sx<W+60&&sy>-30&&sy<H+30&&(city&&MAP.cities?true:!(FZ.on&&!n.pt&&!MAP.hl.has(n.k))&&(n.pt||MAP.hl.has(n.k)||(focus&&!MAP.others?false:(!city&&MAP.nodes&&(n.main||showAll)))));
     if(city)el.classList.toggle("far",n.kind===1&&k*m.worldZ0<=256*2**3&&!MAP.hl.has(n.k));
     el.style.display=vis?"":"none";if(vis)el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`}}
 const redraw=()=>{if(!MAP.raf)MAP.raf=requestAnimationFrame(drawMap)};
@@ -1524,13 +1528,15 @@ function nodePop(k){const n=NODES[k],p=$("#mapPop");if(!n)return;const its=(NODE
     else{const [a,b]=[...MAP.ptr.entries()].map(([id,p])=>id===e.pointerId?[e.clientX,e.clientY]:p);const d0=Math.hypot(...[...MAP.ptr.values()].reduce((s,p,i)=>i?[s[0]-p[0],s[1]-p[1]]:p,[0,0]));
       MAP.ptr.set(e.pointerId,[e.clientX,e.clientY]);const d1=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0>0)zoomAt(d1/d0,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top)}});
   const up=e=>{MAP.ptr.delete(e.pointerId)};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
-  el.addEventListener("click",e=>{const mk=e.target.closest(".mk");if(mk&&mk.dataset.pt&&MAP.pts[+mk.dataset.pt][5]){gridPop(MAP.pts[+mk.dataset.pt][5])}else if(mk&&mk.dataset.pt){const p=MAP.pts[+mk.dataset.pt];$("#mapPop").innerHTML=`<b>${esc(MAP.ptName)}</b><p class="note">Spot ${+mk.dataset.pt+1} of ${MAP.pts.length}${nearTown(p[0],p[1])?" · near "+esc(nearTown(p[0],p[1])):""}<br>Game position X ${p[0]}, Z ${p[1]}</p>`;$("#mapPop").hidden=false}else if(mk&&mk.dataset.hot)hotPop(FZ.m.hot[+mk.dataset.hot]);else if(mk)nodePop(+mk.dataset.node);else if(!MAP.moved){const r=el.getBoundingClientRect(),z=FZ.on&&zoneAt(MAP.cx+(e.clientX-r.left-el.clientWidth/2)/MAP.k,MAP.cz-(e.clientY-r.top-el.clientHeight/2)/MAP.k);if(z)zonePop(z);else $("#mapPop").hidden=true}});
+  el.addEventListener("click",e=>{const mk=e.target.closest(".mk");if(mk&&mk.dataset.gs){gridPop(+mk.dataset.gs)}else if(mk&&mk.dataset.pt&&MAP.pts[+mk.dataset.pt][5]){gridPop(MAP.pts[+mk.dataset.pt][5])}else if(mk&&mk.dataset.pt){const p=MAP.pts[+mk.dataset.pt];$("#mapPop").innerHTML=`<b>${esc(MAP.ptName)}</b><p class="note">Spot ${+mk.dataset.pt+1} of ${MAP.pts.length}${nearTown(p[0],p[1])?" · near "+esc(nearTown(p[0],p[1])):""}<br>Game position X ${p[0]}, Z ${p[1]}</p>`;$("#mapPop").hidden=false}else if(mk&&mk.dataset.hot)hotPop(FZ.m.hot[+mk.dataset.hot]);else if(mk)nodePop(+mk.dataset.node);else if(!MAP.moved){const r=el.getBoundingClientRect(),z=FZ.on&&zoneAt(MAP.cx+(e.clientX-r.left-el.clientWidth/2)/MAP.k,MAP.cz-(e.clientY-r.top-el.clientHeight/2)/MAP.k);if(z)zonePop(z);else $("#mapPop").hidden=true}});
   $("#mapZones").addEventListener("change",e=>setZones(e.target.checked));
   $("#mapCities").addEventListener("change",e=>{MAP.cities=e.target.checked;LS.set("bdoct-mapcities",MAP.cities);redraw()});
   $("#mapPop").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeMap()});
   $("#mapZin").addEventListener("click",()=>zoomAt(1.6,el.clientWidth/2,el.clientHeight/2));
   $("#mapZout").addEventListener("click",()=>zoomAt(1/1.6,el.clientWidth/2,el.clientHeight/2));
   $("#mapFit").addEventListener("click",()=>{fitMap();redraw()});
+  $("#mapNodes").addEventListener("change",e=>{MAP.nodes=e.target.checked;LS.set("bdoct-mapnodes",MAP.nodes);redraw()});
+  $("#mapGrind").addEventListener("change",e=>{MAP.grind=e.target.checked;LS.set("bdoct-mapgrind",MAP.grind);buildMarks();redraw()});
   $("#mapOthers").addEventListener("change",e=>{MAP.others=e.target.checked;LS.set("bdoct-mapothers",MAP.others);redraw()});
   $("#mapClose").addEventListener("click",closeMap);
   $("#mapBtn").addEventListener("click",()=>openMap([],""));
