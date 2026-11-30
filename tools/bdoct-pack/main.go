@@ -7,6 +7,7 @@
 package main
 
 import (
+	_ "embed"
 	"archive/zip"
 	"bufio"
 	"encoding/json"
@@ -39,6 +40,9 @@ var (
 	termsFlag            = flag.String("terms", "darkspirit,blackspirit,black_spirit,dark_spirit", "comma-separated path fragments for --model")
 	reuseIcons, reuseMap bool
 )
+
+//go:embed extra-items.txt
+var extraItems string
 
 func main() {
 	flag.Parse()
@@ -404,6 +408,12 @@ func pack(data, out string) {
 	readJSONOptional(filepath.Join(data, "world.json"), &world)
 
 	want := map[int]bool{}
+	// grind-spot drops have no recipe but the site shows them with name and icon
+	for _, l := range strings.Split(extraItems, "\n") {
+		if id, err := strconv.Atoi(strings.TrimSpace(l)); err == nil {
+			want[id] = true
+		}
+	}
 	enhBase := map[int]bool{} // items that recipes use as enhanced gear (+N)
 	var outRecipes []packRecipe
 	for _, r := range recipes {
