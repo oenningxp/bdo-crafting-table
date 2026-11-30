@@ -800,7 +800,7 @@ func exportZonePictures(extractor, data, out string) {
 	// the monster pictures the world map shows over each monster zone
 	tryStep("World map monster pictures", extractor, append(append([]string{"textures"}, common...), "combine/etc/worldmapboss", tex)...)
 	// tables / UI scripts that may say which picture belongs to which zone
-	for _, q := range []string{"binary/fieldinfo", "worldmapfieldtypedata", "bossinfostaicstatus", "monsterbuffzone", "regionmonsterkillquest", "window/worldmap/", "window/worldmap_grand/"} {
+	for _, q := range []string{"worldmapmonsterstaticstatus", "dropuihuntinggroundinfo", "binary/fieldinfo", "worldmapfieldtypedata", "bossinfostaicstatus", "monsterbuffzone", "regionmonsterkillquest", "window/worldmap/", "window/worldmap_grand/"} {
 		tryStep("Copying game files with \""+q+"\" in the path", extractor, "extract", "--game", game, "--out", data, q, raw)
 	}
 	var files []zipEntry
