@@ -58,5 +58,11 @@ for sp in spots:
         used.add(i)
 extra = [r for i, r in enumerate(recs) if i not in used and r["l"]]
 g["gz"] = extra
+# vendor sell price for drops that have no garmoth price (shown when the market has none either)
+vs = os.path.join(root, "tools", "vendor-sell.json")
+if os.path.exists(vs):
+    for k, v in json.load(open(vs)).items():
+        if k in g["items"]:
+            g["items"][k]["sv"] = v
 json.dump(g, open(gp, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 print(f"zones: {len(recs)} game monster zones, {sum(1 for s in spots if 'ol' in s)}/{len(spots)} grindspots matched, {len(extra)} extra zones")

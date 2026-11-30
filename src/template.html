@@ -444,6 +444,7 @@ function setTabs(it){
   const x=it.gm;
   if(x){if(x.gf&&x.gf.length)it.tabs.add("Gathering");if(it.nodes&&it.nodes.length)it.tabs.add("Nodes");if(x.c==="Fish"||it.fish||/^Fish/.test(x.ms||""))it.tabs.add("Fishing")}
   if(it.vd&&it.vd.length)it.tabs.add("Vendors");
+  if(it.bt||it.bg)it.tabs.add("Barter");
   if(!x)(it.ob||[]).forEach(o=>{if(/Gathering|Lumbering|Fluid Collecting|Mining|Butchering|Excavation/i.test(o))it.tabs.add("Gathering");if(/node/i.test(o))it.tabs.add("Nodes");if(/Fishing/i.test(o))it.tabs.add("Fishing");if(/Heating|Filtering|Processing/i.test(o))it.tabs.add("Processing")});
 }
 /* estimated grade from required level (border colour) */
@@ -461,7 +462,7 @@ const GT={ALCHEMY:["Alchemy","","Alchemy (Alchemy Tool in a residence)"],SIMPLE_
   HEAT:["Processing","Heating"],DRY:["Processing","Drying"],GRIND:["Processing","Grinding"],SHAKE:["Processing","Shaking"],FIREWOOD:["Processing","Chopping"],THINNING:["Processing","Filtering"],CRAFT:["Processing","Manufacture"],GUILD:["Processing","Guild Processing"],HOUSE:["Craft House",null]};
 const GCAT={Potion:"Potion",Cook:"Dish",Etc:"Material",Mine:"Ore",Wood:"Wood",Fish:"Fish",Leather:"Hide & Leather",Seed:"Seed",Jewel:"Magic Crystal",SpecialGoods:"Special",Housing:"Furniture",Vehicle:"Mount, Ship & Wagon",Armor:"Armor",MainWeapon:"Weapon",SubWeapon:"Sub-weapon",Accessory:"Accessory",PearlGoods:"Pearl Item",BlackStone:"Black Stone"};
 const GEN_IDS=new Set([...Object.values(GENERIC),"Plywood (any)","Coral (any)"].map(slug));
-let GAME=null;const NODES={},NODE_ITEMS={};let GG=null,VNPC={},GSRC={},GZ=[];
+let GAME=null;const NODES={},NODE_ITEMS={};let GG=null,VNPC={},GSRC={},GZ=[],BISL={};
 /* keep the "any meat / any cereal" groups from our checked recipes: the game file only names one example item */
 function transplant(ins,cur){const used=new Set();
   ins.forEach(m=>{const k=cur.i.findIndex((c,ix)=>!used.has(ix)&&c[0]===m[0]);if(k>=0){used.add(k);m.ok=1}});
@@ -517,6 +518,8 @@ function mergeGame(g){
   for(const [k,n,kind,main,x,z,l,cp] of g.nodes)NODES[k]={k,n,kind,main,x,z,l,cp};
   /* NPC vendors from the game files: who sells the item and where they stand */
   if(g.gsrc)GSRC=g.gsrc;
+  if(g.barter){BISL=g.barter.islands;for(const t of g.barter.t){const a=G2ID[t[1]],b=G2ID[t[3]];if(!a||!b||!BASE[a]||!BASE[b])continue;const u=[t[0],a,t[2],b,t[4]];(BASE[a].bg??=[]).push(u);(BASE[b].bt??=[]).push(u)}
+    for(const it of Object.values(BASE))if(it.bt&&!(it.ob||[]).some(o=>/^Barter/.test(o)))(it.ob??=[]).push("Barter — see the trades below")}
   if(g.vendors){VNPC=g.vendors.npcs;for(const [gid,ids] of Object.entries(g.vendors.items)){const id=G2ID[gid];if(id&&BASE[id])BASE[id].vd=ids}}
   /* garmoth community grind data: items/hour per spot */
   GZ=g.gz||[];
@@ -581,7 +584,7 @@ function iconSrcs(it){const out=[];if(it.ic&&/^(https?:\/\/|icons\/|data:)/.test
 window.nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){const p=img.parentNode;img.remove();if(p)p.classList.remove("hasimg");return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
 
 /* ================= STATE ================= */
-const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Vendors","Grind"];
+const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Vendors","Barter","Grind"];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,yld:1,vp:true},LS.get("bdoct-set",{}));delete settings.icons;
 let tab=LS.get("bdoct-tab","Alchemy");
@@ -624,7 +627,7 @@ function renderList(){
   const ids=Object.keys(DB).filter(k=>inTab(k,tab)&&passFilters(k));
   const prods={},mats={};
   const byPt=tab==="Processing"||tab==="Craft House";
-  if(tab==="Vendors"){ids.forEach(k=>{const g=vendorType(DB[k]);(mats[g]??=[]).push(k)});const st=L.scrollTop;const cur=location.hash.slice(1);
+  if(tab==="Vendors"||tab==="Barter"){ids.forEach(k=>{const g=tab==="Barter"?barterGroup(DB[k]):vendorType(DB[k]);(mats[g]??=[]).push(k)});const st=L.scrollTop;const cur=location.hash.slice(1);
     L.innerHTML=favRecent()+Object.keys(mats).sort().map(g=>{const key=tab+"|"+g;const isOpen=mats[g].includes(cur)||(key in openG?openG[key]:false);return `<details class="grp" data-g="${esc(key)}" ${isOpen?"open":""}><summary><span>${esc(g)}</span><small>${mats[g].length}</small></summary>${!isOpen?"":mats[g].sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>rowHTML(k,DB[k].bp?short(DB[k].bp):"")).join("")}</details>`}).join("");L.scrollTop=st;return}
   ids.forEach(k=>{const it=DB[k];const r=(it.r||[]).find(r=>r.sk===tab);const isProd=!!r;const g=isProd?(byPt&&r.pt?r.pt:(it.c||"Other")):((["Gathering","Nodes","Fishing"].includes(tab)?"":"Materials · ")+(it.c||"Other"));(isProd?prods:mats)[g]??=[];(isProd?prods:mats)[g].push(k)});
   const ord=CAT_ORDER[tab]||[];const sortG=o=>Object.keys(o).sort((a,b)=>{const ia=ord.indexOf(a),ib=ord.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
@@ -710,7 +713,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   const isFav=fav.includes(id);
   v.innerHTML=`<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
    <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${skillChip(r)}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<a class="chip" href="https://bdocodex.com/us/item/${it.gid}/" target="_blank" rel="noopener">BDOCodex #${it.gid} ↗</a>`:""}${mkt(id)?`<span class="chip mkt" title="Central Market EU · ${fmt(mkt(id)[2])} sold in total">Market EU ${fmt(mkt(id)[0])} · stock ${fmt(mkt(id)[1])}</span>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span></div>
-   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?`<p class="fx">${esc(it.d)}</p>`:""}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
+   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?`<p class="fx">${esc(it.d.replace(/<PA[^>]*>/g,""))}</p>`:""}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
    <button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} favourites" title="Favourite">${isFav?"★":"☆"}</button></div>
   <div class="cols"><div class="colA">
   ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · ${r.fx?`always makes ${esc(r.o)} per craft`:`makes ${esc(r.o||1)} per craft (base, before mastery)`}</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
@@ -718,6 +721,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}${vendorsHtml(it)}${gatherHtml(it)}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
   ${!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
+  ${barterHtml(it)}
   ${ozHtml(it)}
   ${it.gg&&it.gg.length?`<h3>Drop rates while grinding (${it.gg.length})</h3>${grindSet()}
     <div class="tscroll"><table class="gtab"><thead><tr><th>Grindspot</th><th>Per kill</th><th>Per hour</th><th>1 every</th></tr></thead><tbody>${[...it.gg].sort((a,b)=>b[1]/b[0].trash-a[1]/a[0].trash).map(([sp,rate])=>{const r=gRate(sp,rate,false);return `<tr><td><a href="#grind-${sp.id}" class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</a> <small class="note">${esc(sp.r)}</small></td><td>${pct(gChance(sp,rate))}</td><td>${num(r)}</td><td>${every(r)}</td></tr>`}).join("")}</tbody></table></div>
@@ -769,7 +773,7 @@ const GREG=["Balenos","Serendia","Calpheon","Mediah","Valencia","Kamasylvia","Dr
 const gM=p=>1+p/100;const gKills=sp=>{const t=GSET.tr[sp.id];return t>0?t/gM(GSET.amt)/sp.trash:1};
 const gRate=(sp,rate,trash)=>rate*gKills(sp)*gM(trash?GSET.amt:GSET.dr);
 const gChance=(sp,rate)=>Math.min(1,rate/sp.trash*gM(GSET.dr));
-const gPrice=d=>{if(d.id&&!d[2]){const m=mkt(d.id);if(m)return m[0]}return d[3]||0};
+const gPrice=d=>{if(d.id&&!d[2]){const m=mkt(d.id);if(m)return m[0]}return d[3]||(d.id&&DB[d.id]&&DB[d.id].gm&&DB[d.id].gm.sv)||0};
 const gName=d=>d.id?nm(d.id):((GG.names[d[0]]||[])[0]||"Item #"+d[0]);
 const gGrade=d=>d.id?(DB[d.id].gr||0):Math.min((GG.names[d[0]]||[])[1]||0,4);
 const pct=p=>p>=.1?(p*100).toFixed(1)+"%":p>=.001?(p*100).toFixed(3)+"%":p>0?(p*100).toPrecision(2)+"%":"—";
@@ -855,6 +859,14 @@ function drawGather(W,H,k){const c=$("#mapG");if(!MAP.gpts||!MAP.gpts.length){c.
 function ozHtml(it){const z=it.oz||[];if(!z.length)return "";const seen=new Set(),L=z.filter(o=>!seen.has(o.n+o.ap)&&seen.add(o.n+o.ap)).sort((a,b)=>a.ap-b.ap);
   return `<h3>Drops at (in-game drop list) (${L.length})</h3><div class="gspots">${L.map(o=>`<div class="gs">${o.sp?`<a href="#grind-${o.sp.id}"><b class="${apCls(o)}"${apTip(o)}>${esc(o.n)}</b></a>`:`<b class="${apCls(o)}"${apTip(o)}>${esc(o.n)}</b>`} <span class="chip">AP ${o.ap}${o.apl&&o.apl!==o.ap?"–"+o.apl:""} · DP ${o.dp}</span></div>`).join("")}</div>
   ${apLegend()}<p class="note">From the game's own monster-zone drop list — no drop rate is known for these.</p>${L.some(o=>o.x||(o.sp&&gPos(o.sp)))?`<div class="acts"><button class="pri" data-ozmap>⚔ Show on map</button></div>`:""}`}
+/* barter: trades from the game's barter table, grouped by what is given and got; islands where each one shows up */
+function barterGroup(it){const m=/^\[Level (\d)\]/.exec(it.n||"");return m?"Barter level "+m[1]:it.bt?"Barter rewards":"Goods to trade"}
+function barterRows(L){const by={};L.forEach(t=>{const k=t.slice(1,5).join(",");(by[k]??={t,isl:new Set()}).isl.add(t[0])});return Object.values(by)}
+function barterHtml(it){if(!it.bt&&!it.bg)return "";const lnk=(k,n)=>{return DB[k]?`<a class="chip" href="#${esc(k)}">${slot(k,20)} ${esc(nm(k))}${n>1?" ×"+fmt(n):""}</a>`:""};
+  const tbl=(L,ttl)=>{const R=barterRows(L);if(!R.length)return "";R.sort((a,b)=>b.isl.size-a.isl.size);
+    return `<h3>${ttl} (${R.length})</h3><div class="gspots">${R.slice(0,40).map(r=>{const I=[...r.isl].map(k=>BISL[k]).filter(Boolean).map(i=>i[0]).sort();
+      return `<div class="gs">${lnk(r.t[1],r.t[2])} → ${lnk(r.t[3],r.t[4])} <span class="note" title="${esc(I.join(", "))}">${I.slice(0,3).map(esc).join(", ")}${I.length>3?` +${I.length-3} more`:""}</span></div>`}).join("")}</div>${R.length>40?`<p class="note">Showing 40 of ${R.length}.</p>`:""}`};
+  return tbl(it.bt||[],"Barter — get it by trading")+tbl(it.bg||[],"Barter — trade it for")+`<p class="note">Barter trades from the game files; each day the game offers only some of them, on a few of these islands.</p><div class="acts"><button class="pri" data-bmap>⇄ Barter islands on map</button></div>`}
 function vendorsHtml(it){const v=(it.vd||[]).map(k=>VNPC[k]).filter(Boolean);if(!v.length)return "";
   const by={};v.forEach(n=>(by[n[4]||"—"]??=[]).push(n));const areas=Object.keys(by).sort();
   return `<div class="vend"><p class="note">${v.length} vendor${v.length>1?"s":""} in ${areas.length} place${areas.length>1?"s":""}:</p><div class="vchips">${areas.slice(0,14).map(a=>`<span class="chip" title="${esc(by[a].map(n=>n[0]+(n[1]?" — "+n[1]:"")).join("\n"))}">${esc(a)}</span>`).join("")}${areas.length>14?`<span class="chip" title="${esc(areas.slice(14).join(", "))}">+${areas.length-14} more</span>`:""}</div><div class="acts"><button class="pri" data-vmap="${esc(it.k||"")}">🛒 Show vendors on map</button></div></div>`}
@@ -865,9 +877,9 @@ const gPos=sp=>sp.pos?{x:sp.pos[0],z:sp.pos[1]}:sp.bs?{x:sp.bs.x,z:sp.bs.z}:null
 const grindPts=list=>list.filter(gPos).map(sp=>[gPos(sp).x,gPos(sp).z,sp.n,"⚔",apCls(gBs(sp)),sp.id]);
 const gPicEl=(el,sp)=>{if(sp&&sp.pic){el.classList.add("gpic");el.style.backgroundImage=`url(map/grind/${sp.pic}.webp)`;const c=apCls(gBs(sp));if(c)el.classList.add("r-"+c)}};
 function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;MAP.gpts=null;MAP.gbox=null;FZ.hl=null;$("#mapZones").checked=FZ.on;$("#mapCities").checked=MAP.cities;$("#mapNodes").checked=MAP.nodes;$("#mapGrind").checked=MAP.grind;$("#mapZ").hidden=!FZ.on;if(FZ.on)loadZones().then(paintZones);$("#mapOthers").checked=MAP.others;$("#mapOthersL").hidden=!(keys&&keys.length)&&!(pts&&pts.length);document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);MAP.pts=pts||[];MAP.ptName=title||"";
-  const grind=pts&&pts.length&&pts[0][3]==="⚔",vend=pts&&pts.length&&pts[0][3]==="🛒";
-  $("#mapTitle").textContent=title?title+(grind||vend?"":pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
-  $("#mapInfo").textContent=vend?`${pts.length} vendor${pts.length>1?"s":""}`:grind?`${pts.length} grindspot${pts.length>1?"s":""}`:pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
+  const grind=pts&&pts.length&&pts[0][3]==="⚔",vend=pts&&pts.length&&pts[0][3]==="🛒",bart=pts&&pts.length&&pts[0][3]==="⇄";
+  $("#mapTitle").textContent=title?title+(grind||vend||bart?"":pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
+  $("#mapInfo").textContent=bart?`${pts.length} island${pts.length>1?"s":""}`:vend?`${pts.length} vendor${pts.length>1?"s":""}`:grind?`${pts.length} grindspot${pts.length>1?"s":""}`:pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
   const go=()=>{buildMarks();fitMap();drawMap()};
   if(MAP.meta)go();else fetch("map/meta.json").then(r=>r.json()).then(m=>{MAP.meta=m;mapEl().style.background=`rgb(${m.ocean.join(",")})`;go()}).catch(()=>{$("#mapInfo").textContent="The map is only available on the website."})}
 /* ---- Fishing zones: the game's regions, each with the fish whose known spots fall in it (partial lists) ---- */
@@ -1067,6 +1079,7 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grindspots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
+  if(e.target.closest("[data-bmap]")){const it=DB[location.hash.slice(1)];const S=new Set([...(it.bt||[]),...(it.bg||[])].map(t=>t[0]));openMap([],nm(location.hash.slice(1))+" — barter islands",[...S].map(k=>BISL[k]).filter(Boolean).map(i=>[i[1],i[2],i[0],"⇄",npcIcon("<Trade>")]));return}
   if(e.target.closest("[data-ozmap]")){const it=DB[location.hash.slice(1)];const pts=[];const seen=new Set();(it.oz||[]).forEach(o=>{const P=o.sp?gPos(o.sp):o.x?{x:o.x,z:o.z}:null;if(P&&!seen.has(o.n+o.ap)){seen.add(o.n+o.ap);pts.push([P.x,P.z,o.n,"⚔",apCls(o),o.sp?o.sp.id:0])}});openMap([],nm(location.hash.slice(1))+" — where it drops",pts);return}
   if(e.target.closest("[data-gather]")){openGather(location.hash.slice(1));return}
   const vm=e.target.closest("[data-vmap]");if(vm){const it=DB[location.hash.slice(1)];if(it)openMap([],nm(location.hash.slice(1))+" — NPC vendors",(it.vd||[]).map(k=>VNPC[k]).filter(Boolean).map(n=>[n[2],n[3],n[0]+(n[1]?" · "+n[1]:""),"🛒",npcIcon(n[1])]));return}
