@@ -51,7 +51,7 @@ const REGIONS = { eu: "eu-trade.naeu.playblackdesert.com" };
 async function prices(request, env, url) {
   const region = REGIONS[url.searchParams.get("region")] ? url.searchParams.get("region") : "eu";
   const cache = caches.default;
-  const key = new Request(`https://cache.bdoct/prices-${region}-v3`);
+  const key = new Request(`https://cache.bdoct/prices-${region}-v4`);
   const hit = await cache.match(key);
   if (hit) return new Response(await hit.text(), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
   const g = await (await env.ASSETS.fetch(new Request(new URL("/game.json", url)))).json();
