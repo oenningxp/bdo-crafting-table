@@ -132,6 +132,7 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .mappop a.pri{display:inline-block;padding:4px 12px;border:1px solid var(--gold);border-radius:3px;color:var(--gold);text-decoration:none}
 .apok{color:#72d572!important}.apno{color:#ec6a5c!important}.apcap{color:#6aaeff!important}
 .gearset{display:flex;gap:12px;flex-wrap:wrap}.gearset label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.gearset input{width:120px}
+.vend{margin:4px 0 8px}.vchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .gset{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gset label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}.gset input{width:90px}
 .tscroll{overflow-x:auto}.gtab td,.gtab th{white-space:nowrap}.gtab td:not(:first-child),.gtab th:not(:first-child){text-align:right}.gtab .gi{display:flex;align-items:center;gap:8px}
 .gico{width:30px;text-align:center;flex:none}.gico.big{font-size:40px;width:64px}.gbig{width:88px;height:88px;flex:none}
@@ -1085,7 +1086,7 @@ const GT={ALCHEMY:["Alchemy","","Alchemy (Alchemy Tool in a residence)"],SIMPLE_
   HEAT:["Processing","Heating"],DRY:["Processing","Drying"],GRIND:["Processing","Grinding"],SHAKE:["Processing","Shaking"],FIREWOOD:["Processing","Chopping"],THINNING:["Processing","Filtering"],CRAFT:["Processing","Manufacture"],GUILD:["Processing","Guild Processing"],HOUSE:["Craft House",null]};
 const GCAT={Potion:"Potion",Cook:"Dish",Etc:"Material",Mine:"Ore",Wood:"Wood",Fish:"Fish",Leather:"Hide & Leather",Seed:"Seed",Jewel:"Magic Crystal",SpecialGoods:"Special",Housing:"Furniture",Vehicle:"Mount, Ship & Wagon",Armor:"Armor",MainWeapon:"Weapon",SubWeapon:"Sub-weapon",Accessory:"Accessory",PearlGoods:"Pearl Item",BlackStone:"Black Stone"};
 const GEN_IDS=new Set([...Object.values(GENERIC),"Plywood (any)","Coral (any)"].map(slug));
-let GAME=null;const NODES={},NODE_ITEMS={};let GG=null;
+let GAME=null;const NODES={},NODE_ITEMS={};let GG=null,VNPC={};
 /* keep the "any meat / any cereal" groups from our checked recipes: the game file only names one example item */
 function transplant(ins,cur){const used=new Set();
   ins.forEach(m=>{const k=cur.i.findIndex((c,ix)=>!used.has(ix)&&c[0]===m[0]);if(k>=0){used.add(k);m.ok=1}});
@@ -1137,6 +1138,8 @@ function mergeGame(g){
     if(x.gn&&x.gn.length){it.nodes=x.gn;x.gn.forEach(k=>(NODE_ITEMS[k]??=[]).push(id))}
     if(ob.length){it.ob=[...ob,...(it.rule?[]:(it.ob||[]).filter(o=>!ob.includes(o)))];it.rule=false}}
   for(const [k,n,kind,main,x,z,l,cp] of g.nodes)NODES[k]={k,n,kind,main,x,z,l,cp};
+  /* NPC vendors from the game files: who sells the item and where they stand */
+  if(g.vendors){VNPC=g.vendors.npcs;for(const [gid,ids] of Object.entries(g.vendors.items)){const id=G2ID[gid];if(id&&BASE[id])BASE[id].vd=ids}}
   /* garmoth community grind data: items/hour per spot */
   if(g.gg&&g.gg.spots){GG=g.gg;for(const sp of GG.spots){sp.bs=sp.b>=0&&g.grind?g.grind[sp.b]:null;sp.f=GG.from;sp.to=GG.to}GG.g2id=G2ID;linkGG();liveGG()}
   /* "Mining", "Farming"… → "Mining · <nearby town node>" */
@@ -1331,7 +1334,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   <div class="cols"><div class="colA">
   ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · ${r.fx?`always makes ${esc(r.o)} per craft`:`makes ${esc(r.o||1)} per craft (base, before mastery)`}</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
      ${r.by&&r.by.length?`<p class="note">Possible byproduct: ${r.by.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}`:""}
-  ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
+  ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}${vendorsHtml(it)}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
   ${!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
   ${it.gg&&it.gg.length?`<h3>Drop rates while grinding (${it.gg.length})</h3>${grindSet()}
@@ -1439,6 +1442,9 @@ function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)
 const MAP={meta:null,cx:0,cz:0,k:0,hl:new Set(),tiles:new Map(),marks:null,raf:0,ptr:new Map()};
 const mapEl=()=>$("#map");
 MAP.others=LS.get("bdoct-mapothers",false);MAP.cities=LS.get("bdoct-mapcities",true);MAP.nodes=LS.get("bdoct-mapnodes",true);MAP.grind=LS.get("bdoct-mapgrind",false);
+function vendorsHtml(it){const v=(it.vd||[]).map(k=>VNPC[k]).filter(Boolean);if(!v.length)return "";
+  const by={};v.forEach(n=>(by[n[4]||"—"]??=[]).push(n));const areas=Object.keys(by).sort();
+  return `<div class="vend"><p class="note">${v.length} vendor${v.length>1?"s":""} in ${areas.length} place${areas.length>1?"s":""}:</p><div class="vchips">${areas.slice(0,14).map(a=>`<span class="chip" title="${esc(by[a].map(n=>n[0]+(n[1]?" — "+n[1]:"")).join("\n"))}">${esc(a)}</span>`).join("")}${areas.length>14?`<span class="chip" title="${esc(areas.slice(14).join(", "))}">+${areas.length-14} more</span>`:""}</div><div class="acts"><button class="pri" data-vmap="${esc(it.k||"")}">🛒 Show vendors on map</button></div></div>`}
 function gridPop(sid){const sp=GG.spots.find(x=>x.id===sid),a=gBs(sp);
   $("#mapPop").innerHTML=`<b class="${apCls(a)}">${esc(sp.n)}</b><p class="note">${esc(sp.r)} · ${esc(sp.c)}${a?` · AP ${a.ap}${a.apl?"–"+a.apl:""} · DP ${a.dp}`:""}<br>Silver/h ${short(Math.round(gSilver(sp)))} · ${fmt(Math.round(gRate(sp,sp.trash,true)))} trash/h</p>${a&&MYGEAR.ap?`<p class="note ${apCls(a)}">${MYGEAR.ap<a.ap?"Below the recommended AP":a.apl&&MYGEAR.ap>a.apl?"Above the AP cap":"Your AP fits"}</p>`:""}<div class="acts"><a class="pri" href="#grind-${sp.id}" data-close>Open spot</a></div>`;$("#mapPop").hidden=false}
 /* where to draw a spot: the game's world-map position when bdolytics has no exact match */
@@ -1446,9 +1452,9 @@ const gPos=sp=>sp.pos?{x:sp.pos[0],z:sp.pos[1]}:sp.bs?{x:sp.bs.x,z:sp.bs.z}:null
 const grindPts=list=>list.filter(gPos).map(sp=>[gPos(sp).x,gPos(sp).z,sp.n,"⚔",apCls(gBs(sp)),sp.id]);
 const gPicEl=(el,sp)=>{if(sp&&sp.pic){el.classList.add("gpic");el.style.backgroundImage=`url(map/grind/${sp.pic}.webp)`;const c=apCls(gBs(sp));if(c)el.classList.add("r-"+c)}};
 function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;FZ.hl=null;$("#mapZones").checked=FZ.on;$("#mapCities").checked=MAP.cities;$("#mapNodes").checked=MAP.nodes;$("#mapGrind").checked=MAP.grind;$("#mapZ").hidden=!FZ.on;if(FZ.on)loadZones().then(paintZones);$("#mapOthers").checked=MAP.others;$("#mapOthersL").hidden=!(keys&&keys.length)&&!(pts&&pts.length);document.body.style.overflow="hidden";MAP.hl=new Set(keys||[]);MAP.pts=pts||[];MAP.ptName=title||"";
-  const grind=pts&&pts.length&&pts[0][3]==="⚔";
-  $("#mapTitle").textContent=title?title+(grind?"":pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
-  $("#mapInfo").textContent=grind?`${pts.length} grind spot${pts.length>1?"s":""}`:pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
+  const grind=pts&&pts.length&&pts[0][3]==="⚔",vend=pts&&pts.length&&pts[0][3]==="🛒";
+  $("#mapTitle").textContent=title?title+(grind||vend?"":pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
+  $("#mapInfo").textContent=vend?`${pts.length} vendor${pts.length>1?"s":""}`:grind?`${pts.length} grind spot${pts.length>1?"s":""}`:pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
   const go=()=>{buildMarks();fitMap();drawMap()};
   if(MAP.meta)go();else fetch("map/meta.json").then(r=>r.json()).then(m=>{MAP.meta=m;mapEl().style.background=`rgb(${m.ocean.join(",")})`;go()}).catch(()=>{$("#mapInfo").textContent="The map is only available on the website."})}
 /* ---- Fishing zones: the game's regions, each with the fish whose known spots fall in it (partial lists) ---- */
@@ -1720,6 +1726,7 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grind spots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
+  const vm=e.target.closest("[data-vmap]");if(vm){const it=DB[location.hash.slice(1)];if(it)openMap([],nm(location.hash.slice(1))+" — NPC vendors",(it.vd||[]).map(k=>VNPC[k]).filter(Boolean).map(n=>[n[2],n[3],n[0]+(n[1]?" · "+n[1]:""),"🛒"]));return}
   const gm=e.target.closest("[data-gmap]");if(gm){if(gm.dataset.gmap==="all"){openMap([],"Grind spots",grindPts(GG.spots));return}const sp=GG.spots.find(x=>x.id===+gm.dataset.gmap);openMap([],sp.n,grindPts([sp]));return}
   const fz=e.target.closest("[data-fzone]");if(fz){openFishZones(fz.dataset.fzone);return}
   const n1=e.target.closest("[data-node1]");if(n1){const it=DB[n1.dataset.for];openMap([+n1.dataset.node1],it.n);return}

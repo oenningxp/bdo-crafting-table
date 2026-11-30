@@ -181,3 +181,4 @@ if os.path.isdir(mroot):
     print("map tiles:", total)
 # fixed output counts (tools/outputs.json) are applied by tools/prep_outputs.py
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prep_outputs.py")], check=False)
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prep_vendors.py")], check=False)
