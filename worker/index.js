@@ -7,6 +7,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/prices") return prices(request, env, url);
+    if (url.pathname === "/api/grind-rates") return grindRates();
     if (url.pathname.startsWith("/api/")) {
       const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main"));
       return stub.fetch(request);
@@ -14,6 +15,34 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+// ---------------------------------------------------------------- grind drop rates
+// garmoth.com Grind Tracker community averages (items/hour per spot, no buffs). garmoth resets a
+// spot's window after patches that change it. Refreshed at most once a day per edge location;
+// the site falls back to the copy bundled in game.json if this fails.
+async function grindRates() {
+  const cache = caches.default;
+  const key = new Request("https://cache.bdoct/grind-rates-v1");
+  const hit = await cache.match(key);
+  if (hit) return new Response(await hit.text(), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } });
+  let body = "{}", ok = false;
+  try {
+    const r = await fetch("https://api.garmoth.com/api/grind-tracker/collective/all", {
+      headers: { accept: "application/json", "user-agent": "bdo-crafting-table (+https://bdo-crafting-table.8rc845p6gg.workers.dev)" },
+    });
+    const d = await r.json();
+    const out = {};
+    for (const x of d.data || []) {
+      const drops = (x.drops || []).filter((y) => y.hourly_rate > 0)
+        .map((y) => [y.main_key, +Number(y.hourly_rate).toPrecision(4), y.is_trash ? 1 : 0]);
+      if (drops.length) out[x.grindspot_id] = [x.start_date, x.end_date, Math.round((x.total_minutes || 0) / 60), x.total_sessions || 0, drops];
+    }
+    if (Object.keys(out).length > 20) { body = JSON.stringify({ at: Date.now(), spots: out }); ok = true; }
+  } catch { /* keep the bundled copy */ }
+  const res = new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${ok ? 86400 : 600}` } });
+  await cache.put(key, res.clone());
+  return new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } });
+}
 
 // ---------------------------------------------------------------- Central Market prices
 // One upstream sweep per region every 15 minutes, shared by every visitor through the edge cache.
