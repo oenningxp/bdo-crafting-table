@@ -66,7 +66,7 @@ aside{border-right:1px solid var(--frame);background:#131417;display:flex;flex-d
 .hint{padding:6px 10px;font-size:12px;color:var(--mute)}
 main{padding:clamp(16px,2.4vw,30px);min-width:0}
 .tip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px;border:1px solid var(--frame);background:linear-gradient(#1d1f23,#16171a)}
-.star{font-size:22px;min-height:36px;width:40px;padding:0;color:var(--mute)}.star.on{color:var(--gold)}
+.star{font-size:26px;min-height:36px;width:40px;padding:0;color:var(--mute);background:none!important;border:0!important;box-shadow:none!important;line-height:1}.star:hover{color:var(--gold)}.star.on{color:var(--gold)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{font-size:12px;padding:1px 8px;border:1px solid #33302a;background:#111214;color:var(--mute);border-radius:2px}
 .chip.ed{color:#c79cf0;border-color:#4b3566}.chip.v{color:var(--acc);border-color:#2a4a44}.chip.u{color:#d6a65b;border-color:#4c3b21}
@@ -143,7 +143,7 @@ body:not(.electron) .tip h2{font-size:20px;line-height:1.2;margin:0 0 6px}
 body:not(.electron) .tip>.slot{width:52px!important;height:52px!important}
 body:not(.electron) .tip .chip{font-size:11px;padding:1px 6px}
 body:not(.electron) .tip p,body:not(.electron) .tip .fx{font-size:13px}
-body:not(.electron) .tip .star{min-height:30px;padding:2px 10px}
+body:not(.electron) .tip{position:relative}body:not(.electron) .tip .star{position:absolute;top:6px;right:6px;width:38px;min-height:38px;font-size:26px}body:not(.electron) .tip h2{padding-right:30px}
 body:not(.electron) .tip .gbig,body:not(.electron) .tip .gico.big{width:52px;height:52px}
 body:not(.electron) #view h3{font-size:16px}
 body:not(.electron) #q::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
