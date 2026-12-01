@@ -124,9 +124,11 @@ footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 @media(max-width:800px){.body{grid-template-columns:1fr}aside{position:static;max-height:60vh;display:none;border-right:0;border-bottom:1px solid var(--frame)}aside.show{display:flex}.menu-btn{display:inline-block}.win{margin:0;border-left:0;border-right:0}.tip{grid-template-columns:auto minmax(0,1fr)}.tip .star{grid-column:2;justify-self:start}}
 #mcats,#mnav,#mshade,#qBtn,#qClose{display:none}#asideIn{display:flex;flex-direction:column;min-height:0;flex:1}
 @media(max-width:800px){body:not(.electron) .bar{flex-wrap:nowrap;gap:8px;padding:8px 10px;position:sticky;top:0;z-index:5}
-body:not(.electron) .bar h1{font-size:0!important;gap:0;margin:0;flex:none;order:0}
+body:not(.electron) .bar h1{font-size:15px!important;gap:8px;margin:0;flex:none;order:0;white-space:nowrap;letter-spacing:.04em}
 body:not(.electron) .menu-btn{order:-1}
-body:not(.electron) .bar h1 img{width:28px;height:28px}
+body:not(.electron) .bar h1 img{width:34px;height:34px}
+body:not(.electron) #menuBtn{display:none!important}
+body:not(.electron) .bar{min-height:58px}
 body:not(.electron) .navb,body:not(.electron) #mapBtn,body:not(.electron) #sugBtn,body:not(.electron) #authBtn,body:not(.electron) #dlBtn,body:not(.electron) .tabs{display:none!important}
 body:not(.electron) .menu-btn{display:inline-flex!important;align-items:center;justify-content:center;width:42px;height:42px;padding:0}
 body:not(.electron) .srch{display:none;flex:1;min-width:0}
@@ -136,6 +138,14 @@ body:not(.electron) #qBtn{display:inline-flex;align-items:center;justify-content
 body:not(.electron) .bar.qopen #qBtn{display:none}
 body:not(.electron) #qClose{display:inline-block;background:none;border:0;padding:0 4px;font-size:16px;opacity:.7;min-height:0}
 body:not(.electron) .sres .row{border-bottom:1px solid #24272c}
+body:not(.electron) .tip{gap:12px;padding:12px}
+body:not(.electron) .tip h2{font-size:20px;line-height:1.2;margin:0 0 6px}
+body:not(.electron) .tip>.slot{width:52px!important;height:52px!important}
+body:not(.electron) .tip .chip{font-size:11px;padding:1px 6px}
+body:not(.electron) .tip p,body:not(.electron) .tip .fx{font-size:13px}
+body:not(.electron) .tip .star{min-height:30px;padding:2px 10px}
+body:not(.electron) .tip .gbig,body:not(.electron) .tip .gico.big{width:52px;height:52px}
+body:not(.electron) #view h3{font-size:16px}
 body:not(.electron) #q::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
 
 body:not(.electron) aside,body:not(.electron) aside.show{display:flex;position:fixed;top:0;bottom:0;left:0;width:min(88vw,380px);max-height:none;z-index:7;transform:translateX(-102%);transition:transform .22s ease;border-right:1px solid var(--frame);border-bottom:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:70px}
