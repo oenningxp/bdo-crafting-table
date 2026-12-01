@@ -138,6 +138,23 @@ body:not(.electron) #qBtn{display:inline-flex;align-items:center;justify-content
 body:not(.electron) .bar.qopen #qBtn{display:none}
 body:not(.electron) #qClose{display:inline-block;background:none;border:0;padding:0 4px;font-size:16px;opacity:.7;min-height:0}
 body:not(.electron) .sres .row{border-bottom:1px solid #24272c}
+body:not(.electron) #mnav img{width:34px;height:34px;border-radius:5px}
+body:not(.electron) #mnav [data-mn="fav"]{color:var(--gold);font-size:26px}
+body:not(.electron) .mapbar{position:relative;flex-wrap:nowrap;gap:6px;padding:8px}
+body:not(.electron) .mapbar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body:not(.electron) .mapbar small{display:none}
+body:not(.electron) .mapbar>button{min-width:40px;height:40px;padding:0 8px;flex:none}
+body:not(.electron) #mapLayBtn{display:inline-flex;align-items:center;justify-content:center}
+body:not(.electron) #mapLayBtn.on{border-color:var(--gold);color:var(--gold)}
+body:not(.electron) #mapFit,body:not(.electron) #mapClose{font-size:0}
+body:not(.electron) #mapFit::after{content:"⤢";font-size:20px}body:not(.electron) #mapClose::after{content:"✕";font-size:18px}
+body:not(.electron) .mlay{display:none;position:absolute;top:100%;right:8px;z-index:3;flex-direction:column;gap:2px;min-width:210px;padding:8px;background:var(--win);border:1px solid var(--frame);border-radius:8px;box-shadow:0 10px 30px rgb(0 0 0/.6)}
+body:not(.electron) .mlay.open{display:flex}
+body:not(.electron) .mlay .mchk{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:12px;margin:0;padding:10px 6px;font-size:15px;border-bottom:1px solid #24272c}
+body:not(.electron) .mlay .mchk:last-child{border-bottom:0}
+body:not(.electron) .mlay input{appearance:none;-webkit-appearance:none;width:44px;height:24px;border-radius:12px;background:#3a3f46;position:relative;flex:none;margin:0;cursor:pointer;transition:background .15s}
+body:not(.electron) .mlay input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#cfd3d8;transition:left .15s}
+body:not(.electron) .mlay input:checked{background:#b08a3a}body:not(.electron) .mlay input:checked::after{left:23px;background:#fff}
 body:not(.electron) .tip{gap:12px;padding:12px}
 body:not(.electron) .tip h2{font-size:20px;line-height:1.2;margin:0 0 6px}
 body:not(.electron) .tip>.slot{width:52px!important;height:52px!important}
@@ -225,7 +242,7 @@ button.appchip{border:0;min-height:0;cursor:pointer;font:600 10px/1 "Strong Swor
 .best b{font-size:16px;color:#e6f5d8}.best small{color:#b5c9a8}.best button{margin-left:auto}
 .ntab{width:100%;border-collapse:collapse;font-size:13.5px}.ntab th,.ntab td{padding:5px 8px;border-bottom:1px solid #24221d;text-align:left}.ntab .n{text-align:right}
 .ntab tr.top td{color:#d9f0c8}.mini{min-height:26px;width:30px;padding:0}.stcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0}.stcards div{background:#1b1f24;border:1px solid #2c333b;border-radius:8px;padding:10px}.stcards b{display:block;font-size:22px;color:#e8d29a}.stcards span{font-size:12px;opacity:.75}.stbars{display:flex;align-items:flex-end;gap:2px;height:140px;padding-bottom:18px;border-bottom:1px solid #2c333b;margin:8px 0 18px;overflow-x:auto}.stbars div{flex:1 0 14px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}.stbars i{display:block;background:#c9a24d;border-radius:3px 3px 0 0;min-height:2px}.stbars span{position:absolute;bottom:-16px;left:0;font-size:9px;opacity:.6;white-space:nowrap}
-.mchk{margin-right:6px}
+.mchk{margin-right:6px}.mlay{display:contents}#mapLayBtn{display:none}
 .electron .bar{-webkit-app-region:drag}.electron .bar input,.electron .bar button,.electron .bar a,.electron .bar select,.electron .bar label,.electron .wctl{-webkit-app-region:no-drag}
 .frameless,.frameless body{height:100vh;overflow:hidden}
 .frameless .win{max-width:none;margin:0;height:100vh;border:0;border-radius:0}
@@ -332,15 +349,15 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
   </div>
 </div>
 <nav id="mnav" aria-label="Menu">
-  <button data-mn="cats" title="Categories" aria-label="Categories">☰</button>
-  <button data-mn="map" title="Map" aria-label="Map">🗺</button>
+  <button data-mn="cats" title="Categories" aria-label="Categories"><img src="/ui/cats.webp" alt=""></button>
+  <button data-mn="map" title="Map" aria-label="Map"><img src="/ui/map.webp" alt=""></button>
   <button data-mn="fav" title="Home — favourites and recent" aria-label="Home">★</button>
-  <button data-mn="sug" title="Suggestions" aria-label="Suggestions">💡</button>
+  <button data-mn="sug" title="Suggestions" aria-label="Suggestions"><img src="/ui/sug.webp" alt=""></button>
   <button data-mn="me" title="Account" aria-label="Account" id="mnMe">👤</button>
 </nav>
 
 <div class="mapwrap" id="mapWrap" hidden>
-  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><label class="chk mchk"><input type="checkbox" id="mapCities"> Cities</label><label class="chk mchk"><input type="checkbox" id="mapNodes"> Nodes</label><label class="chk mchk"><input type="checkbox" id="mapGrind"> Grindspots</label><label class="chk mchk"><input type="checkbox" id="mapBarter"> Barter</label><label class="chk mchk"><input type="checkbox" id="mapZones"> Fishing zones</label><label class="chk mchk" id="mapOthersL"><input type="checkbox" id="mapOthers"> Other nodes</label><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
+  <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><button id="mapLayBtn" aria-label="Map layers" title="Layers"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><div class="mlay" id="mapLay"><label class="chk mchk"><input type="checkbox" id="mapCities"> Cities</label><label class="chk mchk"><input type="checkbox" id="mapNodes"> Nodes</label><label class="chk mchk"><input type="checkbox" id="mapGrind"> Grindspots</label><label class="chk mchk"><input type="checkbox" id="mapBarter"> Barter</label><label class="chk mchk"><input type="checkbox" id="mapZones"> Fishing zones</label><label class="chk mchk" id="mapOthersL"><input type="checkbox" id="mapOthers"> Other nodes</label></div><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
   <div id="map"><div id="mapTiles"></div><canvas id="mapZ" hidden></canvas><canvas id="mapG" hidden></canvas><div id="mapMarks"></div></div>
   <div class="mappop" id="mapPop" hidden></div>
 </div>
@@ -1183,6 +1200,8 @@ $("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");i
   if(t===tab){mcOpen=!mcOpen;renderMCats();return}
   mcOpen=true;tab=t;LS.set("bdoct-tab",tab);$("#q").value="";renderTabs();renderList();if(!inTab(location.hash.slice(1),tab))renderItem(null);
   setTimeout(()=>{const r=$("#mcats .mc.on");if(r)$("#aside").scrollTop=r.offsetTop-8},30)});
+$("#mapLayBtn").addEventListener("click",e=>{e.stopPropagation();const o=$("#mapLay").classList.toggle("open");$("#mapLayBtn").classList.toggle("on",o)});
+document.addEventListener("click",e=>{if(!e.target.closest("#mapLay,#mapLayBtn")){$("#mapLay").classList.remove("open");$("#mapLayBtn").classList.remove("on")}});
 $("#mshade").addEventListener("click",()=>$("#aside").classList.remove("show"));
 $("#mnav").addEventListener("click",e=>{const b=e.target.closest("[data-mn]");if(!b)return;const k=b.dataset.mn;
   if(k==="cats"){$("#aside").classList.toggle("show");return}
