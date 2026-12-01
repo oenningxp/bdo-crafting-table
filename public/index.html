@@ -180,7 +180,7 @@ button.appchip{border:0;min-height:0;cursor:pointer;font:600 10px/1 "Strong Swor
 .best .bp{font:600 11px/1 "Strong Sword","Noto Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#6bbf4e;color:#0d140a;padding:4px 7px;border-radius:2px}
 .best b{font-size:16px;color:#e6f5d8}.best small{color:#b5c9a8}.best button{margin-left:auto}
 .ntab{width:100%;border-collapse:collapse;font-size:13.5px}.ntab th,.ntab td{padding:5px 8px;border-bottom:1px solid #24221d;text-align:left}.ntab .n{text-align:right}
-.ntab tr.top td{color:#d9f0c8}.mini{min-height:26px;width:30px;padding:0}li .mini{width:auto;padding:0 8px;min-height:22px;font-size:12px;margin-left:6px}
+.ntab tr.top td{color:#d9f0c8}.mini{min-height:26px;width:30px;padding:0}.stcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0}.stcards div{background:#1b1f24;border:1px solid #2c333b;border-radius:8px;padding:10px}.stcards b{display:block;font-size:22px;color:#e8d29a}.stcards span{font-size:12px;opacity:.75}.stbars{display:flex;align-items:flex-end;gap:2px;height:140px;padding-bottom:18px;border-bottom:1px solid #2c333b;margin:8px 0 18px;overflow-x:auto}.stbars div{flex:1 0 14px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}.stbars i{display:block;background:#c9a24d;border-radius:3px 3px 0 0;min-height:2px}.stbars span{position:absolute;bottom:-16px;left:0;font-size:9px;opacity:.6;white-space:nowrap}li .mini{width:auto;padding:0 8px;min-height:22px;font-size:12px;margin-left:6px}
 .mchk{margin-right:6px}
 .electron .bar{-webkit-app-region:drag}.electron .bar input,.electron .bar button,.electron .bar a,.electron .bar select,.electron .bar label,.electron .wctl{-webkit-app-region:no-drag}
 .frameless,.frameless body{height:100vh;overflow:hidden}
@@ -317,7 +317,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <p class="note">Set your levels — recipes then show whether you can make them.</p>
     <div class="skills" id="auSkills"></div>
     <div class="acts"><button class="pri" id="auSkSave">Save life skills</button><span class="note" id="auSkMsg"></span></div>
-    <div class="acts"><button id="auOut">Log out</button></div></div>
+    <div class="acts"><button id="auStats" hidden>📊 Site stats</button><button id="auOut">Log out</button></div></div>
 </div></div>
 
 <div class="dlg" id="setDlg"><div>
@@ -1433,7 +1433,8 @@ function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="ho
   ${sp.ol?(()=>{const has=new Set(sp.d.map(d=>d[0])),more=sp.ol.filter(g=>!has.has(g)).map(g=>GG.g2id[g]).filter(Boolean);return more.length?`<h3>Also in the in-game drop list (${more.length})</h3><div class="vchips">${more.map(k=>`<a class="chip" href="#${esc(k)}">${slot(k,20)} ${esc(nm(k))}</a>`).join("")}</div><p class="note">No community drop rate yet for these.</p>`:""})():""}
   <p class="note">Per kill ≈ chance per trash loot (a kill gives one trash with no amount bonus). Rates are community averages from garmoth.com Grind Tracker (${fmt(sp.h)} hours of sessions), scaled to your drop rate, drop amount and trash/h. Prices: Central Market EU base price${MARKET?"":" (garmoth's, market not loaded)"}; trash at its vendor price.</p>
   ${gPos(sp)?`<div class="acts"><button class="pri" data-gmap="${sp.id}">⚔ Show on map</button></div>`:""}`}
-function route(){const id=location.hash.slice(1);
+function route(){const id=location.hash.slice(1);trackHit();
+  if(id==="stats"){renderStats();$("#aside").classList.remove("show");return}
   if(/^grind-\d+$/.test(id)){tab="Grind";LS.set("bdoct-tab",tab);renderTabs();renderGrind(+id.slice(6));renderList();$("#aside").classList.remove("show");return}
   if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
   renderTabs();renderItem(id);renderList();$("#aside").classList.remove("show")}
@@ -1703,7 +1704,7 @@ const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw new Error(d.error||"Something went wrong.");return d});
 const CLASSES=["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"];
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
-function paintMe(){const b=$("#authBtn");if(!ME){b.textContent="Login / Register";return}
+function paintMe(){const b=$("#authBtn");$("#auStats").hidden=!(ME&&ME.admin);if(!ME){b.textContent="Login / Register";return}
   const c=ME.cls||"";b.innerHTML=(c?`<img class="clsic" src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤")+" "+esc(ME.nick||"Set a nickname");b.title=c?CLASSES.find(x=>x.toLowerCase()===c)||"":""}
 api("me").then(d=>{ME=d.user;paintMe();if(ME){setSkills(ME.skills||{});if(ME.gear&&(ME.gear.ap||ME.gear.dp))setGear(ME.gear)}}).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
@@ -1748,6 +1749,34 @@ $("#authForm").addEventListener("submit",async e=>{e.preventDefault();const u=$(
   catch(err){msg.textContent=err.message}});
 $("#auNickSave").addEventListener("click",async()=>{try{const d=await api("nickname",{nickname:$("#auNick2").value});ME=d.user;paintMe();$("#auName").textContent=ME.nick;$("#auNickMsg").textContent="Saved."}catch(e){$("#auNickMsg").textContent=e.message}});
 $("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{ME=null;paintMe();setSkills({});$("#authDlg").classList.remove("open")}));
+$("#auStats").addEventListener("click",()=>{$("#authDlg").classList.remove("open");location.hash="#stats"});
+/* ---- visit stats: one hit per page shown (after 1.5s), sent with a random id this browser keeps — no IP is stored */
+let hitT=0;function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
+  let v=LS.get("bdoct-vid","");if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");LS.set("bdoct-vid",v)}
+  const h=location.hash.slice(1);if(h==="stats")return;api("hit",{v,p:h||"tab:"+tab,app:!!(window.BDOCT_APP)}).catch(()=>{})},1500)}
+let statDays=30;
+async function renderStats(){const v=$("#view");if(!ME||!ME.admin){v.innerHTML=`<h2>Site stats</h2><p class="note">Only the site admin can see this — log in first.</p>`;return}
+  v.innerHTML=`<h2>Site stats</h2><p class="note">Loading…</p>`;let d;try{d=await api("stats?days="+statDays)}catch(e){v.innerHTML=`<h2>Site stats</h2><p class="note">${esc(e.message)}</p>`;return}
+  const T=d.total||{},mx=Math.max(1,...d.daily.map(r=>r.visitors)),flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):"🏳";
+  const pname=p=>{if(/^grind-\d+$/.test(p)){const sp=GG&&GG.spots.find(s=>s.id===+p.slice(6));return "⚔ "+(sp?sp.n:p)}if(p.startsWith("tab:"))return "Tab: "+p.slice(4);if(p==="home")return "Home";return DB[p]?nm(p):p};
+  const plink=p=>DB[p]||/^grind-\d+$/.test(p)?`<a href="#${esc(p)}">${esc(pname(p))}</a>`:esc(pname(p));
+  const dt=t=>t?new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
+  const sum=(a,k)=>a.reduce((n,r)=>n+(r[k]||0),0);
+  v.innerHTML=`<h2>Site stats</h2>
+  <div class="acts">${[1,7,30,90,365].map(n=>`<button class="${n===statDays?"pri":""}" data-sdays="${n}">${n===1?"Today":"Last "+n+" days"}</button>`).join("")}</div>
+  <div class="stcards">
+    <div><b>${fmt(T.visitors||0)}</b><span>visitors</span></div><div><b>${fmt(T.views||0)}</b><span>page views</span></div>
+    <div><b>${fmt(d.returning||0)}</b><span>came back on another day</span></div><div><b>${fmt(T.members||0)}</b><span>logged-in members</span></div>
+    ${d.src.map(r=>`<div><b>${fmt(r.visitors)}</b><span>${r.src==="app"?"in the app":"on the website"}</span></div>`).join("")}
+    ${d.dev.map(r=>`<div><b>${fmt(r.visitors)}</b><span>${r.dev==="mobile"?"on phones":"on computers"}</span></div>`).join("")}
+  </div>
+  <h3>Visitors per day</h3>${d.daily.length?`<div class="stbars">${d.daily.map(r=>`<div title="${r.day}: ${r.visitors} visitors, ${r.views} views, ${r.app} in the app, ${r.members} members"><i style="height:${(r.visitors/mx*100).toFixed(1)}%"></i><span>${r.day.slice(8)}/${r.day.slice(5,7)}</span></div>`).join("")}</div>`:`<p class="note">No visits yet in this period.</p>`}
+  ${d.daily.length?`<table class="ntab"><tr><th>Day</th><th>Visitors</th><th>Views</th><th>App</th><th>Phone</th><th>Members</th></tr>${d.daily.slice().reverse().map(r=>`<tr><td>${r.day.split("-").reverse().join("/")}</td><td class="n">${r.visitors}</td><td class="n">${r.views}</td><td class="n">${r.app}</td><td class="n">${r.mobile}</td><td class="n">${r.members}</td></tr>`).join("")}</table>`:""}
+  <h3>Countries</h3><table class="ntab"><tr><th>Country</th><th>Visitors</th><th>Views</th></tr>${d.countries.map(r=>`<tr><td>${flag(r.cc)} ${esc(r.cc)}</td><td class="n">${r.visitors}</td><td class="n">${r.views}</td></tr>`).join("")}</table>
+  <h3>Most opened pages</h3><table class="ntab"><tr><th>#</th><th>Page</th><th>Views</th></tr>${d.pages.map((r,i)=>`<tr><td>${i+1}</td><td>${plink(r.page)}</td><td class="n">${r.views}</td></tr>`).join("")}</table>
+  <h3>Members (${d.users.length})</h3><table class="ntab"><tr><th>Nickname</th><th>Created</th><th>Last seen</th><th>Days active</th><th>Views</th></tr>${d.users.map(u=>`<tr><td>${esc(u.name)}${u.active?"":" <span class=\"note\">(not confirmed)</span>"}</td><td>${dt(u.created)}</td><td>${dt(u.last_seen)}</td><td class="n">${u.days||0}</td><td class="n">${u.views||0}</td></tr>`).join("")}</table>
+  <p class="note">Counted since this report was added. Visitors are told apart by a random id their browser keeps, so one person on two devices counts twice; no IP or personal data is stored. Days are Brasília time.</p>`;
+  v.querySelectorAll("[data-sdays]").forEach(b=>b.onclick=()=>{statDays=+b.dataset.sdays;renderStats()})}
 const when=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 async function loadSug(){const box=$("#sugList");box.innerHTML="";if(!ME)return;
   try{const d=await api("suggestions");if(!d.list.length)return;

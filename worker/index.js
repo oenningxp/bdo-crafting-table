@@ -187,6 +187,48 @@ export class Accounts extends DurableObject {
     try { this.sql.exec("ALTER TABLE users ADD COLUMN skills TEXT"); } catch { /* already there */ }
     try { this.sql.exec("ALTER TABLE users ADD COLUMN cls TEXT"); } catch { /* already there */ }
     try { this.sql.exec("ALTER TABLE users ADD COLUMN gear TEXT"); } catch { /* already there */ }
+    // visit stats, kept as daily totals: visitors are a random id the browser makes, never an IP
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS st_day(day TEXT, src TEXT, views INTEGER, PRIMARY KEY(day,src))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS st_vis(day TEXT, vid TEXT, src TEXT, cc TEXT, dev TEXT, uid TEXT, views INTEGER, PRIMARY KEY(day,vid))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS st_page(day TEXT, page TEXT, views INTEGER, PRIMARY KEY(day,page))`);
+    try { this.sql.exec("ALTER TABLE users ADD COLUMN last_seen INTEGER"); } catch { /* already there */ }
+  }
+  hit(body, request, me) {
+    const vid = String(body.v || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
+    if (vid.length < 8) return;
+    const ua = request.headers.get("user-agent") || "";
+    if (/bot|crawl|spider|headless|preview|fetch/i.test(ua)) return;
+    const day = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10); // Brasília day
+    const src = body.app || request.headers.get("x-bdoct-app") ? "app" : "site", dev = /Mobi|Android|iPhone|iPad/i.test(ua) ? "mobile" : "desktop";
+    const cc = String((request.cf && request.cf.country) || "??").slice(0, 2);
+    const page = String(body.p || "home").replace(/[^\w\-:.]/g, "").slice(0, 80) || "home";
+    this.sql.exec("INSERT INTO st_day(day,src,views) VALUES(?,?,1) ON CONFLICT(day,src) DO UPDATE SET views=views+1", day, src);
+    this.sql.exec("INSERT INTO st_page(day,page,views) VALUES(?,?,1) ON CONFLICT(day,page) DO UPDATE SET views=views+1", day, page);
+    this.sql.exec(`INSERT INTO st_vis(day,vid,src,cc,dev,uid,views) VALUES(?,?,?,?,?,?,1)
+      ON CONFLICT(day,vid) DO UPDATE SET views=views+1, uid=COALESCE(excluded.uid,uid), src=excluded.src`, day, vid, src, cc, dev, me ? me.id : null);
+    if (me) this.sql.exec("UPDATE users SET last_seen=? WHERE id=?", Date.now(), me.id);
+    if (Math.random() < 0.01) { // keep about 13 months
+      const old = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
+      for (const t of ["st_day", "st_vis", "st_page"]) this.sql.exec(`DELETE FROM ${t} WHERE day<?`, old);
+    }
+  }
+  stats(days) {
+    const from = new Date(Date.now() - 3 * 36e5 - (days - 1) * 864e5).toISOString().slice(0, 10);
+    const A = (q, ...a) => this.sql.exec(q, ...a).toArray();
+    return {
+      from, days,
+      daily: A(`SELECT day, SUM(views) AS views, COUNT(*) AS visitors, SUM(src='app') AS app, SUM(dev='mobile') AS mobile, SUM(uid IS NOT NULL) AS members
+        FROM st_vis WHERE day>=? GROUP BY day ORDER BY day`, from),
+      total: this.one(`SELECT COUNT(DISTINCT vid) AS visitors, SUM(views) AS views, COUNT(DISTINCT uid) AS members FROM st_vis WHERE day>=?`, from),
+      src: A("SELECT src, COUNT(DISTINCT vid) AS visitors, SUM(views) AS views FROM st_vis WHERE day>=? GROUP BY src", from),
+      dev: A("SELECT dev, COUNT(DISTINCT vid) AS visitors FROM st_vis WHERE day>=? GROUP BY dev", from),
+      countries: A("SELECT cc, COUNT(DISTINCT vid) AS visitors, SUM(views) AS views FROM st_vis WHERE day>=? GROUP BY cc ORDER BY visitors DESC LIMIT 30", from),
+      pages: A("SELECT page, SUM(views) AS views FROM st_page WHERE day>=? GROUP BY page ORDER BY views DESC LIMIT 60", from),
+      returning: this.one(`SELECT COUNT(*) AS n FROM (SELECT vid FROM st_vis WHERE day>=? GROUP BY vid HAVING COUNT(*)>1)`, from).n,
+      users: A(`SELECT COALESCE(NULLIF(u.nick,''), u.id) AS name, u.created, u.last_seen, u.active,
+        (SELECT COUNT(*) FROM st_vis v WHERE v.uid=u.id AND v.day>=?) AS days, (SELECT SUM(views) FROM st_vis v WHERE v.uid=u.id AND v.day>=?) AS views
+        FROM users u ORDER BY COALESCE(u.last_seen,0) DESC, u.created DESC LIMIT 500`, from, from),
+    };
   }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
   locked(k) { const r = this.one("SELECT n, until FROM fails WHERE k=?", k); return r && r.until > Date.now(); }
@@ -233,6 +275,11 @@ export class Accounts extends DurableObject {
     }
     const me = await this.user(request);
 
+    if (path === "/api/hit" && method === "POST") { this.hit(body, request, me); return new Response(null, { status: 204 }); }
+    if (path === "/api/stats" && method === "GET") {
+      if (!me || !me.admin) return json({ error: "Not allowed." }, 403);
+      return json(this.stats(Math.max(1, Math.min(365, +url.searchParams.get("days") || 30))));
+    }
     if (path === "/api/me" && method === "GET")
       return json({ user: me ? { nick: me.nick || "", admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "", gear: parseGear(me.gear) } : null });
 
