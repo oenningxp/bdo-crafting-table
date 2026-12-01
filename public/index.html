@@ -122,6 +122,32 @@ td input{width:120px;text-align:right}
 footer{padding:16px 0 4px;font-size:12px;color:var(--mute)}
 .menu-btn{display:none}
 @media(max-width:800px){.body{grid-template-columns:1fr}aside{position:static;max-height:60vh;display:none;border-right:0;border-bottom:1px solid var(--frame)}aside.show{display:flex}.menu-btn{display:inline-block}.win{margin:0;border-left:0;border-right:0}.tip{grid-template-columns:auto minmax(0,1fr)}.tip .star{grid-column:2;justify-self:start}}
+#mcats,#mnav,#mshade{display:none}#asideIn{display:flex;flex-direction:column;min-height:0;flex:1}
+@media(max-width:800px){body:not(.electron) .bar{flex-wrap:nowrap;gap:8px;padding:8px 10px;position:sticky;top:0;z-index:5}
+body:not(.electron) .bar h1{font-size:0!important;gap:0;margin:0;flex:none;order:0}
+body:not(.electron) .menu-btn{order:-1}
+body:not(.electron) .bar h1 img{width:28px;height:28px}
+body:not(.electron) .navb,body:not(.electron) #mapBtn,body:not(.electron) #sugBtn,body:not(.electron) #authBtn,body:not(.electron) #dlBtn,body:not(.electron) .tabs{display:none!important}
+body:not(.electron) .menu-btn{display:inline-flex!important;align-items:center;justify-content:center;width:42px;height:42px;padding:0}
+body:not(.electron) .srch{flex:1;min-width:0}
+body:not(.electron) aside,body:not(.electron) aside.show{display:flex;position:fixed;top:0;bottom:0;left:0;width:min(88vw,380px);max-height:none;z-index:7;transform:translateX(-102%);transition:transform .22s ease;border-right:1px solid var(--frame);border-bottom:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:70px}
+body:not(.electron) aside.show{transform:none;box-shadow:12px 0 40px rgb(0 0 0/.6)}
+body:not(.electron) #mshade{display:block;position:fixed;inset:0;background:rgb(0 0 0/.55);z-index:6;opacity:0;pointer-events:none;transition:opacity .2s}
+body:not(.electron) aside.show~#mshade{opacity:1;pointer-events:auto}
+body:not(.electron) #mcats{display:block;padding:8px 0}
+body:not(.electron) #mcats .mc{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;background:none;border:0;border-bottom:1px solid #24272c;color:var(--txt,#ddd);font-size:16px;text-align:left;border-radius:0}
+body:not(.electron) #mcats .mc small{margin-left:auto;opacity:.6;font-size:12px}
+body:not(.electron) #mcats .mc i{font-style:normal;opacity:.6;transition:transform .2s}
+body:not(.electron) #mcats .mc.on{color:#e8d29a;background:#1b1d21}
+body:not(.electron) #mcats .mc.on i{transform:rotate(90deg)}
+body:not(.electron) #mcats #asideIn{border-bottom:1px solid #2c333b;background:#101114}
+body:not(.electron) #mcats .list{overflow:visible;flex:none}
+body:not(.electron) #mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:7;justify-content:space-around;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#1b1d21,#121316);border-top:1px solid var(--frame)}
+body:not(.electron) #mnav button{width:48px;height:44px;padding:0;font-size:20px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+body:not(.electron) #mnav button.on{border-color:#c9a24d;color:#e8d29a}
+body:not(.electron) #mnav img{width:26px;height:26px;border-radius:4px}
+body:not(.electron) .win{padding-bottom:70px}
+}
 @media(max-width:600px){table{font-size:13px}td input{width:90px}.srch kbd{display:none}}
 @media(prefers-reduced-motion:no-preference){.tip{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 .mapwrap{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}.mapwrap[hidden]{display:none}
@@ -262,7 +288,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
   <div class="bar">
     <span class="navb"><button id="navBack" title="Back (Alt+←)" aria-label="Back">‹</button><button id="navFwd" title="Forward (Alt+→)" aria-label="Forward">›</button></span>
     <h1><img src="icon-192.png" alt="" width="30" height="30" onerror="this.style.display='none'">BDO Crafting Table</h1>
-    <button class="menu-btn" id="menuBtn">List</button>
+    <button class="menu-btn" id="menuBtn" aria-label="Categories"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd></div>
     <a id="dlBtn" class="btn" href="https://github.com/oenningxp/bdo-crafting-table/releases/latest/download/BDO-Crafting-Table-Setup.exe" title="Windows 10/11 app">⬇ Download APP</a>
     <button id="mapBtn">Map</button>
@@ -272,18 +298,27 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
   <nav class="tabs" id="tabs"></nav>
   <div class="body">
     <aside id="aside">
-      <div class="flt">
+      <div id="mcats"></div>
+      <div id="asideIn"><div class="flt">
         <select id="fMode" aria-label="Search mode"><option value="name">Search: names</option><option value="uses">Search: used as ingredient</option></select>
         <select id="fLvl" aria-label="Level"><option value="">All levels</option><option>Beginner</option><option>Apprentice</option><option>Skilled</option><option>Professional</option><option>Artisan</option><option>Master</option><option>Guru</option></select>
         <select id="fGr" aria-label="Item grade"><option value="">All grades</option><option value="0">White</option><option value="1">Green</option><option value="2">Blue</option><option value="3">Yellow</option><option value="4">Red</option></select>
         <label><input type="checkbox" id="fEd"> Edania</label>
         <span class="gall"><button id="gOpenAll" type="button">Expand all</button><button id="gCloseAll" type="button">Collapse all</button></span>
       </div>
-      <div class="list" id="list"></div>
+      <div class="list" id="list"></div></div>
     </aside>
+    <div id="mshade"></div>
     <main id="view"></main>
   </div>
 </div>
+<nav id="mnav" aria-label="Menu">
+  <button data-mn="cats" title="Categories" aria-label="Categories">☰</button>
+  <button data-mn="map" title="Map" aria-label="Map">🗺</button>
+  <button data-mn="fav" title="Home — favourites and recent" aria-label="Home">★</button>
+  <button data-mn="sug" title="Suggestions" aria-label="Suggestions">💡</button>
+  <button data-mn="me" title="Account" aria-label="Account" id="mnMe">👤</button>
+</nav>
 
 <div class="mapwrap" id="mapWrap" hidden>
   <div class="mapbar"><b id="mapTitle">World map</b><small id="mapInfo"></small><span class="sp"></span><label class="chk mchk"><input type="checkbox" id="mapCities"> Cities</label><label class="chk mchk"><input type="checkbox" id="mapNodes"> Nodes</label><label class="chk mchk"><input type="checkbox" id="mapGrind"> Grindspots</label><label class="chk mchk"><input type="checkbox" id="mapBarter"> Barter</label><label class="chk mchk"><input type="checkbox" id="mapZones"> Fishing zones</label><label class="chk mchk" id="mapOthersL"><input type="checkbox" id="mapOthers"> Other nodes</label><button id="mapFit" title="Fit">Fit</button><button id="mapZin" aria-label="Zoom in">+</button><button id="mapZout" aria-label="Zoom out">−</button><button id="mapClose" class="pri">Close</button></div>
@@ -1247,7 +1282,7 @@ function search(qRaw){const q=norm(qRaw);if(!q)return[];const mode=$("#fMode").v
 
 /* ================= TABS & SIDEBAR ================= */
 const inTab=(k,t)=>!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
-function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>{const n=t==="Grind"?(GG?GG.spots.length:0):TABN[t]||0;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
+function renderTabs(){setTimeout(renderMCats);$("#tabs").innerHTML=TABS.map(t=>{const n=t==="Grind"?(GG?GG.spots.length:0):TABN[t]||0;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
 function passFilters(k){const it=DB[k],lvl=$("#fLvl").value,gr=$("#fGr").value;if($("#fEd").checked&&!it.ed)return false;if(gr!==""&&(it.gr||0)!==+gr)return false;if(lvl&&!(it.r||[]).some(r=>(r.lv||"").startsWith(lvl)))return false;return true}
 function rowHTML(k,sub){const it=DB[k];return `<div class="row ${k===location.hash.slice(1)?"on":""}" data-go="${esc(k)}">${slot(k,30)}<span class="nm n${it.gr||0}">${esc(it.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`}
 const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","Reagent","Essence","Alchemy Stone","Lightstone","Magic Crystal","Edania Crystal","Crystal","Special"],Cooking:["Meal","Dish","Drink","Ingredient Dish","Feed"],Processing:["Plank & Plywood","Shard & Ingot","Pure Crystal","Gem","Crystal","Coral","Hide & Leather","Feather","Fabric & Thread","Cooking Ingredient","Jerky","Water","Powder"],"Craft House":["Life Skill Tool","Gathering Tool","Fishing Rod","Matchlock"]};
@@ -1704,7 +1739,7 @@ const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw new Error(d.error||"Something went wrong.");return d});
 const CLASSES=["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"];
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
-function paintMe(){const b=$("#authBtn");$("#auStats").hidden=!(ME&&ME.admin);if(!ME){b.textContent="Login / Register";return}
+function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤";mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);if(!ME){b.textContent="Login / Register";return}
   const c=ME.cls||"";b.innerHTML=(c?`<img class="clsic" src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤")+" "+esc(ME.nick||"Set a nickname");b.title=c?CLASSES.find(x=>x.toLowerCase()===c)||"":""}
 api("me").then(d=>{ME=d.user;paintMe();if(ME){setSkills(ME.skills||{});if(ME.gear&&(ME.gear.ap||ME.gear.dp))setGear(ME.gear)}}).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
@@ -1817,6 +1852,22 @@ $("#q").addEventListener("keydown",e=>{const rows=[...document.querySelectorAll(
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
   if(e.key==="Escape")document.querySelectorAll(".dlg.open,.swappop").forEach(d=>d.classList.contains("swappop")?d.remove():d.classList.remove("open"))});
 $("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"));
+/* ---- phone layout: categories drawer (each category opens its own groups) and a bottom icon bar */
+const mobile=()=>matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron");let mcOpen=true;
+function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(!mobile()){if(inn.parentElement!==$("#aside"))$("#aside").appendChild(inn);box.innerHTML="";return}
+  box.innerHTML=TABS.map(t=>{const n=t==="Grind"?(GG?GG.spots.length:0):TABN[t]||0;return `<button class="mc${t===tab&&mcOpen?" on":""}" data-mc="${esc(t)}">${esc(t)} <small>${n}</small><i>›</i></button>`}).join("");
+  const on=box.querySelector(".mc.on");if(on)on.after(inn);else box.appendChild(inn);inn.hidden=!on}
+$("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;const t=b.dataset.mc;
+  if(t===tab){mcOpen=!mcOpen;renderMCats();return}
+  mcOpen=true;tab=t;LS.set("bdoct-tab",tab);$("#q").value="";renderTabs();renderList();if(!inTab(location.hash.slice(1),tab))renderItem(null);
+  setTimeout(()=>{const r=$("#mcats .mc.on");if(r)$("#aside").scrollTop=r.offsetTop-8},30)});
+$("#mshade").addEventListener("click",()=>$("#aside").classList.remove("show"));
+$("#mnav").addEventListener("click",e=>{const b=e.target.closest("[data-mn]");if(!b)return;const k=b.dataset.mn;
+  if(k==="cats"){$("#aside").classList.toggle("show");return}
+  $("#aside").classList.remove("show");
+  if(k==="map")$("#mapBtn").click();else if(k==="sug")$("#sugBtn").click();else if(k==="me")$("#authBtn").click();
+  else if(k==="fav"){if(location.hash.length>1)location.hash="";else renderItem(null);scrollTo(0,0)}});
+addEventListener("resize",()=>renderMCats());
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);renderItem(id);renderList()}
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
