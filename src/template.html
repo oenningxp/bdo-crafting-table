@@ -140,6 +140,7 @@ body:not(.electron) #qClose{display:inline-block;background:none;border:0;paddin
 body:not(.electron) .sres .row{border-bottom:1px solid #24272c}
 body:not(.electron) #mnav img{width:34px;height:34px;border-radius:5px}
 body:not(.electron) #mnav [data-mn="fav"]{color:var(--gold);font-size:26px}
+body:not(.electron) .mappop{left:8px;right:8px;bottom:8px;max-width:none;max-height:calc(100% - 76px);padding:10px}
 body:not(.electron) .mapbar{position:relative;z-index:50;flex-wrap:nowrap;gap:6px;padding:8px}
 body:not(.electron) .mapbar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 body:not(.electron) .mapbar small{display:none}
@@ -219,7 +220,7 @@ body:not(.electron) .win{padding-bottom:70px}
 .mk.city span small{display:block;font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#cbb98f;margin-top:-1px}
 .mk.city.far span{display:none}
 .mk span{position:absolute;left:14px;top:-4px;white-space:nowrap;font-size:12px;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
-.mappop{position:absolute;z-index:20;max-height:calc(100% - 24px);overflow:auto;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));background:var(--win);border:1px solid var(--frame2);border-radius:6px;padding:10px 12px;box-shadow:0 8px 30px #000a}.mappop small{color:var(--mute)}.mappop .slots{margin-top:8px}
+.mappop{position:absolute;z-index:20;max-height:calc(100% - 90px);overflow:auto;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));background:var(--win);border:1px solid var(--frame2);border-radius:6px;padding:10px 12px;box-shadow:0 8px 30px #000a}.mappop small{color:var(--mute)}.mappop .mpx{position:sticky;top:-10px;float:right;margin:-6px -8px 0 8px;width:34px;height:34px;min-height:0;padding:0;font-size:18px;line-height:1;background:var(--win);border:1px solid var(--frame);border-radius:6px;color:var(--mute);z-index:1}.mappop .mpx:hover{color:var(--gold)}.mappop .slots{margin-top:8px}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 [hidden]{display:none!important}
 .inapp #dlBtn{display:none}
@@ -1200,6 +1201,8 @@ $("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");i
   if(t===tab){mcOpen=!mcOpen;renderMCats();return}
   mcOpen=true;tab=t;LS.set("bdoct-tab",tab);$("#q").value="";renderTabs();renderList();if(!inTab(location.hash.slice(1),tab))renderItem(null);
   setTimeout(()=>{const r=$("#mcats .mc.on");if(r)$("#aside").scrollTop=r.offsetTop-8},30)});
+/* every map popup gets a close button */
+new MutationObserver(()=>{const p=$("#mapPop");if(!p.hidden&&p.firstElementChild&&!p.querySelector(":scope>.mpx")){const b=document.createElement("button");b.className="mpx";b.type="button";b.setAttribute("aria-label","Close");b.textContent="✕";b.onclick=e=>{e.stopPropagation();p.hidden=true};p.prepend(b);p.scrollTop=0}}).observe($("#mapPop"),{childList:true,attributes:true,attributeFilter:["hidden"]});
 $("#mapLayBtn").addEventListener("click",e=>{e.stopPropagation();const o=$("#mapLay").classList.toggle("open");$("#mapLayBtn").classList.toggle("on",o)});
 document.addEventListener("click",e=>{if(!e.target.closest("#mapLay,#mapLayBtn")){$("#mapLay").classList.remove("open");$("#mapLayBtn").classList.remove("on")}});
 $("#mshade").addEventListener("click",()=>$("#aside").classList.remove("show"));
