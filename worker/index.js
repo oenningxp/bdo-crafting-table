@@ -533,6 +533,21 @@ export class Accounts extends DurableObject {
       return json({ user: pubUser({ ...me, totp: r.data }, me.admin) });
     }
 
+    // delete the account for good: needs the password (and the 2FA code when 2FA is on)
+    if (path === "/api/account/delete" && method === "POST") {
+      if (!me) return json({ error: "Log in first." }, 401);
+      if (this.locked("u:" + me.id)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
+      const okPass = same((await hashPassword(String(body.password || ""), me.salt)).hash, me.hash);
+      const okCode = !me.totp || (okPass && await checkTotp(me.totp, String(body.code || ""), me.last_step));
+      if (!okPass || !okCode) { this.fail("u:" + me.id); return json({ error: me.totp ? "Wrong password or code." : "Wrong password." }, 401); }
+      this.sql.exec("DELETE FROM sessions WHERE uid=?", me.id);
+      this.sql.exec("DELETE FROM codes WHERE k LIKE ? OR data=?", "%:" + me.id, me.id);
+      this.sql.exec("UPDATE suggestions SET uid=NULL, name='Deleted account' WHERE uid=?", me.id);
+      this.sql.exec("UPDATE st_vis SET uid=NULL WHERE uid=?", me.id);
+      this.sql.exec("UPDATE donations SET uid='' WHERE uid=?", me.id); // the payment record stays for accounting, without the account
+      this.sql.exec("DELETE FROM users WHERE id=?", me.id);
+      return json({ ok: true }, 200, { "set-cookie": "bdoct_s=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0" });
+    }
     if (path === "/api/logout" && method === "POST") {
       const m = (request.headers.get("cookie") || "").match(/(?:^|;\s*)bdoct_s=([A-Za-z0-9_-]+)/);
       if (m) this.sql.exec("DELETE FROM sessions WHERE token=?", await sha256(m[1]));
