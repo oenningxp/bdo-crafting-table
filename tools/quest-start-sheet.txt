@@ -1,0 +1,56 @@
+Kario|OE|[Weekly] So You Wanna Live in Oquilla?
+Kario|OE|[Weekly] For the Young Otter Merchants
+Soldier|OE|[Daily] Our Guild is Not a Charity Group
+Soldier|OE|[Daily] Do You Have What it Takes?
+Soldier|OE|[Daily] Win-win Situation
+Ravikel|OE|[Daily] Old Moon Guild's Young Sea Monster Hunter
+Ravikel|OE|[Daily] Old Moon Guild's Candidum Hunter
+Ravikel|OE|[Daily] Old Moon Guild's Nineshark Hunter
+Ravikel|OE|[Daily] Old Moon Guild's Black Rust Hunter
+Ravikel|OE|[Weekly] Old Moon Guild's Candidum Hunter
+Ravikel|OE|[Weekly] Old Moon Guild's Nineshark Hunter
+Ravikel|OE|[Weekly] Old Moon Guild's Black Rust Hunter
+Soldier|OE|[Weekly] Monster Increase Report
+Elro|OE|[Weekly] Old Moon Guild's Request: Defeat Margoria Sea Monsters
+Elro|OE|[Weekly] [Difficulty 0] Old Moon Guild's Request: Uncover Oquilla's Eye's Secret
+Elro|OE|[Weekly] [Difficulty 1] Old Moon Guild's Request: Uncover Oquilla's Eye's Secret
+Elro|OE|[Weekly] [Difficulty 2] Old Moon Guild's Request: Uncover Oquilla's Eye's Secret
+Elro|OE|[Weekly] [Difficulty 3] Old Moon Guild's Request: Uncover Oquilla's Eye's Secret
+Haeran|OE|[Daily] Hampering Monsters in the Sea
+Haeran|OE|[Weekly] They Came from Dark High Seas
+Bave Ricksa|OE|[Weekly] Ferocious Saltwater Crocodile
+Si Huram|OE|[Daily] Through the Rough Tides: Epheria
+Si Huram|OE|[Daily] Through the Rough Tides: Velia
+Si Huram|OE|[Daily] Through the Rough Tides: Altinova
+Si Huram|OE|[Daily] Through the Rough Tides: Ancado
+Croix|Velia|[Daily] Wanted: Hekaru
+Croix|Velia|[Daily] Wanted: Ocean Stalker
+Dius|PE|[Daily] A Treasure Swimming in the Ocean: Hekaru
+Dius|PE|[Daily] A Treasure Swimming in the Ocean: Ocean Stalker
+Croix|Velia|[Daily] Looming Threats from the Ocean
+Dius|PE|[Daily] Outlaws of the Ocean
+Croix|Velia|[Daily] Ocean Predators
+Dius|PE|[Daily] Stay Sharp!
+Proix|Velia|[Daily] Wanted: Hungry Sea Creatures
+Proix|Velia|[Daily] Wanted: Cox Scouts in Disguise
+Proix|Velia|[Weekly] How to Recover Sailors
+Miya|Velia|[Barter] [Daily] Delivering Goods: Baremi Island
+Miya|Velia|[Barter] [Daily] Delivering Goods: Narvo Island
+Miya|Velia|[Barter] [Daily] Delivering Goods: Tinberra Island
+Croix|Velia|[Barter] [Daily] Supplies Delivery (Iliya Island)
+Rovinia|Velia|[Barter] [Daily] Supplies Delivery (Tinberra Island)
+Dario|Iliya|[Barter] [Daily] Supplies Delivery (Oquilla's Eye)
+Villager|Iliya|[Barter] [Daily] Lively Iliya Island
+Dario|Iliya|[Barter] [Daily] Sailing to a Wider World
+Baori|Iliya|[Barter] [Daily] Barter Goods Support I
+Maonil|Iliya|[Barter] [Daily] Barter Goods Support II
+Priko|Iliya|[Barter] [Weekly] Iliya Island, the Barter Nexus
+Priko|Iliya|[Barter] [Daily] At World's End I - Ancado Inner Harbor
+Priko|Iliya|[Barter] [Daily] At World's End II - Hakoven Island
+Haim|Kuit|[Daily] Subjugating the Pirates
+Gangman|Cheongsa|[Weekly] Lyngbakr Ecology Survey
+Ravinia|Crow's Nest|Ravinia's Ship Upgrade Log I
+Curio|OE|Ravinia's Ship Upgrade Log III
+Wale|Wale Farm|Ravinia's Ship Upgrade Log IV
+Chief Diega|Iliya|Ravinia's Ship Upgrade Log VI
+Dichzy Borne|Lema Island|Ravinia's Ship Upgrade Log VII

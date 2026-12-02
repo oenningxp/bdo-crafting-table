@@ -8,18 +8,25 @@ gp = os.path.join(root, "public", "game.json")
 R = json.load(open(os.path.join(root, "tools", "quest-rewards.json"), encoding="utf-8"))
 # where a quest giver stands — only for NPCs that the game places in one area (tools/npc-places.json)
 PL = json.load(open(os.path.join(root, "tools", "npc-places.json"), encoding="utf-8"))
-# where the quest is accepted, from bdolytics (quest's NPC) + BDOCodex (that NPC's spawn) — "quest name|giver": area
-QP = json.load(open(os.path.join(root, "tools", "quest-places.json"), encoding="utf-8"))
+# who starts the quest and where (tools/make_quest_start.py) — "quest name|turn-in NPC": [start NPC, area]
+QS = json.load(open(os.path.join(root, "tools", "quest-start.json"), encoding="utf-8"))
+def label(name, turnin):
+    st = QS.get(name + "|" + turnin)
+    if st:
+        return "from " + st[0] + (f" ({st[1]})" if st[1] else "")
+    if not turnin or turnin == "Item":
+        return ""
+    return "hand in to " + turnin + (f" ({PL[turnin]})" if PL.get(turnin) else "")
 g = json.load(open(gp, encoding="utf-8"))
 n = 0
+for e in g["items"].values():
+    e.pop("qr", None)
 for k, L in R.items():
     if k in g["items"]:
         seen, out = set(), []
         for q in L:
-            q = [re.sub(r"<PA[^>]*>", "", q[0]).strip()] + q[1:3]
-            pl = QP.get(q[0] + "|" + q[1]) or PL.get(q[1])
-            if pl:
-                q.append(pl)
+            nm = re.sub(r"<PA[^>]*>", "", q[0]).strip()
+            q = [nm, label(q[0].strip(), q[1]) or label(nm, q[1]), q[2]]
             if q[0] not in seen:
                 seen.add(q[0]); out.append(q)
         g["items"][k]["qr"] = out[:25] + ([["", "", len(out) - 25]] if len(out) > 25 else [])
