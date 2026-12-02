@@ -7,9 +7,9 @@
 package main
 
 import (
-	_ "embed"
 	"archive/zip"
 	"bufio"
+	_ "embed"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -210,9 +210,14 @@ func main() {
 		// raw worker-production tables, so the site author can fix their decoder
 		raw := filepath.Join(data, "raw")
 		_ = os.RemoveAll(raw)
-		for _, t := range []string{"itemsubgroup", "plantzone", "plantexchangegroup"} {
+		// itemenchant / enchantstaticstatus: AP and DP of every gear piece at every enhancement level (profile → Gear)
+		for _, t := range []string{"itemsubgroup", "plantzone", "plantexchangegroup", "itemenchant", "enchantstaticstatus"} {
 			tryStep("Copying raw table "+t, extractor, "extract", "--game", game, "--out", data, t, raw)
 		}
+		// world boss pictures for the Boss Timer (tab and map)
+		bt := filepath.Join(data, "bosstex")
+		_ = os.RemoveAll(bt)
+		tryStep("Boss pictures", extractor, append(append([]string{"textures"}, common...), "boss", bt)...)
 		// icons and map rarely change: reuse them when this folder already has them
 		if fileExists(filepath.Join(data, "icons")) && !*fullFlag {
 			fmt.Println("\n>> 2/3 Item icons already here — skipping (use --full to redo)")
@@ -482,11 +487,15 @@ func pack(data, out string) {
 	}
 
 	iconDir := filepath.Join(data, "icons")
+	gear := map[int]bool{} // every weapon, armor piece, accessory, artifact and alchemy stone, for the profile gear board
 	var outItems []packItem
 	for _, it := range items {
 		id := int(num(it["id"]))
 		isFish := str(it["category"]) == "Fish"
-		if !want[id] && !isFish {
+		if isGear(it) {
+			gear[id] = true
+		}
+		if !want[id] && !isFish && !gear[id] {
 			continue
 		}
 		pi := packItem{fish: isFish, ID: id, Name: str(it["name"]), Grade: it["grade"], Cat: str(it["category"]), Market: str(it["marketCategory"]), MarketS: str(it["marketSubCategory"]), BuyPrice: num(it["buyPrice"])}
@@ -541,16 +550,26 @@ func pack(data, out string) {
 		files = append(files, zipEntry{name: "bdoct-log.txt", path: filepath.Join(data, "bdoct-log.txt")})
 	}
 	for _, it := range outItems {
-		if it.Icon && (!reuseIcons || it.fish || enhBase[it.ID] || extra[it.ID]) {
+		if it.Icon && (!reuseIcons || it.fish || enhBase[it.ID] || extra[it.ID] || gear[it.ID]) {
 			files = append(files, zipEntry{name: fmt.Sprintf("icons/%d.webp", it.ID), path: it.iconPath})
 		}
 	}
 	// world map: whole zoom levels from 0 upward while they fit in the budget
 	rawDir := filepath.Join(data, "raw")
 	_ = filepath.Walk(rawDir, func(p string, info os.FileInfo, err error) error {
-		if err == nil && !info.IsDir() && info.Size() < 20<<20 {
+		if err == nil && !info.IsDir() && info.Size() < 80<<20 {
 			rel, _ := filepath.Rel(rawDir, p)
 			files = append(files, zipEntry{name: "raw/" + filepath.ToSlash(rel), path: p})
+		}
+		return nil
+	})
+	bossDir := filepath.Join(data, "bosstex")
+	var bossSize int64
+	_ = filepath.Walk(bossDir, func(p string, info os.FileInfo, err error) error {
+		if err == nil && !info.IsDir() && info.Size() < 4<<20 && bossSize < 60<<20 {
+			rel, _ := filepath.Rel(bossDir, p)
+			files = append(files, zipEntry{name: "bosstex/" + filepath.ToSlash(rel), path: p})
+			bossSize += info.Size()
 		}
 		return nil
 	})
@@ -888,4 +907,19 @@ func exportRaw(extractor, data, out string) {
 	writeZipsNamed(out, "bdoct-raw", files, int64(*maxZipMB)<<20)
 	fmt.Println("\nDone! Upload every file inside this folder to the chat:")
 	fmt.Println("  ", out)
+}
+
+// gear for the profile board: weapons, armor (not costumes), accessories, artifacts and alchemy stones
+func isGear(it map[string]any) bool {
+	switch str(it["marketCategory"]) {
+	case "Main Weapon", "Sub-weapon", "Awakening", "Armor", "Accessories", "Alchemy Stone":
+		return true
+	case "Artifact/Lightstone":
+		return strings.Contains(strings.ToLower(str(it["marketSubCategory"])), "artifact")
+	}
+	switch str(it["category"]) {
+	case "MainWeapon", "SubWeapon", "AwakeningWeapon", "Accessory":
+		return true
+	}
+	return false
 }
