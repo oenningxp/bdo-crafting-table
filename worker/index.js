@@ -189,7 +189,7 @@ function cleanSkills(o) {
 }
 function parseSkills(t) { try { return cleanSkills(JSON.parse(t || "{}")); } catch { return {}; } }
 /* total AP / DP from the gear window */
-const GEAR_SLOTS = ["helmet", "armor", "gloves", "shoes", "main", "awak", "sub", "neck", "ear1", "ear2", "ring1", "ring2", "belt", "art1", "art2", "alch"];
+const GEAR_SLOTS = ["helmet", "armor", "gloves", "shoes", "main", "awak", "sub", "neck", "ear1", "ear2", "ring1", "ring2", "belt", "art1", "art2", "alch", "book"];
 // gear: manual AP/DP totals + equipment slots {slot: [item id, enhancement 0–25]}
 function parseGear(t) {
   try {
