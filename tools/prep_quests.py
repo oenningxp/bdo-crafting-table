@@ -2,7 +2,7 @@
 quest-rewards.json comes from the game's quest.dbss (reward slots: 0x0f, u32 0, u32 item, u32 count after each
 quest's complete condition) joined with the extractor's quests.json for names and quest givers.
 """
-import json, os
+import json, os, re
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 gp = os.path.join(root, "public", "game.json")
 R = json.load(open(os.path.join(root, "tools", "quest-rewards.json"), encoding="utf-8"))
@@ -12,6 +12,7 @@ for k, L in R.items():
     if k in g["items"]:
         seen, out = set(), []
         for q in L:
+            q = [re.sub(r"<PA[^>]*>", "", q[0]).strip()] + q[1:]
             if q[0] not in seen:
                 seen.add(q[0]); out.append(q)
         g["items"][k]["qr"] = out[:25] + ([["", "", len(out) - 25]] if len(out) > 25 else [])
