@@ -1211,7 +1211,7 @@ function mergeGame(g){
     if(x.by){it.byOf=x.by.map(b=>G2ID[b]).filter(Boolean);it.byOf.forEach(src=>(BASE[src].r||[]).forEach(r=>{if(r.g&&r.sk!=="Craft House"){r.by=r.by||[];if(!r.by.includes(id))r.by.push(id)}}))}
     if(x.gf&&x.gf.length)ob.push("Gathered from: "+x.gf.slice(0,14).join(", ")+(x.gf.length>14?` and ${x.gf.length-14} more`:""));
     if(x.qr){const L=x.qr.filter(q=>q[0]),more=(x.qr.find(q=>!q[0])||[0,0,0])[2]+Math.max(0,L.length-6);
-      L.slice(0,6).forEach(q=>{const t=`Quest reward: ${q[0]}${q[1]?` — from ${q[1]}`:""}${q[2]>1?` (×${q[2]})`:""}`;ob.push(t)});if(more>0)ob.push(`…and ${more} more quest${more>1?"s":""} reward it`)}
+      L.slice(0,6).forEach(q=>{const t=`Quest reward: ${q[0]}${q[1]?` — from ${q[1]}${q[3]?` (${q[3]})`:""}`:""}${q[2]>1?` ×${q[2]}`:""}`;ob.push(t)});if(more>0)ob.push(`…and ${more} more quest${more>1?"s":""} reward it`)}
     if(x.v)ob.push("Sold by NPC vendors"+(x.bp?` — ${Math.round(x.bp).toLocaleString("en-US")} silver each`:""));
     if(it.fail)ob.push("Result of a failed Cooking/Alchemy attempt");
     if(x.fs&&x.fs.length){it.fish=x.fs;ob.push("Fishing — see the fishing spots below")}
