@@ -8,6 +8,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/prices") return prices(request, env, url);
     if (url.pathname === "/api/grind-rates") return grindRates();
+    if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return stripeWebhook(request, env);
     if (url.pathname.startsWith("/api/")) {
       const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main"));
       return stub.fetch(request);
@@ -15,6 +16,30 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+// ---------------------------------------------------------------- donations (Stripe)
+// Secrets set in Cloudflare (Worker → Settings → Variables and Secrets): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET.
+// Stripe calls /api/stripe-webhook when a payment finishes; the signature proves it came from Stripe,
+// then the donor's account (sent to Stripe as client_reference_id) is marked as a donor: no ads, "Donator" tag.
+async function stripeWebhook(request, env) {
+  const raw = await request.text(), sig = request.headers.get("stripe-signature") || "";
+  if (!env.STRIPE_WEBHOOK_SECRET) return new Response("not set up", { status: 503 });
+  const parts = Object.fromEntries(sig.split(",").map((x) => x.split("=")).filter((x) => x.length === 2 && x[0] === "t"));
+  const v1 = sig.split(",").filter((x) => x.startsWith("v1=")).map((x) => x.slice(3));
+  const t = +parts.t;
+  if (!t || !v1.length || Math.abs(Date.now() / 1000 - t) > 600) return new Response("bad signature", { status: 400 });
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.STRIPE_WEBHOOK_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(t + "." + raw)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (!v1.includes(mac)) return new Response("bad signature", { status: 400 });
+  let ev; try { ev = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
+  const o = ev && ev.data && ev.data.object;
+  if (o && (ev.type === "checkout.session.completed" || ev.type === "checkout.session.async_payment_succeeded") && o.payment_status === "paid") {
+    const uid = String((o.metadata && o.metadata.uid) || o.client_reference_id || "").toLowerCase();
+    const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main"));
+    await stub.recordDonation(String(o.id), uid, Math.round(+o.amount_total || 0), String(o.currency || ""));
+  }
+  return new Response("ok");
+}
 
 // ---------------------------------------------------------------- grind drop rates
 // garmoth.com Grind Tracker community averages (items/hour per spot, no buffs). garmoth resets a
@@ -192,6 +217,16 @@ export class Accounts extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS st_vis(day TEXT, vid TEXT, src TEXT, cc TEXT, dev TEXT, uid TEXT, views INTEGER, PRIMARY KEY(day,vid))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS st_page(day TEXT, page TEXT, views INTEGER, PRIMARY KEY(day,page))`);
     try { this.sql.exec("ALTER TABLE users ADD COLUMN last_seen INTEGER"); } catch { /* already there */ }
+    // donations: total in cents per user; each Stripe checkout session counted once
+    try { this.sql.exec("ALTER TABLE users ADD COLUMN donated INTEGER DEFAULT 0"); } catch { /* already there */ }
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS donations(session TEXT PRIMARY KEY, uid TEXT, cents INTEGER, currency TEXT, created INTEGER)`);
+  }
+  /* called by the Stripe webhook (worker side, after the signature check) */
+  recordDonation(session, uid, cents, currency) {
+    if (!session || this.one("SELECT session FROM donations WHERE session=?", session)) return false;
+    this.sql.exec("INSERT INTO donations(session,uid,cents,currency,created) VALUES(?,?,?,?,?)", session, uid, cents, currency, Date.now());
+    if (uid) this.sql.exec("UPDATE users SET donated=COALESCE(donated,0)+? WHERE id=?", Math.max(1, cents), uid);
+    return true;
   }
   hit(body, request, me) {
     const vid = String(body.v || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
@@ -225,7 +260,8 @@ export class Accounts extends DurableObject {
       countries: A("SELECT cc, COUNT(DISTINCT vid) AS visitors, SUM(views) AS views FROM st_vis WHERE day>=? GROUP BY cc ORDER BY visitors DESC LIMIT 30", from),
       pages: A("SELECT page, SUM(views) AS views FROM st_page WHERE day>=? GROUP BY page ORDER BY views DESC LIMIT 60", from),
       returning: this.one(`SELECT COUNT(*) AS n FROM (SELECT vid FROM st_vis WHERE day>=? GROUP BY vid HAVING COUNT(*)>1)`, from).n,
-      users: A(`SELECT COALESCE(NULLIF(u.nick,''), u.id) AS name, u.created, u.last_seen, u.active,
+      donations: this.one("SELECT COUNT(*) AS n, COALESCE(SUM(cents),0) AS cents FROM donations"),
+      users: A(`SELECT COALESCE(NULLIF(u.nick,''), u.id) AS name, u.created, u.last_seen, u.active, COALESCE(u.donated,0) AS donated,
         (SELECT COUNT(*) FROM st_vis v WHERE v.uid=u.id AND v.day>=?) AS days, (SELECT SUM(views) FROM st_vis v WHERE v.uid=u.id AND v.day>=?) AS views
         FROM users u ORDER BY COALESCE(u.last_seen,0) DESC, u.created DESC LIMIT 500`, from, from),
     };
@@ -248,7 +284,7 @@ export class Accounts extends DurableObject {
     if (!m) return null;
     const s = this.one("SELECT uid, expires FROM sessions WHERE token=?", await sha256(m[1]));
     if (!s || s.expires < Date.now()) return null;
-    const u = this.one("SELECT id, name, nick, skills, cls, gear FROM users WHERE id=? AND active=1", s.uid);
+    const u = this.one("SELECT id, name, nick, skills, cls, gear, donated FROM users WHERE id=? AND active=1", s.uid);
     if (u) u.admin = ADMINS.includes(u.id) ? 1 : 0;
     return u;
   }
@@ -281,7 +317,7 @@ export class Accounts extends DurableObject {
       return json(this.stats(Math.max(1, Math.min(365, +url.searchParams.get("days") || 30))));
     }
     if (path === "/api/me" && method === "GET")
-      return json({ user: me ? { nick: me.nick || "", admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "", gear: parseGear(me.gear) } : null });
+      return json({ user: me ? { nick: me.nick || "", admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "", gear: parseGear(me.gear), donor: (me.donated || 0) > 0 } : null });
 
     if (path === "/api/skills" && method === "POST") {
       if (!me) return json({ error: "Log in first." }, 401);
@@ -305,12 +341,32 @@ export class Accounts extends DurableObject {
       return json({ cls: c });
     }
 
+    if (path === "/api/donate" && method === "POST") {
+      if (!me) return json({ error: "Log in first, so the donation is linked to your account." }, 401);
+      const key = this.env && this.env.STRIPE_SECRET_KEY;
+      if (!key) return json({ error: "Donations are not open yet." }, 503);
+      const cents = Math.round(Number(body.amount) * 100);
+      if (!(cents >= 100 && cents <= 100000)) return json({ error: "Choose an amount from $1 to $1,000." }, 400);
+      const origin = url.origin.includes("workers.dev") ? "https://bdocraft.com" : url.origin;
+      const f = new URLSearchParams({
+        mode: "payment", submit_type: "donate", client_reference_id: me.id, "metadata[uid]": me.id,
+        "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": String(cents),
+        "line_items[0][price_data][product_data][name]": "Donation to BDO Crafting Table",
+        "line_items[0][price_data][product_data][description]": "Thank you! Your account gets the Donator tag and no ads, for good.",
+        success_url: origin + "/#donate-thanks", cancel_url: origin + "/#donate",
+      });
+      const r = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", body: f,
+        headers: { authorization: "Bearer " + key, "content-type": "application/x-www-form-urlencoded" } });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.url) { console.error("stripe:", r.status, JSON.stringify(d).slice(0, 300)); return json({ error: "Couldn't open the payment page. Try again later." }, 502); }
+      return json({ url: d.url });
+    }
     if (path === "/api/nickname" && method === "POST") {
       if (!me) return json({ error: "Log in first." }, 401);
       const nick = cleanNick(body.nickname), bad = this.nickProblem(nick, me.id);
       if (bad) return json({ error: bad }, 400);
       this.sql.exec("UPDATE users SET nick=? WHERE id=?", nick, me.id);
-      return json({ user: { nick, admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "", gear: parseGear(me.gear) } });
+      return json({ user: { nick, admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "", gear: parseGear(me.gear), donor: (me.donated || 0) > 0 } });
     }
 
     if (path === "/api/register" && method === "POST") {
@@ -350,7 +406,7 @@ export class Accounts extends DurableObject {
       const admin = ADMINS.includes(id) ? 1 : 0;
       this.sql.exec("UPDATE users SET last_step=?, active=1, admin=? WHERE id=?", step, admin, id);
       this.sql.exec("DELETE FROM sessions WHERE expires<?", Date.now());
-      return json({ user: { nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear) } }, 200, { "set-cookie": await this.session(id) });
+      return json({ user: { nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear), donor: (u.donated || 0) > 0 } }, 200, { "set-cookie": await this.session(id) });
     }
 
     if (path === "/api/logout" && method === "POST") {
@@ -384,7 +440,7 @@ export class Accounts extends DurableObject {
         return json({ ok: true });
       }
       // shown by nickname only — login names never leave the server
-      const q = "SELECT s.id, COALESCE(NULLIF(u.nick,''), NULLIF(s.name,''), 'Adventurer') AS name, s.guest, s.item, s.text, s.status, s.created FROM suggestions s LEFT JOIN users u ON u.id=s.uid";
+      const q = "SELECT s.id, COALESCE(NULLIF(u.nick,''), NULLIF(s.name,''), 'Adventurer') AS name, COALESCE(u.donated,0)>0 AS donor, s.guest, s.item, s.text, s.status, s.created FROM suggestions s LEFT JOIN users u ON u.id=s.uid";
       const rows = me.admin
         ? this.sql.exec(q + " ORDER BY s.id DESC LIMIT 300").toArray()
         : this.sql.exec(q + " WHERE s.uid=? ORDER BY s.id DESC LIMIT 100", me.id).toArray();

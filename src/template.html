@@ -325,6 +325,13 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 .bell{background:none;border:0;padding:2px 4px;font-size:16px;cursor:pointer;min-height:0;opacity:.55}.bell.on{opacity:1}.bell.wide{border:1px solid #ffffff33;border-radius:8px;padding:6px 12px;font-size:14px;opacity:1}
 .btab td,.btab th{text-align:center;white-space:nowrap}.btab td a{text-decoration:none;font-weight:600}
 #list .row .bbad{width:24px;height:24px;font-size:9px}
+.vcol{min-width:0;display:flex;flex-direction:column}.vcol>main{flex:1}
+#adBar{margin:0 clamp(16px,2.4vw,30px) 16px;padding:4px 8px 8px;border:1px solid #ffffff14;border-radius:8px;background:#ffffff05;max-height:120px;overflow:hidden}#adBar small{display:block;font-size:10px;opacity:.55;margin-bottom:2px}
+.dtag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.3px;padding:1px 6px;border-radius:9px;color:#ffd6e0;background:linear-gradient(135deg,#b8325a,#e0577c);border:1px solid #ff9db7;vertical-align:middle;white-space:nowrap;text-transform:none}
+#donBtn{color:#ff9db7}
+.don .dperks{margin:8px 0 14px;padding-left:20px;line-height:1.9}
+.damts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.damts button{min-width:56px}.damts button.on{border-color:var(--gold);color:var(--gold);background:#ffffff0d}.damts input{width:84px}
+@media(max-width:800px){body:not(.electron) #donBtn{display:none}body:not(.electron) #adBar{margin:0 10px 12px}}
 </style>
 </head>
 <body>
@@ -338,6 +345,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <a id="dlBtn" class="btn" href="https://github.com/oenningxp/bdo-crafting-table/releases/latest/download/BDO-Crafting-Table-Setup.exe" title="Windows 10/11 app">⬇ Download APP</a>
     <button id="mapBtn">Map</button>
     <button id="sugBtn">Suggestions</button>
+    <a id="donBtn" class="btn" href="#donate" title="Support the site — donors get no ads and the Donator tag">♥ Support</a>
     <button id="authBtn" class="pri">Login / Register</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -354,7 +362,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
       <div class="list" id="list"></div></div>
     </aside>
     <div id="mshade"></div>
-    <main id="view"></main>
+    <div class="vcol"><main id="view"></main><div id="adBar" hidden></div></div>
   </div>
 </div>
 <nav id="mnav" aria-label="Menu">
@@ -384,7 +392,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
     <div class="acts"><button class="pri" id="auGo" type="submit">Log in</button></div>
   </form>
   <div id="auIn" hidden><div class="atabs"><b style="color:var(--gold)">Profile</b><button id="authX2" class="x" aria-label="Close">✕</button></div>
-    <p>Logged in as <b id="auName"></b>.</p>
+    <p>Logged in as <b id="auName"></b>.<span id="auDon"></span></p><p class="note" id="auDonTip"><a href="#donate" data-close-auth>♥ Support the site</a> — donors get no ads and the Donator tag.</p>
     <label>Nickname (shown to others instead of your login name)<input id="auNick2" maxlength="24"></label>
     <div class="acts"><button class="pri" id="auNickSave">Save nickname</button><span class="note" id="auNickMsg"></span></div>
     <h3>Main class</h3><p class="note">Shown on your profile button. <b id="auClsName"></b></p>
@@ -971,8 +979,39 @@ function openBossMap(id){const b=BBY[id];MAP.boss=true;LS.set("bdoct-mapboss",tr
     redraw()};go()}
 function bossPop(id){const b=BBY[id],nx=b&&bNext(b);if(!b)return;
   $("#mapPop").innerHTML=`<b style="color:${b.c}">☠ ${esc(b.n)}</b><p class="note">${esc(b.at)}${nx?`<br>${nx.t<=Date.now()?"Up now":"Next"}: ${esc(lWhen(nx.t))} · ${cdEl(nx.t)}`:""}</p><div class="acts">${bellBtn(b,1)}<a class="pri" href="#boss-${b.id}" data-close>Open timer</a></div>`;$("#mapPop").hidden=false}
+/* ================= ADS & DONATIONS =================
+   Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
+   Never shown to donors, in the desktop app, or before the account is known. */
+const ADS={client:"",slot:""};
+let adsDone=false;
+function paintAds(){const bar=$("#adBar");const on=!!(ADS.client&&ADS.slot)&&!window.BDOCT_APP&&!(ME&&ME.donor)&&location.hostname!=="localhost";
+  bar.hidden=!on;if(!on){bar.innerHTML="";return}
+  if(!bar.firstChild){bar.innerHTML=`<small>Ad · <a href="#donate">remove ads</a></small><ins class="adsbygoogle" style="display:block;width:100%;height:90px" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(ADS.slot)}" data-full-width-responsive="false"></ins>`;
+    if(!adsDone){adsDone=true;const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(ADS.client);document.head.appendChild(sc)}
+    try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}}
+const donTag=()=>`<span class="dtag" title="Supports BDO Crafting Table">♥ Donator</span>`;
+let donAmt=LS.get("bdoct-donamt",5);
+function renderDonate(thanks){const v=$("#view");
+  v.innerHTML=`<div class="home don"><h2>♥ Support BDO Crafting Table</h2>
+    ${thanks?`<div class="bnext"><b>Thank you!</b> <span id="donWait">${ME&&ME.donor?"Your account now has the Donator tag and no ads.":"Confirming your payment…"}</span></div>`:""}
+    <p>The site and the app are free and made in spare time. A donation helps pay for the server and the domain, and keeps new features coming.</p>
+    <ul class="dperks"><li>No ads, forever, on your account</li><li>The ${donTag()} tag next to your name</li><li>Any amount from <b>$1</b></li></ul>
+    ${ME&&ME.donor?`<p class="note">You're already a Donator — thank you! You can donate again any time.</p>`:""}
+    ${ME?`<div class="damts">${[1,3,5,10,20].map(a=>`<button data-damt="${a}" class="${+donAmt===a?"on":""}">$${a}</button>`).join("")}<label>$ <input type="number" id="donIn" min="1" max="1000" step="1" value="${esc(String(donAmt))}"></label></div>
+      <div class="acts"><button class="pri" id="donGo">♥ Donate $<span id="donShow">${esc(String(donAmt))}</span></button><span class="note" id="donMsg"></span></div>
+      <p class="note">Payment by card, Apple Pay or Google Pay on Stripe's secure page. We never see your card. Linked to your account <b>${esc(ME.nick||"")}</b>.</p>`
+    :`<p class="note">Log in first, so the donation is linked to your account and the perks stay with you on every device.</p><div class="acts"><button class="pri" id="donLogin">Login / Register</button></div>`}</div>`;
+  if(thanks&&!(ME&&ME.donor)){let n=0;const poll=()=>api("me").then(d=>{ME=d.user;paintMe();paintAds();if(ME&&ME.donor){const w=$("#donWait");if(w)w.textContent="Your account now has the Donator tag and no ads."}else if(++n<12)setTimeout(poll,4000);else{const w=$("#donWait");if(w)w.textContent="Payment received — the perks can take a minute to show. Reload the page in a little while."}}).catch(()=>{});setTimeout(poll,1500)}}
+function setDonAmt(a){a=Math.max(1,Math.min(1000,Math.round(+a||0)));donAmt=a;LS.set("bdoct-donamt",a);const sh=$("#donShow");if(sh)sh.textContent=a;document.querySelectorAll("[data-damt]").forEach(b=>b.classList.toggle("on",+b.dataset.damt===a));const i=$("#donIn");if(i&&+i.value!==a)i.value=a}
+$("#view").addEventListener("click",e=>{
+  const b=e.target.closest("[data-damt]");if(b){setDonAmt(b.dataset.damt);return}
+  if(e.target.closest("#donLogin")){$("#authBtn").click();return}
+  if(e.target.closest("#donGo")){const m=$("#donMsg"),a=Math.round(+($("#donIn").value||donAmt));if(!(a>=1)){m.textContent="Minimum is $1.";return}setDonAmt(a);m.textContent="Opening the payment page…";
+    api("donate",{amount:a}).then(d=>{if(window.BDOCT_APP){window.open(d.url,"_blank");m.textContent="The payment page opened in your browser. Come back here when you're done.";addEventListener("focus",()=>api("me").then(x=>{ME=x.user;paintMe();paintAds()}).catch(()=>{}),{once:true})}else location.href=d.url}).catch(err=>{m.textContent=err.message||"Couldn't open the payment page."})}});
+$("#view").addEventListener("input",e=>{if(e.target.id==="donIn"&&+e.target.value>=1)setDonAmt(e.target.value)});
 function route(){const id=location.hash.slice(1);trackHit();
   if(id==="stats"){renderStats();$("#aside").classList.remove("show");return}
+  if(id==="donate"||id==="donate-thanks"){renderDonate(id==="donate-thanks");$("#aside").classList.remove("show");scrollTo(0,0);return}
   if(/^boss-/.test(id)&&BBY[id.slice(5)]){tab="Boss Timer";LS.set("bdoct-tab",tab);renderTabs();renderBosses(id.slice(5));renderList();$("#aside").classList.remove("show");return}
   if(/^grind-\d+$/.test(id)){tab="Grind";LS.set("bdoct-tab",tab);renderTabs();renderGrind(+id.slice(6));renderList();$("#aside").classList.remove("show");return}
   if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
@@ -1172,9 +1211,9 @@ const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw new Error(d.error||"Something went wrong.");return d});
 const CLASSES=["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"];
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
-function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤";mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);if(!ME){b.textContent="Login / Register";return}
-  const c=ME.cls||"";b.innerHTML=(c?`<img class="clsic" src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤")+" "+esc(ME.nick||"Set a nickname");b.title=c?CLASSES.find(x=>x.toLowerCase()===c)||"":""}
-api("me").then(d=>{ME=d.user;paintMe();if(ME){setSkills(ME.skills||{});if(ME.gear&&(ME.gear.ap||ME.gear.dp))setGear(ME.gear)}}).catch(()=>{});
+function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤";mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Login / Register";return}
+  const c=ME.cls||"";b.innerHTML=(c?`<img class="clsic" src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤")+" "+esc(ME.nick||"Set a nickname")+(ME.donor?" "+donTag():"");b.title=c?CLASSES.find(x=>x.toLowerCase()===c)||"":""}
+api("me").catch(()=>({user:null})).then(d=>{ME=d.user;paintMe();if(ME){setSkills(ME.skills||{});if(ME.gear&&(ME.gear.ap||ME.gear.dp))setGear(ME.gear)}}).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
   $("#auPass2L").hidden=m!=="register";$("#auNickL").hidden=m!=="register";$("#auQR").hidden=true;$("#auCodeL").hidden=m!=="login";$("#auUser").disabled=$("#auPass").disabled=false;
   $("#auPass").autocomplete=m==="register"?"new-password":"current-password";$("#auGo").textContent=m==="login"?"Log in":"Create account";$("#auMsg").textContent=m==="register"?"Password: at least 10 characters. An authenticator app (Google Authenticator, Authy, Microsoft Authenticator…) is required.":""}
@@ -1217,6 +1256,7 @@ $("#authForm").addEventListener("submit",async e=>{e.preventDefault();const u=$(
   catch(err){msg.textContent=err.message}});
 $("#auNickSave").addEventListener("click",async()=>{try{const d=await api("nickname",{nickname:$("#auNick2").value});ME=d.user;paintMe();$("#auName").textContent=ME.nick;$("#auNickMsg").textContent="Saved."}catch(e){$("#auNickMsg").textContent=e.message}});
 $("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{ME=null;paintMe();setSkills({});$("#authDlg").classList.remove("open")}));
+$("#authDlg").addEventListener("click",e=>{if(e.target.closest("[data-close-auth]"))$("#authDlg").classList.remove("open")});
 $("#auStats").addEventListener("click",()=>{$("#authDlg").classList.remove("open");location.hash="#stats"});
 /* ---- visit stats: one hit per page shown (after 1.5s), sent with a random id this browser keeps — no IP is stored */
 let hitT=0;function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
@@ -1242,14 +1282,14 @@ async function renderStats(){const v=$("#view");if(!ME||!ME.admin){v.innerHTML=`
   ${d.daily.length?`<table class="ntab"><tr><th>Day</th><th>Visitors</th><th>Views</th><th>App</th><th>Phone</th><th>Members</th></tr>${d.daily.slice().reverse().map(r=>`<tr><td>${r.day.split("-").reverse().join("/")}</td><td class="n">${r.visitors}</td><td class="n">${r.views}</td><td class="n">${r.app}</td><td class="n">${r.mobile}</td><td class="n">${r.members}</td></tr>`).join("")}</table>`:""}
   <h3>Countries</h3><table class="ntab"><tr><th>Country</th><th>Visitors</th><th>Views</th></tr>${d.countries.map(r=>`<tr><td>${flag(r.cc)} ${esc(r.cc)}</td><td class="n">${r.visitors}</td><td class="n">${r.views}</td></tr>`).join("")}</table>
   <h3>Most opened pages</h3><table class="ntab"><tr><th>#</th><th>Page</th><th>Views</th></tr>${d.pages.map((r,i)=>`<tr><td>${i+1}</td><td>${plink(r.page)}</td><td class="n">${r.views}</td></tr>`).join("")}</table>
-  <h3>Members (${d.users.length})</h3><table class="ntab"><tr><th>Nickname</th><th>Created</th><th>Last seen</th><th>Days active</th><th>Views</th></tr>${d.users.map(u=>`<tr><td>${esc(u.name)}${u.active?"":" <span class=\"note\">(not confirmed)</span>"}</td><td>${dt(u.created)}</td><td>${dt(u.last_seen)}</td><td class="n">${u.days||0}</td><td class="n">${u.views||0}</td></tr>`).join("")}</table>
+  ${d.donations?`<p class="note">Donations: <b>${d.donations.n}</b> · <b>$${(d.donations.cents/100).toFixed(2)}</b> total (before Stripe fees)</p>`:""}<h3>Members (${d.users.length})</h3><table class="ntab"><tr><th>Nickname</th><th>Created</th><th>Last seen</th><th>Days active</th><th>Views</th><th>Donated</th></tr>${d.users.map(u=>`<tr><td>${esc(u.name)}${u.active?"":" <span class=\"note\">(not confirmed)</span>"}</td><td>${dt(u.created)}</td><td>${dt(u.last_seen)}</td><td class="n">${u.days||0}</td><td class="n">${u.views||0}</td><td>${u.donated?"$"+(u.donated/100).toFixed(2):""}</td></tr>`).join("")}</table>
   <p class="note">Counted since this report was added. Visitors are told apart by a random id their browser keeps, so one person on two devices counts twice; no IP or personal data is stored. Days are Brasília time.</p>`;
   v.querySelectorAll("[data-sdays]").forEach(b=>b.onclick=()=>{statDays=+b.dataset.sdays;renderStats()})}
 const when=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 async function loadSug(){const box=$("#sugList");box.innerHTML="";if(!ME)return;
   try{const d=await api("suggestions");if(!d.list.length)return;
     window.__sugList=d.list;
-    box.innerHTML=`<h3>${d.admin?"All suggestions":"Your suggestions"} (${d.list.length})</h3>${d.admin?`<div class="acts"><button id="sugCopy">Copy open suggestions</button><span class="note" id="sugCopyMsg"></span></div>`:""}`+d.list.map(x=>`<div class="sug ${x.status}"><div class="sh"><b>${esc(x.name)}</b>${x.guest?' <small class="gst">guest</small>':""}${x.item?` · <a href="#${esc(x.item)}" data-close-sug>${esc(nm(x.item))}</a>`:""}<small>${when(x.created)} · ${esc(x.status)}</small>${d.admin?`<span class="sa"><button data-st="done" data-id="${x.id}" title="Handled — removes it">Done</button><button data-st="rejected" data-id="${x.id}" title="Rejected — removes it">Reject</button></span>`:""}</div><p>${esc(x.text)}</p></div>`).join("")}catch(e){}}
+    box.innerHTML=`<h3>${d.admin?"All suggestions":"Your suggestions"} (${d.list.length})</h3>${d.admin?`<div class="acts"><button id="sugCopy">Copy open suggestions</button><span class="note" id="sugCopyMsg"></span></div>`:""}`+d.list.map(x=>`<div class="sug ${x.status}"><div class="sh"><b>${esc(x.name)}</b>${x.donor?" "+donTag():""}${x.guest?' <small class="gst">guest</small>':""}${x.item?` · <a href="#${esc(x.item)}" data-close-sug>${esc(nm(x.item))}</a>`:""}<small>${when(x.created)} · ${esc(x.status)}</small>${d.admin?`<span class="sa"><button data-st="done" data-id="${x.id}" title="Handled — removes it">Done</button><button data-st="rejected" data-id="${x.id}" title="Rejected — removes it">Reject</button></span>`:""}</div><p>${esc(x.text)}</p></div>`).join("")}catch(e){}}
 function openSug(){$("#sugDlg").classList.add("open");$("#sugGuest").hidden=!!ME;$("#sugName").value=LS.get("bdoct-guestname","");
 $("#sugMsg").textContent="";loadSug();(ME||$("#sugName").value?$("#sugText"):$("#sugName")).focus()}
 $("#sugBtn").addEventListener("click",openSug);
