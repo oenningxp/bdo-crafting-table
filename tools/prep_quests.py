@@ -19,6 +19,27 @@ def label(name, turnin):
     if not turnin or turnin == "Item":
         return "", ""
     return "hand in to " + turnin + (f" ({PL[turnin]})" if PL.get(turnin) else ""), PL.get(turnin, "")
+# Edania "Vestige of <realm> I–V": 5 one-time quests, 1 Twilight of the End each. They open at the zone's
+# minimum displayed AP and are taken from the Vestige NPC that also sells the zone's Marni scroll
+# (blackdesertfoundry.com Edania monster zones guide; bdocodex quests 9317/9318).
+VEST = {"Aphrodon": ("Vestige of Goldroot", "Aphrodon Temple", 398), "Hermesia": ("Vestige of Ebonmere", "Hermesia Inner Castle", 403),
+        "Magaia": ("Vestige of Everlight", "Magaia Temple", 408), "Aresion": ("Vestige of Crimsonflare", "Aresion Temple", 413),
+        "Voidekaia": ("Vestige of Voidreach", "Event Horizon", 418)}
+def vestiges(out):
+    res, done = [], set()
+    for q in out:
+        m = re.match(r"Vestige of (\w+) (I|II|III|IV|V)$", q[0])
+        if not m or m.group(1) not in VEST:
+            res.append(q); continue
+        r = m.group(1)
+        if r in done:
+            continue
+        done.add(r); npc, zone, ap = VEST[r]
+        n = sum(1 for x in out if re.match(rf"Vestige of {r} (I|II|III|IV|V)$", x[0]))
+        pick = " (pick 1 of the 4 Twilight pieces)" if r == "Voidekaia" else ""
+        res.append([f"Vestige of {r} I–V{pick}", f"1 each, {n} in total · from {npc} ({zone}), the NPC that sells the zone's scroll · opens at {ap}+ AP (displayed AP, not total)", 1]
+                   + ([NODEPOS[zone.lower()] + [zone]] if zone.lower() in NODEPOS else []))
+    return res
 g = json.load(open(gp, encoding="utf-8"))
 NODEPOS.update({n[1].lower(): [n[4], n[5]] for n in g["nodes"]})
 n = 0
@@ -35,6 +56,7 @@ for k, L in R.items():
             q = [nm, t, q[2]] + ([NODEPOS[pl.lower()] + [pl]] if pl and pl.lower() in NODEPOS else [])
             if q[0] not in seen:
                 seen.add(q[0]); out.append(q)
+        out = vestiges(out)
         g["items"][k]["qr"] = out[:25] + ([["", "", len(out) - 25]] if len(out) > 25 else [])
         n += 1
 json.dump(g, open(gp, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
