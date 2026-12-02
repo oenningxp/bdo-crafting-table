@@ -1115,9 +1115,9 @@ $("#gUse").addEventListener("click",()=>{const T=gearTotals();$("#auAP").value=M
 $("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{const d=await api("gear",{gear:Object.assign({},MYGEAR,{eq:EQ,jr:JR})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved."}catch(e){m.textContent=e.message}});
 document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
 function route(){const id=location.hash.slice(1);trackHit();
-  if(id==="stats"){renderStats();$("#aside").classList.remove("show");return}
-  if(id==="privacy"){renderPrivacy();$("#aside").classList.remove("show");scrollTo(0,0);return}
-  if(id==="donate"||id==="donate-thanks"){renderDonate(id==="donate-thanks");$("#aside").classList.remove("show");scrollTo(0,0);return}
+  if(id==="stats"){renderTabs();renderList();renderStats();$("#aside").classList.remove("show");return}
+  if(id==="privacy"){renderTabs();renderList();renderPrivacy();$("#aside").classList.remove("show");scrollTo(0,0);return}
+  if(id==="donate"||id==="donate-thanks"){renderTabs();renderList();renderDonate(id==="donate-thanks");$("#aside").classList.remove("show");scrollTo(0,0);return}
   if(/^boss-/.test(id)&&BBY[id.slice(5)]){tab="Boss Timer";LS.set("bdoct-tab",tab);renderTabs();renderBosses(id.slice(5));renderList();$("#aside").classList.remove("show");return}
   if(/^grind-\d+$/.test(id)){tab="Grind";LS.set("bdoct-tab",tab);renderTabs();renderGrind(+id.slice(6));renderList();$("#aside").classList.remove("show");return}
   if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
