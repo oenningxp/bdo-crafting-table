@@ -185,3 +185,4 @@ subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__f
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prep_zones.py")], check=False)
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prep_barter.py")], check=False)
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prep_quests.py")], check=False)
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prep_sources.py")], check=False)
