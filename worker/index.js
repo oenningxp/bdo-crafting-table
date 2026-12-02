@@ -189,7 +189,15 @@ function cleanSkills(o) {
 }
 function parseSkills(t) { try { return cleanSkills(JSON.parse(t || "{}")); } catch { return {}; } }
 /* total AP / DP from the gear window */
-function parseGear(t) { try { const o = JSON.parse(t || "{}"), n = v => Math.max(0, Math.min(9999, Math.round(+v || 0))); return { ap: n(o.ap), dp: n(o.dp) }; } catch { return { ap: 0, dp: 0 }; } }
+const GEAR_SLOTS = ["helmet", "armor", "gloves", "shoes", "main", "awak", "sub", "neck", "ear1", "ear2", "ring1", "ring2", "belt"];
+// gear: manual AP/DP totals + equipment slots {slot: [item id, enhancement 0–25]}
+function parseGear(t) {
+  try {
+    const o = JSON.parse(t || "{}"), n = v => Math.max(0, Math.min(9999, Math.round(+v || 0))), eq = {};
+    for (const k of GEAR_SLOTS) { const e = o.eq && o.eq[k]; if (Array.isArray(e) && Number.isInteger(+e[0]) && +e[0] > 0 && +e[0] < 1e8) eq[k] = [+e[0], Math.max(0, Math.min(25, Math.round(+e[1] || 0)))]; }
+    return { ap: n(o.ap), dp: n(o.dp), eq };
+  } catch { return { ap: 0, dp: 0, eq: {} }; }
+}
 // nickname: what other people see; never the login name
 const cleanNick = (n) => String(n || "").replace(/\s+/g, " ").trim();
 const validNick = (n) => /^[\p{L}\p{N}_\- ]{3,24}$/u.test(n);
