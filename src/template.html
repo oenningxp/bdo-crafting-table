@@ -328,7 +328,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 .vcol{min-width:0;display:flex;flex-direction:column}.vcol>main{flex:1}
 #adBar{margin:0 clamp(16px,2.4vw,30px) 16px;padding:4px 8px 8px;border:1px solid #ffffff14;border-radius:8px;background:#ffffff05;max-height:120px;overflow:hidden}#adBar small{display:block;font-size:10px;opacity:.55;margin-bottom:2px}
 .dtag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.3px;padding:1px 6px;border-radius:9px;color:#ffd6e0;background:linear-gradient(135deg,#b8325a,#e0577c);border:1px solid #ff9db7;vertical-align:middle;white-space:nowrap;text-transform:none}
-#donBtn{color:#ff9db7}
+#donBtn{color:#ff9db7}body:not(.electron) #mcats .mc.mdon{color:#ff9db7;text-decoration:none}
 .don .dperks{margin:8px 0 14px;padding-left:20px;line-height:1.9}
 .damts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.damts button{min-width:56px}.damts button.on{border-color:var(--gold);color:var(--gold);background:#ffffff0d}.damts input{width:84px}
 @media(max-width:800px){body:not(.electron) #donBtn{display:none}body:not(.electron) #adBar{margin:0 10px 12px}}
@@ -1337,7 +1337,7 @@ $("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"))
 /* ---- phone layout: categories drawer (each category opens its own groups) and a bottom icon bar */
 const mobile=()=>matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron");let mcOpen=true;
 function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(!mobile()){if(inn.parentElement!==$("#aside"))$("#aside").appendChild(inn);box.innerHTML="";return}
-  box.innerHTML=TABS.map(t=>{const n=t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:TABN[t]||0;return `<button class="mc${t===tab&&mcOpen?" on":""}" data-mc="${esc(t)}">${esc(t)} <small>${n}</small><i>›</i></button>`}).join("");
+  box.innerHTML=TABS.map(t=>{const n=t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:TABN[t]||0;return `<button class="mc${t===tab&&mcOpen?" on":""}" data-mc="${esc(t)}">${esc(t)} <small>${n}</small><i>›</i></button>`}).join("")+`<a class="mc mdon" href="#donate">♥ Support the site <small>no ads + Donator tag</small></a>`;
   const on=box.querySelector(".mc.on");if(on)on.after(inn);else box.appendChild(inn);inn.hidden=!on}
 $("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;const t=b.dataset.mc;
   if(t===tab){mcOpen=!mcOpen;renderMCats();return}
