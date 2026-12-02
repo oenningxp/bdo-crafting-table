@@ -167,7 +167,10 @@ async function serveFile(url) {
     const c = path.join(CACHE(), "index.html");
     file = useCache() && fs.existsSync(c) ? c : path.join(SITE, "index.html");
   }
-  return new Response(fs.readFileSync(file), { headers: { "content-type": MIME[path.extname(file)] || "application/octet-stream" } });
+  let body = fs.readFileSync(file);
+  // the app never shows ads: drop the AdSense script the website carries
+  if (path.extname(file) === ".html") body = Buffer.from(body.toString("utf8").replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>\s*/g, ""));
+  return new Response(body, { headers: { "content-type": MIME[path.extname(file)] || "application/octet-stream" } });
 }
 
 // ---- auto-update from GitHub releases (downloads in the background, installs on restart)
