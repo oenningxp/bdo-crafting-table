@@ -195,8 +195,9 @@ function parseGear(t) {
   try {
     const o = JSON.parse(t || "{}"), n = v => Math.max(0, Math.min(9999, Math.round(+v || 0))), eq = {};
     for (const k of GEAR_SLOTS) { const e = o.eq && o.eq[k]; if (Array.isArray(e) && Number.isInteger(+e[0]) && +e[0] > 0 && +e[0] < 1e8) eq[k] = [+e[0], Math.max(0, Math.min(25, Math.round(+e[1] || 0)))]; }
-    return { ap: n(o.ap), dp: n(o.dp), eq };
-  } catch { return { ap: 0, dp: 0, eq: {} }; }
+    const jr = Array.isArray(o.jr) ? [...new Set(o.jr.filter(x => typeof x === "string" && /^[a-z0-9-]{1,20}$/.test(x)))].slice(0, 40) : [];
+    return { ap: n(o.ap), dp: n(o.dp), eq, jr };
+  } catch { return { ap: 0, dp: 0, eq: {}, jr: [] }; }
 }
 // nickname: what other people see; never the login name
 const cleanNick = (n) => String(n || "").replace(/\s+/g, " ").trim();

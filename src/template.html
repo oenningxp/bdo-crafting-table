@@ -324,7 +324,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 .bup{display:grid;gap:4px}.bu{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;background:#ffffff06}.bu a{font-weight:600;text-decoration:none}.bu .note{margin:0 0 0 auto}.bu>.bcd{min-width:64px;text-align:right}.bu>span:first-child{min-width:40px}
 .bell{background:none;border:0;padding:2px 4px;font-size:16px;cursor:pointer;min-height:0;opacity:.55}.bell.on{opacity:1}.bell.wide{border:1px solid #ffffff33;border-radius:8px;padding:6px 12px;font-size:14px;opacity:1}
 .btab td,.btab th{text-align:center;white-space:nowrap}.btab td a{text-decoration:none;font-weight:600}
-#list .row .bbad{width:24px;height:24px;font-size:9px}
+#list .row .bbad{width:24px;height:24px;font-size:9px}.bbad.bimg{padding:0;overflow:hidden;background:#000;border:2px solid #c9a24a;box-shadow:0 0 0 1px #000,0 1px 5px #000c}.bbad.bimg img{width:100%;height:100%;object-fit:cover;display:block}.mk.boss .bbad.bimg{width:38px;height:38px}.mk.boss{width:38px;height:38px;margin:-19px 0 0 -19px}.mk.boss>span{top:40px}#list .row .bbad.bimg{width:28px;height:28px}
 .vcol{min-width:0;display:flex;flex-direction:column}.vcol>main{flex:1}
 #adBar{margin:0 clamp(16px,2.4vw,30px) 16px;padding:4px 8px 8px;border:1px solid #ffffff14;border-radius:8px;background:#ffffff05;max-height:120px;overflow:hidden}#adBar small{display:block;font-size:10px;opacity:.55;margin-bottom:2px}
 .dtag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.3px;padding:1px 6px;border-radius:9px;color:#ffd6e0;background:linear-gradient(135deg,#b8325a,#e0577c);border:1px solid #ff9db7;vertical-align:middle;white-space:nowrap;text-transform:none}
@@ -349,6 +349,7 @@ section.ptab h3:first-child{margin-top:6px}
 .gstats small{display:block;color:var(--mute);letter-spacing:1px;font-size:12px}.gstats b{font-size:26px}
 .gpick{position:fixed;inset:0;z-index:300;background:#000a;display:grid;place-items:center;padding:12px}.gpin{width:min(520px,100%);max-height:86vh;display:flex;flex-direction:column;gap:8px;background:var(--panel,#1a1b1f);border:1px solid #ffffff22;border-radius:12px;padding:12px}
 .gplv{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.gpl{overflow:auto;display:grid;gap:4px}
+.gjr{display:grid;gap:2px;margin:6px 0 4px}.gjr label{font-size:13px}.gpi small{margin-left:auto;white-space:nowrap}
 .gpi{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 8px;min-height:44px}.gpi img{width:36px;height:36px;border-radius:4px}.gpi.on{border-color:var(--gold)}
 .gpi.g1 span{color:#7fcf6f}.gpi.g2 span{color:#6fa8f0}.gpi.g3 span{color:#f0c850}.gpi.g4 span,.gpi.g5 span{color:#f08050}
 </style>
@@ -439,7 +440,9 @@ section.ptab h3:first-child{margin-top:6px}
     <h3>Equipment</h3>
     <p class="note">Tap a slot to pick the item and its enhancement level.</p>
     <div class="gcard"><div class="gboard" id="gBoard"></div><div class="gstats" id="gStats"></div></div>
-    <div class="acts"><button class="pri" id="gEqSave">Save equipment</button><span class="note" id="gEqMsg"></span></div>
+    <h3>Adventure logs &amp; quests</h3><p class="note">Permanent AP/DP that counts on your character sheet.</p>
+    <div class="gjr" id="gJr"></div>
+    <div class="acts"><button class="pri" id="gEqSave">Save gear</button><button id="gUse" title="Copy AP (the higher of AP and AAP) and DP into the manual fields below">Use as my AP / DP</button><span class="note" id="gEqMsg"></span></div>
     <h3>Manual AP / DP</h3>
     <p class="note">Your total AP and DP — grindspots then show green when you meet the recommended AP, red when you don't, blue when you're past the spot's AP cap.</p>
     <div class="gearset"><label>Total AP<input type="number" id="auAP" min="0" max="9999" placeholder="e.g. 2400"></label><label>Total DP<input type="number" id="auDP" min="0" max="9999" placeholder="e.g. 850"></label></div>
@@ -954,7 +957,8 @@ const BOSS=[["kzarka","Kzarka","#ff5a5a",35595,-161993,"Serendia Shrine"],["nouv
 const BBY={};BOSS.forEach(b=>BBY[b.id]=b);
 const BLIVE=15*60000; /* a boss counts as "up" for 15 min after it spawns */
 const bInit=b=>b.n.includes(" ")?b.n.split(" ").map(w=>w[0]).join("").slice(0,3):b.n.includes("-")?b.n.split("-").map(w=>w[0]).join(""):b.n.slice(0,2);
-const bBadge=(b,big)=>`<b class="bbad${big?" big":""}" style="--bc:${b.c}">${esc(bInit(b))}</b>`;
+const BICON=new Set(["vell","kzarka","nouver","karanda","kutum","garmoth","offin","bulgasal","golden-pig-king","uturi","quint","muraka","sangoon"]); /* pictures from the game's world map boss list */
+const bBadge=(b,big)=>BICON.has(b.id)?`<b class="bbad bimg${big?" big":""}" style="--bc:${b.c}"><img src="/bosses/${b.id}.webp" alt="${esc(b.n)}"></b>`:`<b class="bbad${big?" big":""}" style="--bc:${b.c}">${esc(bInit(b))}</b>`;
 const BTZ=(()=>{try{return new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Berlin",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"})}catch(e){return null}})();
 function berParts(t){if(!BTZ){const d=new Date(t+3600000);return {y:d.getUTCFullYear(),mo:d.getUTCMonth(),d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes()}}
   const p={};BTZ.formatToParts(new Date(t)).forEach(x=>p[x.type]=+x.value);return {y:p.year,mo:p.month-1,d:p.day,h:p.hour%24,mi:p.minute}}
@@ -1054,42 +1058,59 @@ $("#view").addEventListener("input",e=>{if(e.target.id==="donIn"&&+e.target.valu
 function renderPrivacy(){$("#view").innerHTML=`%%PRIVACY%%`}
 $("#delGo").addEventListener("click",async()=>{const m=$("#delMsg");if(!confirm("Delete your account for good? This can't be undone."))return;
   try{await api("account/delete",{password:$("#delPass").value,code:$("#delCode").value});ME=null;paintMe();setSkills({});$("#authDlg").classList.remove("open");$("#delPass").value=$("#delCode").value="";alert("Your account was deleted.")}catch(e){m.textContent=e.message}});
-/* ================= GEAR BOARD (profile → Gear) =================
+/* ================= GDB BOARD (profile → Gear) =================
    Slots hold [game item id, enhancement level]. Level 0 = base, 1–15 = +1…+15, 16–25 = I…X (PRI, DUO, TRI, TET, PEN, HEX, SEP, OCT, NOV, DEC). */
-const GSLOTS=[["helmet","Helmet",it=>it.ms==="Helmet"],["armor","Armor",it=>it.mc==="Armor"&&it.ms==="Armor"],["gloves","Gloves",it=>it.ms==="Gloves"],["shoes","Shoes",it=>it.ms==="Shoes"],
-  ["main","Main weapon",it=>it.mc==="Main Weapon"],["awak","Awakening",it=>it.mc==="Awakening"],["sub","Sub-weapon",it=>it.mc==="Sub-weapon"],
-  ["neck","Necklace",it=>it.ms==="Necklace"],["ear1","Earring",it=>it.ms==="Earring"],["ear2","Earring",it=>it.ms==="Earring"],["ring1","Ring",it=>it.ms==="Ring"],["ring2","Ring",it=>it.ms==="Ring"],["belt","Belt",it=>it.ms==="Belt"],
-  ["art1","Artifact",it=>it.ms==="Artifact"],["art2","Artifact",it=>it.ms==="Artifact"],["alch","Alchemy stone",it=>it.mc==="Alchemy Stone"]];
-/* where each slot sits on the round board (centre x %, centre y %) — same layout as the in-game / Garmoth gear view */
+/* gear data: public/gear.json (garmoth.com gear planner data) — item id → [name, slot type, grade, classes, [[ap,dp] per level]] */
+let GDB=null,GEARP=null;
+const loadGear=()=>GEARP||(GEARP=fetch("gear.json").then(r=>r.json()).then(d=>{GDB=d;return d}).catch(()=>{GEARP=null;return null}));
+const GSLOTS=[["helmet","Helmet",[1]],["armor","Armor",[2]],["gloves","Gloves",[3]],["shoes","Shoes",[4]],["main","Main weapon",[5]],["awak","Awakening",[6]],["sub","Sub-weapon",[7]],
+  ["neck","Necklace",[9]],["ear1","Earring",[11]],["ear2","Earring",[11]],["ring1","Ring",[8]],["ring2","Ring",[8]],["belt","Belt",[10]],["art1","Artifact",[17]],["art2","Artifact",[17]],["alch","Alchemy stone",[12]]];
+/* adventure logs and quests that add permanent AP/DP (same values garmoth.com uses) */
+const JOURNALS=[["igor2","Igor Bartali's Adventure Log — Book 2",1,1],["igor3","Igor Bartali's Adventure Log — Book 3",0,3],["igor5","Igor Bartali's Adventure Log — Book 5",1,0],["igor6","Igor Bartali's Adventure Log — Book 6",1,0],
+  ["igor7","Igor Bartali's Adventure Log — Book 7",0,1],["igor12","Igor Bartali's Adventure Log — Book 12",1,1],["igor14","Igor Bartali's Adventure Log — Book 14",2,0],
+  ["barrier","Barrier of Infestation (Elvia Kzarka quest)",1,1],["papu","A Gift for Papu (Kamasylvia quest)",0,1],["mother","Mother's Oracle (O'dyllita quest)",1,0],
+  ["taebaek","[LoML] Ruler of Taebaek",1,0],["dokkebi","[LoML] Dokkebi's Gift",0,1],["anniv10","10th Anniversary Event Log",1,1],["lv56","Character level 56+",0,1],["lv60","Character level 60+",1,0]];
 const GPOS={helmet:[36.4,10.5],armor:[63.6,10.5],ear1:[22.9,19.6],ring1:[77.1,19.6],neck:[14.6,34],ring2:[85.4,34],art1:[12.5,49],art2:[87.5,49],
   shoes:[14.6,64],gloves:[85.4,64],belt:[22.9,78.4],ear2:[77.1,78.4],sub:[36.4,87.6],main:[50,90.5],awak:[63.6,87.6],alch:[10.5,93]};
-const GACC=new Set(["neck","ear1","ear2","ring1","ring2","belt","art1","art2"]);
+const gIt=id=>GDB&&GDB.it[id];
+const isAccLen=n=>n>0&&n<=11; /* accessories go base, I…X; weapons and armor base, +1…+15, I…X */
+const lvIdx=(it,lv)=>{const E=it&&it[4];if(!E)return -1;const i=isAccLen(E.length)?(lv>15?lv-15:0):lv;return Math.max(0,Math.min(E.length-1,i))};
 const ROM=["I","II","III","IV","V","VI","VII","VIII","IX","X"];
 const lvTxt=lv=>!lv?"":lv<=15?"+"+lv:ROM[lv-16];
-const lvOpts=sl=>(sl==="alch"?[0]:GACC.has(sl)?[0,16,17,18,19,20,21,22,23,24,25]:Array.from({length:26},(_,i)=>i)).map(v=>[v,v?(v<=15?"+"+v:ROM[v-16]+(v<=20?" ("+["PRI","DUO","TRI","TET","PEN"][v-16]+")":"")):"Base"]);
+const lvOpts=it=>{const n=it&&it[4]?it[4].length:1;const L=isAccLen(n)?[0,...Array.from({length:n-1},(_,i)=>16+i)]:Array.from({length:n},(_,i)=>i);
+  return L.map(v=>[v,v?(v<=15?"+"+v:ROM[v-16]+(v<=20?" ("+["PRI","DUO","TRI","TET","PEN"][v-16]+")":"")):"Base"])};
+function gearTotals(){let ap=0,aap=0,dp=0;for(const [k] of GSLOTS){const e=EQ[k],it=e&&gIt(e[0]),i=lvIdx(it,e&&e[1]);if(i<0)continue;const [a,d]=it[4][i];dp+=d;if(k==="main")ap+=a;else if(k==="awak")aap+=a;else{ap+=a;aap+=a}}
+  const jr=new Set(JR);for(const [k,,a,d] of JOURNALS)if(jr.has(k)){ap+=a;aap+=a;dp+=d}return {ap,aap,dp}}
+let JR=[];
 let EQ={};
-const gItem=id=>GAME&&GAME.items&&GAME.items[id];
 function paintBoard(){const b=$("#gBoard");if(!b)return;
-  const c=(ME&&ME.cls)||"",ap=MYGEAR.ap||0,dp=MYGEAR.dp||0;
-  b.innerHTML=`<div class="gring"></div><div class="gmid">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.remove()">`:""}<b>${esc((ME&&ME.nick)||"")}</b></div>`+GSLOTS.map(([k,lab])=>{const e=EQ[k],it=e&&gItem(e[0]),ps=GPOS[k];
-    return `<button class="gslot${it?" on g"+(it.g||0):""}" style="left:${ps[0]}%;top:${ps[1]}%" data-gs="${k}" title="${esc(it?it.n+(e[1]?" "+lvTxt(e[1]):""):lab)}">${it?`<img src="icons/${e[0]}.webp" alt="" onerror="this.remove()">`:`<small>${esc(lab)}</small>`}${it&&e[1]?`<b>${lvTxt(e[1])}</b>`:""}</button>`}).join("");
-  const st=$("#gStats");if(st)st.innerHTML=`<div><small>AP</small><b>${ap||"—"}</b></div><div><small>DP</small><b>${dp||"—"}</b></div><div><small>AP + DP</small><b>${ap||dp?ap+dp:"—"}</b></div>`}
+  const c=(ME&&ME.cls)||"",T=gearTotals(),has=Object.keys(EQ).length>0;
+  b.innerHTML=`<div class="gring"></div><div class="gmid">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.remove()">`:""}<b>${esc((ME&&ME.nick)||"")}</b></div>`+GSLOTS.map(([k,lab])=>{const e=EQ[k],it=e&&gIt(e[0]),ps=GPOS[k];
+    return `<button class="gslot${it?" on g"+(it[2]||0):""}" style="left:${ps[0]}%;top:${ps[1]}%" data-gs="${k}" title="${esc(it?it[0]+(e[1]?" "+lvTxt(e[1]):""):lab)}">${it?`<img src="icons/${e[0]}.webp" alt="" onerror="this.remove()">`:`<small>${esc(lab)}</small>`}${it&&e[1]?`<b>${lvTxt(e[1])}</b>`:""}</button>`}).join("");
+  const st=$("#gStats");if(st)st.innerHTML=has||JR.length?`<div><small>AP</small><b>${Math.round(T.ap)}</b></div><div><small>AAP</small><b>${Math.round(T.aap)}</b></div><div><small>DP</small><b>${Math.round(T.dp)}</b></div>`:`<div style="grid-column:1/-1"><small>Pick your gear to see AP, AAP and DP</small></div>`;
+  const jl=$("#gJr");if(jl&&!jl.dataset.done){jl.dataset.done=1;jl.innerHTML=JOURNALS.map(([k,n,a,d])=>`<label class="chk"><input type="checkbox" data-jr="${k}"> ${esc(n)} <small class="note">${[a?"+"+a+" AP":"",d?"+"+d+" DP":""].filter(Boolean).join(" ")}</small></label>`).join("")}
+  if(jl)jl.querySelectorAll("[data-jr]").forEach(x=>x.checked=JR.includes(x.dataset.jr))}
 let gCur=null;
-function openPick(sl){gCur=sl;const def=GSLOTS.find(x=>x[0]===sl);$("#gPickT").textContent=def[1];$("#gPickQ").value="";
-  $("#gPickLv").innerHTML=lvOpts(sl).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");$("#gPickLv").value=String((EQ[sl]||[0,0])[1]);
-  $("#gPick").hidden=false;listPick();setTimeout(()=>$("#gPickQ").focus(),30)}
-function listPick(){const def=GSLOTS.find(x=>x[0]===gCur),q=norm($("#gPickQ").value||""),cur=(EQ[gCur]||[])[0],its=(GAME&&GAME.items)||{};
-  const L=Object.entries(its).filter(([id,it])=>it.n&&def[2](it)&&(!q||norm(it.n).includes(q))).sort((a,b)=>(b[1].g||0)-(a[1].g||0)||a[1].n.localeCompare(b[1].n)).slice(0,120);
-  $("#gPickL").innerHTML=L.length?L.map(([id,it])=>`<button class="gpi g${it.g||0}${+id===cur?" on":""}" data-gi="${id}"><img src="icons/${id}.webp" alt="" onerror="this.style.visibility='hidden'"><span>${esc(it.n)}</span></button>`).join(""):`<p class="note">Nothing found.</p>`}
+function fillLv(){const e=EQ[gCur],it=e&&gIt(e[0]);$("#gPickLv").innerHTML=lvOpts(it).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");$("#gPickLv").value=String(e?e[1]:0);$("#gPickLv").disabled=!it||!it[4]||it[4].length<2}
+async function openPick(sl){gCur=sl;const def=GSLOTS.find(x=>x[0]===sl);$("#gPickT").textContent=def[1];$("#gPickQ").value="";$("#gPick").hidden=false;$("#gPickL").innerHTML=`<p class="note">Loading…</p>`;
+  await loadGear();fillLv();listPick();setTimeout(()=>$("#gPickQ").focus(),30)}
+const myClsId=()=>{const c=(ME&&ME.cls)||"";if(!c||!GDB)return null;const e=Object.entries(GDB.cls).find(([,n])=>n.toLowerCase()===c.toLowerCase());return e?+e[0]:null};
+function listPick(){if(!GDB){$("#gPickL").innerHTML=`<p class="note">Couldn't load the gear list. Try again.</p>`;return}
+  const def=GSLOTS.find(x=>x[0]===gCur),q=norm($("#gPickQ").value||""),cur=(EQ[gCur]||[])[0],ci=myClsId(),wep=["main","awak","sub"].includes(gCur);
+  const top=it=>{const E=it[4];return E?E[E.length-1][0]+E[E.length-1][1]:0};
+  const L=Object.entries(GDB.it).filter(([id,it])=>def[2].includes(it[1])&&(!q||norm(it[0]).includes(q))&&(!wep||ci===null||!it[3]||it[3].includes(ci))).sort((a,b)=>top(b[1])-top(a[1])||(b[1][2]||0)-(a[1][2]||0)||a[1][0].localeCompare(b[1][0])).slice(0,150);
+  $("#gPickL").innerHTML=(wep&&ci!==null?`<p class="note">Showing ${esc(GDB.cls[ci])} weapons — change your main class in Life skills.</p>`:wep?`<p class="note">Pick your main class in Life skills to see only your weapons.</p>`:"")+(L.length?L.map(([id,it])=>{const E=it[4],m=E?E[E.length-1]:null;return `<button class="gpi g${it[2]||0}${+id===cur?" on":""}" data-gi="${id}"><img src="icons/${id}.webp" alt="" onerror="this.style.visibility='hidden'"><span>${esc(it[0])}</span>${m&&(m[0]||m[1])?`<small class="note">max ${m[0]?m[0]+" AP":""}${m[0]&&m[1]?" · ":""}${m[1]?m[1]+" DP":""}</small>`:""}</button>`}).join(""):`<p class="note">Nothing found.</p>`)}
 $("#gBoard").addEventListener("click",e=>{const b=e.target.closest("[data-gs]");if(b)openPick(b.dataset.gs)});
 $("#gPickQ").addEventListener("input",listPick);
 $("#gPickX").addEventListener("click",()=>$("#gPick").hidden=true);
 $("#gPick").addEventListener("click",e=>{if(e.target.id==="gPick")$("#gPick").hidden=true});
-$("#gPickL").addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(!b)return;EQ[gCur]=[+b.dataset.gi,+$("#gPickLv").value||0];$("#gPick").hidden=true;paintBoard();$("#gEqMsg").textContent="Not saved yet."});
+$("#gPickL").addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(!b)return;const it=gIt(b.dataset.gi),keep=+$("#gPickLv").value||0,o=lvOpts(it).map(x=>x[0]);EQ[gCur]=[+b.dataset.gi,o.includes(keep)?keep:o[o.length-1]];fillLv();listPick();paintBoard();$("#gEqMsg").textContent="Pick the enhancement level above, then close. Not saved yet."});
 $("#gPickLv").addEventListener("change",()=>{if(EQ[gCur]){EQ[gCur][1]=+$("#gPickLv").value||0;paintBoard();$("#gEqMsg").textContent="Not saved yet."}});
 $("#gPickClr").addEventListener("click",()=>{delete EQ[gCur];$("#gPick").hidden=true;paintBoard();$("#gEqMsg").textContent="Not saved yet."});
-$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{const d=await api("gear",{gear:Object.assign({},MYGEAR,{eq:EQ})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved."}catch(e){m.textContent=e.message}});
-document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));paintBoard();$("#gEqMsg").textContent=""}}));
+$("#gJr").addEventListener("change",e=>{const x=e.target.closest("[data-jr]");if(!x)return;JR=JR.filter(k=>k!==x.dataset.jr);if(x.checked)JR.push(x.dataset.jr);paintBoard();$("#gEqMsg").textContent="Not saved yet."});
+$("#gUse").addEventListener("click",()=>{const T=gearTotals();$("#auAP").value=Math.round(Math.max(T.ap,T.aap));$("#auDP").value=Math.round(T.dp);$("#auGearSave").click()});
+$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{const d=await api("gear",{gear:Object.assign({},MYGEAR,{eq:EQ,jr:JR})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved."}catch(e){m.textContent=e.message}});
+document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
 function route(){const id=location.hash.slice(1);trackHit();
   if(id==="stats"){renderStats();$("#aside").classList.remove("show");return}
   if(id==="privacy"){renderPrivacy();$("#aside").classList.remove("show");scrollTo(0,0);return}
@@ -1331,7 +1352,7 @@ function paintCls(){const cur=ME.cls||"";$("#auClsName").textContent=cur?CLASSES
 $("#auCls").addEventListener("click",async e=>{const b=e.target.closest("[data-cls]");if(!b)return;const v=b.classList.contains("on")?"":b.dataset.cls;
   try{const d=await api("class",{cls:v});ME.cls=d.cls;paintMe();paintCls()}catch(err){$("#auSkMsg").textContent=err.message}});
 $("#authX2").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
-$("#auGearSave").addEventListener("click",async()=>{const m=$("#auGearMsg");try{const d=await api("gear",{gear:{ap:$("#auAP").value,dp:$("#auDP").value,eq:(MYGEAR&&MYGEAR.eq)||{}}});ME.gear=d.gear;setGear(d.gear);paintBoard();m.textContent="Saved."}catch(e){m.textContent=e.message}});
+$("#auGearSave").addEventListener("click",async()=>{const m=$("#auGearMsg");try{const d=await api("gear",{gear:{ap:$("#auAP").value,dp:$("#auDP").value,eq:(MYGEAR&&MYGEAR.eq)||{},jr:(MYGEAR&&MYGEAR.jr)||[]}});ME.gear=d.gear;setGear(d.gear);paintBoard();m.textContent="Saved."}catch(e){m.textContent=e.message}});
 $("#auSkSave").addEventListener("click",async()=>{const m=$("#auSkMsg");try{const d=await api("skills",{skills:readSkills()});ME.skills=d.skills;setSkills(d.skills);m.textContent="Saved."}catch(e){m.textContent=e.message}});
 document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.am)));
 $("#authForm").addEventListener("submit",async e=>{e.preventDefault();const u=$("#auUser").value.trim(),p=$("#auPass").value,c=$("#auCode").value.trim(),ec=$("#auECode").value.trim(),mail=$("#auMail").value.trim(),msg=$("#auMsg");msg.textContent="…";
