@@ -1024,28 +1024,7 @@ $("#view").addEventListener("click",e=>{
     api("donate",{amount:a}).then(d=>{if(window.BDOCT_APP){window.open(d.url,"_blank");m.textContent="The payment page opened in your browser. Come back here when you're done.";addEventListener("focus",()=>api("me").then(x=>{ME=x.user;paintMe();paintAds()}).catch(()=>{}),{once:true})}else location.href=d.url}).catch(err=>{m.textContent=err.message||"Couldn't open the payment page."})}});
 $("#view").addEventListener("input",e=>{if(e.target.id==="donIn"&&+e.target.value>=1)setDonAmt(e.target.value)});
 /* ================= PRIVACY ================= */
-function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privacy Policy</h2><p class="note">Last updated: December 2, 2026</p>
-<p>BDO Crafting Table (bdocraft.com and its Windows app) is a free, fan-made tool for Black Desert players. This page explains what we keep, why, and what you can do about it. We keep as little as we can.</p>
-<h3>Without an account</h3><ul>
-<li><b>Settings on your device.</b> Favorites, filters, map layers, boss notifications and similar settings are saved in your browser's local storage. They never leave your device unless you log in (then your gear, life skills and class are saved to your account).</li>
-<li><b>Visit counts.</b> To see how much the site is used, your browser makes a random visitor number (not linked to who you are). With it we count daily page views, the country (from the network, not your exact location), whether it's a phone or computer, and whether it's the site or the app. We don't store your IP address. Daily totals are kept for about 13 months.</li>
-<li><b>Cloudflare Web Analytics</b> also counts visits, without cookies.</li>
-<li><b>Suggestions without an account</b> keep the name you type and the text. To stop spam, we keep a one-way hash of your IP address next to it, never the IP itself.</li></ul>
-<h3>With an account</h3><ul>
-<li>Your <b>username</b> (only you see it), your <b>nickname</b> (what others see), your <b>password</b> (stored only as a salted hash we can't read), and your <b>2FA key</b> if you use an authenticator app.</li>
-<li>Your <b>e-mail</b>, if you add one. We use it only to send you codes: to confirm the e-mail, and to reset your password. No newsletters. The codes are sent through <b>Resend</b>.</li>
-<li>What you save in your profile: class, gear (AP/DP), life skill levels, and your suggestions.</li>
-<li>A <b>login cookie</b> (bdoct_s) that keeps you logged in for 30 days. It's needed for the account to work.</li></ul>
-<h3>Donations</h3><p>Donations are paid on <b>Stripe</b>'s page. Stripe handles your card or wallet; we never see or store card details. We receive the amount, the date and which account donated, so we can add the Donator tag and remove ads. Stripe's privacy policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</p>
-<h3>Ads</h3><p>The site may show ads from <b>Google AdSense</b> to people who haven't donated (never in the Windows app). Google and its partners may use cookies to show ads based on your visits to this and other sites. In the EU, EEA, UK and Switzerland you're asked for consent first, and you can change your choice at any time. You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ad Settings</a>. How Google uses data from sites that show its ads: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
-<h3>Where the data lives</h3><p>The site and the account data run on <b>Cloudflare</b>. We don't sell your data, and we only share it with the services named on this page, and only to do what's described here.</p>
-<h3>Your choices</h3><ul>
-<li>See and change your data in your profile (👤).</li>
-<li><b>Delete your account</b> at any time: profile → "Delete my account". Your account, e-mail and profile are removed for good; suggestions stay without your name, and the payment record of a donation stays for accounting, no longer linked to you.</li>
-<li>Clear your browser's site data to remove the settings and visitor number on your device.</li>
-<li>Questions or requests about your data: send them with the <b>Suggestions</b> button.</li></ul>
-<h3>Children</h3><p>The site isn't meant for children under 13, and we don't knowingly keep data about them.</p>
-<h3>Changes</h3><p>If this policy changes, the date at the top changes too.</p></div>`}
+function renderPrivacy(){$("#view").innerHTML=`%%PRIVACY%%`}
 $("#delGo").addEventListener("click",async()=>{const m=$("#delMsg");if(!confirm("Delete your account for good? This can't be undone."))return;
   try{await api("account/delete",{password:$("#delPass").value,code:$("#delCode").value});ME=null;paintMe();setSkills({});$("#authDlg").classList.remove("open");$("#delPass").value=$("#delCode").value="";alert("Your account was deleted.")}catch(e){m.textContent=e.message}});
 function route(){const id=location.hash.slice(1);trackHit();
