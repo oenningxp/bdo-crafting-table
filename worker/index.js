@@ -194,6 +194,11 @@ function parseGear(t) { try { const o = JSON.parse(t || "{}"), n = v => Math.max
 const cleanNick = (n) => String(n || "").replace(/\s+/g, " ").trim();
 const validNick = (n) => /^[\p{L}\p{N}_\- ]{3,24}$/u.test(n);
 const validPass = (p) => typeof p === "string" && p.length >= 10 && p.length <= 200;
+const cleanEmail = (e) => String(e || "").trim().toLowerCase();
+const validEmail = (e) => e.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+// what the browser gets about its own account (never the 2FA secret or the login name)
+const pubUser = (u, admin) => ({ nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear),
+  donor: (u.donated || 0) > 0, email: u.email || "", emailOk: !!u.email_ok, twofa: !!u.totp });
 
 export class Accounts extends DurableObject {
   constructor(ctx, env) {
@@ -220,6 +225,38 @@ export class Accounts extends DurableObject {
     // donations: total in cents per user; each Stripe checkout session counted once
     try { this.sql.exec("ALTER TABLE users ADD COLUMN donated INTEGER DEFAULT 0"); } catch { /* already there */ }
     this.sql.exec(`CREATE TABLE IF NOT EXISTS donations(session TEXT PRIMARY KEY, uid TEXT, cents INTEGER, currency TEXT, created INTEGER)`);
+    // e-mail (optional; when confirmed, 2FA becomes optional and the password can be reset by e-mail)
+    try { this.sql.exec("ALTER TABLE users ADD COLUMN email TEXT"); } catch { /* already there */ }
+    try { this.sql.exec("ALTER TABLE users ADD COLUMN email_ok INTEGER DEFAULT 0"); } catch { /* already there */ }
+    // one-time codes sent by e-mail, and a 2FA secret waiting for its first code: k = purpose:user
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS codes(k TEXT PRIMARY KEY, hash TEXT, data TEXT, expires INTEGER, tries INTEGER DEFAULT 0)`);
+  }
+  async sendMail(to, subject, text) {
+    const key = this.env && this.env.RESEND_API_KEY;
+    if (!key) return false;
+    const r = await fetch("https://api.resend.com/emails", { method: "POST",
+      headers: { authorization: "Bearer " + key, "content-type": "application/json" },
+      body: JSON.stringify({ from: (this.env.MAIL_FROM || "BDO Crafting Table <no-reply@bdocraft.com>"), to: [to], subject, text }) });
+    if (!r.ok) console.error("mail:", r.status, (await r.text()).slice(0, 300));
+    return r.ok;
+  }
+  /* 6-digit code by e-mail, valid 15 minutes, 5 tries */
+  async mailCode(k, to, data, why) {
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
+    this.sql.exec("DELETE FROM codes WHERE expires<?", Date.now());
+    this.sql.exec("INSERT OR REPLACE INTO codes(k,hash,data,expires,tries) VALUES(?,?,?,?,0)", k, await sha256(k + ":" + code), data || "", Date.now() + 15 * 60000);
+    return this.sendMail(to, "Your BDO Crafting Table code: " + code,
+      `Your code is ${code}\n\nUse it to ${why}. It expires in 15 minutes.\n\nIf you didn't ask for this, ignore this e-mail.\n\n— BDO Crafting Table · https://bdocraft.com`);
+  }
+  async takeCode(k, code) {
+    const r = this.one("SELECT hash, data, expires, tries FROM codes WHERE k=?", k);
+    if (!r || r.expires < Date.now() || r.tries >= 5 || !/^\d{6}$/.test(String(code || ""))) return null;
+    if (!same(await sha256(k + ":" + code), r.hash)) { this.sql.exec("UPDATE codes SET tries=tries+1 WHERE k=?", k); return null; }
+    this.sql.exec("DELETE FROM codes WHERE k=?", k);
+    return r.data === undefined ? "" : r.data;
+  }
+  emailTaken(email, uid) {
+    return !!this.one("SELECT id FROM users WHERE email=? AND email_ok=1 AND active=1 AND id<>?", email, uid);
   }
   /* called by the Stripe webhook (worker side, after the signature check) */
   recordDonation(session, uid, cents, currency) {
@@ -284,7 +321,7 @@ export class Accounts extends DurableObject {
     if (!m) return null;
     const s = this.one("SELECT uid, expires FROM sessions WHERE token=?", await sha256(m[1]));
     if (!s || s.expires < Date.now()) return null;
-    const u = this.one("SELECT id, name, nick, skills, cls, gear, donated FROM users WHERE id=? AND active=1", s.uid);
+    const u = this.one("SELECT id, name, nick, skills, cls, gear, donated, email, email_ok, totp, salt, hash, last_step FROM users WHERE id=? AND active=1", s.uid);
     if (u) u.admin = ADMINS.includes(u.id) ? 1 : 0;
     return u;
   }
@@ -317,7 +354,7 @@ export class Accounts extends DurableObject {
       return json(this.stats(Math.max(1, Math.min(365, +url.searchParams.get("days") || 30))));
     }
     if (path === "/api/me" && method === "GET")
-      return json({ user: me ? { nick: me.nick || "", admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "", gear: parseGear(me.gear), donor: (me.donated || 0) > 0 } : null });
+      return json({ user: me ? pubUser(me, me.admin) : null });
 
     if (path === "/api/skills" && method === "POST") {
       if (!me) return json({ error: "Log in first." }, 401);
@@ -366,7 +403,7 @@ export class Accounts extends DurableObject {
       const nick = cleanNick(body.nickname), bad = this.nickProblem(nick, me.id);
       if (bad) return json({ error: bad }, 400);
       this.sql.exec("UPDATE users SET nick=? WHERE id=?", nick, me.id);
-      return json({ user: { nick, admin: !!me.admin, skills: parseSkills(me.skills), cls: me.cls || "", gear: parseGear(me.gear), donor: (me.donated || 0) > 0 } });
+      return json({ user: pubUser({ ...me, nick }, me.admin) });
     }
 
     if (path === "/api/register" && method === "POST") {
@@ -382,13 +419,21 @@ export class Accounts extends DurableObject {
       this.fail("reg:" + ip); // counts sign-ups per IP (locks after a burst)
       this.sql.exec("DELETE FROM users WHERE active=0 AND created<?", Date.now() - 864e5);
       this.sql.exec("DELETE FROM fails WHERE until>0 AND until<?", Date.now());
+      const email = cleanEmail(body.email);
+      if (email && !validEmail(email)) { this.clear("reg:" + ip); return json({ error: "That e-mail doesn't look right." }, 400); }
+      if (email && this.emailTaken(email, id)) { this.clear("reg:" + ip); return json({ error: "That e-mail is already used by another account." }, 409); }
+      const twofa = !email || body.twofa !== false; // no e-mail → 2FA is required
       const { salt, hash } = await hashPassword(password);
-      const secret = base32(rand(20));
-      this.sql.exec("INSERT OR REPLACE INTO users(id,name,nick,salt,hash,totp,last_step,active,admin,created) VALUES(?,?,?,?,?,?,0,0,0,?)",
-        id, username, nick, salt, hash, secret, Date.now());
+      const secret = twofa ? base32(rand(20)) : "";
+      this.sql.exec("INSERT OR REPLACE INTO users(id,name,nick,salt,hash,totp,last_step,active,admin,created,email,email_ok) VALUES(?,?,?,?,?,?,0,0,0,?,?,0)",
+        id, username, nick, salt, hash, secret, Date.now(), email);
+      if (email && !(await this.mailCode("reg:" + id, email, email, "finish creating your account"))) {
+        this.sql.exec("DELETE FROM users WHERE id=? AND active=0", id);
+        return json({ error: "We couldn't send the e-mail right now. Try again later, or leave the e-mail empty and use 2FA." }, 503);
+      }
       const label = encodeURIComponent(ISSUER) + ":" + encodeURIComponent(username);
-      const uri = `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(ISSUER)}&algorithm=SHA1&digits=6&period=30`;
-      return json({ secret, uri });
+      const uri = secret ? `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(ISSUER)}&algorithm=SHA1&digits=6&period=30` : "";
+      return json({ secret, uri, email: !!email });
     }
 
     if ((path === "/api/register/confirm" || path === "/api/login") && method === "POST") {
@@ -400,13 +445,92 @@ export class Accounts extends DurableObject {
       const confirming = path === "/api/register/confirm";
       const ph = (await hashPassword(password, u ? u.salt : "00".repeat(16))).hash;
       const ok = u && (confirming ? !u.active : u.active) && same(ph, u.hash);
-      const step = ok ? await checkTotp(u.totp, String(code || ""), u.last_step) : 0;
-      if (!step) { this.fail("u:" + id); this.fail("ip:" + ip); return json({ error: "Wrong username, password or code." }, 401); }
+      if (ok && !confirming && u.totp && !code) return json({ need2fa: true, error: "Enter the 6-digit code from your authenticator app." }, 401);
+      let step = ok ? (u.totp ? await checkTotp(u.totp, String(code || ""), u.last_step) : u.last_step || 1) : 0;
+      if (step && confirming && u.email) {
+        const got = await this.takeCode("reg:" + id, String(body.ecode || ""));
+        if (got === null) step = 0;
+        else if (this.emailTaken(u.email, id)) return json({ error: "That e-mail is already used by another account." }, 409);
+      }
+      if (!step) { this.fail("u:" + id); this.fail("ip:" + ip); return json({ error: confirming && u && u.email ? "Wrong code — check the e-mail" + (u.totp ? " and your authenticator app." : ".") : "Wrong username, password or code." }, 401); }
       this.clear("u:" + id);
       const admin = ADMINS.includes(id) ? 1 : 0;
-      this.sql.exec("UPDATE users SET last_step=?, active=1, admin=? WHERE id=?", step, admin, id);
+      this.sql.exec("UPDATE users SET last_step=?, active=1, admin=?" + (confirming && u.email ? ", email_ok=1" : "") + " WHERE id=?", step, admin, id);
+      u.email_ok = confirming && u.email ? 1 : u.email_ok;
       this.sql.exec("DELETE FROM sessions WHERE expires<?", Date.now());
-      return json({ user: { nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear), donor: (u.donated || 0) > 0 } }, 200, { "set-cookie": await this.session(id) });
+      return json({ user: pubUser(u, admin) }, 200, { "set-cookie": await this.session(id) });
+    }
+
+    // forgot password: a code goes to the confirmed e-mail; the answer never says whether the e-mail exists
+    if (path === "/api/reset/start" && method === "POST") {
+      const email = cleanEmail(body.email);
+      if (!validEmail(email)) return json({ error: "Type the e-mail of your account." }, 400);
+      if (this.locked("mail:" + ip)) return json({ error: "Too many e-mails from here. Try again later." }, 429);
+      this.fail("mail:" + ip);
+      const u = this.one("SELECT id FROM users WHERE email=? AND email_ok=1 AND active=1", email);
+      if (u && !this.locked("mailu:" + u.id)) { this.fail("mailu:" + u.id); await this.mailCode("reset:" + email, email, u.id, "set a new password"); }
+      return json({ ok: true });
+    }
+    if (path === "/api/reset/finish" && method === "POST") {
+      const email = cleanEmail(body.email);
+      if (this.locked("ip:" + ip)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
+      if (!validPass(body.password)) return json({ error: "Password: at least 10 characters." }, 400);
+      const uid = await this.takeCode("reset:" + email, String(body.code || ""));
+      if (!uid) { this.fail("ip:" + ip); return json({ error: "Wrong or expired code." }, 401); }
+      const { salt, hash } = await hashPassword(body.password);
+      this.sql.exec("UPDATE users SET salt=?, hash=? WHERE id=?", salt, hash, uid);
+      this.sql.exec("DELETE FROM sessions WHERE uid=?", uid);
+      this.clear("u:" + uid);
+      const u = this.one("SELECT name, totp FROM users WHERE id=?", uid);
+      return json({ ok: true, username: u ? u.name : "", twofa: !!(u && u.totp) });
+    }
+    // profile: add or change the e-mail (needs the password), then confirm it with the code
+    if (path === "/api/email" && method === "POST") {
+      if (!me) return json({ error: "Log in first." }, 401);
+      const email = cleanEmail(body.email);
+      if (!validEmail(email)) return json({ error: "That e-mail doesn't look right." }, 400);
+      if (this.locked("u:" + me.id)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
+      if (!same((await hashPassword(String(body.password || ""), me.salt)).hash, me.hash)) { this.fail("u:" + me.id); return json({ error: "Wrong password." }, 401); }
+      if (this.emailTaken(email, me.id)) return json({ error: "That e-mail is already used by another account." }, 409);
+      if (this.locked("mailu:" + me.id)) return json({ error: "Too many e-mails. Try again later." }, 429);
+      this.fail("mailu:" + me.id);
+      if (!(await this.mailCode("email:" + me.id, email, email, "confirm your e-mail"))) return json({ error: "We couldn't send the e-mail right now. Try again later." }, 503);
+      return json({ ok: true });
+    }
+    if (path === "/api/email/confirm" && method === "POST") {
+      if (!me) return json({ error: "Log in first." }, 401);
+      const email = await this.takeCode("email:" + me.id, String(body.code || ""));
+      if (!email) { this.fail("u:" + me.id); return json({ error: "Wrong or expired code." }, 401); }
+      if (this.emailTaken(email, me.id)) return json({ error: "That e-mail is already used by another account." }, 409);
+      this.sql.exec("UPDATE users SET email=?, email_ok=1 WHERE id=?", email, me.id);
+      return json({ user: pubUser({ ...me, email, email_ok: 1 }, me.admin) });
+    }
+    // 2FA off: only with a confirmed e-mail, and the current authenticator code
+    if (path === "/api/2fa/off" && method === "POST") {
+      if (!me) return json({ error: "Log in first." }, 401);
+      if (!me.email_ok) return json({ error: "Add and confirm an e-mail first — without it, 2FA is required." }, 400);
+      if (this.locked("u:" + me.id)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
+      const step = me.totp ? await checkTotp(me.totp, String(body.code || ""), me.last_step) : 1;
+      if (!step) { this.fail("u:" + me.id); return json({ error: "Wrong code." }, 401); }
+      this.sql.exec("UPDATE users SET totp='', last_step=? WHERE id=?", step, me.id);
+      return json({ user: pubUser({ ...me, totp: "" }, me.admin) });
+    }
+    // 2FA on: a new secret waits until the first code from the app proves it was scanned
+    if (path === "/api/2fa/on" && method === "POST") {
+      if (!me) return json({ error: "Log in first." }, 401);
+      const k = "2fa:" + me.id;
+      if (!body.code) {
+        const secret = base32(rand(20));
+        this.sql.exec("INSERT OR REPLACE INTO codes(k,hash,data,expires,tries) VALUES(?,?,?,?,0)", k, "", secret, Date.now() + 30 * 60000);
+        const label = encodeURIComponent(ISSUER) + ":" + encodeURIComponent(me.name);
+        return json({ secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(ISSUER)}&algorithm=SHA1&digits=6&period=30` });
+      }
+      const r = this.one("SELECT data, expires FROM codes WHERE k=?", k);
+      const step = r && r.expires > Date.now() ? await checkTotp(r.data, String(body.code), 0) : 0;
+      if (!step) { this.fail("u:" + me.id); return json({ error: "Wrong code — scan the QR again or wait for the next code." }, 401); }
+      this.sql.exec("DELETE FROM codes WHERE k=?", k);
+      this.sql.exec("UPDATE users SET totp=?, last_step=? WHERE id=?", r.data, step, me.id);
+      return json({ user: pubUser({ ...me, totp: r.data }, me.admin) });
     }
 
     if (path === "/api/logout" && method === "POST") {

@@ -380,21 +380,27 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div>
 
 <div class="dlg" id="authDlg"><div>
-  <div class="atabs"><button data-am="login" class="on">Login</button><button data-am="register">Register</button><button id="authX" class="x" aria-label="Close">✕</button></div>
+  <div class="atabs"><button data-am="login" class="on">Login</button><button data-am="register">Register</button><button data-am="reset" hidden>Reset password</button><button id="authX" class="x" aria-label="Close">✕</button></div>
   <form id="authForm" autocomplete="on">
     <label>Username<input id="auUser" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"></label>
     <label>Password<input id="auPass" type="password" autocomplete="current-password" required minlength="10"></label>
     <label id="auPass2L" hidden>Repeat password<input id="auPass2" type="password" autocomplete="new-password"></label>
     <label id="auNickL" hidden>Nickname (what others see — not your login)<input id="auNick" maxlength="24" autocomplete="nickname"></label>
+    <label id="auMailL" hidden>E-mail (optional — lets you reset your password)<input id="auMail" type="email" maxlength="120" autocomplete="email"></label>
+    <label id="au2faL" class="chk" hidden><input type="checkbox" id="au2fa" checked> Use 2FA with an authenticator app <small class="note" id="au2faWhy"></small></label>
     <div id="auQR" hidden></div>
     <label id="auCodeL">Authenticator code (6 digits)<input id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
+    <label id="auECodeL" hidden>Code sent to your e-mail<input id="auECode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
+    <label id="auNewPL" hidden>New password<input id="auNewP" type="password" autocomplete="new-password" minlength="10"></label>
     <p class="note" id="auMsg"></p>
-    <div class="acts"><button class="pri" id="auGo" type="submit">Log in</button></div>
+    <div class="acts"><button class="pri" id="auGo" type="submit">Log in</button><a href="#" id="auForgot" class="note">Forgot password?</a></div>
   </form>
   <div id="auIn" hidden><div class="atabs"><b style="color:var(--gold)">Profile</b><button id="authX2" class="x" aria-label="Close">✕</button></div>
     <p>Logged in as <b id="auName"></b>.<span id="auDon"></span></p><p class="note" id="auDonTip"><a href="#donate" data-close-auth>♥ Support the site</a> — donors get no ads and the Donator tag.</p>
     <label>Nickname (shown to others instead of your login name)<input id="auNick2" maxlength="24"></label>
     <div class="acts"><button class="pri" id="auNickSave">Save nickname</button><span class="note" id="auNickMsg"></span></div>
+    <h3>Account security</h3>
+    <div id="auSec"></div>
     <h3>Main class</h3><p class="note">Shown on your profile button. <b id="auClsName"></b></p>
     <div class="clsgrid" id="auCls"></div>
     <h3>Gear</h3>
@@ -1914,15 +1920,23 @@ const QR=(()=>{
 
 let ME=null,authMode="login",pending=null;
 const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
-  .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw new Error(d.error||"Something went wrong.");return d});
+  .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw Object.assign(new Error(d.error||"Something went wrong."),{data:d});return d});
 const CLASSES=["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"];
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
 function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤";mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Login / Register";return}
   const c=ME.cls||"";b.innerHTML=(c?`<img class="clsic" src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤")+" "+esc(ME.nick||"Set a nickname")+(ME.donor?" "+donTag():"");b.title=c?CLASSES.find(x=>x.toLowerCase()===c)||"":""}
 api("me").catch(()=>({user:null})).then(d=>{ME=d.user;paintMe();if(ME){setSkills(ME.skills||{});if(ME.gear&&(ME.gear.ap||ME.gear.dp))setGear(ME.gear)}}).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
-  $("#auPass2L").hidden=m!=="register";$("#auNickL").hidden=m!=="register";$("#auQR").hidden=true;$("#auCodeL").hidden=m!=="login";$("#auUser").disabled=$("#auPass").disabled=false;
-  $("#auPass").autocomplete=m==="register"?"new-password":"current-password";$("#auGo").textContent=m==="login"?"Log in":"Create account";$("#auMsg").textContent=m==="register"?"Password: at least 10 characters. An authenticator app (Google Authenticator, Authy, Microsoft Authenticator…) is required.":""}
+  const reg=m==="register",rst=m==="reset";document.querySelector('[data-am="reset"]').hidden=!rst;
+  $("#auPass2L").hidden=!reg;$("#auNickL").hidden=!reg;$("#auMailL").hidden=!(reg||rst);$("#auQR").hidden=true;$("#auCodeL").hidden=true;$("#auECodeL").hidden=true;$("#auNewPL").hidden=true;
+  $("#auUser").closest("label").hidden=rst;$("#auPass").closest("label").hidden=rst;$("#auUser").required=$("#auPass").required=!rst;$("#auForgot").hidden=m!=="login";
+  $("#auUser").disabled=$("#auPass").disabled=$("#auMail").disabled=false;$("#auMail").required=rst;$("#auMail").value=$("#auECode").value=$("#auNewP").value=$("#auCode").value="";$("#au2fa").checked=true;
+  $("#auPass").autocomplete=reg?"new-password":"current-password";$("#auGo").textContent=m==="login"?"Log in":rst?"Send code":"Create account";paint2fa();
+  $("#auMsg").textContent=reg?"Password: at least 10 characters.":rst?"Type the e-mail of your account. We'll send a code to set a new password.":""}
+function paint2fa(){const reg=authMode==="register"&&!pending,has=!!$("#auMail").value.trim();$("#au2faL").hidden=!reg;const c=$("#au2fa");
+  if(!has){c.checked=true;c.disabled=true;$("#au2faWhy").textContent="— required when you don't add an e-mail"}else{c.disabled=false;$("#au2faWhy").textContent="— optional with an e-mail"}}
+$("#auMail").addEventListener("input",paint2fa);
+$("#auForgot").addEventListener("click",e=>{e.preventDefault();setAuthMode("reset");$("#auMail").focus()});
 const LS_NAMES=["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"];
 const LS_RANKS=[["Beginner",10],["Apprentice",10],["Skilled",10],["Professional",10],["Artisan",10],["Master",30],["Guru",100]];
 function lvToN(s){const m=String(s||"").trim().match(/^(\w+)\s*(\d+)?/);if(!m)return 0;let base=0;for(const[r,n]of LS_RANKS){if(r.toLowerCase()===m[1].toLowerCase())return base+Math.max(1,Math.min(n,+(m[2]||1)));base+=n}return 0}
@@ -1939,7 +1953,7 @@ function paintSkills(){$("#auSkills").innerHTML=LS_NAMES.map(n=>{const k=n.toLow
   $("#auSkills").querySelectorAll(".sk").forEach(l=>{const sel=l.querySelector("select"),inp=l.querySelector("input");const fix=()=>{const c=(LS_RANKS.find(x=>x[0]===sel.value)||[0,10])[1];inp.max=c;if(sel.value&&!inp.value)inp.value=1;if(+inp.value>c)inp.value=c;if(!sel.value)inp.value=""};sel.addEventListener("change",fix);inp.addEventListener("change",fix)})}
 function readSkills(){const o={};$("#auSkills").querySelectorAll(".sk").forEach(l=>{const r=l.querySelector("select").value,v=+l.querySelector("input").value||1;if(r){const n=lvToN(r+" "+v);if(n)o[l.dataset.k]=n}});return o}
 function openAuth(){$("#authDlg").classList.add("open");const inn=!!ME;$("#authForm").hidden=inn;$("#auIn").hidden=!inn;document.querySelector("#authDlg>div>.atabs").style.display=inn?"none":"";
-  if(inn){paintCls();paintSkills();$("#auAP").value=MYGEAR.ap||"";$("#auDP").value=MYGEAR.dp||"";$("#auGearMsg").textContent="";$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
+  if(inn){secStep=null;paintSec();paintCls();paintSkills();$("#auAP").value=MYGEAR.ap||"";$("#auDP").value=MYGEAR.dp||"";$("#auGearMsg").textContent="";$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
 $("#authBtn").addEventListener("click",openAuth);
 $("#authX").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
 function paintCls(){const cur=ME.cls||"";$("#auClsName").textContent=cur?CLASSES.find(x=>x.toLowerCase()===cur)||"":"None picked yet.";
@@ -1950,16 +1964,46 @@ $("#authX2").addEventListener("click",()=>$("#authDlg").classList.remove("open")
 $("#auGearSave").addEventListener("click",async()=>{const m=$("#auGearMsg");try{const d=await api("gear",{gear:{ap:$("#auAP").value,dp:$("#auDP").value}});ME.gear=d.gear;setGear(d.gear);m.textContent="Saved."}catch(e){m.textContent=e.message}});
 $("#auSkSave").addEventListener("click",async()=>{const m=$("#auSkMsg");try{const d=await api("skills",{skills:readSkills()});ME.skills=d.skills;setSkills(d.skills);m.textContent="Saved."}catch(e){m.textContent=e.message}});
 document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.am)));
-$("#authForm").addEventListener("submit",async e=>{e.preventDefault();const u=$("#auUser").value.trim(),p=$("#auPass").value,c=$("#auCode").value.trim(),msg=$("#auMsg");msg.textContent="…";
+$("#authForm").addEventListener("submit",async e=>{e.preventDefault();const u=$("#auUser").value.trim(),p=$("#auPass").value,c=$("#auCode").value.trim(),ec=$("#auECode").value.trim(),mail=$("#auMail").value.trim(),msg=$("#auMsg");msg.textContent="…";
+  const done=()=>{paintMe();$("#authDlg").classList.remove("open");$("#auPass").value=$("#auPass2").value=$("#auCode").value=$("#auECode").value="";pending=null;msg.textContent=""};
   try{
-    if(authMode==="login"){const d=await api("login",{username:u,password:p,code:c});ME=d.user;setSkills(ME.skills||{});if(ME.gear&&(ME.gear.ap||ME.gear.dp))setGear(ME.gear)}
-    else if(!pending){if(p!==$("#auPass2").value)throw new Error("The passwords don't match.");
-      const d=await api("register",{username:u,password:p,nickname:$("#auNick").value});pending=d;
-      $("#auQR").innerHTML=`<p class="note"><b>Step 2 of 2 — turn on 2FA.</b> Scan this QR code with your authenticator app, then type the 6-digit code it shows.</p><div class="qr">${QR.svg(d.uri,4)}</div><p class="note">Can't scan? Enter this key by hand: <code>${esc(d.secret.replace(/(.{4})/g,"$1 ").trim())}</code></p>`;
-      $("#auQR").hidden=false;$("#auCodeL").hidden=false;$("#auPass2L").hidden=true;$("#auNickL").hidden=true;$("#auUser").disabled=$("#auPass").disabled=true;$("#auGo").textContent="Confirm and log in";msg.textContent="";$("#auCode").value="";$("#auCode").focus();return}
-    else{const d=await api("register/confirm",{username:u,password:p,code:c});ME=d.user}
-    paintMe();$("#authDlg").classList.remove("open");$("#auPass").value=$("#auPass2").value=$("#auCode").value="";pending=null;msg.textContent=""}
+    if(authMode==="login"){try{const d=await api("login",{username:u,password:p,code:c});ME=d.user;setSkills(ME.skills||{});if(ME.gear&&(ME.gear.ap||ME.gear.dp))setGear(ME.gear);done()}
+      catch(err){if(err.data&&err.data.need2fa){$("#auCodeL").hidden=false;$("#auCode").focus();msg.textContent=err.message;return}throw err}return}
+    if(authMode==="reset"){
+      if(!pending){await api("reset/start",{email:mail});pending={reset:1};$("#auMail").disabled=true;$("#auECodeL").hidden=false;$("#auNewPL").hidden=false;$("#auGo").textContent="Set new password";msg.textContent="If that e-mail belongs to an account, a code is on its way (check spam too).";$("#auECode").focus();return}
+      const d=await api("reset/finish",{email:mail,code:ec,password:$("#auNewP").value});setAuthMode("login");$("#auUser").value=d.username||"";$("#auNewP").value="";$("#auECode").value="";
+      msg.textContent="Password changed. Log in with the new one"+(d.twofa?" and your authenticator code.":".");$("#auPass").focus();return}
+    if(!pending){if(p!==$("#auPass2").value)throw new Error("The passwords don't match.");
+      const d=await api("register",{username:u,password:p,nickname:$("#auNick").value,email:mail,twofa:$("#au2fa").checked});pending=d;
+      const steps=[];if(d.uri)steps.push("scan the QR code with your authenticator app and type the 6-digit code it shows");if(d.email)steps.push("type the code we sent to your e-mail (check spam too)");
+      $("#auQR").innerHTML=`<p class="note"><b>Step 2 of 2.</b> ${steps.join(", and ")}.</p>`+(d.uri?`<div class="qr">${QR.svg(d.uri,4)}</div><p class="note">Can't scan? Enter this key by hand: <code>${esc(d.secret.replace(/(.{4})/g,"$1 ").trim())}</code></p>`:"");
+      $("#auQR").hidden=false;$("#auCodeL").hidden=!d.uri;$("#auECodeL").hidden=!d.email;$("#auPass2L").hidden=true;$("#auNickL").hidden=true;$("#auMailL").hidden=true;$("#au2faL").hidden=true;$("#auUser").disabled=$("#auPass").disabled=true;
+      $("#auGo").textContent="Confirm and log in";msg.textContent="";$("#auCode").value=$("#auECode").value="";(d.uri?$("#auCode"):$("#auECode")).focus();return}
+    const d=await api("register/confirm",{username:u,password:p,code:c,ecode:ec});ME=d.user;done()}
   catch(err){msg.textContent=err.message}});
+/* profile: e-mail and 2FA */
+let secStep=null;
+function paintSec(){const box=$("#auSec");if(!box||!ME)return;
+  const mailTxt=ME.email?`${esc(ME.email)} ${ME.emailOk?'<span class="chip lvok">confirmed</span>':'<span class="chip">not confirmed</span>'}`:'<span class="note">none</span>';
+  box.innerHTML=`<p>E-mail: ${mailTxt}</p>
+  ${secStep==="mail2"?`<div class="gearset"><label>Code sent to the e-mail<input id="secCode" inputmode="numeric" maxlength="6"></label></div><div class="acts"><button class="pri" data-sec="mailok">Confirm e-mail</button><button data-sec="cancel">Cancel</button></div>`
+   :secStep==="mail"?`<div class="gearset"><label>${ME.email?"New e-mail":"E-mail"}<input id="secMail" type="email" maxlength="120" autocomplete="email"></label><label>Your password<input id="secPass" type="password" autocomplete="current-password"></label></div><div class="acts"><button class="pri" data-sec="mailsend">Send code</button><button data-sec="cancel">Cancel</button></div>`
+   :`<div class="acts"><button data-sec="mail">${ME.email?"Change e-mail":"Add e-mail"}</button></div>`}
+  <p>2FA (authenticator app): ${ME.twofa?'<span class="chip lvok">on</span>':'<span class="chip">off</span>'}</p>
+  ${secStep==="off"?`<div class="gearset"><label>Authenticator code<input id="secCode" inputmode="numeric" maxlength="6"></label></div><div class="acts"><button class="pri" data-sec="offok">Turn off 2FA</button><button data-sec="cancel">Cancel</button></div>`
+   :secStep&&secStep.uri?`<p class="note">Scan this QR code with your authenticator app, then type the code it shows.</p><div class="qr">${QR.svg(secStep.uri,4)}</div><p class="note">Key: <code>${esc(secStep.secret.replace(/(.{4})/g,"$1 ").trim())}</code></p><div class="gearset"><label>Authenticator code<input id="secCode" inputmode="numeric" maxlength="6"></label></div><div class="acts"><button class="pri" data-sec="onok">Turn on 2FA</button><button data-sec="cancel">Cancel</button></div>`
+   :ME.twofa?(ME.emailOk?`<div class="acts"><button data-sec="off">Turn off 2FA</button></div>`:`<p class="note">2FA is required while your account has no confirmed e-mail.</p>`)
+   :`<div class="acts"><button data-sec="on">Turn on 2FA</button></div>`}
+  <p class="note" id="secMsg"></p>`}
+$("#auSec").addEventListener("click",async e=>{const b=e.target.closest("[data-sec]");if(!b)return;const k=b.dataset.sec,m=()=>$("#secMsg"),v=id=>($("#"+id)||{}).value||"";
+  try{if(k==="cancel"){secStep=null;paintSec();return}
+    if(k==="mail"||k==="off"){secStep=k;paintSec();return}
+    if(k==="mailsend"){await api("email",{email:v("secMail"),password:v("secPass")});secStep="mail2";paintSec();m().textContent="Code sent — check your inbox (and spam).";return}
+    if(k==="mailok"){const d=await api("email/confirm",{code:v("secCode")});ME=d.user;secStep=null;paintSec();m().textContent="E-mail confirmed.";return}
+    if(k==="offok"){const d=await api("2fa/off",{code:v("secCode")});ME=d.user;secStep=null;paintSec();m().textContent="2FA is off. Your e-mail keeps the account recoverable.";return}
+    if(k==="on"){secStep=await api("2fa/on",{});paintSec();return}
+    if(k==="onok"){const d=await api("2fa/on",{code:v("secCode")});ME=d.user;secStep=null;paintSec();m().textContent="2FA is on.";return}}
+  catch(err){m().textContent=err.message}});
 $("#auNickSave").addEventListener("click",async()=>{try{const d=await api("nickname",{nickname:$("#auNick2").value});ME=d.user;paintMe();$("#auName").textContent=ME.nick;$("#auNickMsg").textContent="Saved."}catch(e){$("#auNickMsg").textContent=e.message}});
 $("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{ME=null;paintMe();setSkills({});$("#authDlg").classList.remove("open")}));
 $("#authDlg").addEventListener("click",e=>{if(e.target.closest("[data-close-auth]"))$("#authDlg").classList.remove("open")});
