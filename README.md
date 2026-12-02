@@ -1,6 +1,6 @@
 # BDO Crafting Table
 
-**Live site:** https://bdo-crafting-table.8rc845p6gg.workers.dev/
+**Live site:** https://bdocraft.com/ (old address: https://bdo-crafting-table.8rc845p6gg.workers.dev/)
 
 A Black Desert Online crafting reference in the style of the in-game Crafting Notes — with search that actually works.
 

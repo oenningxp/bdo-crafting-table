@@ -429,6 +429,17 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 </div></div>
 
 <script>
+/* ---- moved to bdocraft.com: the old workers.dev address sends visitors there and brings their saved settings
+   (favorites, gear, map layers, boss bells… everything under "bdoct-") along in the URL fragment, which never reaches the server.
+   It only moves once bdocraft.com answers, so the old address keeps working if the new one is down. */
+(()=>{const NEW="https://bdocraft.com";try{
+  if(location.hash.startsWith("#mig=")){const raw=location.hash.slice(5),i=raw.indexOf("|"),d=i<0?raw:raw.slice(0,i),h=i<0?"":raw.slice(i+1);
+    try{const o=JSON.parse(decodeURIComponent(escape(atob(d))));for(const k in o)if(k.startsWith("bdoct-")&&localStorage.getItem(k)===null)localStorage.setItem(k,o[k])}catch(e){}
+    history.replaceState(null,"",location.pathname+location.search+(h?"#"+h:""));return}
+  if(!location.hostname.endsWith(".workers.dev")||window.BDOCT_APP)return;
+  fetch(NEW+"/site-version.json?ping="+Date.now(),{mode:"no-cors",cache:"no-store"}).then(()=>{const o={};
+    for(let j=0;j<localStorage.length;j++){const k=localStorage.key(j);if(k&&k.startsWith("bdoct-"))o[k]=localStorage.getItem(k)}
+    location.replace(NEW+location.pathname+location.search+"#mig="+btoa(unescape(encodeURIComponent(JSON.stringify(o))))+"|"+location.hash.slice(1))}).catch(()=>{})}catch(e){}})();
 {
 /* ================= DATA ================= */
 const RECIPES=`

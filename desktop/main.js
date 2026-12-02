@@ -8,7 +8,7 @@ const { app, BrowserWindow, protocol, ipcMain, shell, Menu, Tray, globalShortcut
 const path = require("path");
 const fs = require("fs");
 
-const SERVER = "https://bdo-crafting-table.8rc845p6gg.workers.dev";
+const SERVER = "https://bdocraft.com"; // the old workers.dev address keeps working for older app versions
 const SITE = path.join(__dirname, "site");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp",
   ".png": "image/png", ".ico": "image/x-icon", ".svg": "image/svg+xml", ".css": "text/css" };

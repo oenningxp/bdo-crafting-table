@@ -28,7 +28,7 @@ async function grindRates() {
   let body = "{}", ok = false;
   try {
     const r = await fetch("https://api.garmoth.com/api/grind-tracker/collective/all", {
-      headers: { accept: "application/json", "user-agent": "bdo-crafting-table (+https://bdo-crafting-table.8rc845p6gg.workers.dev)" },
+      headers: { accept: "application/json", "user-agent": "bdo-crafting-table (+https://bdocraft.com)" },
     });
     const d = await r.json();
     const out = {};
