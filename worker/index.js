@@ -216,6 +216,22 @@ function parseGear(t) {
     }
     if (Array.isArray(L.cr)) life.cr = L.cr.map(id).filter(Boolean).slice(0, 24);
     if (Array.isArray(L.ls)) life.ls = [0, 1, 2, 3].map(i => id(L.ls[i]));
+    // one gear board per life skill: sets[skill] = {eq:{slot:[id,level]}, cr:[ids], ls:[4 ids]}
+    if (L.sets && typeof L.sets === "object") {
+      life.sets = {};
+      for (const sk of LIFESKILLS) {
+        const S = L.sets[sk]; if (!S || typeof S !== "object") continue;
+        const o2 = { eq: {}, cr: [], ls: [0, 0, 0, 0] };
+        if (S.eq && typeof S.eq === "object") for (const [k, e] of Object.entries(S.eq).slice(0, 30)) {
+          if (!/^(armor|main|awak|sub|helmet|gloves|shoes|neck|ear1|ear2|ring1|ring2|belt|alch|art1|art2|book|knot|orb|carrier)$/.test(k)) continue;
+          if (Array.isArray(e) && id(e[0])) o2.eq[k] = [id(e[0]), Math.max(0, Math.min(25, Math.round(+e[1] || 0)))];
+        }
+        if (Array.isArray(S.cr)) o2.cr = S.cr.map(id).filter(Boolean).slice(0, 24);
+        if (Array.isArray(S.ls)) o2.ls = [0, 1, 2, 3].map(i => id(S.ls[i]));
+        life.sets[sk] = o2;
+      }
+      if (LIFESKILLS.includes(L.act)) life.act = L.act;
+    }
     if (Array.isArray(L.cons)) life.cons = [...new Set(L.cons.map(id).filter(Boolean))].slice(0, 40);
     if (Array.isArray(L.gb)) life.gb = [...new Set(L.gb.filter(x => typeof x === "string" && /^[a-z]{1,12}$/.test(x)))].slice(0, 10);
     return { ap: n(o.ap), dp: n(o.dp), eq, jr, crs, gcr, gp, gf, pas, cons, ls, lv, sap, spec: o.spec === "succ" ? "succ" : "awak", life };

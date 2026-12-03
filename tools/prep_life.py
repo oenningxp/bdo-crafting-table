@@ -23,8 +23,9 @@ x = json.load(open(T("tools/garmoth-extra.json"), encoding="utf-8"))
 names = json.load(open(T("tools/item-names.json"), encoding="utf-8"))
 prog = json.load(open(T("tools/life_skill_progression.json"), encoding="utf-8"))
 
-def life_keys(d):
-    return {k: v for k, v in (d or {}).items() if v and (k.startswith("mast") or (k.startswith("exp") and k not in ("expcom", "expski")))}
+ROD_KEYS = ("fa", "aft", "ctclf", "ctcrf")  # fishing rods: fishing speed, auto-fishing time, big / rare fish chance
+def life_keys(d, rod=False):
+    return {k: v for k, v in (d or {}).items() if v and (k.startswith("mast") or (k.startswith("exp") and k not in ("expcom", "expski")) or (rod and k in ROD_KEYS))}
 
 def rnd(d):
     return {k: (int(v) if float(v) == int(v) else round(float(v), 2)) for k, v in d.items()}
@@ -34,8 +35,9 @@ it = {}
 for k, v in g["items"].items():
     if v["t"] not in LIFE_TYPES:
         continue
-    E = [rnd(life_keys(e)) if isinstance(e, dict) else {} for e in (v.get("e") or [])]
-    if not any(E):
+    rod = v["t"] == 200  # every rod is listed, even one with no life stats
+    E = [rnd(life_keys(e, rod)) if isinstance(e, dict) else {} for e in (v.get("e") or [])] or [{}]
+    if not any(E) and not rod:
         continue
     n = names.get(k)
     if not n or "(Costume)" in n[0]:
