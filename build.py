@@ -18,6 +18,15 @@ for f in ("zones.json", "idx.png"):
     if (fz / f).exists():
         stem, ext = f.split(".")
         (fz / f"{stem}.{fzv}.{ext}").write_bytes((fz / f).read_bytes())
+# gear data under a name that changes with its content: the desktop app keeps files it fetched once, so a new name is a fresh download
+gsrc = root / "public/gear.json"
+gearfile = "gear.json"
+if gsrc.exists():
+    gearfile = "gear-" + hashlib.sha1(gsrc.read_bytes()).hexdigest()[:8] + ".json"
+    for old in (root / "public").glob("gear-*.json"):
+        if old.name != gearfile: old.unlink()
+    (root / "public" / gearfile).write_bytes(gsrc.read_bytes())
+t = t.replace("%%GEARFILE%%", gearfile)
 (root / "public/index.html").write_text(t.replace("%%DATA%%", data).replace("%%COOKING%%", cooking).replace("%%PROCESSING%%", processing).replace("%%CRAFT%%", craft).replace("%%QR%%", qr).replace("%%FZV%%", fzv).replace("%%PRIVACY%%", (root / "src/privacy.html").read_text().strip()))
 # the same policy as a stand-alone page at /privacy (AdSense and Stripe want a real URL)
 priv = (root / "src/privacy.html").read_text().strip()
