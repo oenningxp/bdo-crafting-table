@@ -1369,7 +1369,7 @@ window.nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean
 /* ================= STATE ================= */
 const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Vendors","Barter","Grind","Boss Timer"];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,yld:1,vp:true},LS.get("bdoct-set",{}));delete settings.icons;
+let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
 let tab=LS.get("bdoct-tab","Alchemy");
 let DB={};
 let USED={},TABN={};
@@ -1457,9 +1457,9 @@ function procOf(r){const sk=procSk(r);if(!sk)return {n:1,rare:0,sk};const m=Math
 function rareOf(id){const r=recipe(id);if(r&&r.by&&r.by[0])return r.by[0];const it=DB[id];if(!it||!it.gid)return null;
   const k=GID2[String(+it.gid+1)];return k&&DB[k]&&nm(k)!==nm(id)&&nm(k).toLowerCase().includes(nm(id).toLowerCase())?k:null}
 const r2=x=>(Math.round(x*100)/100).toLocaleString("en-US");
-function procNote(id){const r=recipe(id),P=procOf(r),rid=P.rare?rareOf(id):null,man=settings.yld&&settings.yld!==1;
-  return (P.sk===SK_COOK?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery)${rid?` plus ~${r2(P.rare)} ${esc(nm(rid))}`:""} — enter your Cooking mastery (P › Life skills).`:P.sk===SK_ALC?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery) — enter your Alchemy mastery.`:P.sk===SK_PRO?"Processing makes 1–4 per craft (≈2.5 on average; mastery doesn't change it).":"Crafting makes the listed amount per craft.")+(man?` <b>Using your ${r2(settings.yld)} per craft.</b>`:" Type an output per craft to override.")+" Each sub-material is bought or crafted automatically — whichever is cheaper at market prices. Tick or untick “buy instead” to choose yourself."}
-const outPer=r=>(r.o||1)*(r.fx?1:settings.yld&&settings.yld!==1?Math.max(settings.yld,.01):procOf(r).n);
+function procNote(id){const r=recipe(id),P=procOf(r),rid=P.rare?rareOf(id):null;
+  return (P.sk===SK_COOK?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery)${rid?` plus ~${r2(P.rare)} ${esc(nm(rid))}`:""} — enter your Cooking mastery (P › Life skills).`:P.sk===SK_ALC?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery) — enter your Alchemy mastery.`:P.sk===SK_PRO?"Processing makes 1–4 per craft (≈2.5 on average; mastery doesn't change it).":"Crafting makes the listed amount per craft.")+" Each sub-material is bought or crafted automatically — whichever is cheaper at market prices. Tick or untick “buy instead” to choose yourself."}
+const outPer=r=>(r.o||1)*(r.fx?1:procOf(r).n);
 function craftCost(id,seen){const r=recipe(id);if(!r)return null;let sum=0;
   for(const x of r.i){const c=bestCost(pickAlt(x,seen),seen);if(c==null)return null;sum+=c*x[1]}
   return sum/outPer(r)}
@@ -1488,7 +1488,7 @@ function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path)
 /* item weight in LT (from the game's item table) */
 const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};
 const fmtLT=n=>(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})+" LT";
-function renderCalc(id){const box=$("#calcOut");if(!box)return;{const n=$("#cNote");if(n)n.innerHTML=procNote(id);const y=$("#cYld");if(y)y.placeholder="auto: "+r2(procOf(recipe(id)).n)}const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
+function renderCalc(id){const box=$("#calcOut");if(!box)return;{const n=$("#cNote");if(n)n.innerHTML=procNote(id)}const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
   const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||autoPrice(k),sub=p?p*tot[k]:0;cost+=sub;if(!p)missing++;
     return `<div class="bcard">${slot(k,40,fmt(tot[k]))}<div class="bt"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><span class="bq"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${autoPrice(k)?fmt(autoPrice(k)):"price"}" aria-label="Unit price" title="${vendorPrice(k)?"NPC vendor price":mkt(k)?"Central Market price":"No price yet"} — type to use your own"><b>${p?fmt(sub):"—"}</b></span></div></div>`}).join("");
   /* a craft can make more than asked (10 Twilight per Apeiron, mass ×10): every item made is sold */
@@ -1556,7 +1556,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
       ${(()=>{const P=procOf(r);return P.sk&&P.sk!==SK_PRO?`<label>${P.sk} mastery<input type="number" id="cMast" data-sk="${P.sk}" min="0" max="3000" step="50" value="${(settings.mast||{})[P.sk]||""}" placeholder="e.g. 1500"></label>`:""})()}
-      <label>Avg. output per craft<input type="number" id="cYld" min="0.1" step="0.05" value="${settings.yld&&settings.yld!==1?settings.yld:""}" placeholder="auto: ${(Math.round(procOf(r).n*100)/100).toLocaleString("en-US")}"></label>
+
       <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
       <p class="note" id="cNote">${procNote(id)}</p>
       <div id="calcOut"></div></div>`:""}
@@ -2424,7 +2424,6 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
   if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id)}
   else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
   else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
-  else if(t.id==="cYld"){settings.yld=+t.value>0?Math.max(.1,+t.value):1;LS.set("bdoct-set",settings);renderCalc(id)}
   else if(t.id==="cMast"){settings.mast=Object.assign({},settings.mast,{[t.dataset.sk]:Math.max(0,Math.min(3000,+t.value||0))});LS.set("bdoct-set",settings);renderCalc(id)}
   else if(t.id==="cVp"){settings.vp=t.checked;LS.set("bdoct-set",settings);renderCalc(id)}});
 
