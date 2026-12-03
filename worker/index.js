@@ -206,7 +206,7 @@ function parseGear(t) {
     const ls = {}; for (const k of ["art1", "art2"]) { const a = o.ls && Array.isArray(o.ls[k]) ? o.ls[k] : []; ls[k] = [id(a[0]), id(a[1])]; }
     const lv = Math.max(0, Math.min(80, Math.round(+o.lv || 0)));
     const sap = {}; if (o.sap && typeof o.sap === "object") for (const k of ["monster", "kama", "demi", "human", "edania", "normal", "adventure"]) sap[k] = n(o.sap[k]);
-    return { ap: n(o.ap), dp: n(o.dp), eq, jr, crs, gcr, gp, gf, pas, cons, ls, lv, sap };
+    return { ap: n(o.ap), dp: n(o.dp), eq, jr, crs, gcr, gp, gf, pas, cons, ls, lv, sap, spec: o.spec === "succ" ? "succ" : "awak" };
   } catch { return { ap: 0, dp: 0, eq: {}, jr: [], crs: {}, gcr: {}, gp: {}, gf: 0, pas: {}, cons: [], ls: { art1: [0, 0], art2: [0, 0] }, lv: 0, sap: {} }; }
 }
 // nickname: what other people see; never the login name

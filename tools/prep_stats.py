@@ -77,7 +77,7 @@ pas = {}
 for k, v in x["sp"].items():
     lv = [keep(l) for l in v["lv"]]
     if any(lv):
-        pas[k] = [v["n"], v["cls"] or [], lv]
+        pas[k] = [v["n"], v["cls"] or [], lv, v.get("type") or "all"]  # type: all / pre (awakening + succession) / succ (succession only)
 cons = {}
 for k, v in x["cons"].items():
     st = v["st"] if isinstance(v["st"], dict) else {}
