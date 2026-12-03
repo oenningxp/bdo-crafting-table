@@ -1,8 +1,9 @@
-name: Desktop app (Windows, Electron)
+name: Desktop app (Windows + Linux, Electron)
 
-# Run this workflow (Actions tab → "Run workflow") to build the installer with the current
-# site packed inside and publish ONE GitHub release (installer + latest.yml + blockmap).
-# Installed apps update themselves from it. Bump "version" in desktop/package.json first.
+# Run this workflow (Actions tab → "Run workflow") to build the Windows installer and the Linux AppImage
+# with the current site packed inside, and publish ONE GitHub release with both
+# (installer + latest.yml + blockmap, AppImage + latest-linux.yml). Installed apps update themselves from it.
+# Bump "version" in desktop/package.json first.
 on:
   workflow_dispatch:
 
@@ -10,33 +11,72 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     defaults:
       run:
         working-directory: desktop
         shell: bash
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Clean up broken releases (ones without an installer) and this version's old release
-        run: |
-          VER=$(node -p "require('./package.json').version")
-          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[] | select((.tag_name|startswith("v")) and ((.assets|map(.name)|index("BDO-Crafting-Table-Setup.exe"))==null or .tag_name=="v'"$VER"'")) | .id' |
-            while read id; do echo "deleting release $id"; gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id"; done
       - name: Install Electron
         run: |
           npm install --save-dev electron@latest electron-builder@latest
           npm install --save electron-updater@latest
       - name: Build installer
         run: npm run copy-site && npx electron-builder --win nsis --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            desktop/dist/BDO-Crafting-Table-Setup.exe
+            desktop/dist/BDO-Crafting-Table-Setup.exe.blockmap
+            desktop/dist/latest.yml
+
+  linux:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Electron
+        run: |
+          npm install --save-dev electron@latest electron-builder@latest
+          npm install --save electron-updater@latest
+      - name: Build AppImage
+        run: npm run copy-site && npx electron-builder --linux AppImage --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            desktop/dist/BDO-Crafting-Table.AppImage
+            desktop/dist/latest-linux.yml
+
+  publish:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: Clean up broken releases (no installer) and this version's old release
+        run: |
+          VER=$(node -p "require('./desktop/package.json').version")
+          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[] | select((.tag_name|startswith("v")) and ((.assets|map(.name)|index("BDO-Crafting-Table-Setup.exe"))==null or .tag_name=="v'"$VER"'")) | .id' |
+            while read id; do echo "deleting release $id"; gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id"; done
       - name: Publish one release
         run: |
-          VER=$(node -p "require('./package.json').version")
+          VER=$(node -p "require('./desktop/package.json').version")
           git tag "v$VER" 2>/dev/null && git push origin "v$VER" || echo "tag v$VER exists"
-          gh release create "v$VER" dist/BDO-Crafting-Table-Setup.exe dist/BDO-Crafting-Table-Setup.exe.blockmap dist/latest.yml \
-            --title "BDO Crafting Table $VER" --notes "Windows 10/11 installer. Installed apps update automatically." --latest
+          gh release create "v$VER" out/windows/* out/linux/* \
+            --title "BDO Crafting Table $VER" --notes "Windows 10/11 installer (.exe) and Linux AppImage. Installed apps update automatically." --latest

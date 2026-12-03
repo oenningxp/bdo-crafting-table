@@ -1,7 +1,7 @@
 {
   "name": "bdo-crafting-table",
   "productName": "BDO Crafting Table",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Black Desert Online crafting notes, calculator and map",
   "author": "BDO Crafting Table",
   "main": "main.js",
@@ -9,15 +9,29 @@
   "scripts": {
     "copy-site": "node copy-site.js",
     "start": "node copy-site.js && electron .",
-    "dist": "node copy-site.js && electron-builder --win nsis --publish always"
+    "dist": "node copy-site.js && electron-builder --win nsis --linux AppImage --publish never"
   },
   "build": {
     "appId": "com.bdocraftingtable.app",
     "productName": "BDO Crafting Table",
     "copyright": "Item data and icons © Pearl Abyss",
-    "files": ["main.js", "preload.js", "site/**/*", "build/icon.ico", "package.json"],
-    "directories": { "buildResources": "build", "output": "dist" },
-    "win": { "target": "nsis", "icon": "build/icon.ico", "artifactName": "BDO-Crafting-Table-Setup.${ext}" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "site/**/*",
+      "build/icon.ico",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "artifactName": "BDO-Crafting-Table-Setup.${ext}"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -27,6 +41,20 @@
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico"
     },
-    "publish": [{ "provider": "github", "owner": "oenningxp", "repo": "bdo-crafting-table", "releaseType": "release" }]
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "oenningxp",
+        "repo": "bdo-crafting-table",
+        "releaseType": "release"
+      }
+    ],
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "Game",
+      "artifactName": "BDO-Crafting-Table.${ext}",
+      "synopsis": "Black Desert Online crafting notes, calculator and map"
+    }
   }
 }

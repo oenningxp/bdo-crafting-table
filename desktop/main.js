@@ -40,10 +40,12 @@ if (!gotLock && !relaunched) { log("second copy, exiting"); app.exit(0); }
 // elevated window to a normal app's global shortcuts. Running the app elevated too fixes that.
 const { execFileSync, spawn } = require("child_process");
 let elevated = false;
-try { execFileSync("net", ["session"], { stdio: "ignore", windowsHide: true }); elevated = true; } catch { /* not admin */ }
+const WIN = process.platform === "win32";
+if (WIN) try { execFileSync("net", ["session"], { stdio: "ignore", windowsHide: true }); elevated = true; } catch { /* not admin */ }
 // Windows' own "Run this program as an administrator" (the Compatibility tab) for this exe, per user
 const LAYERS = "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers";
 function adminFlag(on) {
+  if (!WIN) return false; // Windows only (Linux: no such flag)
   try {
     if (on) execFileSync("reg", ["add", LAYERS, "/v", process.execPath, "/t", "REG_SZ", "/d", "~ RUNASADMIN", "/f"], { stdio: "ignore", windowsHide: true });
     else execFileSync("reg", ["delete", LAYERS, "/v", process.execPath, "/f"], { stdio: "ignore", windowsHide: true });
@@ -51,11 +53,13 @@ function adminFlag(on) {
   } catch (e) { log("reg", on, e.message); return false; }
 }
 function hasAdminFlag() {
+  if (!WIN) return false;
   try { return /RUNASADMIN/.test(execFileSync("reg", ["query", LAYERS, "/v", process.execPath], { encoding: "utf8", windowsHide: true })); } catch { return false; }
 }
 // start an elevated copy; this copy only quits once the new one has really taken over (it holds the lock)
 let relaunching = false;
 function relaunchAsAdmin() {
+  if (!WIN) return false;
   if (relaunching) return true;
   relaunching = true;
   const quote = (a) => "'" + String(a).replace(/'/g, "''") + "'";
@@ -227,7 +231,7 @@ function registerShortcuts() {
 let tray = null, quitting = false;
 function showMain() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 function makeTray() {
-  tray = new Tray(path.join(__dirname, "build", "icon.ico"));
+  tray = new Tray(path.join(__dirname, "build", WIN ? "icon.ico" : "icon.png"));
   tray.setToolTip("BDO Crafting Table");
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "Open BDO Crafting Table", click: showMain },
@@ -246,7 +250,7 @@ function createOverlay() {
   overlay = new BrowserWindow({
     width: w, height: h, x: workArea.x + Math.round((workArea.width - w) / 2), y: workArea.y + Math.round((workArea.height - h) / 2),
     frame: false, show: false, skipTaskbar: true, resizable: true, alwaysOnTop: true, backgroundColor: "#141517",
-    title: "BDO Crafting Table — Overlay", icon: path.join(__dirname, "build", "icon.ico"),
+    title: "BDO Crafting Table — Overlay", icon: path.join(__dirname, "build", WIN ? "icon.ico" : "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
   overlay.setAlwaysOnTop(true, "screen-saver");
@@ -266,7 +270,7 @@ function toggleOverlay() {
 
 ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER, overlay: !!(overlay && e.sender === overlay.webContents) }; });
 ipcMain.handle("open-external", (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
-ipcMain.handle("get-settings", () => ({ ...settings, admin: hasAdminFlag() || (elevated && settings.admin), elevated }));
+ipcMain.handle("get-settings", () => ({ ...settings, admin: hasAdminFlag() || (elevated && settings.admin), elevated, platform: process.platform }));
 ipcMain.handle("site-check", () => checkSite());
 ipcMain.handle("site-apply", async () => {
   if (siteUpdate || (await checkSite())) { try { await applySite(); } catch (e) { return { ok: false, msg: String(e.message || e) }; } }
@@ -299,7 +303,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1600, height: 950, minWidth: 1000, minHeight: 640,
     frame: false, backgroundColor: "#141517", show: false,
-    title: "BDO Crafting Table", icon: path.join(__dirname, "build", "icon.ico"),
+    title: "BDO Crafting Table", icon: path.join(__dirname, "build", WIN ? "icon.ico" : "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
   win.webContents.on("render-process-gone", (_e, d) => log("renderer gone", JSON.stringify(d)));
