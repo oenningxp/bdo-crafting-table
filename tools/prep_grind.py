@@ -55,6 +55,8 @@ if os.path.exists(gsrc):
     PIC = json.load(open(pic_path)) if os.path.exists(pic_path) else {}
     gap_path = os.path.join(root, "tools", "garmoth-ap.json")
     GAP = json.load(open(gap_path)) if os.path.exists(gap_path) else {}
+    mt_path = os.path.join(root, "tools", "garmoth-mobtype.json")
+    MT = json.load(open(mt_path)) if os.path.exists(mt_path) else {}
     out, names, nb = [], {}, 0
     for sid, n, mins, ses, cat, note, hi, top, drops in G["sp"]:
         if cat == "Dead":
@@ -86,6 +88,8 @@ if os.path.exists(gsrc):
             ap = {"ap": gap[0], "apl": gap[1], "dp": gap[2]}
         pic = PIC.get(str(sid))
         extra = {}
+        if MT.get(str(sid)):
+            extra["mt"] = MT[str(sid)]  # monster species: extra AP vs kama / demi / human / edania counts here
         if pic:
             extra["pic"] = pic[0]
             if b < 0 or loose:

@@ -352,7 +352,7 @@ section.ptab h3:first-child{margin-top:6px}
 .gstats small{display:block;color:var(--mute);letter-spacing:1px;font-size:12px}.gstats b{font-size:26px}
 .gpick{position:fixed;inset:0;z-index:300;background:#000a;display:grid;place-items:center;padding:12px}.gpin{width:min(520px,100%);max-height:86vh;display:flex;flex-direction:column;gap:8px;background:var(--panel,#1a1b1f);border:1px solid #ffffff22;border-radius:12px;padding:12px}
 .gplv{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.gpl{overflow:auto;display:grid;gap:4px}
-.gextra{display:grid;gap:8px;margin:8px 0}.glv{display:flex!important;flex-direction:row!important;justify-self:start;align-items:center;gap:8px;font-size:13px;color:var(--mute,#aaa)}.glv input{width:90px}.gxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.gx{display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:44px;text-align:left}.gx small{display:block;color:var(--mute,#999);font-size:11px}.gx .gxi{display:flex;gap:2px}.gx .gxi img{width:22px;height:22px;border-radius:3px}
+.gextra{display:grid;gap:8px;margin:8px 0}.glvs{display:flex;flex-wrap:wrap;gap:16px}.glv{display:flex!important;flex-direction:row!important;justify-self:start;align-items:center;gap:8px;font-size:13px;color:var(--mute,#aaa)}.glv input{width:90px}.gxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.gx{display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:44px;text-align:left}.gx small{display:block;color:var(--mute,#999);font-size:11px}.gx .gxi{display:flex;gap:2px}.gx .gxi img{width:22px;height:22px;border-radius:3px}
 .gsetb{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}.gsel{display:flex;flex-wrap:wrap;gap:6px}.gsel button{display:flex;align-items:center;gap:6px;padding:3px 8px;font-size:12px}.gsel img,.glsl img{width:28px;height:28px;border-radius:4px}.glsl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.glsl button{display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:40px;font-size:12px;text-align:left}.glsl button.on{border-color:var(--gold)}.gcombo{padding:6px 10px;border:1px solid #e0b25a66;border-radius:8px;font-size:13px}
 .gjr{display:grid;gap:2px;margin:6px 0 4px}.gjr label{font-size:13px}.gpi small{margin-left:auto;white-space:nowrap}
 .gpi{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 8px;min-height:44px}.gpi img{width:36px;height:36px;border-radius:4px}.gpi.on{border-color:var(--gold)}
@@ -446,8 +446,8 @@ section.ptab h3:first-child{margin-top:6px}
     <p class="note">Tap a slot to pick the item and its enhancement level.</p>
     <div class="gcard"><div class="ghead" id="gHead"></div><div class="gboard" id="gBoard"></div><div class="gstats" id="gStats"></div></div>
     <p class="note" id="gSub"></p>
-    <div class="gextra"><label class="glv">Character level<input type="number" id="gLv" min="1" max="80" placeholder="e.g. 63"></label><div class="gxs" id="gXs"></div></div>
-    <p class="note">AP / AAP / DP above are your <b>All AP</b> against monsters, worked out like garmoth.com (gear, caphras, crystals, lightstones, sets, adventure logs, level and AP brackets). Grindspots compare the higher of AP and AAP, and DP: green = enough, red = below recommended, blue = past the AP cap.</p>
+    <div class="gextra"><div class="glvs"><label class="glv">Character level<input type="number" id="gLv" min="1" max="80" placeholder="e.g. 63"></label><label class="glv">Card shows<select id="gView"></select></label></div><div class="gxs" id="gXs"></div></div>
+    <p class="note">AP / AAP / DP above are your <b>All AP</b> against monsters, worked out like garmoth.com (gear, caphras, crystals, lightstones, sets, adventure logs, level and AP brackets). Each grindspot uses the higher of AP and AAP against its kind of monster (Edania, Kamasylvian, Demihuman, Human…), and DP: green = enough, red = below recommended, blue = past the AP cap.</p>
     <div class="acts"><button class="pri" id="gEqSave">Save gear</button><span class="note" id="gEqMsg"></span></div>
    </section></div>
 </div></div>
@@ -914,11 +914,14 @@ function liveGG(){fetch("/api/grind-rates").then(r=>r.ok?r.json():null).then(L=>
    item drop rate +X% multiplies every non-trash drop by (1+X/100), drop amount +Y% the trash.
    With no amount bonus a kill gives one trash, so base trash/h ≈ kills/h. */
 /* your total AP vs a spot: red below the recommended AP, green inside, blue past the AP cap */
-const apCls=sp=>!sp||!MYGEAR.ap?"":MYGEAR.ap<sp.ap?"apno":sp.apl&&MYGEAR.ap>sp.apl?"apcap":"apok";
-const apTip=sp=>!sp||!MYGEAR.ap?"":` title="Your AP ${MYGEAR.ap} · recommended ${sp.ap}${sp.apl?` · cap ${sp.apl}`:""}${MYGEAR.dp&&sp.dp&&MYGEAR.dp<sp.dp?` · your DP ${MYGEAR.dp} is below ${sp.dp}`:""}"`;
+const spMt=sp=>sp&&(sp.mt||(sp.sp&&sp.sp.mt));
+const myAP=sp=>(spMt(sp)&&MYGEAR.sap&&MYGEAR.sap[spMt(sp)])||MYGEAR.ap;
+const apCls=sp=>{if(!sp||!MYGEAR.ap)return "";const a=myAP(sp);return a<sp.ap?"apno":sp.apl&&a>sp.apl?"apcap":"apok"};
+const apTip=sp=>!sp||!MYGEAR.ap?"":` title="Your AP${spMt(sp)?" vs "+((GSPEC.find(x=>x[0]===spMt(sp))||[])[1]||spMt(sp)):""} ${myAP(sp)} · recommended ${sp.ap}${sp.apl?` · cap ${sp.apl}`:""}${MYGEAR.dp&&sp.dp&&MYGEAR.dp<sp.dp?` · your DP ${MYGEAR.dp} is below ${sp.dp}`:""}"`;
 const apLegend=()=>MYGEAR.ap?`<p class="note aplg">Your AP ${MYGEAR.ap}${MYGEAR.dp?" · DP "+MYGEAR.dp:""}: <span class="apok">enough</span> · <span class="apno">below recommended</span> · <span class="apcap">above the AP cap</span></p>`:`<p class="note">Set your AP/DP in your profile to see which spots fit your gear.</p>`;
 /* AP data: bdolytics when its spot matches, else garmoth (starting AP, cap, DP) */
-const gBs=sp=>sp.oap?{ap:sp.oap[0],dp:sp.oap[1],apl:sp.oap[2],m:(sp.bs||{}).m}:sp.ap||(sp.bs&&!sp.lo?sp.bs:null);
+const gBs0=sp=>sp.oap?{ap:sp.oap[0],dp:sp.oap[1],apl:sp.oap[2],m:(sp.bs||{}).m}:sp.ap||(sp.bs&&!sp.lo?sp.bs:null);
+const gBs=sp=>{const o=gBs0(sp);return o&&sp.mt?Object.assign({},o,{mt:sp.mt}):o};
 let GSET=Object.assign({dr:100,amt:100,tr:{}},LS.get("bdoct-grind",{}));
 const GREG=["Balenos","Serendia","Calpheon","Mediah","Valencia","Kamasylvia","Drieghan","O'dyllita","Mountain of Eternal Winter","Ulukita","Land of the Morning Light","Outer Edania","Inner Edania",""];
 const gM=p=>1+p/100;const gKills=sp=>{const t=GSET.tr[sp.id];return t>0?t/gM(GSET.amt)/sp.trash:1};
@@ -1088,8 +1091,13 @@ const lvOpts=it=>{const n=it&&it[4]?it[4].length:1;const L=isAccLen(n)?[0,...Arr
 /* All AP like garmoth.com's "monster AP" view: gear (every stat per level), caphras, item/crystal sets, crystals, lightstones + their
    combo, adventure logs, server buffs, class base stats, level bonuses, AP brackets and the monster-AP bracket (310+). */
 const GPROP={dr:["mldr","radr","madr","memdr","ramdr","mamdr"],hdr:["mldr","radr","madr","memdr","ramdr","mamdr"],hmedr:["mldr","memdr"],hradr:["radr","ramdr"],hmadr:["madr","mamdr"],
-  mdr:["memdr","ramdr","mamdr"],ap:["totalap"],aap:["totalaap"],hap:["totalap","totalaap"],bap:["totalap"],baap:["totalaap"],eaam:["monsterap","monsteraap"],beaam:["monsterap"],beaaam:["monsteraap"],
-  totalap:["monsterap"],totalaap:["monsteraap"]};
+  mdr:["memdr","ramdr","mamdr"],ap:["totalap"],aap:["totalaap"],hap:["totalap","totalaap"],bap:["totalap"],baap:["totalaap"],
+  eaam:["monsterap","kamaap","humanap","demiap","normalap","monsteraap","kamaaap","humanaap","demiaap","normalaap","edaniaap","edaniaaap"],
+  beaam:["monsterap","kamaap","humanap","demiap","normalap","edaniaap"],beaaam:["monsteraap","kamaaap","humanaap","demiaap","normalaap","edaniaaap"],
+  edtas:["edtkm","edth","edtd","edta","edtae"],edtad:["adventureap","adventureaap"],edtkm:["kamaap","kamaaap"],edth:["humanap","humanaap"],edtd:["demiap","demiaap"],edta:["normalap","normalaap"],edtae:["edaniaap","edaniaaap"],
+  totalap:["monsterap","adventureap","kamaap","humanap","demiap","normalap","edaniaap"],totalaap:["monsteraap","adventureaap","kamaaap","humanaap","demiaap","normalaap","edaniaaap"]};
+/* AP vs each kind of monster (garmoth's mob_type on grind spots; spots without one use plain monster AP) */
+const GSPEC=[["monster","Monsters"],["kama","Kamasylvian"],["demi","Demihuman"],["human","Human"],["edania","Edania"],["normal","No species"],["adventure","Adventure"]];
 const gTt=e=>e<310?0:(Math.min(e,400)-309)*8+Math.max(0,e-400)*16;
 function calcGear(o){const st=GDB&&GDB.st;if(!st)return {ap:0,aap:0,dp:0,gap:0,gaap:0,gdp:0,combo:null};const S={};
   const add=(k,v)=>{v=+v;if(!v)return;S[k]=(S[k]||0)+v;const c=GPROP[k];if(c)for(const x of c)add(x,v)};
@@ -1116,10 +1124,12 @@ function calcGear(o){const st=GDB&&GDB.st;if(!st)return {ap:0,aap:0,dp:0,gap:0,g
   if(h>=310)add("beaaam",gTt(h));if(g>=310)add("beaam",gTt(g));
   let best=null;for(const c of st.ls){const pool=[...lsAll];if(c[1].every(q=>{for(const r of Array.isArray(q)?q:[q]){const j=pool.indexOf(r);if(j>=0){pool.splice(j,1);return true}}return false})&&(!best||best[1].length<c[1].length))best=c}
   if(best)for(const k in best[2])add(k,best[2][k]);
-  return {ap:Math.floor(S.monsterap||0),aap:Math.floor(S.monsteraap||0),dp:Math.floor(Math.min(S.memdr||0,S.ramdr||0,S.mamdr||0)),gap:g,gaap:h,gdp:Math.floor(dp),combo:best&&best[0]}}
+  const sp={};for(const [k] of GSPEC)sp[k]=[Math.floor(S[k+"ap"]||0),Math.floor(S[k+"aap"]||0)];
+  return {sp,ap:Math.floor(S.monsterap||0),aap:Math.floor(S.monsteraap||0),dp:Math.floor(Math.min(S.memdr||0,S.ramdr||0,S.mamdr||0)),gap:g,gaap:h,gdp:Math.floor(dp),combo:best&&best[0]}}
 /*ENDCALC*/
 let JR=[];
-let EQ={},CR=[],LSS={art1:[0,0],art2:[0,0]},LVL=0;
+let EQ={},CR=[],LSS={art1:[0,0],art2:[0,0]},LVL=0,GVIEW=LS.get("bdoct-gview")||"monster";
+const gSap=T=>{const o={};for(const [k] of GSPEC)o[k]=Math.max(...T.sp[k]);return o};
 const gearTotals=()=>calcGear({eq:EQ,jr:JR,cr:CR,ls:LSS,lv:LVL,cls:myClsId()});
 /* short stat ids (garmoth) → labels for the crystal / lightstone lists */
 const STL={ap:"AP",aap:"AAP",hap:"All AP",eaam:"Extra AP vs monsters",dp:"DP",dr:"Damage Reduction",hdr:"All DR",mdr:"Monster DR",acc:"Accuracy",ev:"Evasion",hev:"Hidden Evasion",hp:"Max HP",hpr:"HP Recovery",stam:"Max Stamina",wl:"Weight Limit",as:"Attack Speed",cs:"Casting Speed",ms:"Movement Speed",chr:"Critical Hit",chc:"Crit Chance",mpwpsp:"Max MP/WP/SP",edtad:"Extra Dmg to Adventurers",edth:"Extra Dmg to Humans",edtd:"Extra Dmg to Demihumans",edtkm:"Extra Dmg to Kama",edtae:"Extra Dmg to Edania",expcom:"Combat EXP %",expski:"Skill EXP %",kfr:"Knockback Res.",kbr:"Knockdown Res.",gr:"Grapple Res.",ssfr:"Stun Res.",ar:"All Resistance",lk:"Luck",idc:"Item Drop %",explifeall:"Life EXP %"};
@@ -1129,9 +1139,10 @@ function paintBoard(){const b=$("#gBoard");if(!b)return;
   const hd=$("#gHead");if(hd)hd.innerHTML=`<span class="ghcls">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.remove()">`:"👤"}</span><b>${esc((ME&&ME.nick)||"")}</b><span class="gsb">${SBUFF.map(([k,n])=>`<button type="button" data-sb="${k}" class="${JR.includes(k)?"on":""}" title="${esc(n)}"><img src="/buffs/${k.slice(3)}.png" alt=""></button>`).join("")}</span>`;
   b.innerHTML=`<div class="gring"></div>`+[[41.9,31.5],[57.7,31.5],[31.2,44.1],[68.4,44.1]].map(([x,y])=>`<i class="gbox" style="left:${x}%;top:${y}%"></i>`).join("")+`<i class="gslot gout" style="left:88.6%;top:92.5%" title="Outfit"></i>`+GSLOTS.map(([k,lab])=>{const e=EQ[k],it=e&&gIt(e[0]),ps=GPOS[k];
     return `<button class="gslot${k==="alch"?" galch":""}${it?" on g"+(it[2]||0):""}" style="left:${ps[0]}%;top:${ps[1]}%" data-gs="${k}" title="${esc(it?it[0]+(e[1]?" "+lvTxt(e[1]):""):lab)}">${it?`<img src="icons/${e[0]}.webp" alt="" onerror="this.remove()">`:`<small>${esc(lab)}</small>`}${it&&e[1]?`<b>${lvTxt(e[1])}</b>`:""}</button>`}).join("");
-  const st=$("#gStats");if(st)st.innerHTML=has||JR.length||CR.length?`<div><small>AP</small><b>${Math.round(T.ap)}</b></div><div><small>AAP</small><b>${Math.round(T.aap)}</b></div><div><small>DP</small><b>${Math.round(T.dp)}</b></div>`:`<div style="grid-column:1/-1"><small>Pick your gear to see AP, AAP and DP</small></div>`;
+  const sv=(T.sp&&T.sp[GVIEW])||[T.ap,T.aap];const st=$("#gStats");if(st)st.innerHTML=has||JR.length||CR.length?`<div><small>AP</small><b>${sv[0]}</b></div><div><small>AAP</small><b>${sv[1]}</b></div><div><small>DP</small><b>${Math.round(T.dp)}</b></div>`:`<div style="grid-column:1/-1"><small>Pick your gear to see AP, AAP and DP</small></div>`;
   const sub=$("#gSub");if(sub)sub.innerHTML=!GDB?"":myClsId()===null?"Pick your main class in Life skills — class base stats count toward All AP.":!LVL?"Set your character level below — it adds class AP and level bonuses.":`Gear AP ${T.gap} · AAP ${T.gaap} · DP ${T.gdp}${T.combo?` · Lightstone set: <b>${esc(T.combo)}</b>`:""}`;
   const lv=$("#gLv");if(lv&&document.activeElement!==lv)lv.value=LVL||"";
+  const gv=$("#gView");if(gv){gv.innerHTML=GSPEC.map(([k,n])=>`<option value="${k}">AP vs ${n}${T.sp?` — ${Math.max(...T.sp[k])}`:""}</option>`).join("");gv.value=GVIEW}
   const jn=JOURNALS.filter(([k])=>JR.includes(k)).length,lsn=[...LSS.art1,...LSS.art2].filter(Boolean),ic=id=>`<img src="icons/${id}.webp" alt="" onerror="this.remove()">`;
   const xs=$("#gXs");if(xs)xs.innerHTML=`<button class="gx" data-gx="jr">📜<span>Adventure logs &amp; quests<small>${jn}/${JOURNALS.length} done</small></span></button><button class="gx" data-gx="cr"><span class="gxi">${CR.slice(0,4).map(ic).join("")||"💎"}</span><span>Crystals<small>${CR.length} slotted</small></span></button><button class="gx" data-gx="ls"><span class="gxi">${lsn.map(ic).join("")||"✨"}</span><span>Lightstones<small>${lsn.length}/4${T.combo?" · "+esc(T.combo):""}</small></span></button>`}
 let gCur=null;
@@ -1155,6 +1166,7 @@ $("#gPickCap").addEventListener("change",()=>{if(EQ[gCur]){EQ[gCur][2]=+$("#gPic
 $("#gPickLv").addEventListener("change",()=>{if(EQ[gCur]){EQ[gCur][1]=+$("#gPickLv").value||0;fillCap();paintBoard();$("#gEqMsg").textContent="Not saved yet."}});
 $("#gPickClr").addEventListener("click",()=>{delete EQ[gCur];$("#gPick").hidden=true;paintBoard();$("#gEqMsg").textContent="Not saved yet."});
 $("#gHead").addEventListener("click",e=>{const x=e.target.closest("[data-sb]");if(!x)return;const k=x.dataset.sb;JR=JR.includes(k)?JR.filter(j=>j!==k):[...JR,k];paintBoard();$("#gEqMsg").textContent="Not saved yet."});
+$("#gView").addEventListener("change",()=>{GVIEW=$("#gView").value;LS.set("bdoct-gview",GVIEW);paintBoard()});
 $("#gLv").addEventListener("input",()=>{const v=Math.round(+$("#gLv").value||0);LVL=v>=1&&v<=80?v:0;paintBoard();$("#gEqMsg").textContent="Not saved yet."});
 let gSetK=null,gLsSlot=["art1",0];
 const crIcon=id=>`<img src="icons/${id}.webp" alt="" onerror="this.style.visibility='hidden'">`;
@@ -1180,7 +1192,7 @@ $("#gSet").addEventListener("click",e=>{if(e.target.id==="gSet"){$("#gSet").hidd
   LSS[gLsSlot[0]][gLsSlot[1]]=id;const order=[["art1",0],["art1",1],["art2",0],["art2",1]],i=order.findIndex(([k,n])=>k===gLsSlot[0]&&n===gLsSlot[1]),nx=order.slice(i+1).find(([k,n])=>!LSS[k][n]);if(nx)gLsSlot=nx;gDirty()});
 $("#gSet").addEventListener("change",e=>{const x=e.target.closest("[data-jr]");if(!x)return;JR=JR.filter(k=>k!==x.dataset.jr);if(x.checked)JR.push(x.dataset.jr);gDirty()});
 $("#gSet").addEventListener("input",e=>{if(e.target.id==="gSetQ"&&GDB)$("#gSetL").innerHTML=gSetList(gSetK==="ls"?1:0)});
-$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const T=gearTotals();const d=await api("gear",{gear:Object.assign({},MYGEAR,{eq:EQ,jr:JR,cr:CR,ls:LSS,lv:LVL,ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp)})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
+$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const T=gearTotals();const d=await api("gear",{gear:Object.assign({},MYGEAR,{eq:EQ,jr:JR,cr:CR,ls:LSS,lv:LVL,ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T)})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
 document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];CR=[...((MYGEAR&&MYGEAR.cr)||[])];LSS=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.ls)||{art1:[0,0],art2:[0,0]}));LSS.art1=LSS.art1||[0,0];LSS.art2=LSS.art2||[0,0];LVL=+(MYGEAR&&MYGEAR.lv)||0;$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
 function route(){const id=location.hash.slice(1);trackHit();
   if(id==="stats"){renderTabs();renderList();renderStats();$("#aside").classList.remove("show");return}
@@ -1260,7 +1272,7 @@ function barterPop(rk){const i=BISL[rk];if(!i)return;const got={};for(const it o
   const L=Object.keys(got).sort((a,b)=>nm(a).localeCompare(nm(b)));
   $("#mapPop").innerHTML=`<b>⇄ ${esc(i[0])}</b><p class="note">Barter island · ${L.length} item${L.length===1?"":"s"} can show up here</p><div class="vchips">${L.slice(0,24).map(k=>`<a class="chip" href="#${esc(k)}" data-close>${slot(k,18)} ${esc(nm(k))}</a>`).join("")}${L.length>24?`<span class="chip">+${L.length-24} more</span>`:""}</div>`;$("#mapPop").hidden=false}
 function gridPop(sid){const sp=GG.spots.find(x=>x.id===sid),a=gBs(sp);
-  $("#mapPop").innerHTML=`<b class="${apCls(a)}">${esc(sp.n)}</b><p class="note">${esc(sp.r)} · ${esc(sp.c)}${a?` · AP ${a.ap}${a.apl?"–"+a.apl:""} · DP ${a.dp}`:""}<br>Silver/h ${short(Math.round(gSilver(sp)))} · ${fmt(Math.round(gRate(sp,sp.trash,true)))} trash/h</p>${a&&MYGEAR.ap?`<p class="note ${apCls(a)}">${MYGEAR.ap<a.ap?"Below the recommended AP":a.apl&&MYGEAR.ap>a.apl?"Above the AP cap":"Your AP fits"}</p>`:""}<div class="acts"><a class="pri" href="#grind-${sp.id}" data-close>Open spot</a></div>`;$("#mapPop").hidden=false}
+  $("#mapPop").innerHTML=`<b class="${apCls(a)}">${esc(sp.n)}</b><p class="note">${esc(sp.r)} · ${esc(sp.c)}${a?` · AP ${a.ap}${a.apl?"–"+a.apl:""} · DP ${a.dp}`:""}<br>Silver/h ${short(Math.round(gSilver(sp)))} · ${fmt(Math.round(gRate(sp,sp.trash,true)))} trash/h</p>${a&&MYGEAR.ap?`<p class="note ${apCls(a)}">${{apno:"Below the recommended AP",apcap:"Above the AP cap",apok:"Your AP fits"}[apCls(a)]}</p>`:""}<div class="acts"><a class="pri" href="#grind-${sp.id}" data-close>Open spot</a></div>`;$("#mapPop").hidden=false}
 /* where to draw a spot: the game's world-map position when bdolytics has no exact match */
 const gPos=sp=>sp.pos?{x:sp.pos[0],z:sp.pos[1]}:sp.bs?{x:sp.bs.x,z:sp.bs.z}:null;
 const grindPts=list=>list.filter(gPos).map(sp=>[gPos(sp).x,gPos(sp).z,sp.n,"⚔",apCls(gBs(sp)),sp.id]);
@@ -1408,7 +1420,7 @@ setTimeout(()=>syncGearAP().catch(()=>{}),0);
 function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}route();syncGearAP()}
 /* AP/DP always come from the saved gear (displayed AP = higher of AP and AAP); fixes old manual totals */
 async function syncGearAP(){const eq=MYGEAR&&MYGEAR.eq;if(!ME||!eq||!Object.keys(eq).length)return;await loadGear();const T=calcGear({eq,jr:MYGEAR.jr||[],cr:MYGEAR.cr||[],ls:MYGEAR.ls||{},lv:+MYGEAR.lv||0,cls:myClsId()});
-  const ap=Math.round(Math.max(T.ap,T.aap)),dp=Math.round(T.dp);if(ap===MYGEAR.ap&&dp===MYGEAR.dp)return;MYGEAR=Object.assign({},MYGEAR,{ap,dp});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}route();
+  const ap=Math.round(Math.max(T.ap,T.aap)),dp=Math.round(T.dp),sap=gSap(T);if(ap===MYGEAR.ap&&dp===MYGEAR.dp&&JSON.stringify(sap)===JSON.stringify(MYGEAR.sap))return;MYGEAR=Object.assign({},MYGEAR,{ap,dp,sap});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}route();
   if(ME)api("gear",{gear:MYGEAR}).then(d=>{ME.gear=d.gear}).catch(()=>{})}
 let SKILLS={};try{SKILLS=JSON.parse(localStorage.getItem("bdoct-skills")||"{}")||{}}catch(e){}
 function setSkills(o){SKILLS=o||{};try{localStorage.setItem("bdoct-skills",JSON.stringify(SKILLS))}catch(e){}const id=location.hash.slice(1);if(DB[id])renderItem(id)}

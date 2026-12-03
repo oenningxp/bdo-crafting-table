@@ -17,7 +17,7 @@ g = json.load(open(T("tools/garmoth-stats.json"), encoding="utf-8"))
 src = json.load(open(T("tools/garmoth-gear.json"), encoding="utf-8"))
 
 KEYS = {"ap", "aap", "apmin", "apmax", "aapmin", "aapmax", "hap", "bap", "baap", "eaam", "beaam", "beaaam",
-        "dp", "dr", "hdr", "mdr", "hmedr", "hradr", "hmadr", "mldr", "radr", "madr", "memdr", "ramdr", "mamdr"}
+        "dp", "dr", "hdr", "mdr", "hmedr", "hradr", "hmadr", "mldr", "radr", "madr", "memdr", "ramdr", "mamdr", "edtas", "edtkm", "edth", "edtd", "edta", "edtae", "edtad"}
 
 def keep(d):
     if not isinstance(d, dict):
@@ -46,7 +46,8 @@ cap = {}
 for lv, cats in g["caphras"].items():
     cap[lv] = {c: [keep(s) for s in v["stats"]] for c, v in cats.items()}
 
-icons = json.load(open(T("tools/garmoth-crystal-icons.json")))
+ip = T("tools/garmoth-crystal-icons.json")
+icons = json.load(open(ip)) if os.path.exists(ip) else {}
 cr = {}
 for k, v in g["crystals"].items():
     if k == "0" or v.get("h"):
