@@ -4,7 +4,8 @@
 // through the private app:// scheme, so it opens instantly and works offline.
 // Live things — accounts, suggestions, Central Market prices — go to the server through
 // the main process, which keeps the login cookie itself.
-const { app, BrowserWindow, protocol, ipcMain, shell, Menu, Tray, globalShortcut, screen } = require("electron");
+const { app, BrowserWindow, protocol, ipcMain, shell, Menu, Tray, globalShortcut, screen, nativeImage, safeStorage } = require("electron");
+const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs");
 
@@ -94,14 +95,26 @@ let win = null;
 // ---- login cookie kept by the app (the server sets it for its own domain)
 const cookieFile = () => path.join(app.getPath("userData"), "session.json");
 let session = "";
-try { session = JSON.parse(fs.readFileSync(cookieFile(), "utf8")).s || ""; } catch { /* first run */ }
+// the login cookie is kept encrypted with the system's key store when there is one (Windows DPAPI, Linux keyring)
+const canCrypt = () => { try { return safeStorage.isEncryptionAvailable(); } catch { return false; } };
+function readSession() {
+  try {
+    const j = JSON.parse(fs.readFileSync(cookieFile(), "utf8"));
+    if (j.e && canCrypt()) return safeStorage.decryptString(Buffer.from(j.e, "base64"));
+    return j.s || "";
+  } catch { return ""; }
+}
+function writeSession() {
+  try { fs.writeFileSync(cookieFile(), JSON.stringify(session && canCrypt() ? { e: safeStorage.encryptString(session).toString("base64") } : { s: session })); } catch { /* ignore */ }
+}
+app.whenReady().then(() => { session = readSession(); if (session && canCrypt()) writeSession(); });
 function keepCookie(res) {
   const set = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
   for (const c of set) {
     const m = c.match(/^bdoct_s=([^;]*)/);
     if (!m) continue;
     session = /Max-Age=0/i.test(c) ? "" : m[1];
-    try { fs.writeFileSync(cookieFile(), JSON.stringify({ s: session })); } catch { /* ignore */ }
+    writeSession();
   }
 }
 
@@ -137,7 +150,7 @@ async function applySite() {
   const dir = CACHE(), tmp = dir + "-new";
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { recursive: true });
-  for (const f of ["index.html", "game.json", "app-version.json", "site-version.json"]) {
+  for (const f of ["index.html", "game.json", "app-version.json", "site-version.json", "assets.json"]) {
     const r = await fetch(SERVER + "/" + f + "?ts=" + Date.now());
     if (!r.ok) throw new Error(f + " " + r.status);
     fs.writeFileSync(path.join(tmp, f), Buffer.from(await r.arrayBuffer()));
@@ -145,10 +158,34 @@ async function applySite() {
   // keep icons/tiles already fetched on demand
   // keep pictures fetched on demand; data files (.json) are fetched again so they are never stale
   const dropJson = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) dropJson(p); else if (e.name.endsWith(".json")) fs.rmSync(p, { force: true }); } };
+  dropChanged(dir, readJson(path.join(tmp, "assets.json")));
   if (fs.existsSync(dir)) for (const d of fs.readdirSync(dir)) if (!fs.existsSync(path.join(tmp, d))) { fs.renameSync(path.join(dir, d), path.join(tmp, d)); if (fs.statSync(path.join(tmp, d)).isDirectory()) dropJson(path.join(tmp, d)); }
   fs.rmSync(dir, { recursive: true, force: true });
   fs.renameSync(tmp, dir);
   siteUpdate = null;
+}
+// ---- pictures that changed on the site: assets.json lists a fingerprint of every picture
+const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
+const fp = (f) => crypto.createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
+function dropChanged(dir, man) { // a kept picture whose fingerprint changed is fetched again
+  if (!man || !fs.existsSync(dir)) return;
+  for (const rel of Object.keys(man)) {
+    const f = path.join(dir, rel);
+    try { if (fs.existsSync(f) && fp(f) !== man[rel]) fs.rmSync(f); } catch { /* ignore */ }
+  }
+}
+let siteMan, cacheMan, cacheManT = 0;
+const siteFp = new Map();
+function staleInSite(rel) { // the packed copy is older than the picture on the site
+  if (!useCache()) return false;
+  const st = stamp(CACHE());
+  if (cacheManT !== st) { cacheMan = readJson(path.join(CACHE(), "assets.json")); cacheManT = st; }
+  const want = cacheMan && cacheMan[rel];
+  if (!want) return false;
+  if (siteMan === undefined) siteMan = readJson(path.join(SITE, "assets.json"));
+  let have = siteMan && siteMan[rel];
+  if (!have) { if (!siteFp.has(rel)) { try { siteFp.set(rel, fp(path.join(SITE, rel))); } catch { siteFp.set(rel, ""); } } have = siteFp.get(rel); }
+  return have !== want;
 }
 async function serveFile(url) {
   let rel;
@@ -156,7 +193,7 @@ async function serveFile(url) {
   // never leave the site folders (e.g. %2e%2e/ in the path)
   const inside = (base, f) => f.startsWith(base + path.sep);
   const pick = (base) => { const f = path.normalize(path.join(base, rel)); return inside(base, f) && fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
-  let file = (useCache() && pick(CACHE())) || pick(SITE) || (rel !== "index.html" && pick(CACHE()));
+  let file = (useCache() && pick(CACHE())) || (!(/\.(webp|png)$/.test(rel) && staleInSite(rel)) && pick(SITE)) || (rel !== "index.html" && pick(CACHE()));
   if (!file && /\.(webp|png|json)$/.test(rel) && inside(CACHE(), path.normalize(path.join(CACHE(), rel)))) { // a newer site may use files the packed copy doesn't have
     try {
       const r = await fetch(SERVER + "/" + rel);
@@ -209,12 +246,15 @@ ipcMain.handle("check-update", async () => {
 });
 // ---- app settings: shortcuts, close-to-tray
 const settingsFile = () => path.join(app.getPath("userData"), "settings.json");
-const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "" }, closeToTray: true, admin: false };
+// Linux desktops often hide tray icons (GNOME), so the close button quits there unless the user turns it on
+const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "" }, closeToTray: process.platform === "win32", admin: false };
 let settings = DEFAULTS;
 function saveSettings() { try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ } }
 function loadSettings() {
   try { const s = JSON.parse(fs.readFileSync(settingsFile(), "utf8")); settings = { ...DEFAULTS, ...s, shortcuts: { ...DEFAULTS.shortcuts, ...(s.shortcuts || {}) } }; }
   catch { settings = JSON.parse(JSON.stringify(DEFAULTS)); }
+  // Linux: older versions saved "close to tray" on; switch it off once (the tray is often invisible there)
+  if (!WIN && !settings.trayLinux) { settings.closeToTray = false; settings.trayLinux = 1; }
 }
 function registerShortcuts() {
   globalShortcut.unregisterAll();
@@ -231,7 +271,8 @@ function registerShortcuts() {
 let tray = null, quitting = false;
 function showMain() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 function makeTray() {
-  tray = new Tray(path.join(__dirname, "build", WIN ? "icon.ico" : "icon.png"));
+  const img = path.join(__dirname, "build", WIN ? "icon.ico" : "icon.png");
+  tray = new Tray(WIN ? img : nativeImage.createFromPath(img).resize({ width: 32, height: 32 }));
   tray.setToolTip("BDO Crafting Table");
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "Open BDO Crafting Table", click: showMain },
@@ -257,7 +298,7 @@ function createOverlay() {
   overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   overlay.setOpacity(0.97);
   overlay.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
-  overlay.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("app://")) { e.preventDefault(); shell.openExternal(url); } });
+  overlay.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("app://")) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
   overlay.on("close", (e) => { if (!quitting) { e.preventDefault(); overlay.hide(); } });
   overlay.loadURL("app://bdoct/?overlay=1");
 }
@@ -268,7 +309,7 @@ function toggleOverlay() {
   if (overlay.webContents.isLoading()) overlay.webContents.once("did-finish-load", show); else show();
 }
 
-ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER, overlay: !!(overlay && e.sender === overlay.webContents) }; });
+ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER, platform: process.platform === "win32" ? "windows" : process.platform, overlay: !!(overlay && e.sender === overlay.webContents) }; });
 ipcMain.handle("open-external", (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle("get-settings", () => ({ ...settings, admin: hasAdminFlag() || (elevated && settings.admin), elevated, platform: process.platform }));
 ipcMain.handle("site-check", () => checkSite());
@@ -278,7 +319,13 @@ ipcMain.handle("site-apply", async () => {
   return { ok: true };
 });
 ipcMain.handle("set-settings", (_e, s) => {
-  settings = { ...settings, ...s, shortcuts: { ...settings.shortcuts, ...((s && s.shortcuts) || {}) } };
+  s = s && typeof s === "object" ? s : {};
+  const sc = {};
+  for (const k of ["overlay", "show"]) if (s.shortcuts && typeof s.shortcuts[k] === "string") sc[k] = s.shortcuts[k].slice(0, 60);
+  const next = { shortcuts: { ...settings.shortcuts, ...sc } };
+  if (typeof s.closeToTray === "boolean") { next.closeToTray = s.closeToTray; next.trayLinux = 1; }
+  if (typeof s.admin === "boolean" && WIN) next.admin = s.admin;
+  settings = { ...settings, ...next };
   try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ }
   return { settings, ok: registerShortcuts() };
 });
@@ -291,7 +338,7 @@ ipcMain.handle("win", (e, cmd) => {
   if (!win) return false;
   if (cmd === "min") win.minimize();
   if (cmd === "max") win.isMaximized() ? win.unmaximize() : win.maximize();
-  if (cmd === "close") { if (settings.closeToTray) win.hide(); else { quitting = true; app.quit(); } }
+  if (cmd === "close") { if (settings.closeToTray && tray) win.hide(); else { quitting = true; app.quit(); } }
   if (cmd === "relaunch") { log("relaunching as administrator"); return relaunchAsAdmin(); }
   if (cmd === "admin-off") { adminFlag(false); settings.admin = false; saveSettings(); return true; }
   if (cmd === "overlay") toggleOverlay();
@@ -314,7 +361,7 @@ function createWindow() {
   win.on("close", () => { quitting = true; app.quit(); });
   // links to other sites open in the normal browser
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
-  win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("app://")) { e.preventDefault(); shell.openExternal(url); } });
+  win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("app://")) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
   win.webContents.on("did-finish-load", () => {
     if (updateReady) win.webContents.send("update-ready", updateReady);
     if (siteUpdate) win.webContents.send("site-update", siteUpdate.t);
@@ -341,7 +388,7 @@ app.whenReady().then(async () => {
   settings.admin = hasAdminFlag() || (elevated && relaunched && settings.admin);
   saveSettings();
   createWindow();
-  makeTray();
+  try { makeTray(); } catch (e) { tray = null; log("tray", e && e.message); } // no tray on some Linux desktops: the app still runs
   registerShortcuts();
   if (app.isPackaged) startUpdater();
   setTimeout(checkSite, 8000);

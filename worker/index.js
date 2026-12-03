@@ -1,6 +1,6 @@
 // BDO Crafting Table — Cloudflare Worker.
 // Static files come from ./public; /api/* goes to one SQLite Durable Object that keeps
-// accounts (username + password + mandatory TOTP 2FA), sessions and suggestions.
+// accounts (username + password, optional TOTP 2FA, e-mail codes), sessions, suggestions, stats and donations.
 import { DurableObject } from "cloudflare:workers";
 
 export default {
@@ -11,11 +11,21 @@ export default {
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return stripeWebhook(request, env);
     if (url.pathname.startsWith("/api/")) {
       const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main"));
-      return stub.fetch(request);
+      return secure(await stub.fetch(request));
     }
     return env.ASSETS.fetch(request);
   },
 };
+
+// API answers get the same safety headers as the static files (public/_headers)
+function secure(res) {
+  const r = new Response(res.body, res);
+  r.headers.set("X-Content-Type-Options", "nosniff");
+  r.headers.set("X-Frame-Options", "DENY");
+  r.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  r.headers.set("Cache-Control", r.headers.get("Cache-Control") || "no-store");
+  return r;
+}
 
 // ---------------------------------------------------------------- donations (Stripe)
 // Secrets set in Cloudflare (Worker → Settings → Variables and Secrets): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET.
@@ -30,7 +40,7 @@ async function stripeWebhook(request, env) {
   if (!t || !v1.length || Math.abs(Date.now() / 1000 - t) > 600) return new Response("bad signature", { status: 400 });
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.STRIPE_WEBHOOK_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const mac = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(t + "." + raw)))].map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (!v1.includes(mac)) return new Response("bad signature", { status: 400 });
+  if (!v1.some((x) => same(x, mac))) return new Response("bad signature", { status: 400 });
   let ev; try { ev = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
   const o = ev && ev.data && ev.data.object;
   if (o && (ev.type === "checkout.session.completed" || ev.type === "checkout.session.async_payment_succeeded") && o.payment_status === "paid") {
@@ -73,7 +83,15 @@ async function grindRates() {
 // One upstream sweep per region every 15 minutes, shared by every visitor through the edge cache.
 // the site uses the EU Central Market only
 const REGIONS = { eu: "eu-trade.naeu.playblackdesert.com" };
+// several visitors arriving together after the cache expires share one sweep (per Worker instance)
+let pricesBusy = null;
 async function prices(request, env, url) {
+  if (pricesBusy) { const body = await pricesBusy.catch(() => null); if (body) return new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } }); }
+  const run = pricesSweep(request, env, url);
+  pricesBusy = run.then((r) => r.clone().text());
+  try { return await run; } finally { setTimeout(() => { pricesBusy = null; }, 0); }
+}
+async function pricesSweep(request, env, url) {
   const region = REGIONS[url.searchParams.get("region")] ? url.searchParams.get("region") : "eu";
   const cache = caches.default;
   const key = new Request(`https://cache.bdoct/prices-${region}-v3`);
@@ -279,6 +297,30 @@ export class Accounts extends DurableObject {
     try { this.sql.exec("ALTER TABLE users ADD COLUMN email_ok INTEGER DEFAULT 0"); } catch { /* already there */ }
     // one-time codes sent by e-mail, and a 2FA secret waiting for its first code: k = purpose:user
     this.sql.exec(`CREATE TABLE IF NOT EXISTS codes(k TEXT PRIMARY KEY, hash TEXT, data TEXT, expires INTEGER, tries INTEGER DEFAULT 0)`);
+    // rate limits: n uses since start; blocked until "until"
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER, start INTEGER, until INTEGER)`);
+  }
+  /* true when key k may be used again: at most max uses per win ms, otherwise blocked for lock ms */
+  gate(k, max, win, lock) {
+    const now = Date.now(), r = this.one("SELECT n, start, until FROM rl WHERE k=?", k);
+    if (r && r.until > now) return false;
+    let n = r && now - r.start < win ? r.n : 0, start = r && now - r.start < win ? r.start : now;
+    n++;
+    const until = n > max ? now + lock : 0;
+    this.sql.exec("INSERT OR REPLACE INTO rl(k,n,start,until) VALUES(?,?,?,?)", k, until ? 0 : n, until ? now : start, until);
+    if (Math.random() < 0.02) this.sql.exec("DELETE FROM rl WHERE until<? AND start<?", now, now - 864e5);
+    return !until;
+  }
+  /* before an e-mail with a code: 1 minute between e-mails from one IP; more than 3 in an hour from the IP
+     (or to the same address) blocks it for 1 hour. Returns an error message, or "" when the e-mail may go. */
+  mailGate(ip, addr) {
+    const H = 3600000, now = Date.now(), until = (k) => { const r = this.one("SELECT until FROM rl WHERE k=?", k); return r && r.until > now; };
+    if (until("mh:" + ip) || until("ma:" + addr)) return "Too many e-mails. Try again later.";
+    const last = this.one("SELECT start FROM rl WHERE k=?", "mc:" + ip);
+    if (last && now - last.start < 60000) return "Wait a minute before asking for a new code.";
+    this.sql.exec("INSERT OR REPLACE INTO rl(k,n,start,until) VALUES(?,1,?,0)", "mc:" + ip, now);
+    if (!this.gate("mh:" + ip, 3, H, H) || !this.gate("ma:" + addr, 3, H, H)) return "Too many e-mails. Try again later.";
+    return "";
   }
   async sendMail(to, subject, text) {
     const key = this.env && this.env.RESEND_API_KEY;
@@ -323,6 +365,8 @@ export class Accounts extends DurableObject {
     const src = body.app || request.headers.get("x-bdoct-app") ? "app" : "site", dev = /Mobi|Android|iPhone|iPad/i.test(ua) ? "mobile" : "desktop";
     const cc = String((request.cf && request.cf.country) || "??").slice(0, 2);
     const page = String(body.p || "home").replace(/[^\w\-:.]/g, "").slice(0, 80) || "home";
+    const seen = this.one("SELECT views FROM st_vis WHERE day=? AND vid=?", day, vid);
+    if (seen && seen.views >= 1500) return; // one visitor can't flood the counts
     this.sql.exec("INSERT INTO st_day(day,src,views) VALUES(?,?,1) ON CONFLICT(day,src) DO UPDATE SET views=views+1", day, src);
     this.sql.exec("INSERT INTO st_page(day,page,views) VALUES(?,?,1) ON CONFLICT(day,page) DO UPDATE SET views=views+1", day, page);
     this.sql.exec(`INSERT INTO st_vis(day,vid,src,cc,dev,uid,views) VALUES(?,?,?,?,?,?,1)
@@ -393,11 +437,15 @@ export class Accounts extends DurableObject {
     let body = {};
     if (method === "POST") {
       if (!(request.headers.get("content-type") || "").includes("application/json")) return json({ error: "Expected JSON." }, 415);
-      try { body = await request.json(); } catch { return json({ error: "Bad JSON." }, 400); }
+      const max = path === "/api/hit" ? 2048 : 262144; // nothing the site sends is bigger
+      if (+(request.headers.get("content-length") || 0) > max) return json({ error: "Too big." }, 413);
+      const raw = await request.text();
+      if (raw.length > max) return json({ error: "Too big." }, 413);
+      try { body = JSON.parse(raw); } catch { return json({ error: "Bad JSON." }, 400); }
     }
     const me = await this.user(request);
 
-    if (path === "/api/hit" && method === "POST") { this.hit(body, request, me); return new Response(null, { status: 204 }); }
+    if (path === "/api/hit" && method === "POST") { if (this.gate("hit:" + ip, 60, 60000, 600000)) this.hit(body, request, me); return new Response(null, { status: 204 }); }
     if (path === "/api/popular" && method === "GET") {
       // most viewed item pages over the last 30 days (no counts, no visitor data) — the home page shows the top ones of each tab
       if (!this.popCache || Date.now() - this.popCache.t > 3600e3) {
@@ -474,13 +522,14 @@ export class Accounts extends DurableObject {
       if (this.locked("reg:" + ip)) return json({ error: "Too many sign-ups from here. Try again later." }, 429);
       const id = username.toLowerCase();
       const ex = this.one("SELECT active, created FROM users WHERE id=?", id);
-      if (ex && (ex.active || ex.created > Date.now() - 30 * 60000)) return json({ error: "That username is taken." }, 409);
+      if (ADMINS.includes(id) || (ex && (ex.active || ex.created > Date.now() - 30 * 60000))) return json({ error: "That username is taken." }, 409);
       this.fail("reg:" + ip); // counts sign-ups per IP (locks after a burst)
       this.sql.exec("DELETE FROM users WHERE active=0 AND created<?", Date.now() - 864e5);
       this.sql.exec("DELETE FROM fails WHERE until>0 AND until<?", Date.now());
       const email = cleanEmail(body.email);
       if (email && !validEmail(email)) { this.clear("reg:" + ip); return json({ error: "That e-mail doesn't look right." }, 400); }
       if (email && this.emailTaken(email, id)) { this.clear("reg:" + ip); return json({ error: "That e-mail is already used by another account." }, 409); }
+      if (email) { const wait = this.mailGate(ip, email); if (wait) return json({ error: wait }, 429); }
       const twofa = !email || body.twofa !== false; // no e-mail → 2FA is required
       const { salt, hash } = await hashPassword(password);
       const secret = twofa ? base32(rand(20)) : "";
@@ -499,7 +548,7 @@ export class Accounts extends DurableObject {
       const { username, password, code } = body;
       if (!validName(username) || typeof password !== "string") return json({ error: "Wrong username, password or code." }, 400);
       const id = username.toLowerCase();
-      if (this.locked("u:" + id) || this.locked("ip:" + ip)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
+      if (this.locked("ip:" + ip)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429); // by IP only: nobody can lock someone else's account
       const u = this.one("SELECT * FROM users WHERE id=?", id);
       const confirming = path === "/api/register/confirm";
       const ph = (await hashPassword(password, u ? u.salt : "00".repeat(16))).hash;
@@ -511,8 +560,8 @@ export class Accounts extends DurableObject {
         if (got === null) step = 0;
         else if (this.emailTaken(u.email, id)) return json({ error: "That e-mail is already used by another account." }, 409);
       }
-      if (!step) { this.fail("u:" + id); this.fail("ip:" + ip); return json({ error: confirming && u && u.email ? "Wrong code — check the e-mail" + (u.totp ? " and your authenticator app." : ".") : "Wrong username, password or code." }, 401); }
-      this.clear("u:" + id);
+      if (!step) { this.fail("ip:" + ip); return json({ error: confirming && u && u.email ? "Wrong code — check the e-mail" + (u.totp ? " and your authenticator app." : ".") : "Wrong username, password or code." }, 401); }
+      this.clear("ip:" + ip);
       const admin = ADMINS.includes(id) ? 1 : 0;
       this.sql.exec("UPDATE users SET last_step=?, active=1, admin=?" + (confirming && u.email ? ", email_ok=1" : "") + " WHERE id=?", step, admin, id);
       u.email_ok = confirming && u.email ? 1 : u.email_ok;
@@ -524,8 +573,8 @@ export class Accounts extends DurableObject {
     if (path === "/api/reset/start" && method === "POST") {
       const email = cleanEmail(body.email);
       if (!validEmail(email)) return json({ error: "Type the e-mail of your account." }, 400);
-      if (this.locked("mail:" + ip)) return json({ error: "Too many e-mails from here. Try again later." }, 429);
-      this.fail("mail:" + ip);
+      const wait = this.mailGate(ip, email);
+      if (wait) return json({ error: wait }, 429);
       const u = this.one("SELECT id FROM users WHERE email=? AND email_ok=1 AND active=1", email);
       if (u && !this.locked("mailu:" + u.id)) { this.fail("mailu:" + u.id); await this.mailCode("reset:" + email, email, u.id, "set a new password"); }
       return json({ ok: true });
@@ -552,6 +601,8 @@ export class Accounts extends DurableObject {
       if (!same((await hashPassword(String(body.password || ""), me.salt)).hash, me.hash)) { this.fail("u:" + me.id); return json({ error: "Wrong password." }, 401); }
       if (this.emailTaken(email, me.id)) return json({ error: "That e-mail is already used by another account." }, 409);
       if (this.locked("mailu:" + me.id)) return json({ error: "Too many e-mails. Try again later." }, 429);
+      const wait = this.mailGate(ip, email);
+      if (wait) return json({ error: wait }, 429);
       this.fail("mailu:" + me.id);
       if (!(await this.mailCode("email:" + me.id, email, email, "confirm your e-mail"))) return json({ error: "We couldn't send the e-mail right now. Try again later." }, 503);
       return json({ ok: true });
@@ -578,6 +629,10 @@ export class Accounts extends DurableObject {
     if (path === "/api/2fa/on" && method === "POST") {
       if (!me) return json({ error: "Log in first." }, 401);
       const k = "2fa:" + me.id;
+      if (me.totp) { // replacing 2FA: prove it's you
+        if (this.locked("u:" + me.id)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
+        if (!same((await hashPassword(String(body.password || ""), me.salt)).hash, me.hash)) { this.fail("u:" + me.id); return json({ error: "Wrong password." }, 401); }
+      }
       if (!body.code) {
         const secret = base32(rand(20));
         this.sql.exec("INSERT OR REPLACE INTO codes(k,hash,data,expires,tries) VALUES(?,?,?,?,0)", k, "", secret, Date.now() + 30 * 60000);
@@ -595,12 +650,13 @@ export class Accounts extends DurableObject {
     // delete the account for good: needs the password (and the 2FA code when 2FA is on)
     if (path === "/api/account/delete" && method === "POST") {
       if (!me) return json({ error: "Log in first." }, 401);
+      if (ADMINS.includes(me.id)) return json({ error: "The admin account can't be deleted here." }, 400);
       if (this.locked("u:" + me.id)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
       const okPass = same((await hashPassword(String(body.password || ""), me.salt)).hash, me.hash);
       const okCode = !me.totp || (okPass && await checkTotp(me.totp, String(body.code || ""), me.last_step));
       if (!okPass || !okCode) { this.fail("u:" + me.id); return json({ error: me.totp ? "Wrong password or code." : "Wrong password." }, 401); }
       this.sql.exec("DELETE FROM sessions WHERE uid=?", me.id);
-      this.sql.exec("DELETE FROM codes WHERE k LIKE ? OR data=?", "%:" + me.id, me.id);
+      this.sql.exec("DELETE FROM codes WHERE k IN (?,?,?) OR data=?", "reg:" + me.id, "email:" + me.id, "2fa:" + me.id, me.id);
       this.sql.exec("UPDATE suggestions SET uid=NULL, name='Deleted account' WHERE uid=?", me.id);
       this.sql.exec("UPDATE st_vis SET uid=NULL WHERE uid=?", me.id);
       this.sql.exec("UPDATE donations SET uid='' WHERE uid=?", me.id); // the payment record stays for accounting, without the account

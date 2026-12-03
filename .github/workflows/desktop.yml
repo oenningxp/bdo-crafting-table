@@ -24,7 +24,8 @@ jobs:
           node-version: "22"
       - name: Install Electron
         run: |
-          npm install --save-dev electron@latest electron-builder@latest
+          # Electron's major version is pinned (a new major can change behaviour); bump it on purpose
+          npm install --save-dev electron@45 electron-builder@latest
           npm install --save electron-updater@latest
       - name: Build installer
         run: npm run copy-site && npx electron-builder --win nsis --publish never
@@ -48,7 +49,8 @@ jobs:
           node-version: "22"
       - name: Install Electron
         run: |
-          npm install --save-dev electron@latest electron-builder@latest
+          # Electron's major version is pinned (a new major can change behaviour); bump it on purpose
+          npm install --save-dev electron@45 electron-builder@latest
           npm install --save electron-updater@latest
       - name: Build AppImage
         run: npm run copy-site && npx electron-builder --linux AppImage --publish never
@@ -77,6 +79,7 @@ jobs:
       - name: Publish one release
         run: |
           VER=$(node -p "require('./desktop/package.json').version")
-          git tag "v$VER" 2>/dev/null && git push origin "v$VER" || echo "tag v$VER exists"
+          # the tag always points at the commit that was built (a re-run moves it)
+          git tag -f "v$VER" && git push -f origin "v$VER"
           gh release create "v$VER" out/windows/* out/linux/* \
             --title "BDO Crafting Table $VER" --notes "Windows 10/11 installer (.exe) and Linux AppImage. Installed apps update automatically." --latest

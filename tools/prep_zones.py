@@ -57,6 +57,21 @@ for sp in spots:
         sp["oap"] = [recs[i]["ap"], recs[i]["dp"], recs[i]["apl"]]
         used.add(i)
 extra = [r for i, r in enumerate(recs) if i not in used and r["l"]]
+# merge duplicates (same place, same AP) and name the unnamed ones after the nearest node
+def tidy_zones(extra, nodes):
+    out = []
+    for r in extra:
+        twin = next((o for o in out if o["x"] == r["x"] and o["z"] == r["z"] and o["ap"] == r["ap"] and o["dp"] == r["dp"]), None)
+        if twin:
+            twin["l"] = twin["l"] + [i for i in r["l"] if i not in twin["l"]]
+            continue
+        if not r["n"]:
+            near = min(nodes, key=lambda n: math.dist((n[4], n[5]), (r["x"], r["z"])), default=None)
+            if near and math.dist((near[4], near[5]), (r["x"], r["z"])) < 80000:
+                r["n"] = "Near " + near[1]
+        out.append(r)
+    return out
+extra = tidy_zones(extra, [n for n in g["nodes"] if n[1] and n[2] in (0, 1, 2)])
 g["gz"] = extra
 # vendor sell price for drops that have no garmoth price (shown when the market has none either)
 vs = os.path.join(root, "tools", "vendor-sell.json")

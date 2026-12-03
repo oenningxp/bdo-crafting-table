@@ -35,6 +35,17 @@ if lsrc.exists():
         if old.name != lifefile: old.unlink()
     (root / "public" / lifefile).write_bytes(lsrc.read_bytes())
 t = t.replace("%%LIFEFILE%%", lifefile)
+# picture fingerprints: the desktop app keeps pictures it fetched once, and uses this list to
+# fetch a picture again when it changed on the site (a fixed icon, a new boss picture…)
+import json as _json
+man = {}
+for d in ("icons", "bosses", "buffs", "classes", "ui", "gather", "map/icons", "map/grind"):
+    base = root / "public" / d
+    if base.exists():
+        for f in sorted(base.rglob("*")):
+            if f.is_file() and f.suffix in (".webp", ".png"):
+                man[str(f.relative_to(root / "public"))] = hashlib.sha1(f.read_bytes()).hexdigest()[:10]
+(root / "public/assets.json").write_text(_json.dumps(man, separators=(",", ":")))
 (root / "public/index.html").write_text(t.replace("%%DATA%%", data).replace("%%COOKING%%", cooking).replace("%%PROCESSING%%", processing).replace("%%CRAFT%%", craft).replace("%%QR%%", qr).replace("%%FZV%%", fzv).replace("%%PRIVACY%%", (root / "src/privacy.html").read_text().strip()))
 # the same policy as a stand-alone page at /privacy (AdSense and Stripe want a real URL)
 priv = (root / "src/privacy.html").read_text().strip()
@@ -52,3 +63,7 @@ vf = root / "public/site-version.json"
 old = json.loads(vf.read_text()) if vf.exists() else {}
 if old.get("h") != h:
     vf.write_text(json.dumps({"t": int(time.time()), "h": h}))
+# app-version.json follows desktop/package.json, so it never falls behind a release
+_ver = _json.loads((root / "desktop/package.json").read_text())["version"]
+_rel = "https://github.com/oenningxp/bdo-crafting-table/releases/latest/download/"
+(root / "public/app-version.json").write_text(_json.dumps({"version": _ver, "url": _rel + "BDO-Crafting-Table-Setup.exe", "linux": _rel + "BDO-Crafting-Table.AppImage"}))

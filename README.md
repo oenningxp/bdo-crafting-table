@@ -4,13 +4,16 @@
 
 A Black Desert Online crafting reference in the style of the in-game Crafting Notes — with search that actually works.
 
-- 7 tabs: Nodes, Fishing, Alchemy, Cooking, Processing, Craft House, Gathering
+- 11 tabs: Nodes, Fishing, Alchemy, Cooking, Processing, Craft House, Gathering, Vendors, Barter, Grind, Boss Timer
 - Click any ingredient to open its recipe or how to obtain it, all the way down to base materials
 - Fuzzy search (typos, old item names), search by ingredient, favourites, recently viewed
 - Calculator: total base materials, cost, net sale (Value Pack) and profit
 - Central Market EU prices, buy-or-craft decided automatically by the cheapest path
 - Worker nodes and fishing spots on the world map, with a "how to find" ranking
-- Accounts (username, password, mandatory 2FA), nickname, main class and life-skill levels
+- Accounts (username, password, optional 2FA, e-mail codes), nickname, main class, life-skill levels
+- Gear profile with the full AP/DP calculation, life gear boards per life skill, mastery and EXP projection in the calculator
+- World map (nodes, fishing zones, grind spots, barter, world bosses) and a boss timer
+- Donations through Stripe (Donator tag, no ads)
 - Suggestions (also as a guest)
 
 ## Project layout
@@ -22,7 +25,7 @@ A Black Desert Online crafting reference in the style of the in-game Crafting No
 | `src/template.html` | Page layout, styles and app code |
 | `src/alchemy-data.js` | Alchemy + Simple Alchemy recipes and item info |
 | `src/cooking.txt` | Cooking recipes |
-| `worker/index.js` | Cloudflare Worker: static files, accounts, suggestions, market prices |
+| `worker/index.js` | Cloudflare Worker: static files, accounts, suggestions, market prices, donations |
 | `public/game.json` | Game data read from the client (`tools/prep_game.py`) |
 | `build.py` | Builds `public/index.html` from `src/` |
 
@@ -52,9 +55,10 @@ Put `bdoct-pack.exe` next to `bdo-data-extractor.exe` and run it.
 3. `python3 tools/prep_game.py <that folder>` — writes `public/game.json`, `public/icons/` and `public/map/`.
 4. `python3 build.py`, commit and push (Cloudflare deploys automatically).
 
-## Desktop app (Windows)
+## Desktop app (Windows and Linux)
 
 `desktop/` is an Electron app with the whole site packed inside (served through `app://`),
 a custom title bar, tray, global shortcuts and an in-game overlay. It updates itself from
 GitHub releases, and pulls site-only updates (Ctrl+R) from the live site.
 Build: bump `version` in `desktop/package.json`, then run the "Desktop app" workflow in GitHub Actions.
+It builds the Windows installer (NSIS) and the Linux AppImage into one release.

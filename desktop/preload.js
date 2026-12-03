@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 const info = ipcRenderer.sendSync("app-info");
 contextBridge.exposeInMainWorld("BDOCT_APP", {
   version: info.version,
-  platform: "windows",
+  platform: info.platform || "windows",
   engine: "electron",
   server: info.server,
   open: (url) => ipcRenderer.invoke("open-external", url),

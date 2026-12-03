@@ -40,11 +40,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .bar h1 img{border-radius:4px}
 .bar h1{font-size:18px;margin-right:auto;display:flex;gap:10px;align-items:center}
 .srch{position:relative;flex:1 1 300px;max-width:460px}
+@media(min-width:801px) and (max-width:1300px){.bar{flex-wrap:nowrap}.bar .srch{flex:1 1 0;min-width:130px}.bar>button,.bar>.btn{white-space:nowrap;flex:none;padding-left:10px;padding-right:10px}.bar kbd{display:none}}
+@media(min-width:801px) and (max-width:1140px){.bar h1{font-size:0!important;gap:0}}.bar h1{white-space:nowrap}
 .srch input{width:100%;padding-left:34px}
 .srch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
 .srch kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mute);border:1px solid var(--frame);padding:0 5px;border-radius:2px}
-.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--frame);background:#121316}
-.tabs button{flex:none;border:0;border-right:1px solid #2a2620;border-radius:0;background:none;min-height:42px;padding:0 16px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--frame);background:#121316}
+.tabs button{flex:1 1 auto;justify-content:center;border:0;border-right:1px solid #2a2620;border-radius:0;background:none;min-height:42px;padding:0 10px;color:var(--mute);display:flex;gap:6px;white-space:nowrap;align-items:center}
 .tabs button.on{color:var(--gold);background:linear-gradient(#24211b,#17181b);box-shadow:inset 0 -2px 0 var(--gold)}
 .tabs button small{font-size:11px;color:var(--mute);background:#0c0d0e;border:1px solid #2a2620;border-radius:8px;padding:0 6px}
 .body{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:72vh}
@@ -61,7 +63,7 @@ aside{border-right:1px solid var(--frame);background:#131417;display:flex;flex-d
 .row{display:flex;gap:9px;align-items:center;padding:4px 8px;border-radius:2px;font-size:14px;cursor:pointer}
 .row:hover,.row.on,.row.kb{background:#24211b}
 .row.on{box-shadow:inset 2px 0 0 var(--gold)}
-.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm{min-width:0;overflow-wrap:anywhere;line-height:1.2}
 .row .sub{margin-left:auto;font-size:11px;color:var(--mute);white-space:nowrap}
 .hint{padding:6px 10px;font-size:12px;color:var(--mute)}
 main{padding:clamp(16px,2.4vw,30px);min-width:0}
@@ -84,7 +86,7 @@ main{padding:clamp(16px,2.4vw,30px);min-width:0}
 .mat{display:flex;gap:10px;align-items:center;padding:6px 8px 6px 6px;border:1px solid #2a2620;background:#141518;cursor:pointer;border-radius:2px}
 .mat:hover{border-color:var(--frame2)}
 .mat .t{display:flex;flex-direction:column;min-width:0}
-.mat .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mat .t span{overflow-wrap:anywhere}
 .mat small{color:var(--mute);font-size:12px}
 .mat .alt{font-size:12px;color:var(--mute)}.mat .alt a{color:var(--acc)}
 .slots{display:flex;flex-wrap:wrap;gap:6px}
@@ -142,7 +144,7 @@ body:not(.electron) #mnav img{width:34px;height:34px;border-radius:5px}
 body:not(.electron) #mnav [data-mn="fav"]{color:var(--gold);font-size:26px}
 body:not(.electron) .mappop{left:8px;right:8px;bottom:8px;max-width:none;max-height:calc(100% - 76px);padding:10px}
 body:not(.electron) .mapbar{position:relative;z-index:50;flex-wrap:nowrap;gap:6px;padding:8px}
-body:not(.electron) .mapbar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body:not(.electron) .mapbar b{font-size:15px;min-width:0;overflow-wrap:anywhere;line-height:1.15}
 body:not(.electron) .mapbar small{display:none}
 body:not(.electron) .mapbar>button{min-width:40px;height:40px;padding:0 8px;flex:none}
 body:not(.electron) #mapLayBtn{display:inline-flex;align-items:center;justify-content:center}
@@ -198,7 +200,7 @@ body:not(.electron) .win{padding-bottom:70px}
 .vend{margin:4px 0 8px}.vchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .gall{display:flex;gap:6px;width:100%}.gall button{flex:1;padding:4px 8px;font-size:12px}
 .gset{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gset label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}.gset input{width:90px}
-.tscroll{overflow-x:auto}.gtab td,.gtab th{white-space:nowrap}.gtab td:not(:first-child),.gtab th:not(:first-child){text-align:right}.gtab .gi{display:flex;align-items:center;gap:8px}
+.tscroll{overflow-x:auto}.gtab td,.gtab th{white-space:nowrap}@media(max-width:600px){.tscroll{overflow:visible}.gtab thead{display:none}.gtab,.gtab tbody{display:block;width:100%}.gtab tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:2px 10px;padding:7px 4px;border-bottom:1px solid #ffffff12}.gtab td{display:block;white-space:normal!important;text-align:left!important;padding:0!important;border:0!important}.gtab td:first-child{grid-column:1/-1}.gtab td:not(:first-child)::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute)}}.gtab td:not(:first-child),.gtab th:not(:first-child){text-align:right}.gtab .gi{display:flex;align-items:center;gap:8px}
 .gico{width:30px;text-align:center;flex:none}.gico.big{font-size:40px;width:64px}.gbig{width:88px;height:88px;flex:none}
 .gspots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin:6px 0}
 .gs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px;background:var(--pan2);border:1px solid var(--frame);border-radius:4px}.gs small{flex-basis:100%;color:var(--mute)}
@@ -237,6 +239,10 @@ body:not(.electron) .win{padding-bottom:70px}
 .overlaymode #dlBtn,.overlaymode .appchip,.overlaymode footer{display:none!important}
 .overlaymode .bar{flex-wrap:nowrap;gap:6px}.overlaymode .bar .srch{min-width:120px;flex:1 1 auto}.overlaymode .bar>button,.overlaymode .bar>.btn{padding:4px 9px;font-size:13px;white-space:nowrap;flex:none}.overlaymode .bar h1{flex:none}
 .overlaymode .win{border:1px solid var(--frame2)!important}
+/* small overlay window: keep every button of the top bar inside it */
+.overlaymode .bar{overflow:hidden}.overlaymode .bar .srch{min-width:0;flex:1 1 0}.overlaymode .wctl{flex:none}
+@media(max-width:1050px){.overlaymode .bar h1{font-size:0;gap:0}.overlaymode .bar kbd{display:none}.overlaymode #donBtn{display:none!important}}
+@media(max-width:760px){.overlaymode #sugBtn{display:none!important}.overlaymode .bar>button,.overlaymode .bar>.btn{padding:4px 7px;font-size:12px}}
 button.appchip{border:0;min-height:0;cursor:pointer;font:600 10px/1 "Strong Sword","Noto Sans",system-ui,sans-serif;-webkit-app-region:no-drag}button.appchip:hover{filter:brightness(1.15)}
 .navb{display:flex;gap:2px}.navb button{min-height:30px;width:30px;padding:0;font-size:20px;line-height:1;color:var(--gold)}
 .best{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:6px 0 10px;border:1px solid #4f7a3a;background:linear-gradient(90deg,#1f2b1a,#15171a);border-radius:3px}
@@ -271,8 +277,8 @@ a.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;bord
 .clsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}
 .clsgrid button{padding:4px;min-width:0;height:44px;display:flex;align-items:center;justify-content:center}.clsgrid img{width:32px;height:32px;opacity:.7}
 .clsgrid button:hover img,.clsgrid button.on img{opacity:1}.clsgrid button.on{border-color:var(--gold);background:#2a251c}
-.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:4px 14px}
-.skills .sk{display:grid;grid-template-columns:86px minmax(110px,150px) 58px 72px;justify-content:start;gap:6px;align-items:center;margin:0;flex-direction:row;color:var(--ink)}.sk input,.sk select{min-width:0;width:100%;padding:6px 8px}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:4px 14px}
+.skills .sk{display:grid;grid-template-columns:86px minmax(110px,150px) 58px 72px;justify-content:start;gap:6px;align-items:center;margin:0;flex-direction:row;color:var(--ink)}.sk input,.sk select{min-width:0;width:100%;padding:6px 8px}@media(max-width:360px){.skills .sk{grid-template-columns:62px minmax(0,1fr) 46px 56px;gap:4px;font-size:13px}.sk input,.sk select{padding:6px 4px}}
 .chip.lvok{border-color:#3d5c3f;color:var(--g1)}.chip.lvno{border-color:#5c2c2b;color:var(--bad)}
 .atabs [data-am].on{border-color:var(--gold);color:var(--gold)}
 .qr{display:flex;justify-content:center;margin:10px 0}.qr svg{width:220px;height:220px;border-radius:4px}
@@ -284,7 +290,7 @@ code{background:#0f1012;border:1px solid var(--frame);padding:1px 6px;border-rad
 .sug.done{opacity:.6}.sug.rejected{opacity:.45}
 .bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .bcard{display:flex;gap:10px;align-items:center;padding:7px 8px;border:1px solid #2a2620;background:linear-gradient(#18191c,#121315);border-radius:2px}
-.bcard .bt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.bcard .bt a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.bcard .bt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.bcard .bt a{overflow-wrap:anywhere;font-size:14px}
 .bq{display:flex;gap:8px;align-items:center}.bq input{width:118px;font-size:13px;padding:3px 6px;text-align:right}.bq b{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}
 
 /* ---- wide layout: the whole window fits the screen, list and page scroll inside ---- */
@@ -339,14 +345,14 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 @media(max-width:800px){body:not(.electron) .gfoot{margin:0 10px 90px}}
 section.ptab h3:first-child{margin-top:6px}
 .gcard{max-width:380px;margin:6px auto;border:1px solid #ffffff1f;border-radius:14px;background:#17181c;overflow:hidden}
-.gboard{position:relative;width:100%;aspect-ratio:1168/1060;margin:0}
+.gboard{position:relative;width:100%;aspect-ratio:1168/1060;margin:0;container-type:inline-size}
 .gsb{margin-left:auto;display:flex;gap:6px}.gsb button{width:36px;height:36px;padding:0;border-radius:8px;border:1px solid #ffffff22;background:#ffffff0a;display:grid;place-items:center;cursor:pointer}.gsb img{width:30px;height:30px;filter:grayscale(1);opacity:.45}.gsb button.on{border-color:#e0b25a}.gsb button.on img{filter:none;opacity:1}
-.ghead{display:flex;align-items:center;gap:10px;padding:8px 12px 0;font-size:18px}.ghcls{width:40px;height:40px;border-radius:8px;background:#ffffff0d;display:grid;place-items:center;overflow:hidden}.ghcls img{width:30px;height:30px}
+.ghead{display:flex;align-items:center;gap:10px;padding:8px 12px 0;font-size:18px}.ghcls{width:40px;height:40px;border-radius:8px;background:#ffffff0d;display:grid;place-items:center;overflow:hidden}.ghcls img{width:30px;height:30px}.gxi img.dim{opacity:.45;filter:grayscale(.5)}
 .gring{position:absolute;left:49.8%;top:49%;width:76%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #ffffff10;border-radius:50%;background:radial-gradient(circle,#ffffff06 0,#ffffff03 55%,transparent 70%)}
 .gbox{position:absolute;width:9.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:6px;background:linear-gradient(#ffffff0a,#ffffff04);border:1px solid #ffffff0d}
 .gslot{position:absolute;width:10.8%;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:2px solid #8b6bd3;border-radius:7px;background:#121318;display:grid;place-items:center;overflow:hidden;cursor:pointer;min-height:0}
 .gslot.galch{width:11%}.gslot.gout{border:1.5px dashed #ffffff35;background:#ffffff05;cursor:default}
-.gslot:not(.on){border:1.5px dashed #ffffff30}.gslot small{font-size:clamp(7px,1.7vw,9.5px);color:var(--mute);line-height:1.05;text-align:center;padding:1px}.gslot img{width:100%;height:100%;object-fit:cover}
+.gslot:not(.on){border:1.5px dashed #ffffff30}.gslot small{font-size:clamp(6.5px,2.15cqw,10px);color:var(--mute);line-height:1.05;text-align:center;padding:1px;hyphens:auto;max-width:100%}.gslot img{width:100%;height:100%;object-fit:cover}
 .gslot b{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(13px,4.2vw,22px)/1 system-ui;color:#fff;-webkit-text-stroke:1px #b8324a;text-shadow:0 0 4px #000,0 0 2px #e05070;pointer-events:none}
 .gslot.on.g1,.gslot.on.g2{border-color:#8b6bd3}.gslot.on.g3{border-color:#e2b23a}.gslot.on.g4,.gslot.on.g5{border-color:#e06b6b}
 .gstats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff1f}.gstats div{text-align:center;padding:5px 4px;border-left:1px solid #ffffff14}.gstats div:first-child{border-left:0}
@@ -366,7 +372,7 @@ section.ptab h3:first-child{margin-top:6px}
 .gpi{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 8px;min-height:44px;height:auto;flex:none}.gpi img{width:36px;height:36px;border-radius:4px}.gpi.on{border-color:var(--gold)}
 .gpi.g1 span{color:#7fcf6f}.gpi.g2 span{color:#6fa8f0}.gpi.g3 span{color:#f0c850}.gpi.g4 span,.gpi.g5 span{color:#f08050}
 </style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6137772746593463" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
 <body>
 <div class="win">
@@ -380,7 +386,7 @@ section.ptab h3:first-child{margin-top:6px}
     <button id="mapBtn">Map</button>
     <button id="sugBtn">Suggestions</button>
     <a id="donBtn" class="btn" href="#donate" title="Support the site — donors get no ads and the Donator tag">♥ Support</a>
-    <button id="authBtn" class="pri">Login / Register</button>
+    <button id="authBtn" class="pri">Log in / Register</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
   <div class="body">
@@ -503,7 +509,9 @@ section.ptab h3:first-child{margin-top:6px}
    It only moves once bdocraft.com answers, so the old address keeps working if the new one is down. */
 (()=>{const NEW="https://bdocraft.com";try{
   if(location.hash.startsWith("#mig=")){const raw=location.hash.slice(5),i=raw.indexOf("|"),d=i<0?raw:raw.slice(0,i),h=i<0?"":raw.slice(i+1);
-    try{const o=JSON.parse(decodeURIComponent(escape(atob(d))));for(const k in o)if(k.startsWith("bdoct-")&&localStorage.getItem(k)===null)localStorage.setItem(k,o[k])}catch(e){}
+    /* only from the old address itself, only our own keys, only plain short text */
+    const fromOld=/^https:\/\/bdo-crafting-table\.[a-z0-9]+\.workers\.dev\//.test(document.referrer||"");
+    if(fromOld)try{const o=JSON.parse(decodeURIComponent(escape(atob(d))));for(const k in o)if(/^bdoct-[a-z0-9-]{1,40}$/.test(k)&&typeof o[k]==="string"&&o[k].length<200000&&localStorage.getItem(k)===null)localStorage.setItem(k,o[k])}catch(e){}
     history.replaceState(null,"",location.pathname+location.search+(h?"#"+h:""));return}
   if(!location.hostname.endsWith(".workers.dev")||window.BDOCT_APP)return;
   fetch(NEW+"/site-version.json?ping="+Date.now(),{mode:"no-cors",cache:"no-store"}).then(()=>{const o={};
@@ -1262,7 +1270,7 @@ function transplant(ins,cur){const used=new Set();
 const RSK={Alchemy:0,Cooking:0,Processing:1,"Craft House":2};
 function sortR(it){if(!it.r)return;const main=it.r[0]&&it.r[0].sk;
   const bad=r=>r.i.reduce((s,x)=>s+((x[2]||[]).length>20?1:0),0);
-  it.r.sort((a,b)=>bad(a)-bad(b)||(a.g?0:1)-(b.g?0:1)||RSK[a.sk]-RSK[b.sk]||a.i.length-b.i.length)}
+  it.r.sort((a,b)=>(a.self||0)-(b.self||0)||bad(a)-bad(b)||(a.g?0:1)-(b.g?0:1)||RSK[a.sk]-RSK[b.sk]||a.i.length-b.i.length)}
 function mergeGame(g){
   GAME=g;const byName={},byGid={};
   const byAlias={};for(const id in BASE){const it=BASE[id];if(it.gid)byGid[it.gid]=id;byName[norm(it.n)]??=id;(it.a||[]).forEach(a=>byAlias[norm(a)]??=id)}
@@ -1287,12 +1295,14 @@ function mergeGame(g){
   const GR={};for(const [o,t,s,ins,q,f] of g.recipes)(GR[o]??=[]).push([t,s,ins,q,f]);
   for(const [gs,list] of Object.entries(GR)){const id=G2ID[gs];if(!id)continue;const it=BASE[id];
     if(list.length>40&&list.every(x=>/^(COOK|ALCHEMY)$/.test(x[0]))){it.fail=1;continue}
+    /* e.g. Shining Powder: the game lists the recipes that can drop it — it is a byproduct, not something you craft */
+    if(list.every(x=>/^(COOK|ALCHEMY)$/.test(x[0]))&&/byproduct of successful (alchemy|cooking)/i.test((g.items[gs]||{}).d||"")){it.byp=/cooking/i.test(g.items[gs].d)?"Cooking":"Alchemy";it.r=(it.r||[]).filter(r=>!/^(Cooking|Alchemy)$/.test(r.sk)||r.pt);continue}
     const old=it.r||[],sks=new Set(),nr=[];
     for(const [t,s,ins,q,f] of list){const [sk,pt0,txt]=GT[t]||["Processing",t];const pt=pt0===null?s:pt0;sks.add(sk);
       const cur=old.find(r=>r.sk===sk&&(r.pt||"")===pt);
       const i=ins.map(([a,q,alts])=>{const m=[ref(a,true),q];if(a>=16777216)m.en=Math.floor(a/16777216);if(alts&&alts.length)m.push(alts.map(x=>ref(x)).filter(Boolean));return m});
       if(cur)transplant(i,cur);
-      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:!!f,i,g:1,by:cur&&cur.by?cur.by.slice():undefined})}
+      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:!!f,i,g:1,by:cur&&cur.by?cur.by.slice():undefined,self:i.some(m=>m[0]===id)?1:0})}
     const sig=r=>r.i.map(x=>x[0]+":"+x[1]).sort().join(),have=new Set(nr.map(sig));
     it.r=[...nr,...old.filter(r=>!sks.has(r.sk)&&!have.has(sig(r)))];sortR(it)}
   /* byproducts, vendors, gathering, nodes */
@@ -1304,6 +1314,7 @@ function mergeGame(g){
       L.slice(0,6).forEach(q=>{const t=`Quest reward: ${q[0]}${q[2]>1?` (×${q[2]})`:""}${q[1]?` — ${q[1]}`:""}`;ob.push(t);if(q[3])(QPIN[id]??={})[t]=q[3]});if(more>0)ob.push(`…and ${more} more quest${more>1?"s":""} reward it`)}
     if(x.v)ob.push("Sold by NPC vendors"+(x.bp?` — ${Math.round(x.bp).toLocaleString("en-US")} silver each`:""));
     if(it.fail)ob.push("Result of a failed Cooking/Alchemy attempt");
+    if(it.byp&&!(it.ob||[]).some(o=>/byproduct/i.test(o)))ob.push(`Byproduct of ${it.byp} — a chance on every successful ${it.byp.toLowerCase()} craft`);
     if(x.fs&&x.fs.length){it.fish=x.fs;ob.push("Fishing — see the fishing spots below")}
     if(!(x.gs&&x.gs.length)&&OZS.has(+gid))ob.push("Drops while grinding — see below");
     if(x.gs&&x.gs.length&&g.grind){it.grind=x.gs.map(i=>g.grind[i]).filter(Boolean);ob.push("Drops while grinding — see the grindspots below")}
@@ -1414,7 +1425,7 @@ function passFilters(k){const it=DB[k],lvl=$("#fLvl").value,gr=$("#fGr").value;i
 function rowHTML(k,sub){const it=DB[k];return `<div class="row ${k===location.hash.slice(1)?"on":""}" data-go="${esc(k)}">${slot(k,30)}<span class="nm n${it.gr||0}">${esc(it.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`}
 const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","Reagent","Essence","Alchemy Stone","Lightstone","Magic Crystal","Edania Crystal","Crystal","Special"],Cooking:["Meal","Dish","Drink","Ingredient Dish","Feed"],Processing:["Plank & Plywood","Shard & Ingot","Pure Crystal","Gem","Crystal","Coral","Hide & Leather","Feather","Fabric & Thread","Cooking Ingredient","Jerky","Water","Powder"],"Craft House":["Life Skill Tool","Gathering Tool","Fishing Rod","Matchlock"]};
 function renderList(){
-  const q=$("#q").value.trim();const L=$("#list");kbIndex=-1;
+  const q=$("#q").value.trim();{const f=$("#asideIn .flt");if(f)f.hidden=!q&&(tab==="Boss Timer"||tab==="Grind")}const L=$("#list");kbIndex=-1;
   if(q){setTimeout(searchView);const res=search(q).filter(x=>passFilters(x[0]));
     L.innerHTML=res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
   if(tab==="Grind"){L.innerHTML=grindList();return}
@@ -1483,15 +1494,17 @@ function lifeStats(L,sk){L=L||LIFE;sk=sk||L.act;const S={},add=(k,v)=>{v=+v;if(v
 /* {lv, mast, exp%} for one skill (lower-case name) */
 function lifeSkill(sk,L){const S=lifeStats(L,sk),c=LSK[sk]||["",""],n=SKILLS[sk]||0;return {lv:n,mast:Math.min(3000,lvMast(n)+(c[0]?(S["mast"+c[0]]||0):0)+(S.mastall||0)),exp:(S["exp"+c[1]]||0)+(S.explifeall||0),combo:S.combo}}
 /* level n + pct% plus some EXP → new level and % (game EXP table) */
-function lifeProgress(sk,gain){const t=LDB&&LDB.exp[sk];let n=SKILLS[sk]||0;if(!t||!n)return null;const p0=Math.max(0,Math.min(99.999,+((LIFE.pct||{})[sk])||0));let have=t[n]*p0/100+gain;const n0=n;while(n<180&&have>=t[n]){have-=t[n];n++}return {n0,p0,n,p:n>=180?100:have/t[n]*100}}
+/* the game table's row 0 is Beginner 1, so level n needs t[n-1] EXP to reach n+1 */
+function lifeProgress(sk,gain){const t=LDB&&LDB.exp[sk];let n=SKILLS[sk]||0;if(!t||!n)return null;const top=t.length,need=k=>t[k-1];const p0=Math.max(0,Math.min(99.999,+((LIFE.pct||{})[sk])||0));let have=need(n)*p0/100+gain;const n0=n;while(n<top&&have>=need(n)){have-=need(n);n++}return {n0,p0,n,p:n>=top?100:have/need(n)*100}}
+const DIM=id=>`<img class="dim" src="icons/${id}.webp" alt="" onerror="this.remove()">`,LSKI={gathering:16105,fishing:16141,hunting:16157,cooking:3717,alchemy:3701,processing:768086,training:705156,trading:5901,farming:16113,sailing:760943,barter:800002};
 const fmtPct=p=>(Math.floor(p*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
 function paintLife(){const box=$("#lGear");if(!box)return;if(!LDB){box.innerHTML=`<p class="note">Loading…</p>`;loadLife().then(()=>paintLife());return}
   const sk=LIFE.act,B=lSet(sk),x=lifeSkill(sk),ic=id=>`<img src="icons/${id}.webp" alt="" onerror="this.remove()">`,ls=B.ls.filter(Boolean),S=lifeStats();
-  box.innerHTML=`<div class="gcard"><div class="ghead"><span class="ghcls">🌿</span><select id="lAct" class="lact">${Object.entries(LSKN).map(([k,n])=>`<option value="${k}"${k===sk?" selected":""}>${n}</option>`).join("")}</select></div><div class="gboard"><div class="gring"></div>${LBOX.slice(3).map(([a,b])=>`<i class="gbox" style="left:${a}%;top:${b}%"></i>`).join("")}${lBoard(sk).map(([k,n,t,f,ps])=>{const e=B.eq[k],it=e&&LDB.it[e[0]],small=LBOX.some(p=>p===ps),lv=it&&it[3].length>1?lEnh(it[3].length)[Math.min(it[3].length-1,+e[1]||0)]:"";
+  box.innerHTML=`<div class="gcard"><div class="ghead"><span class="ghcls">${ic(LSKI[sk])}</span><select id="lAct" class="lact">${Object.entries(LSKN).map(([k,n])=>`<option value="${k}"${k===sk?" selected":""}>${n}</option>`).join("")}</select></div><div class="gboard"><div class="gring"></div>${LBOX.slice(3).map(([a,b])=>`<i class="gbox" style="left:${a}%;top:${b}%"></i>`).join("")}${lBoard(sk).map(([k,n,t,f,ps])=>{const e=B.eq[k],it=e&&LDB.it[e[0]],small=LBOX.some(p=>p===ps),lv=it&&it[3].length>1?lEnh(it[3].length)[Math.min(it[3].length-1,+e[1]||0)]:"";
     return `<button class="gslot${small?" lsm":""}${k==="alch"?" galch":""}${it?" on g"+Math.min(4,it[2]||0):""}" style="left:${ps[0]}%;top:${ps[1]}%" data-ls="${k}" title="${esc(it?it[0]+(lv&&lv!=="Base"&&lv!=="+0"?" "+lv:"")+" — "+stTxtL(it[3][Math.min(it[3].length-1,+e[1]||0)]):"Pick "+n.toLowerCase())}">${it?`<img src="icons/${e[0]}.webp" alt="" onerror="this.remove()">`:`<small>${esc(n)}</small>`}${lv&&lv!=="Base"&&lv!=="+0"?`<b>${esc(lv)}</b>`:""}</button>`}).join("")}</div>
     <div class="gstats"><div><small>LEVEL</small><b>${x.lv?esc(nToLv(x.lv)):"—"}</b></div><div><small>MASTERY</small><b>${LSK[sk][0]?fmt(x.mast):"—"}</b></div><div><small>EXP BONUS</small><b>+${fmt(x.exp)}%</b></div></div></div>
     ${S.combo?`<p class="note">Lightstone set: <b>${esc(S.combo)}</b></p>`:""}`;
-  $("#lXs").innerHTML=`<button class="gx" data-lx="lcr"><span class="gxi">${B.cr.slice(0,4).map(ic).join("")||"💎"}</span><span>Crystals<small>${B.cr.length} slotted · ${esc(LSKN[sk])}</small></span></button><button class="gx" data-lx="lls"><span class="gxi">${ls.map(ic).join("")||"✨"}</span><span>Lightstones<small>${ls.length}/4${S.combo?" · "+esc(S.combo):""}</small></span></button><button class="gx" data-lx="lcons"><span class="gxi">${lSet().cons.slice(0,4).map(ic).join("")||"🍵"}</span><span>Buffs &amp; food<small>${lSet().cons.length} active</small></span></button><button class="gx" data-lx="lgb">🛡<span>Guild buffs<small>${lSet().gb.length} active</small></span></button><button class="gx" data-lx="lsum">📊<span>All skills<small>Level, mastery &amp; EXP of each</small></span></button>`;
+  $("#lXs").innerHTML=`<button class="gx" data-lx="lcr"><span class="gxi">${B.cr.slice(0,4).map(ic).join("")||DIM(15851)}</span><span>Crystals<small>${B.cr.length} slotted · ${esc(LSKN[sk])}</small></span></button><button class="gx" data-lx="lls"><span class="gxi">${ls.map(ic).join("")||DIM(766001)}</span><span>Lightstones<small>${ls.length}/4${S.combo?" · "+esc(S.combo):""}</small></span></button><button class="gx" data-lx="lcons"><span class="gxi">${lSet().cons.slice(0,4).map(ic).join("")||DIM(9359)}</span><span>Buffs &amp; food<small>${lSet().cons.length} active</small></span></button><button class="gx" data-lx="lgb"><span class="gxi">${ic(9901)}</span><span>Guild buffs<small>${lSet().gb.length} active</small></span></button><button class="gx" data-lx="lsum"><span class="gxi">${ic(1155)}</span><span>All skills<small>Level, mastery &amp; EXP of each</small></span></button>`;
   paintLifeSum()}
 function paintLifeSum(){if(!LDB)return;if(gSetK==="lsum"&&!$("#gSet").hidden)paintLifeSet()}
 function lifeSumHtml(){if(!LDB)return "";
@@ -1555,7 +1568,7 @@ let COST={};
 const MAST_COOK=[[0,0,0],[0.0064,0.0025,0.0064],[0.009604,0.0036,0.009604],[0.013456,0.0049,0.013456],[0.017956,0.0064,0.017956],[0.023104,0.0081,0.023104],[0.0289,0.01,0.0289],[0.035344,0.0121,0.035344],[0.042436,0.0144,0.042436],[0.050176,0.0169,0.050176],[0.058564,0.0196,0.058564],[0.0676,0.0225,0.0676],[0.077284,0.0256,0.077284],[0.087616,0.0289,0.087616],[0.098596,0.0324,0.098596],[0.110224,0.0361,0.110224],[0.1225,0.04,0.1225],[0.135424,0.0441,0.135424],[0.148996,0.0484,0.148996],[0.163216,0.0529,0.163216],[0.178084,0.0576,0.178084],[0.1936,0.0625,0.1936],[0.209764,0.0676,0.209764],[0.226576,0.0729,0.226576],[0.244036,0.0784,0.244036],[0.262144,0.0841,0.262144],[0.2809,0.09,0.2809],[0.300304,0.0961,0.300304],[0.320356,0.1024,0.320356],[0.341056,0.1089,0.341056],[0.362404,0.1156,0.362404],[0.3844,0.1225,0.3844],[0.407044,0.1296,0.407044],[0.430336,0.1369,0.430336],[0.454276,0.1444,0.454276],[0.478864,0.1521,0.478864],[0.5041,0.16,0.5041],[0.529984,0.1681,0.529984],[0.556516,0.1764,0.556516],[0.583696,0.1849,0.583696],[0.611524,0.1936,0.611524],[0.619172,0.19602,0.619172],[0.62682,0.19844,0.62682],[0.634468,0.20086,0.634468],[0.642116,0.20328,0.642116],[0.649764,0.2057,0.649764],[0.657412,0.20812,0.657412],[0.66506,0.21054,0.66506],[0.672708,0.21296,0.672708],[0.680356,0.21538,0.680356],[0.688004,0.2178,0.688004],[0.695652,0.22022,0.695652],[0.7033,0.22264,0.7033],[0.710948,0.22506,0.710948],[0.718596,0.22748,0.718596],[0.726244,0.2299,0.726244],[0.733892,0.23232,0.733892],[0.74154,0.23474,0.74154],[0.749188,0.23716,0.749188],[0.756836,0.23958,0.756836],[0.7645,0.242,0.7645]];
 /* alchemy: product-increase chance per 300 mastery (same 2.5 + 1.5 × chance rule) */
 const MAST_ALC=[0,0.121104,0.219024,0.345744,0.5,0.5625,0.625,0.625,0.625,0.625,0.625];
-const procSk=r=>!r||r.fx?"":r.sk===SK_COOK&&!r.pt?SK_COOK:r.sk===SK_ALC&&!r.pt?SK_ALC:r.sk===SK_PRO?SK_PRO:"";
+const procSk=r=>!r||r.fx||r.self||r.i.some(x=>x.en)?"":r.sk===SK_COOK&&!r.pt?SK_COOK:r.sk===SK_ALC&&!r.pt?SK_ALC:r.sk===SK_PRO?SK_PRO:"";
 function procOf(r){const sk=procSk(r);if(!sk)return {n:1,rare:0,sk};const m=sk===SK_PRO?0:lifeSkill(sk.toLowerCase()).mast;
   if(sk===SK_PRO)return {n:2.5,rare:0,sk,m};
   if(sk===SK_ALC){const i=Math.min(10,m/300),a=MAST_ALC[Math.floor(i)],b=MAST_ALC[Math.min(10,Math.floor(i)+1)],c=a+(b-a)*(i-Math.floor(i));return {n:2.5+1.5*c,rare:0,sk,m,c}}
@@ -1620,7 +1633,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   <p class="note">${MARKET?`Prices: Central Market EU (base price), updated ${ago(MARKET.t)}. NPC items use the vendor price. Type a price to use your own.`:"Market prices are loading or unavailable here — type prices by hand."}</p>
   <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale of ${fmt(made)} (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
   <div class="sum"><div><small>Weight before crafting (materials)</small><b>${wIn?fmtLT(wIn):"—"}</b></div><div><small>Weight after crafting (≈${fmt(made)}× ${esc(nm(id))}${rareAvg?` + ≈${r2(rareAvg)}× ${esc(nm(rareId))}`:""})</small><b>${wtOf(id)?fmtLT(wAvg):"—"}</b>${wtOf(id)&&mkLo!==mkHi?`<small>range ${rng(wLo,wHi)}</small>`:""}</div><div><small>Difference</small><b>${wIn&&wtOf(id)?sg(wAvg-wIn):"—"}</b>${wIn&&wtOf(id)&&mkLo!==mkHi?`<small>range ${srng(wLo-wIn,wHi-wIn)}</small>`:""}</div></div>
-  ${!fixed&&cr0?`<p class="note">${fmt(cr0)} craft${cr0>1?"s":""}: each one gives ${o0>1?o0+"–"+o0*4:"1–4"}${rareId?` and may add 1–2 ${esc(nm(rareId))}`:""}, — the weight shown is the average for your mastery, the range is the lowest and highest it can be.</p>`:""}
+  ${!fixed&&cr0?`<p class="note">${fmt(cr0)} craft${cr0>1?"s":""}: each one gives ${o0>1?o0+"–"+o0*4:"1–4"}${rareId?` and may add 1–2 ${esc(nm(rareId))}`:""} — the weight shown is the average for your mastery, the range is the lowest and highest it can be.</p>`:""}
   ${expHtml}
 
   ${wMiss?`<p class="note">${wMiss} material${wMiss>1?"s have":" has"} no weight in the game data — the total leaves ${wMiss>1?"them":"it"} out.</p>`:""}
@@ -1642,8 +1655,10 @@ function renderItem(id){const it=DB[id],v=$("#view");
   recent=[id,...recent.filter(x=>x!==id)].slice(0,80);LS.set("bdoct-recent",recent);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
   const mat=x=>{let [c,q,alts]=x;const G=x.grp&&window.GMEM&&GMEM[x.grp];const auto=G&&!GROUP_PICK[x.grp];if(auto){COST={};c=pickAlt(x,new Set())}return `<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${x.en?`+${x.en} `:""}${esc(nm(c))}</span><small>${G?`${esc(G.label)} · ${auto?"cheapest":"your pick"}`:DB[c]&&DB[c].r?"craftable":"base material"}</small>${G?"":alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span>${G?`<button class="swap" data-swap="${esc(x.grp)}" title="Swap for another ${esc(G.label.replace(/^any /,""))}" aria-label="Swap ingredient">⇄</button>`:""}</div>`};
-  const rlab=x=>(x.pt||x.sk)+(x.o>1?" ×"+x.o:"");
-  const tabsR=rs.length>6?`<div class="rtabs"><select id="rSel" aria-label="Recipe">${rs.map((x,i)=>`<option value="${i}" ${i===ri?"selected":""}>${i+1}. ${esc(rlab(x))} — ${esc(x.i.map(m=>nm(m[0])).join(", ").slice(0,70))}</option>`).join("")}</select> <small class="note">${rs.length} recipes</small></div>`:rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(x.pt||x.sk)}${x.o>1?" ×"+x.o:""}</button>`).join("")}</div>`:"";
+  const rlab0=x=>(x.self?"Upgrade · ":"")+(x.pt||x.sk)+(x.o>1?" ×"+x.o:"");
+  /* recipes with the same name get the ingredient that sets them apart */
+  const rlab=x=>{const l=rlab0(x),twins=rs.filter(y=>y!==x&&rlab0(y)===l);if(!twins.length)return l;const u=x.i.find(m=>twins.every(y=>!y.i.some(n=>n[0]===m[0])));return l+" · "+(u?nm(u[0]):"#"+(rs.indexOf(x)+1))};
+  const tabsR=rs.length>6?`<div class="rtabs"><select id="rSel" aria-label="Recipe">${rs.map((x,i)=>`<option value="${i}" ${i===ri?"selected":""}>${i+1}. ${esc(rlab(x))} — ${esc(x.i.map(m=>nm(m[0])).join(", ").slice(0,70))}</option>`).join("")}</select> <small class="note">${rs.length} recipes</small></div>`:rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(rlab(x))}</button>`).join("")}</div>`:"";
   const isFav=fav.includes(id);
   v.innerHTML=`<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
    <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${skillChip(r)}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<a class="chip" href="https://bdocodex.com/us/item/${it.gid}/" target="_blank" rel="noopener">BDOCodex #${it.gid} ↗</a>`:""}${mkt(id)?`<span class="chip mkt" title="Central Market EU · ${fmt(mkt(id)[2])} sold in total">Market EU ${fmt(mkt(id)[0])} · stock ${fmt(mkt(id)[1])}</span>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span></div>
@@ -1742,7 +1757,7 @@ function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="ho
    EU schedule from garmoth.com (Dec 2026), stored as minutes from Monday 00:00 Europe/Berlin time,
    so it follows the EU server through summer time and shows in the user's own time zone. */
 const BSCH={"Sangoon":[120,720,1455,3600,5280,6900,8340,9975],"Nouver":[720,1140,2400,4215,4335,5880,7920,8655],"Bulgasal":[1335,2160,3840,5460,5880,6720,7215,8655],"Kutum":[15,960,2160,5460,6480,7095,8760],"Karanda":[120,1455,3600,5280,5775,8340,9975],"Uturi":[15,960,2580,4215,4335,6480,7320,9360],"Golden Pig King":[1140,2400,2895,4440,5775,7095,7920,8760],"Kzarka":[1335,2580,2895,4440,6720,7215,9360],"Garmoth":[840,1395,2280,2835,3720,4275,5160,5715,6600,7155,8040,9480,9795,10035],"Offin":[3840,6900,7320],"Vell":[4020,9600],"Rawr-Rawr":[1080,2520,3960,5400,6840,8280,9720],"Quint":[2775,5655],"Muraka":[2775,5655]};
-const BOSS=[["kzarka","Kzarka","#ff5a5a",35595,-161993,"Serendia Shrine"],["nouver","Nouver","#ff9a3c",746400,-3600,"Valencia desert, east of Sand Grain Bazaar"],["kutum","Kutum","#b07cff",524529,144130,"Scarlet Sand Chamber"],["karanda","Karanda","#4aa8ff",-123130,33133,"Karanda Ridge"],["garmoth","Garmoth","#ff4d4d",-21964,-329086,"Garmoth's Nest"],["offin","Offin","#9aa3ad",-442835,-319189,"Mirumok Ruins"],["vell","Vell","#2fd1b3",-89591,946651,"Vell's Realm (Margoria), north of Oquilla's Eye"],["rawr-rawr","Rawr-Rawr","#ffb648",-261485,-594713,"Narcion, O'dyllita"],["quint","Quint","#9aa3ad",-300849,21104,"Quint Hill"],["muraka","Muraka","#9aa3ad",-374905,-123663,"Mansha Forest"],["golden-pig-king","Golden Pig King","#e8c14a",-1148250,1152180,"Golden Pig Cave"],["sangoon","Sangoon","#9aa3ad",-1199430,1387610,"Beombawi Valley"],["bulgasal","Bulgasal","#9aa3ad",-1519260,1125890,"Holbon"],["uturi","Uturi","#9aa3ad",-1270170,1508030,"Martial God Tournament"]].map(a=>({id:a[0],n:a[1],c:a[2],x:a[3],z:a[4],at:a[5],s:BSCH[a[1]]||[]})).filter(b=>b.s.length);
+const BOSS=[["kzarka","Kzarka","#ff5a5a",35595,-161993,"Serendia Shrine"],["nouver","Nouver","#ff9a3c",746400,-3600,"Valencia desert, east of Sand Grain Bazaar"],["kutum","Kutum","#b07cff",524529,144130,"Scarlet Sand Chamber"],["karanda","Karanda","#4aa8ff",-123130,33133,"Karanda Ridge"],["garmoth","Garmoth","#ff4d4d",-21964,-329086,"Garmoth's Nest"],["offin","Offin","#7fd36b",-442835,-319189,"Mirumok Ruins"],["vell","Vell","#2fd1b3",-89591,946651,"Vell's Realm (Margoria), north of Oquilla's Eye"],["rawr-rawr","Rawr-Rawr","#ffb648",-261485,-594713,"Narcion, O'dyllita"],["quint","Quint","#c9a27a",-300849,21104,"Quint Hill"],["muraka","Muraka","#d46b9a",-374905,-123663,"Mansha Forest"],["golden-pig-king","Golden Pig King","#e8c14a",-1148250,1152180,"Golden Pig Cave"],["sangoon","Sangoon","#6bc5e0",-1199430,1387610,"Beombawi Valley"],["bulgasal","Bulgasal","#e07a5f",-1519260,1125890,"Holbon"],["uturi","Uturi","#a8b8ff",-1270170,1508030,"Martial God Tournament"]].map(a=>({id:a[0],n:a[1],c:a[2],x:a[3],z:a[4],at:a[5],s:BSCH[a[1]]||[]})).filter(b=>b.s.length);
 const BBY={};BOSS.forEach(b=>BBY[b.id]=b);
 const BLIVE=15*60000; /* a boss counts as "up" for 15 min after it spawns */
 const bInit=b=>b.n.includes(" ")?b.n.split(" ").map(w=>w[0]).join("").slice(0,3):b.n.includes("-")?b.n.split("-").map(w=>w[0]).join(""):b.n.slice(0,2);
@@ -1834,7 +1849,7 @@ function renderDonate(thanks){const v=$("#view");
     ${ME?`<div class="damts">${[1,3,5,10,20].map(a=>`<button data-damt="${a}" class="${+donAmt===a?"on":""}">$${a}</button>`).join("")}<label>$ <input type="number" id="donIn" min="1" max="1000" step="1" value="${esc(String(donAmt))}"></label></div>
       <div class="acts"><button class="pri" id="donGo">♥ Donate $<span id="donShow">${esc(String(donAmt))}</span></button><span class="note" id="donMsg"></span></div>
       <p class="note">Payment by card, Apple Pay or Google Pay on Stripe's secure page. We never see your card. Linked to your account <b>${esc(ME.nick||"")}</b>.</p>`
-    :`<p class="note">Log in first, so the donation is linked to your account and the perks stay with you on every device.</p><div class="acts"><button class="pri" id="donLogin">Login / Register</button></div>`}</div>`;
+    :`<p class="note">Log in first, so the donation is linked to your account and the perks stay with you on every device.</p><div class="acts"><button class="pri" id="donLogin">Log in / Register</button></div>`}</div>`;
   if(thanks&&!(ME&&ME.donor)){let n=0;const poll=()=>api("me").then(d=>{ME=d.user;paintMe();paintAds();if(ME&&ME.donor){const w=$("#donWait");if(w)w.textContent="Your account now has the Donator tag and no ads."}else if(++n<12)setTimeout(poll,4000);else{const w=$("#donWait");if(w)w.textContent="Payment received — the perks can take a minute to show. Reload the page in a little while."}}).catch(()=>{});setTimeout(poll,1500)}}
 function setDonAmt(a){a=Math.max(1,Math.min(1000,Math.round(+a||0)));donAmt=a;LS.set("bdoct-donamt",a);const sh=$("#donShow");if(sh)sh.textContent=a;document.querySelectorAll("[data-damt]").forEach(b=>b.classList.toggle("on",+b.dataset.damt===a));const i=$("#donIn");if(i&&+i.value!==a)i.value=a}
 $("#view").addEventListener("click",e=>{
@@ -1851,8 +1866,8 @@ function renderDownload(){const lin=/Linux/.test(navigator.userAgent)&&!/Android
   <div class="dlopts"><a class="dlopt${lin?"":" pri"}" href="${DLBASE}BDO-Crafting-Table-Setup.exe"><b>⊞ Download for Windows</b><small>Windows 10 / 11 · installer (.exe)</small></a>
   <a class="dlopt${lin?" pri":""}" href="${DLBASE}BDO-Crafting-Table.AppImage"><b>🐧 Download for Linux</b><small>AppImage · most distros (x64)</small></a></div>
   <details class="note"><summary>How to run the Linux AppImage</summary>Make it executable, then double-click it — or in a terminal: <code>chmod +x BDO-Crafting-Table.AppImage && ./BDO-Crafting-Table.AppImage</code>. If it doesn't start, install <code>libfuse2</code> (Ubuntu/Debian: <code>sudo apt install libfuse2</code>). The global shortcut may not work on Wayland in every desktop.</details></div>`}
-function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privacy Policy</h2><p class="note">Last updated: December 2, 2026</p>
-<p>BDO Crafting Table (bdocraft.com and its Windows app) is a free, fan-made tool for Black Desert players. This page explains what we keep, why, and what you can do about it. We keep as little as we can.</p>
+function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privacy Policy</h2><p class="note">Last updated: December 3, 2026</p>
+<p>BDO Crafting Table (bdocraft.com and its desktop app for Windows and Linux) is a free, fan-made tool for Black Desert players. This page explains what we keep, why, and what you can do about it. We keep as little as we can.</p>
 <h3>Without an account</h3><ul>
 <li><b>Settings on your device.</b> Favorites, filters, map layers, boss notifications and similar settings are saved in your browser's local storage. They never leave your device unless you log in (then your gear, life skills and class are saved to your account).</li>
 <li><b>Visit counts.</b> To see how much the site is used, your browser makes a random visitor number (not linked to who you are). With it we count daily page views, the country (from the network, not your exact location), whether it's a phone or computer, and whether it's the site or the app. We don't store your IP address. Daily totals are kept for about 13 months.</li>
@@ -1864,8 +1879,8 @@ function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privac
 <li>What you save in your profile: class, gear (AP/DP), life skill levels, and your suggestions.</li>
 <li>A <b>login cookie</b> (bdoct_s) that keeps you logged in for 30 days. It's needed for the account to work.</li></ul>
 <h3>Donations</h3><p>Donations are paid on <b>Stripe</b>'s page. Stripe handles your card or wallet; we never see or store card details. We receive the amount, the date and which account donated, so we can add the Donator tag and remove ads. Stripe's privacy policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</p>
-<h3>Ads</h3><p>The site may show ads from <b>Google AdSense</b> to people who haven't donated (never in the Windows app). Google and its partners may use cookies to show ads based on your visits to this and other sites. In the EU, EEA, UK and Switzerland you're asked for consent first, and you can change your choice at any time. You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ad Settings</a>. How Google uses data from sites that show its ads: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
-<h3>Where the data lives</h3><p>The site and the account data run on <b>Cloudflare</b>. We don't sell your data, and we only share it with the services named on this page, and only to do what's described here.</p>
+<h3>Ads</h3><p>The site may show ads from <b>Google AdSense</b> to people who haven't donated (never in the desktop app). Google and its partners may use cookies to show ads based on your visits to this and other sites. In the EU, EEA, UK and Switzerland you're asked for consent first, and you can change your choice at any time. You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ad Settings</a>. How Google uses data from sites that show its ads: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
+<h3>Fonts</h3><p>The site loads the Noto Sans font from <b>Google Fonts</b>. Your browser asks Google for it, so Google sees your IP address for that request. Google's policy: <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>.</p><h3>Where the data lives</h3><p>The site and the account data run on <b>Cloudflare</b>. We don't sell your data, and we only share it with the services named on this page, and only to do what's described here.</p>
 <h3>Your choices</h3><ul>
 <li>See and change your data in your profile (👤).</li>
 <li><b>Delete your account</b> at any time: profile → "Delete my account". Your account, e-mail and profile are removed for good; suggestions stay without your name, and the payment record of a donation stays for accounting, no longer linked to you.</li>
@@ -1880,7 +1895,7 @@ $("#delGo").addEventListener("click",async()=>{const m=$("#delMsg");if(!confirm(
 /* gear data: public/gear.json (garmoth.com gear planner data) — item id → [name, slot type, grade, classes, [[ap,dp] per level]] */
 let GDB=null,GEARP=null;
 const loadGear=()=>GEARP||(GEARP=fetch("gear-41b8b553.json").then(r=>r.json()).then(d=>{GDB=d;return d}).catch(()=>{GEARP=null;return null}));
-const GSLOTS=[["helmet","Helmet",[1]],["armor","Armor",[2]],["gloves","Gloves",[3]],["shoes","Shoes",[4]],["main","Main weapon",[5]],["awak","Awakening",[6]],["sub","Sub-weapon",[7]],
+const GSLOTS=[["helmet","Helmet",[1]],["armor","Armor",[2]],["gloves","Gloves",[3]],["shoes","Shoes",[4]],["main","Main weapon",[5]],["awak","Awak. weapon",[6]],["sub","Sub-weapon",[7]],
   ["neck","Necklace",[9]],["ear1","Earring",[11]],["ear2","Earring",[11]],["ring1","Ring",[8]],["ring2","Ring",[8]],["belt","Belt",[10]],["art1","Artifact",[17]],["art2","Artifact",[17]],["alch","Alchemy stone",[12]],["book","Tome / insignia",[13]]];
 /* adventure logs and quests that add permanent AP/DP (same values garmoth.com uses) */
 const JOURNALS=[["igor2","Igor Bartali's Adventure Log — Book 2",1,1],["igor3","Igor Bartali's Adventure Log — Book 3",0,3],["igor5","Igor Bartali's Adventure Log — Book 5",1,0],["igor6","Igor Bartali's Adventure Log — Book 6",1,0],
@@ -1968,7 +1983,7 @@ function paintBoard(){const b=$("#gBoard");if(!b)return;
   const gv=$("#gView");if(gv){gv.innerHTML=GSPEC.map(([k,n])=>`<option value="${k}">AP vs ${n}${T.sp?` — ${Math.max(...T.sp[k])}`:""}</option>`).join("");gv.value=GVIEW}
   const jn=JOURNALS.filter(([k])=>JR.includes(k)).length,lsn=[...LSS.art1,...LSS.art2].filter(Boolean),ic=id=>`<img src="icons/${id}.webp" alt="" onerror="this.remove()">`;
   const crn=Object.values(CRSV).filter(Boolean),pasn=Object.entries(PAS).filter(([id,v])=>v>0&&(SPEC==="succ"||((GDB&&GDB.st.pas[id])||[])[3]!=="succ")).length,gpn=Object.values(GP).filter(v=>v>0).length;
-  const xs=$("#gXs");if(xs)xs.innerHTML=`<button class="gx" data-gx="jr">📜<span>Adventure logs &amp; quests<small>${jn}/${JOURNALS.length} done</small></span></button><button class="gx" data-gx="cr"><span class="gxi">${crn.slice(0,4).map(ic).join("")||"💎"}</span><span>Crystals<small>${crn.length}/23 slotted</small></span></button><button class="gx" data-gx="ls"><span class="gxi">${lsn.map(ic).join("")||"✨"}</span><span>Lightstones<small>${lsn.length}/4${T.combo?" · "+esc(T.combo):""}</small></span></button><button class="gx" data-gx="pas">🌀<span>Class passives<small>${SPEC==="succ"?"Succession":"Awakening"} · ${pasn} learned</small></span></button><button class="gx" data-gx="guild">🛡<span>Guild<small>${gpn}/5 passives${GF>=900000?" · 900K fame":""}</small></span></button>${gRfSlots().length?`<button class="gx" data-gx="rf"><span class="gxi">${gRfSlots().flatMap(k=>(GCR[k]||[]).filter(Boolean)).slice(0,4).map(ic).join("")||"🔩"}</span><span>Reforge stones<small>${gRfSlots().reduce((n,k)=>n+(GCR[k]||[]).filter(Boolean).length,0)}/${gRfSlots().reduce((n,k)=>n+gIt(EQ[k][0])[7],0)} slotted</small></span></button>`:""}<button class="gx" data-gx="cons"><span class="gxi">${CONS.slice(0,4).map(ic).join("")||"🍖"}</span><span>Buffs &amp; food<small>${CONS.length} active</small></span></button>`}
+  const xs=$("#gXs");if(xs)xs.innerHTML=`<button class="gx" data-gx="jr"><span class="gxi"><img src="icons/12801.webp" alt="" onerror="this.remove()"></span><span>Adventure logs &amp; quests<small>${jn}/${JOURNALS.length} done</small></span></button><button class="gx" data-gx="cr"><span class="gxi">${crn.slice(0,4).map(ic).join("")||DIM(15851)}</span><span>Crystals<small>${crn.length}/23 slotted</small></span></button><button class="gx" data-gx="ls"><span class="gxi">${lsn.map(ic).join("")||DIM(766001)}</span><span>Lightstones<small>${lsn.length}/4${T.combo?" · "+esc(T.combo):""}</small></span></button><button class="gx" data-gx="pas"><span class="gxi">${ME&&ME.cls?`<img src="/classes/${clsSlug(ME.cls)}.webp" alt="" onerror="this.remove()">`:ic(1155)}</span><span>Class passives<small>${SPEC==="succ"?"Succession":"Awakening"} · ${pasn} learned</small></span></button><button class="gx" data-gx="guild"><span class="gxi">${ic(9901)}</span><span>Guild<small>${gpn}/5 passives${GF>=900000?" · 900K fame":""}</small></span></button>${gRfSlots().length?`<button class="gx" data-gx="rf"><span class="gxi">${gRfSlots().flatMap(k=>(GCR[k]||[]).filter(Boolean)).slice(0,4).map(ic).join("")||DIM(4906)}</span><span>Reforge stones<small>${gRfSlots().reduce((n,k)=>n+(GCR[k]||[]).filter(Boolean).length,0)}/${gRfSlots().reduce((n,k)=>n+gIt(EQ[k][0])[7],0)} slotted</small></span></button>`:""}<button class="gx" data-gx="cons"><span class="gxi">${CONS.slice(0,4).map(ic).join("")||DIM(9359)}</span><span>Buffs &amp; food<small>${CONS.length} active</small></span></button>`}
 let gCur=null;
 function fillLv(){const e=EQ[gCur],it=e&&gIt(e[0]);$("#gPickLv").innerHTML=lvOpts(it).map(([v,t])=>`<option value="${v}">${t}</option>`).join("");$("#gPickLv").value=String(e?e[1]:0);$("#gPickLv").disabled=!it||!it[4]||it[4].length<2;fillCap();fillSock()}
 function fillSock(){const e=EQ[gCur],it=e&&gIt(e[0]),n=it&&CRSOCK.includes(gCur)&&gCur.slice(0,3)!=="art"&&/Sovereign/.test(it[0])?(it[7]||0):0,b=$("#gPickSock");b.hidden=!n;if(!n){delete GCR[gCur];return}
@@ -2047,6 +2062,8 @@ $("#gSet").addEventListener("change",e=>{const le=e.target.closest("[data-le]");
 $("#gSet").addEventListener("input",e=>{if(e.target.id!=="gSetQ")return;if(gSetK&&gSetK[0]==="l"&&gSetK!=="ls"){if(LDB)$("#gSetL").innerHTML=lifeList();return}if(GDB)$("#gSetL").innerHTML=gSetList()});
 $("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const T=gearTotals();const d=await api("gear",{gear:Object.assign({},MYGEAR,{spec:SPEC,eq:EQ,jr:JR,crs:CRSV,gcr:GCR,gp:GP,gf:GF,pas:PAS,cons:CONS,ls:LSS,lv:LVL,ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T)})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
 document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="lgear")paintLife();if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];const MG=MYGEAR||{};SPEC=MG.spec==="succ"?"succ":"awak";CRSV=Object.assign({},MG.crs||{});GCR=JSON.parse(JSON.stringify(MG.gcr||{}));GP=Object.assign({},MG.gp||{});GF=+MG.gf||0;PAS=Object.assign({},MG.pas||{});CONS=[...(MG.cons||[])];LSS=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.ls)||{art1:[0,0],art2:[0,0]}));LSS.art1=LSS.art1||[0,0];LSS.art2=LSS.art2||[0,0];LVL=+(MYGEAR&&MYGEAR.lv)||0;$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
+function labelTables(root){for(const t of (root||document).querySelectorAll("table.gtab")){const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent.trim());for(const tr of t.querySelectorAll("tbody tr"))[...tr.children].forEach((td,i)=>{if(h[i]&&!td.dataset.l)td.dataset.l=h[i]})}}
+new MutationObserver(()=>labelTables($("#view"))).observe(document.getElementById("view")||document.body,{childList:true,subtree:true});
 function route(){const id=location.hash.slice(1);trackHit();
   if(id==="stats"){renderTabs();renderList();renderStats();$("#aside").classList.remove("show");return}
   if(id==="download"){renderTabs();renderList();renderDownload();$("#aside").classList.remove("show");scrollTo(0,0);return}
@@ -2327,7 +2344,7 @@ const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw Object.assign(new Error(d.error||"Something went wrong."),{data:d});return d});
 const CLASSES=["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"];
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
-function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤";mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Login / Register";return}
+function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤";mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Log in / Register";return}
   const c=ME.cls||"";b.innerHTML=(c?`<img class="clsic" src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤")+" "+esc(ME.nick||"Set a nickname")+(ME.donor?" "+donTag():"");b.title=c?CLASSES.find(x=>x.toLowerCase()===c)||"":""}
 api("me").catch(()=>({user:null})).then(d=>{ME=d.user;paintMe();if(ME){setSkills(ME.skills||{});if(ME.gear&&(ME.gear.ap||ME.gear.dp))setGear(ME.gear)}}).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
@@ -2461,7 +2478,7 @@ $("#sugBtn").addEventListener("click",openSug);
 $("#sugX").addEventListener("click",()=>$("#sugDlg").classList.remove("open"));
 $("#sugLogin").addEventListener("click",e=>{e.preventDefault();$("#sugDlg").classList.remove("open");openAuth()});
 $("#sugSend").addEventListener("click",async()=>{const t=$("#sugText").value.trim();
-  const body={text:t};if(!ME){body.name=$("#sugName").value.trim();body.website=$("#sugWeb").value;LS.set("bdoct-guestname",body.name)}
+  const body={text:t},pg=location.hash.slice(1);if(DB[pg])body.item=pg;if(!ME){body.name=$("#sugName").value.trim();body.website=$("#sugWeb").value;LS.set("bdoct-guestname",body.name)}
   try{await api("suggestions",body);$("#sugText").value="";$("#sugMsg").textContent="Thanks! Sent.";loadSug()}catch(e){$("#sugMsg").textContent=e.message}});
 $("#sugList").addEventListener("click",async e=>{if(e.target.id==="sugCopy"){const L=(window.__sugList||[]).filter(x=>x.status==="new");
     const txt=L.map(x=>`#${x.id} ${x.name}${x.guest?" (guest)":""}${x.item?" — item: "+nm(x.item):""} — ${when(x.created)}\n${x.text}`).join("\n\n")||"(no open suggestions)";
@@ -2613,7 +2630,7 @@ if(APP){document.body.classList.add("inapp");
         if(!mods.length&&!/^F\d/.test(k)){$("#scMsg").textContent="Use Ctrl, Alt or Shift with a key (or an F-key alone).";return}
         inp.value=[...mods,k].join("+")}
       const r=await APP.setSettings({shortcuts:{[inp.dataset.sc]:inp.value}});
-      $("#scMsg").textContent=r.ok[inp.dataset.sc]===false?`“${inp.value}” is already used by another program — pick another.`:inp.value?`Saved: ${inp.value}`:"Shortcut removed."}))}
+      $("#scMsg").textContent=r.ok[inp.dataset.sc]===false?(APP.platform==="linux"?`“${inp.value}” couldn't be set — another program uses it, or your desktop doesn't allow global shortcuts (Wayland). Try another, or use your desktop's own shortcut settings.`:`“${inp.value}” is already used by another program — pick another.`):inp.value?`Saved: ${inp.value}`:"Shortcut removed."}))}
   document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;const u=a.getAttribute("href");
     if(/^https?:/.test(u)){e.preventDefault();APP.open(u)}
     if(e.target.id==="upGo"){e.preventDefault();APP.open(APP.update.url)}
