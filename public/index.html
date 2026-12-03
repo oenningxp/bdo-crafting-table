@@ -1761,7 +1761,7 @@ const BOSS=[["kzarka","Kzarka","#ff5a5a",35595,-161993,"Serendia Shrine"],["nouv
 const BBY={};BOSS.forEach(b=>BBY[b.id]=b);
 const BLIVE=15*60000; /* a boss counts as "up" for 15 min after it spawns */
 const bInit=b=>b.n.includes(" ")?b.n.split(" ").map(w=>w[0]).join("").slice(0,3):b.n.includes("-")?b.n.split("-").map(w=>w[0]).join(""):b.n.slice(0,2);
-const BICON=new Set(["vell","kzarka","nouver","karanda","kutum","garmoth","offin","bulgasal","golden-pig-king","uturi","quint","muraka","sangoon"]); /* pictures from the game's world map boss list */
+const BICON=new Set(["vell","kzarka","nouver","karanda","kutum","garmoth","offin","bulgasal","golden-pig-king","uturi","quint","muraka","sangoon","rawr-rawr"]); /* pictures from the game's world map boss list */
 const bBadge=(b,big)=>BICON.has(b.id)?`<b class="bbad bimg${big?" big":""}" style="--bc:${b.c}"><img src="/bosses/${b.id}.webp" alt="${esc(b.n)}"></b>`:`<b class="bbad${big?" big":""}" style="--bc:${b.c}">${esc(bInit(b))}</b>`;
 const BTZ=(()=>{try{return new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Berlin",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"})}catch(e){return null}})();
 function berParts(t){if(!BTZ){const d=new Date(t+3600000);return {y:d.getUTCFullYear(),mo:d.getUTCMonth(),d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes()}}
