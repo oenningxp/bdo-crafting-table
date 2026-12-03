@@ -133,6 +133,12 @@ for gid, e in out_items.items():
         e["ic"] = 1
         n_ic += 1
 
+# item weight in LT (game items table, extracted on the PC) — the calculator sums it
+_wp = os.path.join(root, "tools", "item-weights.json")
+if os.path.exists(_wp):
+    _w = json.load(open(_wp))
+    for _k, _e in out_items.items():
+        if str(_k) in _w: _e["wt"] = _w[str(_k)]
 json.dump({"v": 1, "items": out_items, "recipes": recipes, "nodes": nodes},
           open(os.path.join(pub, "game.json"), "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 # grind spots (bdolytics) are merged in by tools/prep_grind.py

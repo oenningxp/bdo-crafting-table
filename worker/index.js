@@ -368,6 +368,16 @@ export class Accounts extends DurableObject {
     const me = await this.user(request);
 
     if (path === "/api/hit" && method === "POST") { this.hit(body, request, me); return new Response(null, { status: 204 }); }
+    if (path === "/api/popular" && method === "GET") {
+      // most viewed item pages over the last 30 days (no counts, no visitor data) — the home page shows the top ones of each tab
+      if (!this.popCache || Date.now() - this.popCache.t > 3600e3) {
+        const since = new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10);
+        const rows = this.sql.exec("SELECT page, SUM(views) v FROM st_page WHERE day >= ? GROUP BY page ORDER BY v DESC LIMIT 600", since).toArray();
+        const pages = rows.map(r => String(r.page)).filter(p => /^[a-z0-9-]{2,80}$/.test(p) && !/^(grind|boss)-|^(stats|privacy|donate|donate-thanks)$/.test(p)).slice(0, 400);
+        this.popCache = { t: Date.now(), pages };
+      }
+      return json({ pages: this.popCache.pages });
+    }
     if (path === "/api/stats" && method === "GET") {
       if (!me || !me.admin) return json({ error: "Not allowed." }, 403);
       return json(this.stats(Math.max(1, Math.min(365, +url.searchParams.get("days") || 30))));
