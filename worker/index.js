@@ -194,10 +194,14 @@ const GEAR_SLOTS = ["helmet", "armor", "gloves", "shoes", "main", "awak", "sub",
 function parseGear(t) {
   try {
     const o = JSON.parse(t || "{}"), n = v => Math.max(0, Math.min(9999, Math.round(+v || 0))), eq = {};
-    for (const k of GEAR_SLOTS) { const e = o.eq && o.eq[k]; if (Array.isArray(e) && Number.isInteger(+e[0]) && +e[0] > 0 && +e[0] < 1e8) eq[k] = [+e[0], Math.max(0, Math.min(25, Math.round(+e[1] || 0)))]; }
+    for (const k of GEAR_SLOTS) { const e = o.eq && o.eq[k]; if (Array.isArray(e) && Number.isInteger(+e[0]) && +e[0] > 0 && +e[0] < 1e8) { eq[k] = [+e[0], Math.max(0, Math.min(25, Math.round(+e[1] || 0)))]; const c = Math.max(0, Math.min(20, Math.round(+e[2] || 0))); if (c) eq[k].push(c); } }
     const jr = Array.isArray(o.jr) ? [...new Set(o.jr.filter(x => typeof x === "string" && /^[a-z0-9-]{1,20}$/.test(x)))].slice(0, 40) : [];
-    return { ap: n(o.ap), dp: n(o.dp), eq, jr };
-  } catch { return { ap: 0, dp: 0, eq: {}, jr: [] }; }
+    const id = x => { x = Math.round(+x || 0); return x > 0 && x < 1e8 ? x : 0; };
+    const cr = Array.isArray(o.cr) ? o.cr.map(id).filter(Boolean).slice(0, 23) : [];
+    const ls = {}; for (const k of ["art1", "art2"]) { const a = o.ls && Array.isArray(o.ls[k]) ? o.ls[k] : []; ls[k] = [id(a[0]), id(a[1])]; }
+    const lv = Math.max(0, Math.min(80, Math.round(+o.lv || 0)));
+    return { ap: n(o.ap), dp: n(o.dp), eq, jr, cr, ls, lv };
+  } catch { return { ap: 0, dp: 0, eq: {}, jr: [], cr: [], ls: { art1: [0, 0], art2: [0, 0] }, lv: 0 }; }
 }
 // nickname: what other people see; never the login name
 const cleanNick = (n) => String(n || "").replace(/\s+/g, " ").trim();

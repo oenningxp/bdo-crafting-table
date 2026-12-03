@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Garmoth-style All AP data for the profile gear board.
+
+Input: tools/garmoth-stats.json (dumped from garmoth.com's gear planner: items with every stat per
+enhancement level, caphras, crystals/lightstones, item & crystal sets, lightstone combos,
+AP/DP brackets, class base stats, adventure-log table) and tools/garmoth-crystal-icons.json.
+
+Output:
+- public/gear.json: {"cls": {...}, "it": {id: [name, type, grade, classes|0, [stats per level]|0, caphras cat|0, sets|0]},
+  "st": {cap, cr, sets, ls, br, cls}}  (only the stats that feed monster AP / AAP / DR)
+- public/icons/<crystal id>.webp for crystals and lightstones that had no icon yet
+"""
+import json, os, base64
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+T = lambda p: os.path.join(root, p)
+g = json.load(open(T("tools/garmoth-stats.json"), encoding="utf-8"))
+src = json.load(open(T("tools/garmoth-gear.json"), encoding="utf-8"))
+
+KEYS = {"ap", "aap", "apmin", "apmax", "aapmin", "aapmax", "hap", "bap", "baap", "eaam", "beaam", "beaaam",
+        "dp", "dr", "hdr", "mdr", "hmedr", "hradr", "hmadr", "mldr", "radr", "madr", "memdr", "ramdr", "mamdr"}
+
+def keep(d):
+    if not isinstance(d, dict):
+        return {}
+    r = {}
+    for k, v in d.items():
+        if k in KEYS and v:
+            v = round(float(v), 2)
+            r[k] = int(v) if v == int(v) else v
+    return r
+
+it = {}
+for k, v in src["items"].items():
+    name, typ, rar, cls, enh, _img = v
+    if not name or name == "None" or "(Costume)" in name:
+        continue
+    gi = g["items"].get(k)
+    if gi and isinstance(gi.get("e"), list) and gi["e"] and isinstance(gi["e"][0], dict):
+        E = [keep(e) for e in gi["e"]]
+        sets = [[s["set"], s.get("count", 1)] for s in (gi.get("set") or []) if s.get("set")]
+        it[k] = [name, typ, rar, cls or 0, E, gi.get("cc") or 0, sets or 0]
+    else:  # items garmoth doesn't have (tomes/insignias we added by hand): AP/DP pairs only
+        it[k] = [name, typ, rar, cls or 0, [({"ap": a} if a else {}) | ({"dp": d} if d else {}) for a, d in enh] if enh else 0, 0, 0]
+
+cap = {}
+for lv, cats in g["caphras"].items():
+    cap[lv] = {c: [keep(s) for s in v["stats"]] for c, v in cats.items()}
+
+icons = json.load(open(T("tools/garmoth-crystal-icons.json")))
+cr = {}
+for k, v in g["crystals"].items():
+    if k == "0" or v.get("h"):
+        continue
+    st = v["st"] if isinstance(v["st"], dict) else {}
+    s = keep(st)
+    sets = [[x["set"], x.get("count", 1)] for x in (v.get("set") or []) if x.get("set")]
+    # every stat line, for the picker's description (short ids like "hp", "acc", "eaam")
+    allst = {a: b for a, b in st.items() if b}
+    cr[k] = [v["n"], 1 if v["ls"] else 0, v["r"], s, sets or 0, allst]
+    p = T(f"public/icons/{k}.webp")
+    if not os.path.exists(p) and k in icons:
+        open(p, "wb").write(base64.b64decode(icons[k]))
+
+sets = {k: {n: keep(s) for n, s in v.items() if keep(s)} for k, v in g["sets"].items()}
+sets = {k: v for k, v in sets.items() if v}
+ls = [[x["name"], x["required"], keep(x["stats"]), {a: b for a, b in x["stats"].items() if b}] for x in g["L"] if x.get("mode") == "combat"]
+cls = {}
+for k, v in g["cls"].items():
+    spl = {s: a for s, a in (v.get("spl") or {}).items() if s in KEYS}
+    cls[k] = [keep(v["stats"]), spl]
+
+out = {"cls": src["cls"], "it": it, "st": {"cap": cap, "cr": cr, "sets": sets, "ls": ls, "br": g["br"], "cls": cls}}
+json.dump(out, open(T("public/gear.json"), "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
+print("gear.json:", len(it), "items,", len(cr), "crystals,", len(ls), "lightstone combos")
