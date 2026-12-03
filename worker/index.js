@@ -228,6 +228,8 @@ function parseGear(t) {
         }
         if (Array.isArray(S.cr)) o2.cr = S.cr.map(id).filter(Boolean).slice(0, 24);
         if (Array.isArray(S.ls)) o2.ls = [0, 1, 2, 3].map(i => id(S.ls[i]));
+        if (Array.isArray(S.cons)) o2.cons = [...new Set(S.cons.map(id).filter(Boolean))].slice(0, 40);
+        if (Array.isArray(S.gb)) o2.gb = [...new Set(S.gb.filter(x => typeof x === "string" && /^[a-z]{1,12}$/.test(x)))].slice(0, 10);
         life.sets[sk] = o2;
       }
       if (LIFESKILLS.includes(L.act)) life.act = L.act;
