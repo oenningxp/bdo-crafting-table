@@ -339,6 +339,7 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 section.ptab h3:first-child{margin-top:6px}
 .gcard{max-width:460px;margin:10px auto;border:1px solid #ffffff1f;border-radius:14px;background:#17181c;overflow:hidden}
 .gboard{position:relative;width:100%;aspect-ratio:1168/1060;margin:0}
+.gsb{margin-left:auto;display:flex;gap:6px}.gsb button{width:36px;height:36px;padding:0;border-radius:8px;border:1px solid #ffffff22;background:#ffffff0a;display:grid;place-items:center;cursor:pointer}.gsb img{width:30px;height:30px;filter:grayscale(1);opacity:.45}.gsb button.on{border-color:#e0b25a}.gsb button.on img{filter:none;opacity:1}
 .ghead{display:flex;align-items:center;gap:10px;padding:12px 14px 0;font-size:20px}.ghcls{width:40px;height:40px;border-radius:8px;background:#ffffff0d;display:grid;place-items:center;overflow:hidden}.ghcls img{width:30px;height:30px}
 .gring{position:absolute;left:49.8%;top:49%;width:76%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #ffffff10;border-radius:50%;background:radial-gradient(circle,#ffffff06 0,#ffffff03 55%,transparent 70%)}
 .gbox{position:absolute;width:9.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:6px;background:linear-gradient(#ffffff0a,#ffffff04);border:1px solid #ffffff0d}
@@ -1720,6 +1721,8 @@ const JOURNALS=[["igor2","Igor Bartali's Adventure Log — Book 2",1,1],["igor3"
   ["igor7","Igor Bartali's Adventure Log — Book 7",0,1],["igor12","Igor Bartali's Adventure Log — Book 12",1,1],["igor14","Igor Bartali's Adventure Log — Book 14",2,0],
   ["barrier","Barrier of Infestation (Elvia Kzarka quest)",1,1],["papu","A Gift for Papu (Kamasylvia quest)",0,1],["mother","Mother's Oracle (O'dyllita quest)",1,0],
   ["taebaek","[LoML] Ruler of Taebaek",1,0],["dokkebi","[LoML] Dokkebi's Gift",0,1],["anniv10","10th Anniversary Event Log",1,1],["lv56","Character level 56+",0,1],["lv60","Character level 60+",1,0]];
+/* Land of the Morning Light server buffs (toggle like Garmoth); stored in JR */
+const SBUFF=[["sb-sun","Server buff — All AP +1",1,0],["sb-moon","Server buff — All DP +1",0,1],["sb-earth","Server buff — Item Drop Rate +20%",0,0]];
 const GPOS={helmet:[36.4,9.9],armor:[63.4,9.9],ear1:[22.9,19.1],ring1:[76.8,19.1],ear2:[14.6,34],ring2:[85.4,34],art1:[12,48.8],art2:[87.8,48.8],
   shoes:[14.6,63.9],gloves:[85.4,63.9],neck:[22.9,78.6],belt:[76.8,78.6],main:[36.4,88],sub:[63.5,88],awak:[49.8,90.6],alch:[49.8,45.3],book:[11.1,92.5]}; /* same spots as the Garmoth / in-game gear view */
 const gIt=id=>GDB&&GDB.it[id];
@@ -1730,12 +1733,12 @@ const lvTxt=lv=>!lv?"":lv<=15?"+"+lv:ROM[lv-16];
 const lvOpts=it=>{const n=it&&it[4]?it[4].length:1;const L=isAccLen(n)?[0,...Array.from({length:n-1},(_,i)=>16+i)]:Array.from({length:n},(_,i)=>i);
   return L.map(v=>[v,v?(v<=15?"+"+v:ROM[v-16]+(v<=20?" ("+["PRI","DUO","TRI","TET","PEN"][v-16]+")":"")):"Base"])};
 function gearTotals(){let ap=0,aap=0,dp=0;for(const [k] of GSLOTS){const e=EQ[k],it=e&&gIt(e[0]),i=lvIdx(it,e&&e[1]);if(i<0)continue;const [a,d]=it[4][i];dp+=d;if(k==="main")ap+=a;else if(k==="awak")aap+=a;else{ap+=a;aap+=a}}
-  const jr=new Set(JR);for(const [k,,a,d] of JOURNALS)if(jr.has(k)){ap+=a;aap+=a;dp+=d}return {ap,aap,dp}}
+  const jr=new Set(JR);for(const [k,,a,d] of [...JOURNALS,...SBUFF])if(jr.has(k)){ap+=a;aap+=a;dp+=d}return {ap,aap,dp}}
 let JR=[];
 let EQ={};
 function paintBoard(){const b=$("#gBoard");if(!b)return;
   const c=(ME&&ME.cls)||"",T=gearTotals(),has=Object.keys(EQ).length>0;
-  const hd=$("#gHead");if(hd)hd.innerHTML=`<span class="ghcls">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.remove()">`:"👤"}</span><b>${esc((ME&&ME.nick)||"")}</b>`;
+  const hd=$("#gHead");if(hd)hd.innerHTML=`<span class="ghcls">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.remove()">`:"👤"}</span><b>${esc((ME&&ME.nick)||"")}</b><span class="gsb">${SBUFF.map(([k,n])=>`<button type="button" data-sb="${k}" class="${JR.includes(k)?"on":""}" title="${esc(n)}"><img src="/buffs/${k.slice(3)}.png" alt=""></button>`).join("")}</span>`;
   b.innerHTML=`<div class="gring"></div>`+[[41.9,31.5],[57.7,31.5],[31.2,44.1],[68.4,44.1]].map(([x,y])=>`<i class="gbox" style="left:${x}%;top:${y}%"></i>`).join("")+`<i class="gslot gout" style="left:88.6%;top:92.5%" title="Outfit"></i>`+GSLOTS.map(([k,lab])=>{const e=EQ[k],it=e&&gIt(e[0]),ps=GPOS[k];
     return `<button class="gslot${k==="alch"?" galch":""}${it?" on g"+(it[2]||0):""}" style="left:${ps[0]}%;top:${ps[1]}%" data-gs="${k}" title="${esc(it?it[0]+(e[1]?" "+lvTxt(e[1]):""):lab)}">${it?`<img src="icons/${e[0]}.webp" alt="" onerror="this.remove()">`:`<small>${esc(lab)}</small>`}${it&&e[1]?`<b>${lvTxt(e[1])}</b>`:""}</button>`}).join("");
   const st=$("#gStats");if(st)st.innerHTML=has||JR.length?`<div><small>AP</small><b>${Math.round(T.ap)}</b></div><div><small>AAP</small><b>${Math.round(T.aap)}</b></div><div><small>DP</small><b>${Math.round(T.dp)}</b></div>`:`<div style="grid-column:1/-1"><small>Pick your gear to see AP, AAP and DP</small></div>`;
@@ -1758,6 +1761,7 @@ $("#gPick").addEventListener("click",e=>{if(e.target.id==="gPick")$("#gPick").hi
 $("#gPickL").addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(!b)return;const it=gIt(b.dataset.gi),keep=+$("#gPickLv").value||0,o=lvOpts(it).map(x=>x[0]);EQ[gCur]=[+b.dataset.gi,o.includes(keep)?keep:o[o.length-1]];fillLv();listPick();paintBoard();$("#gEqMsg").textContent="Pick the enhancement level above, then close. Not saved yet."});
 $("#gPickLv").addEventListener("change",()=>{if(EQ[gCur]){EQ[gCur][1]=+$("#gPickLv").value||0;paintBoard();$("#gEqMsg").textContent="Not saved yet."}});
 $("#gPickClr").addEventListener("click",()=>{delete EQ[gCur];$("#gPick").hidden=true;paintBoard();$("#gEqMsg").textContent="Not saved yet."});
+$("#gHead").addEventListener("click",e=>{const x=e.target.closest("[data-sb]");if(!x)return;const k=x.dataset.sb;JR=JR.includes(k)?JR.filter(j=>j!==k):[...JR,k];paintBoard();$("#gEqMsg").textContent="Not saved yet."});
 $("#gJr").addEventListener("change",e=>{const x=e.target.closest("[data-jr]");if(!x)return;JR=JR.filter(k=>k!==x.dataset.jr);if(x.checked)JR.push(x.dataset.jr);paintBoard();$("#gEqMsg").textContent="Not saved yet."});
 $("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const T=gearTotals();const d=await api("gear",{gear:Object.assign({},MYGEAR,{eq:EQ,jr:JR,ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp)})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
 document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
