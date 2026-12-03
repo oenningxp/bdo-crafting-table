@@ -358,6 +358,8 @@ section.ptab h3:first-child{margin-top:6px}
 .gsetb{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}.gsel{display:flex;flex-wrap:wrap;gap:6px}.gsel button{display:flex;align-items:center;gap:6px;padding:3px 8px;font-size:12px}.gsel img,.glsl img{width:28px;height:28px;border-radius:4px}.glsl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.glsl button{display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:40px;font-size:12px;text-align:left}.glsl button.on{border-color:var(--gold)}.gcrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}.gcrs button{position:relative;height:44px;padding:0;display:grid;place-items:center}.gcrs button.on{border-color:var(--gold)}.gcrs button.lock{opacity:.35}.gcrs img{width:34px;height:34px}.gcrs i{position:absolute;top:-4px;right:-4px;font-style:normal;font-size:10px;background:#000c;border-radius:50%;width:16px;height:16px;line-height:16px}.gpas select{margin-left:auto}.gpas{justify-content:space-between}#gPickSock button{width:36px;height:36px;padding:0}#gPickSock img{width:30px;height:30px}
 .grf{display:grid;gap:4px;padding:6px 0;border-bottom:1px solid #ffffff14}.grf>div:first-child{display:flex;align-items:center;gap:8px}.grf>div:first-child img{width:28px;height:28px}
 .dlpage{max-width:720px}.dlopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}.dlopt{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--frame2);border-radius:8px;text-decoration:none;background:#ffffff06}.dlopt b{font-size:18px}.dlopt small{color:var(--mute)}.dlopt.pri{border-color:var(--gold);background:#e0b25a14}.dlopt:hover{border-color:var(--gold)}
+.lgear{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}.lslot{display:flex;align-items:center;gap:6px;padding:4px 6px;min-height:46px;border:1px solid var(--frame2);border-radius:6px;background:#ffffff06}.lslot button{flex:1;display:flex;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:none;text-align:left;font-size:12px;line-height:1.15}.lslot img{width:34px;height:34px;border-radius:4px;flex:none}.lslot .le{width:36px;height:34px;display:grid;place-items:center;border:1px dashed #ffffff30;border-radius:4px;flex:none;font-size:16px;color:var(--mute)}.lslot small{display:block;color:var(--mute);font-size:10px}.lslot select{width:64px;font-size:12px;padding:2px}
+.lsum{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.lsum th,.lsum td{padding:3px 6px;border-bottom:1px solid #ffffff10;text-align:right}.lsum th:first-child,.lsum td:first-child{text-align:left}.sk .pct{width:64px}
 .gcombo{padding:6px 10px;border:1px solid #e0b25a66;border-radius:8px;font-size:13px}
 .gjr{display:grid;gap:2px;margin:6px 0 4px}.gjr label{font-size:13px}.gpi small{margin-left:auto;white-space:nowrap}
 .gpi{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 8px;min-height:44px;height:auto;flex:none}.gpi img{width:36px;height:36px;border-radius:4px}.gpi.on{border-color:var(--gold)}
@@ -442,8 +444,13 @@ section.ptab h3:first-child{margin-top:6px}
     <h3>Main class</h3><p class="note">Shown on your profile button. <b id="auClsName"></b></p>
     <div class="clsgrid" id="auCls"></div>
     <h3>Life skills</h3>
-    <p class="note">Set your levels — recipes then show whether you can make them.</p>
+    <p class="note">Set your levels and how far into the level you are (%) — recipes show whether you can make them, and the calculator shows where you end up.</p>
     <div class="skills" id="auSkills"></div>
+    <h3>Life gear &amp; buffs</h3>
+    <p class="note">Your life skill gear and the buffs you keep up. They set your <b>mastery</b> (more items per craft) and <b>EXP bonus</b> — the calculator uses them.</p>
+    <div class="lgear" id="lGear"></div>
+    <div class="gxs" id="lXs"></div>
+    <div id="lSum"></div>
     <div class="acts"><button class="pri" id="auSkSave">Save life skills</button><span class="note" id="auSkMsg"></span></div>
    </section>
    <section class="ptab" data-pt="gear" hidden>
@@ -1425,6 +1432,72 @@ function renderList(){
 function favRecent(){const f=fav.filter(k=>DB[k]),r=recent.filter(k=>DB[k]&&inTab(k,tab)&&!f.includes(k)).slice(0,6);
   return (f.length?`<details class="grp" data-g="fav" ${openG.fav===false?"":"open"}><summary><span>★ Favourites</span><small>${f.length}</small></summary>${f.map(k=>rowHTML(k)).join("")}</details>`:"")+(r.length?`<details class="grp" data-g="recent" ${openG.recent?"open":""}><summary><span>Recently viewed</span><small>${r.length}</small></summary>${r.map(k=>rowHTML(k)).join("")}</details>`:"")}
 
+/* ================= LIFE SKILLS: gear, buffs → mastery and EXP bonus (data from the game files + garmoth.com) ================= */
+let LDB=null,LIFEP=null;
+const loadLife=()=>LIFEP||(LIFEP=fetch("life-cfcb3eb3.json").then(r=>r.json()).then(d=>{LDB=d;return d}).catch(()=>{LIFEP=null;return null}));
+/* skill → [mastery stat, EXP stat] suffixes (garmoth stat ids) */
+const LSK={gathering:["gath","gat"],fishing:["fish","fis"],hunting:["hunt","hun"],cooking:["cook","coo"],alchemy:["alch","alc"],processing:["proc","pro"],training:["trai","trai"],trading:["","trad"],farming:["","far"],sailing:["sail","sai"],barter:["","bar"]};
+const LSLOTS=[["armor","Life clothes",[2]],["tool","Life tool",[14]],["gtool","Gathering tool",[100,101,102,103,104,105]],["rod","Fishing rod",[200]],["neck","Necklace",[9]],["ear1","Earring",[11]],["ear2","Earring",[11]],["ring1","Ring",[8]],["ring2","Ring",[8]],["belt","Belt",[10]],["alch","Alchemy stone",[12]],["art1","Artifact",[17]],["art2","Artifact",[17]],["book","Book",[13]],["knot","Knot",[600]],["orb","Orb",[601]],["carrier","Carrier",[19]]];
+/* mastery your life skill level gives by itself (Beginner 1 = 1 … Guru 100 = 180) */
+const lvMast=n=>{if(!n)return 0;let e=0;if(n>=2)e+=10;e+=n>10?40:5*(n-1);if(n>=40)e+=300;else if(n>10)e+=10*(n-10);if(n>40){e+=5*(n-40);if(n>130)e-=5*(n-130)}return e};
+const lEnh=n=>n>=21?[...Array(16).keys()].map(i=>"+"+i).concat(["PRI","DUO","TRI","TET","PEN"]).slice(0,n):n===6?["Base","PRI","DUO","TRI","TET","PEN"]:n===11?["Base","I","II","III","IV","V","VI","VII","VIII","IX","X"]:[...Array(n).keys()].map(i=>"+"+i);
+let LIFE={pct:{},eq:{},cr:[],ls:[0,0,0,0],cons:[],gb:[]};
+function lifeLoad(){const L=(MYGEAR&&MYGEAR.life)||{};LIFE={pct:Object.assign({},L.pct||{}),eq:JSON.parse(JSON.stringify(L.eq||{})),cr:[...(L.cr||[])],ls:[...(L.ls||[0,0,0,0])].concat([0,0,0,0]).slice(0,4),cons:[...(L.cons||[])],gb:[...(L.gb||[])]}}
+function lifeStats(L){L=L||LIFE;const S={},add=(k,v)=>{v=+v;if(v)S[k]=(S[k]||0)+v};if(!LDB)return S;
+  for(const [k] of LSLOTS){const e=(L.eq||{})[k],it=e&&LDB.it[e[0]];if(!it)continue;const E=it[3][Math.min(it[3].length-1,+e[1]||0)]||{};for(const x in E)add(x,E[x])}
+  for(const c of L.cr||[]){const x=LDB.cr[c];if(x)for(const k in x[3])add(k,x[3][k])}
+  const pool0=[];for(const c of L.ls||[]){if(!c)continue;pool0.push(+c);const x=LDB.cr[c];if(x)for(const k in x[3])add(k,x[3][k])}
+  let best=null;for(const c of LDB.ls){const pool=[...pool0];if(c[1].every(q=>{for(const r of Array.isArray(q)?q:[q]){const j=pool.indexOf(r);if(j>=0){pool.splice(j,1);return true}}return false})&&(!best||best[1].length<c[1].length))best=c}
+  if(best)for(const k in best[2])add(k,best[2][k]);
+  const food={};for(const id of L.cons||[]){const x=LDB.cons[id];if(!x)continue;if(x[1]==="food"){for(const k in x[2])food[k]=Math.max(food[k]||0,x[2][k])}else for(const k in x[2])add(k,x[2][k])}for(const k in food)add(k,food[k]);
+  for(const k of L.gb||[]){const g=LDB.gb.find(x=>x[0]===k);if(g)for(const s in g[2])add(s,g[2][s])}
+  S.combo=best&&best[0];return S}
+/* {lv, mast, exp%} for one skill (lower-case name) */
+function lifeSkill(sk,L){const S=lifeStats(L),c=LSK[sk]||["",""],n=SKILLS[sk]||0;return {lv:n,mast:Math.min(3000,lvMast(n)+(c[0]?(S["mast"+c[0]]||0):0)+(S.mastall||0)),exp:(S["exp"+c[1]]||0)+(S.explifeall||0),combo:S.combo}}
+/* level n + pct% plus some EXP → new level and % (game EXP table) */
+function lifeProgress(sk,gain){const t=LDB&&LDB.exp[sk];let n=SKILLS[sk]||0;if(!t||!n)return null;const p0=Math.max(0,Math.min(99.999,+((LIFE.pct||{})[sk])||0));let have=t[n]*p0/100+gain;const n0=n;while(n<180&&have>=t[n]){have-=t[n];n++}return {n0,p0,n,p:n>=180?100:have/t[n]*100}}
+const fmtPct=p=>(Math.floor(p*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
+function paintLife(){const box=$("#lGear");if(!box)return;if(!LDB){box.innerHTML=`<p class="note">Loading…</p>`;loadLife().then(()=>paintLife());return}
+  box.innerHTML=LSLOTS.map(([k,n])=>{const e=LIFE.eq[k],it=e&&LDB.it[e[0]];return `<div class="lslot"><button data-ls="${k}" title="${it?esc(it[0]):"Pick "+n.toLowerCase()}">${it?`<img src="icons/${e[0]}.webp" alt="" onerror="this.style.visibility='hidden'">`:`<span class="le">＋</span>`}<span>${it?`<span class="n${Math.min(4,it[2]||0)}">${esc(it[0])}</span>`:esc(n)}<small>${it?esc(stTxtL(it[3][Math.min(it[3].length-1,+e[1]||0)])):"empty"}</small></span></button>${it&&it[3].length>1?`<select data-le="${k}">${lEnh(it[3].length).map((t,i)=>`<option value="${i}"${i===(+e[1]||0)?" selected":""}>${t}</option>`).join("")}</select>`:""}</div>`}).join("");
+  const S=lifeStats(),gbN=LIFE.gb.length,lsn=LIFE.ls.filter(Boolean),ic=id=>`<img src="icons/${id}.webp" alt="" onerror="this.remove()">`;
+  $("#lXs").innerHTML=`<button class="gx" data-lx="lcr"><span class="gxi">${LIFE.cr.slice(0,4).map(ic).join("")||"💎"}</span><span>Life crystals<small>${LIFE.cr.length} slotted</small></span></button><button class="gx" data-lx="lls"><span class="gxi">${lsn.map(ic).join("")||"✨"}</span><span>Lightstones<small>${lsn.length}/4${S.combo?" · "+esc(S.combo):""}</small></span></button><button class="gx" data-lx="lcons"><span class="gxi">${LIFE.cons.slice(0,4).map(ic).join("")||"🍵"}</span><span>Buffs &amp; food<small>${LIFE.cons.length} active</small></span></button><button class="gx" data-lx="lgb">🛡<span>Guild buffs<small>${gbN} active</small></span></button>`;
+  paintLifeSum()}
+function paintLifeSum(){if(!LDB||!$("#lSum"))return;
+  /* the table follows the levels typed above, saved or not */
+  const sk0=SKILLS;if($("#auSkills .sk"))SKILLS=Object.assign({},SKILLS,readSkills());const pct0=LIFE.pct;if($("#auSkills .pct"))LIFE.pct=readPct();
+  const rows=LS_NAMES.map(n=>{const k=n.toLowerCase(),x=lifeSkill(k);return `<tr><td>${esc(n)}</td><td>${x.lv?esc(nToLv(x.lv))+((LIFE.pct||{})[k]?" "+fmtPct(+LIFE.pct[k]):""):"—"}</td><td>${LSK[k][0]?fmt(x.mast):"—"}</td><td>+${fmt(x.exp)}%</td></tr>`}).join("");
+  SKILLS=sk0;LIFE.pct=pct0;
+  $("#lSum").innerHTML=`<table class="lsum"><thead><tr><th>Skill</th><th>Level</th><th>Mastery</th><th>EXP bonus</th></tr></thead><tbody>${rows}</tbody></table>`}
+const LSTN={explifeall:"Life EXP",mastall:"All mastery",expcoo:"Cooking EXP",expalc:"Alchemy EXP",exppro:"Processing EXP",expgat:"Gathering EXP",expfis:"Fishing EXP",exphun:"Hunting EXP",exptrai:"Training EXP",exptrad:"Trading EXP",expfar:"Farming EXP",expsai:"Sailing EXP",expbar:"Barter EXP",expmou:"Mount EXP",expsmou:"Mount EXP",mastcook:"Cooking mastery",mastalch:"Alchemy mastery",mastproc:"Processing mastery",mastgath:"Gathering mastery",mastfish:"Fishing mastery",masthunt:"Hunting mastery",masttrai:"Training mastery",mastsail:"Sailing mastery"};
+const stTxtL=o=>Object.entries(o||{}).filter(([k])=>LSTN[k]).slice(0,3).map(([k,v])=>`${LSTN[k]} +${v}${k.startsWith("exp")?"%":""}`).join(" · ");
+let lPickSlot=null;
+function lifeList(){const q=norm(($("#gSetQ")||{}).value||"");
+  if(gSetK==="lpick"){const def=LSLOTS.find(x=>x[0]===lPickSlot);const L=Object.entries(LDB.it).filter(([id,it])=>def&&def[2].includes(it[1])&&(!q||norm(it[0]).includes(q))).sort((a,b)=>(b[1][2]-a[1][2])||a[1][0].localeCompare(b[1][0]));
+    return L.map(([id,it])=>`<button class="gpi g${Math.min(4,it[2]||0)}" data-li="${id}"><img src="icons/${id}.webp" alt="" onerror="this.style.visibility='hidden'"><span>${esc(it[0])}</span><small class="note">${esc(stTxtL(it[3][it[3].length-1]))}</small></button>`).join("")||`<p class="note">Nothing found.</p>`}
+  if(gSetK==="lcons"){const L=Object.entries(LDB.cons).filter(([id,c])=>!q||norm(c[0]).includes(q)||norm(stTxtL(c[2])).includes(q)).sort((a,b)=>(LIFE.cons.includes(+b[0])-LIFE.cons.includes(+a[0]))||a[1][0].localeCompare(b[1][0]));
+    return L.map(([id,c])=>`<button class="gpi${LIFE.cons.includes(+id)?" on":""}" data-li="${id}">${crIcon(id)}<span>${esc(c[0])}</span><small class="note">${LIFE.cons.includes(+id)?"✓ ":""}${esc(stTxtL(c[2]))}</small></button>`).join("")}
+  const ls=gSetK==="lls"?1:0;const L=Object.entries(LDB.cr).filter(([id,c])=>c[1]===ls&&(!q||norm(c[0]).includes(q)||norm(stTxtL(c[3])).includes(q))).sort((a,b)=>(b[1][2]-a[1][2])||a[1][0].localeCompare(b[1][0]));
+  return L.map(([id,c])=>`<button class="gpi g${Math.max(0,c[2]-1)}" data-li="${id}">${crIcon(id)}<span>${esc(c[0])}</span><small class="note">${esc(stTxtL(c[3]))}</small></button>`).join("")||`<p class="note">Nothing found.</p>`}
+let lLsSlot=0;
+function paintLifeSet(){const B=$("#gSetB"),q=($("#gSetQ")||{}).value||"",search=ph=>`<input id="gSetQ" placeholder="${ph}" autocomplete="off" value="${esc(q)}"><div class="gpl" id="gSetL">${lifeList()}</div>`;
+  if(!LDB){B.innerHTML=`<p class="note">Loading…</p>`;loadLife().then(paintLifeSet);return}
+  if(gSetK==="lpick"){const e=LIFE.eq[lPickSlot];B.innerHTML=`${e?`<div class="acts"><button data-lclr="1">Remove ${esc(LDB.it[e[0]]?LDB.it[e[0]][0]:"")}</button></div>`:""}${search("Search…")}`;return}
+  if(gSetK==="lgb"){B.innerHTML=`<p class="note">Guild skills your guild casts for 2–3 hours. Turn on the ones that are active now.</p><div class="gjr">${LDB.gb.map(([k,n,st,note])=>`<label class="chk"><input type="checkbox" data-lgb="${k}"${LIFE.gb.includes(k)?" checked":""}> ${esc(n)} <small class="note">${esc(note)}</small></label>`).join("")}</div>`;return}
+  if(gSetK==="lcons"){B.innerHTML=`<p class="note">Food, draughts, elixirs, perfumes, villa and scrolls with life EXP or mastery. Tap to turn on or off (only the best food counts).</p><div class="gsel">${LIFE.cons.map(id=>{const c=LDB.cons[id];return `<button data-li="${id}" title="Remove">${crIcon(id)}${esc(c?c[0]:id)} ✕</button>`}).join("")||`<span class="note">No buffs yet.</span>`}</div>${search("Search buffs or stats…")}`;return}
+  if(gSetK==="lcr"){B.innerHTML=`<p class="note">Life crystals in your life gear. Tap a crystal to add it, tap an added one to remove it (${LIFE.cr.length}/24).</p><div class="gsel">${LIFE.cr.map((id,i)=>{const c=LDB.cr[id];return `<button data-lcx="${i}" title="Remove">${crIcon(id)}${esc(c?c[0]:id)} ✕</button>`}).join("")||`<span class="note">No crystals yet.</span>`}</div>${search("Search crystals…")}`;return}
+  const S=lifeStats();B.innerHTML=`<p class="note">Lightstones of Flora in your life artifacts — four of them can complete a set. Tap a slot, then a lightstone.</p><div class="glsl">${[0,1,2,3].map(i=>{const id=LIFE.ls[i],c=id&&LDB.cr[id];return `<button class="${i===lLsSlot?"on":""}" data-lls="${i}">${id?crIcon(id):"✨"}<span>${c?esc(c[0]):"Slot "+(i+1)}</span>${id?`<small data-llx="${i}" title="Remove">✕</small>`:""}</button>`}).join("")}</div>${S.combo?`<div class="gcombo">Set active: <b>${esc(S.combo)}</b> — ${esc(stTxtL((LDB.ls.find(x=>x[0]===S.combo)||[])[2]))}</div>`:`<div class="note">No lightstone set active.</div>`}${search("Search lightstones…")}`}
+const lDirty=()=>{paintLife();paintLifeSet();$("#auSkMsg").textContent="Not saved yet."};
+function lifeSetClick(e){const c=e.target.closest("[data-li]"),id=c&&+c.dataset.li;
+  if(e.target.closest("[data-lclr]")){delete LIFE.eq[lPickSlot];paintLife();$("#auSkMsg").textContent="Not saved yet.";$("#gSet").hidden=true;return}
+  const lx=e.target.closest("[data-llx]");if(lx){LIFE.ls[+lx.dataset.llx]=0;lDirty();return}
+  const sl=e.target.closest("[data-lls]");if(sl){lLsSlot=+sl.dataset.lls;paintLifeSet();return}
+  const cx=e.target.closest("[data-lcx]");if(cx){LIFE.cr.splice(+cx.dataset.lcx,1);lDirty();return}
+  if(!c)return;
+  if(gSetK==="lpick"){const it=LDB.it[id];LIFE.eq[lPickSlot]=[id,it?it[3].length-1:0];paintLife();$("#auSkMsg").textContent="Not saved yet.";$("#gSet").hidden=true;return}
+  if(gSetK==="lcons"){LIFE.cons=LIFE.cons.includes(id)?LIFE.cons.filter(x=>x!==id):[...LIFE.cons,id];lDirty();return}
+  if(gSetK==="lcr"){if(LIFE.cr.length<24)LIFE.cr.push(id);lDirty();return}
+  if(gSetK==="lls"){LIFE.ls[lLsSlot]=id;const nx=[0,1,2,3].find(i=>i>lLsSlot&&!LIFE.ls[i]);if(nx!=null)lLsSlot=nx;lDirty()}}
+async function openLifeSet(k){gSetK=k;$("#gSetT").textContent={lpick:"Life gear",lcr:"Life crystals",lls:"Lightstones of Flora",lcons:"Buffs & food",lgb:"Guild buffs"}[k];const Q=$("#gSetQ");if(Q)Q.value="";$("#gSet").hidden=false;paintLifeSet();await loadLife();paintLifeSet()}
 /* most viewed item pages (all visitors), refreshed every few hours */
 let POP=(LS.get("bdoct-pop",{})||{}).l||null,popT=0;
 function loadPop(){const c=LS.get("bdoct-pop",{});if(popT||(c.t&&Date.now()-c.t<6*3600e3))return;popT=1;
@@ -1450,7 +1523,7 @@ const MAST_COOK=[[0,0,0],[0.0064,0.0025,0.0064],[0.009604,0.0036,0.009604],[0.01
 /* alchemy: product-increase chance per 300 mastery (same 2.5 + 1.5 × chance rule) */
 const MAST_ALC=[0,0.121104,0.219024,0.345744,0.5,0.5625,0.625,0.625,0.625,0.625,0.625];
 const procSk=r=>!r||r.fx?"":r.sk===SK_COOK&&!r.pt?SK_COOK:r.sk===SK_ALC&&!r.pt?SK_ALC:r.sk===SK_PRO?SK_PRO:"";
-function procOf(r){const sk=procSk(r);if(!sk)return {n:1,rare:0,sk};const m=Math.max(0,+((settings.mast||{})[sk])||0);
+function procOf(r){const sk=procSk(r);if(!sk)return {n:1,rare:0,sk};const m=sk===SK_PRO?0:lifeSkill(sk.toLowerCase()).mast;
   if(sk===SK_PRO)return {n:2.5,rare:0,sk,m};
   if(sk===SK_ALC){const i=Math.min(10,m/300),a=MAST_ALC[Math.floor(i)],b=MAST_ALC[Math.min(10,Math.floor(i)+1)],c=a+(b-a)*(i-Math.floor(i));return {n:2.5+1.5*c,rare:0,sk,m,c}}
   const t=MAST_COOK[Math.min(60,Math.floor(m/50))];return {n:2.5+1.5*t[0],rare:t[1]*(1.5+0.5*t[2]),sk,m,c:t[0],rc:t[1]}}
@@ -1459,7 +1532,7 @@ function rareOf(id){const r=recipe(id);if(r&&r.by&&r.by[0])return r.by[0];const 
   const k=GID2[String(+it.gid+1)];return k&&DB[k]&&nm(k)!==nm(id)&&nm(k).toLowerCase().includes(nm(id).toLowerCase())?k:null}
 const r2=x=>(Math.round(x*100)/100).toLocaleString("en-US");
 function procNote(id){const r=recipe(id),P=procOf(r),rid=P.rare?rareOf(id):null;
-  return (P.sk===SK_COOK?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery)${rid?` plus ~${r2(P.rare)} ${esc(nm(rid))}`:""} — enter your Cooking mastery (P › Life skills).`:P.sk===SK_ALC?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery) — enter your Alchemy mastery.`:P.sk===SK_PRO?"Processing makes 1–4 per craft (≈2.5 on average; mastery doesn't change it).":"Crafting makes the listed amount per craft.")+" Each sub-material is bought or crafted automatically — whichever is cheaper at market prices. Tick or untick “buy instead” to choose yourself."}
+  return (P.sk===SK_COOK?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery)${rid?` plus ~${r2(P.rare)} ${esc(nm(rid))}`:""} — ${P.m?`your Cooking mastery is ${fmt(P.m)}`:"set your level and life gear in Profile › Life skills for your mastery"}.`:P.sk===SK_ALC?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery) — ${P.m?`your Alchemy mastery is ${fmt(P.m)}`:"set your level and life gear in Profile › Life skills for your mastery"}.`:P.sk===SK_PRO?"Processing makes 1–4 per craft (≈2.5 on average; mastery doesn't change it).":"Crafting makes the listed amount per craft.")+" Each sub-material is bought or crafted automatically — whichever is cheaper at market prices. Tick or untick “buy instead” to choose yourself."}
 const outPer=r=>(r.o||1)*(r.fx?1:procOf(r).n);
 function craftCost(id,seen){const r=recipe(id);if(!r)return null;let sum=0;
   for(const x of r.i){const c=bestCost(pickAlt(x,seen),seen);if(c==null)return null;sum+=c*x[1]}
@@ -1491,7 +1564,7 @@ function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path)
 /* item weight in LT (from the game's item table) */
 const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};
 const fmtLT=n=>(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})+" LT";
-function renderCalc(id){const box=$("#calcOut");if(!box)return;{const n=$("#cNote");if(n)n.innerHTML=procNote(id)}const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
+function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife().then(d=>{if(d&&$("#calcOut"))renderCalc(id)})}{const n=$("#cNote");if(n)n.innerHTML=procNote(id)}const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
   const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||autoPrice(k),sub=p?p*tot[k]:0;cost+=sub;if(!p)missing++;
     return `<div class="bcard">${slot(k,40,fmt(tot[k]))}<div class="bt"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><span class="bq"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${autoPrice(k)?fmt(autoPrice(k)):"price"}" aria-label="Unit price" title="${vendorPrice(k)?"NPC vendor price":mkt(k)?"Central Market price":"No price yet"} — type to use your own"><b>${p?fmt(sub):"—"}</b></span></div></div>`}).join("");
   /* a craft can make more than asked (10 Twilight per Apeiron, mass ×10): every item made is sold */
@@ -1511,7 +1584,10 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;{const n=$("#cNot
   <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale of ${fmt(made)} (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
   <div class="sum"><div><small>Weight before crafting (materials)</small><b>${wIn?fmtLT(wIn):"—"}</b></div><div><small>Weight after crafting (≈${fmt(made)}× ${esc(nm(id))}${rareAvg?` + ≈${r2(rareAvg)}× ${esc(nm(rareId))}`:""})</small><b>${wtOf(id)?fmtLT(wAvg):"—"}</b>${wtOf(id)&&mkLo!==mkHi?`<small>range ${rng(wLo,wHi)}</small>`:""}</div><div><small>Difference</small><b>${wIn&&wtOf(id)?sg(wAvg-wIn):"—"}</b>${wIn&&wtOf(id)&&mkLo!==mkHi?`<small>range ${srng(wLo-wIn,wHi-wIn)}</small>`:""}</div></div>
   ${!fixed&&cr0?`<p class="note">${fmt(cr0)} craft${cr0>1?"s":""}: each one gives ${o0>1?o0+"–"+o0*4:"1–4"}${rareId?` and may add 1–2 ${esc(nm(rareId))}`:""}, — the weight shown is the average for your mastery, the range is the lowest and highest it can be.</p>`:""}
-  ${(()=>{const X=chainExp(tree,{}),K=Object.keys(X).sort((a,b)=>X[b]-X[a]);return K.length?`<div class="sum"><div><small>Life skill EXP from this ${subs?"chain":"craft"}</small><b>${K.map(k=>`${esc(k)} ${fmt(Math.round(X[k]))}`).join(" · ")}</b>${subs?`<small>every step, ${fmt(K.reduce((a,k)=>a+X[k],0))} EXP in total</small>`:""}</div></div>`:""})()}
+  ${(()=>{const X=chainExp(tree,{}),K=Object.keys(X).sort((a,b)=>X[b]-X[a]);if(!K.length)return "";
+    const one=k=>{const key=k.toLowerCase(),L=LSK[key]?lifeSkill(key):null,b=L?L.exp:0,g=X[k]*(1+b/100),P=LSK[key]?lifeProgress(key,g):null;
+      return `<div><small>${esc(k)} EXP${b?` (base ${fmt(Math.round(X[k]))} +${fmt(b)}%)`:""}</small><b>${fmt(Math.round(g))}</b>${P?`<small>${esc(nToLv(P.n0))} ${fmtPct(P.p0)} → <b>${esc(nToLv(P.n))} ${fmtPct(P.p)}</b></small>`:LSK[key]?`<small>Set your ${esc(k)} level in Profile › Life skills to see where you end up.</small>`:""}</div>`};
+    return `<div class="sum">${K.map(one).join("")}</div>`})()}
   ${wMiss?`<p class="note">${wMiss} material${wMiss>1?"s have":" has"} no weight in the game data — the total leaves ${wMiss>1?"them":"it"} out.</p>`:""}
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
@@ -1560,7 +1636,6 @@ function renderItem(id){const it=DB[id],v=$("#view");
   </div><div class="colB">
   ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
-      ${(()=>{const P=procOf(r);return P.sk&&P.sk!==SK_PRO?`<label>${P.sk} mastery<input type="number" id="cMast" data-sk="${P.sk}" min="0" max="3000" step="50" value="${(settings.mast||{})[P.sk]||""}" placeholder="e.g. 1500"></label>`:""})()}
 
       <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
       <p class="note" id="cNote">${procNote(id)}</p>
@@ -1912,8 +1987,8 @@ function paintSet(){const B=$("#gSetB"),st=GDB&&GDB.st;if(!B)return;if(!st){B.in
 async function openSet(k){gSetK=k;$("#gSetT").textContent=SETT[k]||k;const Q=$("#gSetQ");if(Q)Q.value="";$("#gSet").hidden=false;paintSet();await loadGear();paintSet()}
 const gDirty=()=>{paintBoard();paintSet();$("#gEqMsg").textContent="Not saved yet."};
 $("#gXs").addEventListener("click",e=>{const b=e.target.closest("[data-gx]");if(b)openSet(b.dataset.gx)});
-$("#gSetX").addEventListener("click",()=>{$("#gSet").hidden=true;if(gSetK==="sock"&&!$("#gPick").hidden)fillSock()});
-$("#gSet").addEventListener("click",e=>{if(e.target.id==="gSet"){$("#gSet").hidden=true;return}const st=GDB&&GDB.st;
+$("#gSetX").addEventListener("click",()=>{if(gSetK&&gSetK[0]==="l"&&gSetK!=="ls"){$("#gSet").hidden=true;return}$("#gSet").hidden=true;if(gSetK==="sock"&&!$("#gPick").hidden)fillSock()});
+$("#gSet").addEventListener("click",e=>{if(e.target.id==="gSet"){$("#gSet").hidden=true;return}if(gSetK&&gSetK[0]==="l"&&gSetK!=="ls"){lifeSetClick(e);return}const st=GDB&&GDB.st;
   const all=e.target.closest("[data-jrall]");if(all){JR=JR.filter(k=>!JOURNALS.some(j=>j[0]===k));if(all.dataset.jrall==="1")JR.push(...JOURNALS.map(j=>j[0]));gDirty();return}
   const pa=e.target.closest("[data-pasall]");if(pa){const ci=myClsId();PAS={};if(pa.dataset.pasall==="1")for(const [id,P] of Object.entries(st.pas))if(P[1].includes(ci)&&(SPEC==="succ"||P[3]!=="succ"))PAS[id]=P[2].length;gDirty();return}
   const spb=e.target.closest("[data-spec]");if(spb){SPEC=spb.dataset.spec;if(SPEC!=="succ")for(const id in PAS)if((st.pas[id]||[])[3]==="succ")delete PAS[id];gDirty();return}
@@ -1930,11 +2005,11 @@ $("#gSet").addEventListener("click",e=>{if(e.target.id==="gSet"){$("#gSet").hidd
   if(gSetK==="sock"&&gSock){const a=GCR[gSock[0]]||[];a[gSock[1]]=id;GCR[gSock[0]]=a;if(!$("#gPick").hidden)fillSock();paintBoard();$("#gEqMsg").textContent="Not saved yet.";if(gSockBack){const n=gIt(EQ[gSock[0]][0])[7];let nx=-1;for(let j=gSock[1]+1;j<n;j++)if(!a[j]){nx=j;break}gSockBack=null;if(nx>=0){gSock=[gSock[0],nx];gSockBack="rf";openSet("sock")}else openSet("rf")}else $("#gSet").hidden=true;return}
   if(gSetK==="cr"){CRSV[gCrSlot]=id;const i=CRS.indexOf(gCrSlot),lk=crLocked(EQ),nx=CRS.slice(i+1).find(n=>!CRSV[n]&&!lk.includes(n));if(nx)gCrSlot=nx;gDirty();return}
   LSS[gLsSlot[0]][gLsSlot[1]]=id;const order=[["art1",0],["art1",1],["art2",0],["art2",1]],i=order.findIndex(([k,n])=>k===gLsSlot[0]&&n===gLsSlot[1]),nx=order.slice(i+1).find(([k,n])=>!LSS[k][n]);if(nx)gLsSlot=nx;gDirty()});
-$("#gSet").addEventListener("change",e=>{const x=e.target.closest("[data-jr]");if(x){JR=JR.filter(k=>k!==x.dataset.jr);if(x.checked)JR.push(x.dataset.jr);gDirty();return}
+$("#gSet").addEventListener("change",e=>{const lg=e.target.closest("[data-lgb]");if(lg){LIFE.gb=LIFE.gb.filter(k=>k!==lg.dataset.lgb);if(lg.checked)LIFE.gb.push(lg.dataset.lgb);lDirty();return}const x=e.target.closest("[data-jr]");if(x){JR=JR.filter(k=>k!==x.dataset.jr);if(x.checked)JR.push(x.dataset.jr);gDirty();return}
   const p=e.target.closest("[data-pas]");if(p){PAS[p.dataset.pas]=+p.value;if(!PAS[p.dataset.pas])delete PAS[p.dataset.pas];gDirty();return}
   const g=e.target.closest("[data-gp]");if(g){GP[g.dataset.gp]=+g.value;if(!GP[g.dataset.gp])delete GP[g.dataset.gp];gDirty();return}
   const f=e.target.closest("[data-gf]");if(f){GF=f.checked?+f.dataset.gf:0;gDirty()}});
-$("#gSet").addEventListener("input",e=>{if(e.target.id==="gSetQ"&&GDB)$("#gSetL").innerHTML=gSetList()});
+$("#gSet").addEventListener("input",e=>{if(e.target.id!=="gSetQ")return;if(gSetK&&gSetK[0]==="l"&&gSetK!=="ls"){if(LDB)$("#gSetL").innerHTML=lifeList();return}if(GDB)$("#gSetL").innerHTML=gSetList()});
 $("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const T=gearTotals();const d=await api("gear",{gear:Object.assign({},MYGEAR,{spec:SPEC,eq:EQ,jr:JR,crs:CRSV,gcr:GCR,gp:GP,gf:GF,pas:PAS,cons:CONS,ls:LSS,lv:LVL,ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T)})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
 document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];const MG=MYGEAR||{};SPEC=MG.spec==="succ"?"succ":"awak";CRSV=Object.assign({},MG.crs||{});GCR=JSON.parse(JSON.stringify(MG.gcr||{}));GP=Object.assign({},MG.gp||{});GF=+MG.gf||0;PAS=Object.assign({},MG.pas||{});CONS=[...(MG.cons||[])];LSS=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.ls)||{art1:[0,0],art2:[0,0]}));LSS.art1=LSS.art1||[0,0];LSS.art2=LSS.art2||[0,0];LVL=+(MYGEAR&&MYGEAR.lv)||0;$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
 function route(){const id=location.hash.slice(1);trackHit();
@@ -2236,8 +2311,8 @@ const LS_RANKS=[["Beginner",10],["Apprentice",10],["Skilled",10],["Professional"
 function lvToN(s){const m=String(s||"").trim().match(/^(\w+)\s*(\d+)?/);if(!m)return 0;let base=0;for(const[r,n]of LS_RANKS){if(r.toLowerCase()===m[1].toLowerCase())return base+Math.max(1,Math.min(n,+(m[2]||1)));base+=n}return 0}
 function nToLv(n){for(const[r,c]of LS_RANKS){if(n<=c)return r+" "+n;n-=c}return "Guru 100"}
 let MYGEAR={ap:0,dp:0};try{MYGEAR=Object.assign(MYGEAR,JSON.parse(localStorage.getItem("bdoct-gear")||"{}"))}catch(e){}
-setTimeout(()=>syncGearAP().catch(()=>{}),0);
-function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}route();syncGearAP()}
+setTimeout(()=>{try{lifeLoad()}catch(e){}syncGearAP().catch(()=>{})},0);
+function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});try{lifeLoad()}catch(e){}try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}route();syncGearAP()}
 /* AP/DP always come from the saved gear (displayed AP = higher of AP and AAP); fixes old manual totals */
 async function syncGearAP(){const eq=MYGEAR&&MYGEAR.eq;if(!ME||!eq||!Object.keys(eq).length)return;await loadGear();const M=MYGEAR,T=calcGear({spec:M.spec,eq,jr:M.jr||[],crs:M.crs||{},gcr:M.gcr||{},gp:M.gp||{},gf:M.gf||0,pas:M.pas||{},cons:M.cons||[],ls:M.ls||{},lv:+M.lv||0,cls:myClsId()});
   const ap=Math.round(Math.max(T.ap,T.aap)),dp=Math.round(T.dp),sap=gSap(T);if(ap===MYGEAR.ap&&dp===MYGEAR.dp&&JSON.stringify(sap)===JSON.stringify(MYGEAR.sap))return;MYGEAR=Object.assign({},MYGEAR,{ap,dp,sap});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}route();
@@ -2248,11 +2323,12 @@ function skillChip(r){if(!r||!r.lv)return "";const need=lvToN(r.lv),key=String(r
   if(!need||!have)return `<span class="chip">${esc(r.lv)}</span>`;const ok=have>=need;
   return `<span class="chip ${ok?"lvok":"lvno"}" title="Your ${esc(r.sk)}: ${esc(nToLv(have))}">${esc(r.lv)} ${ok?"✓":"✗"}</span>`}
 function paintSkills(){$("#auSkills").innerHTML=LS_NAMES.map(n=>{const k=n.toLowerCase(),v=SKILLS[k]||0;let rank="",lvl="";if(v){const t=nToLv(v).split(" ");rank=t[0];lvl=t[1]}
-  return `<label class="sk" data-k="${k}"><span>${n}</span><select><option value="">—</option>${LS_RANKS.map(([r])=>`<option ${r===rank?"selected":""}>${r}</option>`).join("")}</select><input type="number" min="1" value="${lvl}" placeholder="lv"></label>`}).join("");
+  return `<label class="sk" data-k="${k}"><span>${n}</span><select><option value="">—</option>${LS_RANKS.map(([r])=>`<option ${r===rank?"selected":""}>${r}</option>`).join("")}</select><input type="number" min="1" value="${lvl}" placeholder="lv"><input class="pct" type="number" min="0" max="99.999" step="0.01" value="${(LIFE.pct||{})[k]||""}" placeholder="%" title="How far into the level you are (the % shown in the game)"></label>`}).join("");
   $("#auSkills").querySelectorAll(".sk").forEach(l=>{const sel=l.querySelector("select"),inp=l.querySelector("input");const fix=()=>{const c=(LS_RANKS.find(x=>x[0]===sel.value)||[0,10])[1];inp.max=c;if(sel.value&&!inp.value)inp.value=1;if(+inp.value>c)inp.value=c;if(!sel.value)inp.value=""};sel.addEventListener("change",fix);inp.addEventListener("change",fix)})}
+function readPct(){const o={};$("#auSkills").querySelectorAll(".sk").forEach(l=>{const v=+(l.querySelector(".pct")||{}).value;if(v>0)o[l.dataset.k]=Math.min(99.999,Math.round(v*1000)/1000)});return o}
 function readSkills(){const o={};$("#auSkills").querySelectorAll(".sk").forEach(l=>{const r=l.querySelector("select").value,v=+l.querySelector("input").value||1;if(r){const n=lvToN(r+" "+v);if(n)o[l.dataset.k]=n}});return o}
 function openAuth(){$("#authDlg").classList.add("open");const inn=!!ME;$("#authForm").hidden=inn;$("#auIn").hidden=!inn;document.querySelector("#authDlg>div>.atabs").style.display=inn?"none":"";
-  if(inn){secStep=null;paintSec();$("#delCodeL").hidden=!ME.twofa;$("#delMsg").textContent="";paintCls();paintSkills();$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
+  if(inn){secStep=null;paintSec();$("#delCodeL").hidden=!ME.twofa;$("#delMsg").textContent="";lifeLoad();paintCls();paintSkills();paintLife();$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
 $("#authBtn").addEventListener("click",openAuth);
 $("#authX").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
 function paintCls(){const cur=ME.cls||"";$("#auClsName").textContent=cur?CLASSES.find(x=>x.toLowerCase()===cur)||"":"None picked yet.";
@@ -2260,7 +2336,12 @@ function paintCls(){const cur=ME.cls||"";$("#auClsName").textContent=cur?CLASSES
 $("#auCls").addEventListener("click",async e=>{const b=e.target.closest("[data-cls]");if(!b)return;const v=b.classList.contains("on")?"":b.dataset.cls;
   try{const d=await api("class",{cls:v});ME.cls=d.cls;paintMe();paintCls()}catch(err){$("#auSkMsg").textContent=err.message}});
 $("#authX2").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
-$("#auSkSave").addEventListener("click",async()=>{const m=$("#auSkMsg");try{const d=await api("skills",{skills:readSkills()});ME.skills=d.skills;setSkills(d.skills);m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
+$("#auSkSave").addEventListener("click",async()=>{const m=$("#auSkMsg");try{const d=await api("skills",{skills:readSkills()});ME.skills=d.skills;setSkills(d.skills);LIFE.pct=readPct();
+  const g=await api("gear",{gear:Object.assign({},MYGEAR,{life:LIFE})});if(g&&g.gear)setGear(g.gear);paintLife();m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
+$("#lGear").addEventListener("click",e=>{const b=e.target.closest("[data-ls]");if(b){lPickSlot=b.dataset.ls;openLifeSet("lpick")}});
+$("#lGear").addEventListener("change",e=>{const s=e.target.closest("[data-le]");if(s&&LIFE.eq[s.dataset.le]){LIFE.eq[s.dataset.le][1]=+s.value;paintLife();$("#auSkMsg").textContent="Not saved yet."}});
+$("#lXs").addEventListener("click",e=>{const b=e.target.closest("[data-lx]");if(b)openLifeSet(b.dataset.lx)});
+$("#auSkills").addEventListener("input",()=>paintLifeSum());$("#auSkills").addEventListener("change",()=>paintLifeSum());
 document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.am)));
 $("#authForm").addEventListener("submit",async e=>{e.preventDefault();const u=$("#auUser").value.trim(),p=$("#auPass").value,c=$("#auCode").value.trim(),ec=$("#auECode").value.trim(),mail=$("#auMail").value.trim(),msg=$("#auMsg");msg.textContent="…";
   const done=()=>{paintMe();$("#authDlg").classList.remove("open");$("#auPass").value=$("#auPass2").value=$("#auCode").value=$("#auECode").value="";pending=null;msg.textContent=""};
@@ -2429,7 +2510,6 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
   if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id)}
   else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
   else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
-  else if(t.id==="cMast"){settings.mast=Object.assign({},settings.mast,{[t.dataset.sk]:Math.max(0,Math.min(3000,+t.value||0))});LS.set("bdoct-set",settings);renderCalc(id)}
   else if(t.id==="cVp"){settings.vp=t.checked;LS.set("bdoct-set",settings);renderCalc(id)}});
 
 route();

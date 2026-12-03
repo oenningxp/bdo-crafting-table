@@ -27,6 +27,14 @@ if gsrc.exists():
         if old.name != gearfile: old.unlink()
     (root / "public" / gearfile).write_bytes(gsrc.read_bytes())
 t = t.replace("%%GEARFILE%%", gearfile)
+lsrc = root / "public/life.json"
+lifefile = "life.json"
+if lsrc.exists():
+    lifefile = "life-" + hashlib.sha1(lsrc.read_bytes()).hexdigest()[:8] + ".json"
+    for old in (root / "public").glob("life-*.json"):
+        if old.name != lifefile: old.unlink()
+    (root / "public" / lifefile).write_bytes(lsrc.read_bytes())
+t = t.replace("%%LIFEFILE%%", lifefile)
 (root / "public/index.html").write_text(t.replace("%%DATA%%", data).replace("%%COOKING%%", cooking).replace("%%PROCESSING%%", processing).replace("%%CRAFT%%", craft).replace("%%QR%%", qr).replace("%%FZV%%", fzv).replace("%%PRIVACY%%", (root / "src/privacy.html").read_text().strip()))
 # the same policy as a stand-alone page at /privacy (AdSense and Stripe want a real URL)
 priv = (root / "src/privacy.html").read_text().strip()

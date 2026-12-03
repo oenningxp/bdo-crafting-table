@@ -206,7 +206,15 @@ function parseGear(t) {
     const ls = {}; for (const k of ["art1", "art2"]) { const a = o.ls && Array.isArray(o.ls[k]) ? o.ls[k] : []; ls[k] = [id(a[0]), id(a[1])]; }
     const lv = Math.max(0, Math.min(80, Math.round(+o.lv || 0)));
     const sap = {}; if (o.sap && typeof o.sap === "object") for (const k of ["monster", "kama", "demi", "human", "edania", "normal", "adventure"]) sap[k] = n(o.sap[k]);
-    return { ap: n(o.ap), dp: n(o.dp), eq, jr, crs, gcr, gp, gf, pas, cons, ls, lv, sap, spec: o.spec === "succ" ? "succ" : "awak" };
+    // life skill gear & buffs: {pct:{skill:%}, eq:{slot:[id,level]}, cr:[ids], ls:[4 ids], cons:[ids], gb:[guild skill keys]}
+    const L = o.life && typeof o.life === "object" ? o.life : {}, life = { pct: {}, eq: {}, cr: [], ls: [0, 0, 0, 0], cons: [], gb: [] };
+    if (L.pct && typeof L.pct === "object") for (const k of LIFESKILLS) { const v = +L.pct[k]; if (v > 0 && v < 100) life.pct[k] = Math.round(v * 1000) / 1000; }
+    for (const k of ["armor", "tool", "gtool", "rod", "neck", "ear1", "ear2", "ring1", "ring2", "belt", "alch", "art1", "art2", "book", "knot", "orb", "carrier"]) { const e = L.eq && L.eq[k]; if (Array.isArray(e) && id(e[0])) life.eq[k] = [id(e[0]), Math.max(0, Math.min(25, Math.round(+e[1] || 0)))]; }
+    if (Array.isArray(L.cr)) life.cr = L.cr.map(id).filter(Boolean).slice(0, 24);
+    if (Array.isArray(L.ls)) life.ls = [0, 1, 2, 3].map(i => id(L.ls[i]));
+    if (Array.isArray(L.cons)) life.cons = [...new Set(L.cons.map(id).filter(Boolean))].slice(0, 40);
+    if (Array.isArray(L.gb)) life.gb = [...new Set(L.gb.filter(x => typeof x === "string" && /^[a-z]{1,12}$/.test(x)))].slice(0, 10);
+    return { ap: n(o.ap), dp: n(o.dp), eq, jr, crs, gcr, gp, gf, pas, cons, ls, lv, sap, spec: o.spec === "succ" ? "succ" : "awak", life };
   } catch { return { ap: 0, dp: 0, eq: {}, jr: [], crs: {}, gcr: {}, gp: {}, gf: 0, pas: {}, cons: [], ls: { art1: [0, 0], art2: [0, 0] }, lv: 0, sap: {} }; }
 }
 // nickname: what other people see; never the login name
