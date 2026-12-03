@@ -17,7 +17,7 @@ g = json.load(open(T("tools/garmoth-stats.json"), encoding="utf-8"))
 src = json.load(open(T("tools/garmoth-gear.json"), encoding="utf-8"))
 
 KEYS = {"ap", "aap", "apmin", "apmax", "aapmin", "aapmax", "hap", "bap", "baap", "eaam", "beaam", "beaaam",
-        "dp", "dr", "hdr", "mdr", "hmedr", "hradr", "hmadr", "mldr", "radr", "madr", "memdr", "ramdr", "mamdr", "edtas", "edtkm", "edth", "edtd", "edta", "edtae", "edtad"}
+        "dp", "dr", "hdr", "mdr", "hmedr", "hradr", "hmadr", "mldr", "radr", "madr", "memdr", "ramdr", "mamdr", "edtas", "edtkm", "edth", "edtd", "edta", "edtae", "edtad", "mlap", "rap", "map"}
 
 def keep(d):
     if not isinstance(d, dict):
@@ -38,7 +38,7 @@ for k, v in src["items"].items():
     if gi and isinstance(gi.get("e"), list) and gi["e"] and isinstance(gi["e"][0], dict):
         E = [keep(e) for e in gi["e"]]
         sets = [[s["set"], s.get("count", 1)] for s in (gi.get("set") or []) if s.get("set")]
-        it[k] = [name, typ, rar, cls or 0, E, gi.get("cc") or 0, sets or 0]
+        it[k] = [name, typ, rar, cls or 0, E, gi.get("cc") or 0, sets or 0, gi.get("cr") or 0]
     else:  # items garmoth doesn't have (tomes/insignias we added by hand): AP/DP pairs only
         it[k] = [name, typ, rar, cls or 0, [({"ap": a} if a else {}) | ({"dp": d} if d else {}) for a, d in enh] if enh else 0, 0, 0]
 
@@ -57,19 +57,33 @@ for k, v in g["crystals"].items():
     sets = [[x["set"], x.get("count", 1)] for x in (v.get("set") or []) if x.get("set")]
     # every stat line, for the picker's description (short ids like "hp", "acc", "eaam")
     allst = {a: b for a, b in st.items() if b}
-    cr[k] = [v["n"], 1 if v["ls"] else 0, v["r"], s, sets or 0, allst]
+    cr[k] = [v["n"], 1 if v["ls"] else 0, v["r"], s, sets or 0, allst, v.get("g") or "", v.get("t") or 0]
     p = T(f"public/icons/{k}.webp")
     if not os.path.exists(p) and k in icons:
         open(p, "wb").write(base64.b64decode(icons[k]))
 
 sets = {k: {n: keep(s) for n, s in v.items() if keep(s)} for k, v in g["sets"].items()}
 sets = {k: v for k, v in sets.items() if v}
-ls = [[x["name"], x["required"], keep(x["stats"]), {a: b for a, b in x["stats"].items() if b}] for x in g["L"] if x.get("mode") == "combat"]
+# like garmoth: every required lightstone (but Iridescent) also accepts its Amplified version (id + 200)
+req = lambda R: [r if isinstance(r, list) or r == 766101 else [r, r + 200] for r in R]
+ls = [[x["name"], req(x["required"]), keep(x["stats"]), {a: b for a, b in x["stats"].items() if b}] for x in g["L"] if x.get("mode") == "combat"]
 cls = {}
 for k, v in g["cls"].items():
     spl = {s: a for s, a in (v.get("spl") or {}).items() if s in KEYS}
-    cls[k] = [keep(v["stats"]), spl]
+    cls[k] = [keep(v["stats"]), spl, v.get("dmg") or ""]
 
-out = {"cls": src["cls"], "it": it, "st": {"cap": cap, "cr": cr, "sets": sets, "ls": ls, "br": g["br"], "cls": cls}}
+x = json.load(open(T("tools/garmoth-extra.json"), encoding="utf-8"))
+pas = {}
+for k, v in x["sp"].items():
+    lv = [keep(l) for l in v["lv"]]
+    if any(lv):
+        pas[k] = [v["n"], v["cls"] or [], lv]
+cons = {}
+for k, v in x["cons"].items():
+    st = v["st"] if isinstance(v["st"], dict) else {}
+    if keep(st):
+        cons[k] = [v["n"], v["type"], keep(st), {a: b for a, b in st.items() if b}]
+gf = [[f["fame"], keep(f["stats"])] for f in x["Ct"] if keep(f["stats"])]
+out = {"cls": src["cls"], "it": it, "st": {"cap": cap, "cr": cr, "sets": sets, "ls": ls, "br": g["br"], "cls": cls, "gp": x["R"], "gf": gf, "pas": pas, "cons": cons}}
 json.dump(out, open(T("public/gear.json"), "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 print("gear.json:", len(it), "items,", len(cr), "crystals,", len(ls), "lightstone combos")

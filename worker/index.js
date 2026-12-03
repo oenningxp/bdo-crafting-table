@@ -197,11 +197,17 @@ function parseGear(t) {
     for (const k of GEAR_SLOTS) { const e = o.eq && o.eq[k]; if (Array.isArray(e) && Number.isInteger(+e[0]) && +e[0] > 0 && +e[0] < 1e8) { eq[k] = [+e[0], Math.max(0, Math.min(25, Math.round(+e[1] || 0)))]; const c = Math.max(0, Math.min(20, Math.round(+e[2] || 0))); if (c) eq[k].push(c); } }
     const jr = Array.isArray(o.jr) ? [...new Set(o.jr.filter(x => typeof x === "string" && /^[a-z0-9-]{1,20}$/.test(x)))].slice(0, 40) : [];
     const id = x => { x = Math.round(+x || 0); return x > 0 && x < 1e8 ? x : 0; };
-    const cr = Array.isArray(o.cr) ? o.cr.map(id).filter(Boolean).slice(0, 23) : [];
+    const crs = {}; for (const n of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,30,31,32,33,34,35]) { const v = id(o.crs && o.crs[n]); if (v) crs[n] = v; }
+    const gcr = {}; for (const k of ["helmet", "armor", "gloves", "shoes", "main", "awak", "sub"]) { const a = o.gcr && Array.isArray(o.gcr[k]) ? o.gcr[k].slice(0, 5).map(id) : []; if (a.some(Boolean)) gcr[k] = a; }
+    const gp = {}; for (const k of ["dr", "hp", "hap", "hev", "acc"]) { const v = Math.max(0, Math.min(5, Math.round(+(o.gp && o.gp[k]) || 0))); if (v) gp[k] = v; }
+    const gf = Math.max(0, Math.min(1e7, Math.round(+o.gf || 0)));
+    const pas = {}; if (o.pas && typeof o.pas === "object") for (const [k, v] of Object.entries(o.pas).slice(0, 80)) { const n = Math.max(0, Math.min(40, Math.round(+v || 0))); if (/^\d{1,7}$/.test(k) && n) pas[k] = n; }
+    const cons = Array.isArray(o.cons) ? [...new Set(o.cons.map(id).filter(Boolean))].slice(0, 40) : [];
     const ls = {}; for (const k of ["art1", "art2"]) { const a = o.ls && Array.isArray(o.ls[k]) ? o.ls[k] : []; ls[k] = [id(a[0]), id(a[1])]; }
     const lv = Math.max(0, Math.min(80, Math.round(+o.lv || 0)));
-    return { ap: n(o.ap), dp: n(o.dp), eq, jr, cr, ls, lv };
-  } catch { return { ap: 0, dp: 0, eq: {}, jr: [], cr: [], ls: { art1: [0, 0], art2: [0, 0] }, lv: 0 }; }
+    const sap = {}; if (o.sap && typeof o.sap === "object") for (const k of ["monster", "kama", "demi", "human", "edania", "normal", "adventure"]) sap[k] = n(o.sap[k]);
+    return { ap: n(o.ap), dp: n(o.dp), eq, jr, crs, gcr, gp, gf, pas, cons, ls, lv, sap };
+  } catch { return { ap: 0, dp: 0, eq: {}, jr: [], crs: {}, gcr: {}, gp: {}, gf: 0, pas: {}, cons: [], ls: { art1: [0, 0], art2: [0, 0] }, lv: 0, sap: {} }; }
 }
 // nickname: what other people see; never the login name
 const cleanNick = (n) => String(n || "").replace(/\s+/g, " ").trim();
