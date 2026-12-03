@@ -209,7 +209,11 @@ function parseGear(t) {
     // life skill gear & buffs: {pct:{skill:%}, eq:{slot:[id,level]}, cr:[ids], ls:[4 ids], cons:[ids], gb:[guild skill keys]}
     const L = o.life && typeof o.life === "object" ? o.life : {}, life = { pct: {}, eq: {}, cr: [], ls: [0, 0, 0, 0], cons: [], gb: [] };
     if (L.pct && typeof L.pct === "object") for (const k of LIFESKILLS) { const v = +L.pct[k]; if (v > 0 && v < 100) life.pct[k] = Math.round(v * 1000) / 1000; }
-    for (const k of ["armor", "tool", "gtool", "rod", "neck", "ear1", "ear2", "ring1", "ring2", "belt", "alch", "art1", "art2", "book", "knot", "orb", "carrier"]) { const e = L.eq && L.eq[k]; if (Array.isArray(e) && id(e[0])) life.eq[k] = [id(e[0]), Math.max(0, Math.min(25, Math.round(+e[1] || 0)))]; }
+    // slots: cl_<skill> clothes, tl_<skill> life tools, g100–g105 gathering tools, plus the shared ones
+    if (L.eq && typeof L.eq === "object") for (const [k, e] of Object.entries(L.eq).slice(0, 60)) {
+      if (!/^(cl_[a-z]{4,12}|tl_[a-z]{4,12}|g10[0-5]|rod|neck|ear1|ear2|ring1|ring2|belt|alch|art1|art2|book|knot|orb|carrier|armor|tool|gtool)$/.test(k)) continue;
+      if (Array.isArray(e) && id(e[0])) life.eq[k] = [id(e[0]), Math.max(0, Math.min(25, Math.round(+e[1] || 0)))];
+    }
     if (Array.isArray(L.cr)) life.cr = L.cr.map(id).filter(Boolean).slice(0, 24);
     if (Array.isArray(L.ls)) life.ls = [0, 1, 2, 3].map(i => id(L.ls[i]));
     if (Array.isArray(L.cons)) life.cons = [...new Set(L.cons.map(id).filter(Boolean))].slice(0, 40);

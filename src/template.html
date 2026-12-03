@@ -271,8 +271,8 @@ a.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;bord
 .clsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}
 .clsgrid button{padding:4px;min-width:0;height:44px;display:flex;align-items:center;justify-content:center}.clsgrid img{width:32px;height:32px;opacity:.7}
 .clsgrid button:hover img,.clsgrid button.on img{opacity:1}.clsgrid button.on{border-color:var(--gold);background:#2a251c}
-.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 14px}
-.skills .sk{display:grid;grid-template-columns:90px 1fr 64px;gap:6px;align-items:center;margin:0;flex-direction:row;color:var(--ink)}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:4px 14px}
+.skills .sk{display:grid;grid-template-columns:86px minmax(110px,150px) 58px 72px;justify-content:start;gap:6px;align-items:center;margin:0;flex-direction:row;color:var(--ink)}.sk input,.sk select{min-width:0;width:100%;padding:6px 8px}
 .chip.lvok{border-color:#3d5c3f;color:var(--g1)}.chip.lvno{border-color:#5c2c2b;color:var(--bad)}
 .atabs [data-am].on{border-color:var(--gold);color:var(--gold)}
 .qr{display:flex;justify-content:center;margin:10px 0}.qr svg{width:220px;height:220px;border-radius:4px}
@@ -358,7 +358,7 @@ section.ptab h3:first-child{margin-top:6px}
 .gsetb{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}.gsel{display:flex;flex-wrap:wrap;gap:6px}.gsel button{display:flex;align-items:center;gap:6px;padding:3px 8px;font-size:12px}.gsel img,.glsl img{width:28px;height:28px;border-radius:4px}.glsl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.glsl button{display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:40px;font-size:12px;text-align:left}.glsl button.on{border-color:var(--gold)}.gcrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}.gcrs button{position:relative;height:44px;padding:0;display:grid;place-items:center}.gcrs button.on{border-color:var(--gold)}.gcrs button.lock{opacity:.35}.gcrs img{width:34px;height:34px}.gcrs i{position:absolute;top:-4px;right:-4px;font-style:normal;font-size:10px;background:#000c;border-radius:50%;width:16px;height:16px;line-height:16px}.gpas select{margin-left:auto}.gpas{justify-content:space-between}#gPickSock button{width:36px;height:36px;padding:0}#gPickSock img{width:30px;height:30px}
 .grf{display:grid;gap:4px;padding:6px 0;border-bottom:1px solid #ffffff14}.grf>div:first-child{display:flex;align-items:center;gap:8px}.grf>div:first-child img{width:28px;height:28px}
 .dlpage{max-width:720px}.dlopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}.dlopt{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--frame2);border-radius:8px;text-decoration:none;background:#ffffff06}.dlopt b{font-size:18px}.dlopt small{color:var(--mute)}.dlopt.pri{border-color:var(--gold);background:#e0b25a14}.dlopt:hover{border-color:var(--gold)}
-.lgear{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}.lslot{display:flex;align-items:center;gap:6px;padding:4px 6px;min-height:46px;border:1px solid var(--frame2);border-radius:6px;background:#ffffff06}.lslot button{flex:1;display:flex;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:none;text-align:left;font-size:12px;line-height:1.15}.lslot img{width:34px;height:34px;border-radius:4px;flex:none}.lslot .le{width:36px;height:34px;display:grid;place-items:center;border:1px dashed #ffffff30;border-radius:4px;flex:none;font-size:16px;color:var(--mute)}.lslot small{display:block;color:var(--mute);font-size:10px}.lslot select{width:64px;font-size:12px;padding:2px}
+.lgh{grid-column:1/-1;margin:6px 0 0;font-size:13px;color:var(--gold)}.lgear{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}.lslot{display:flex;align-items:center;gap:6px;padding:4px 6px;min-height:46px;border:1px solid var(--frame2);border-radius:6px;background:#ffffff06}.lslot button{flex:1;display:flex;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:none;text-align:left;font-size:12px;line-height:1.15}.lslot img{width:34px;height:34px;border-radius:4px;flex:none}.lslot .le{width:36px;height:34px;display:grid;place-items:center;border:1px dashed #ffffff30;border-radius:4px;flex:none;font-size:16px;color:var(--mute)}.lslot small{display:block;color:var(--mute);font-size:10px}.lslot select{width:64px;font-size:12px;padding:2px}
 .lsum{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.lsum th,.lsum td{padding:3px 6px;border-bottom:1px solid #ffffff10;text-align:right}.lsum th:first-child,.lsum td:first-child{text-align:left}.sk .pct{width:64px}
 .gcombo{padding:6px 10px;border:1px solid #e0b25a66;border-radius:8px;font-size:13px}
 .gjr{display:grid;gap:2px;margin:6px 0 4px}.gjr label{font-size:13px}.gpi small{margin-left:auto;white-space:nowrap}
@@ -428,7 +428,7 @@ section.ptab h3:first-child{margin-top:6px}
     <p class="note" id="auMsg"></p>
     <div class="acts"><button class="pri" id="auGo" type="submit">Log in</button><a href="#" id="auForgot" class="note">Forgot password?</a></div>
   </form>
-  <div id="auIn" hidden><div class="atabs"><button data-pt="acc" class="on">Account</button><button data-pt="life">Life skills</button><button data-pt="gear">Gear</button><button id="authX2" class="x" aria-label="Close">✕</button></div>
+  <div id="auIn" hidden><div class="atabs"><button data-pt="acc" class="on">Account</button><button data-pt="life">Life skills</button><button data-pt="gear">Gear</button><button data-pt="lgear">Life gear</button><button id="authX2" class="x" aria-label="Close">✕</button></div>
    <section class="ptab" data-pt="acc">
     <p>Logged in as <b id="auName"></b>.<span id="auDon"></span></p><p class="note" id="auDonTip"><a href="#donate" data-close-auth>♥ Support the site</a> — donors get no ads and the Donator tag.</p>
     <label>Nickname (shown to others instead of your login name)<input id="auNick2" maxlength="24"></label>
@@ -446,12 +446,15 @@ section.ptab h3:first-child{margin-top:6px}
     <h3>Life skills</h3>
     <p class="note">Set your levels and how far into the level you are (%) — recipes show whether you can make them, and the calculator shows where you end up.</p>
     <div class="skills" id="auSkills"></div>
-    <h3>Life gear &amp; buffs</h3>
+    <div class="acts"><button class="pri" id="auSkSave">Save life skills</button><span class="note" id="auSkMsg"></span></div>
+   </section>
+   <section class="ptab" data-pt="lgear" hidden>
+    <h3>Life skill gear &amp; buffs</h3>
     <p class="note">Your life skill gear and the buffs you keep up. They set your <b>mastery</b> (more items per craft) and <b>EXP bonus</b> — the calculator uses them.</p>
     <div class="lgear" id="lGear"></div>
     <div class="gxs" id="lXs"></div>
     <div id="lSum"></div>
-    <div class="acts"><button class="pri" id="auSkSave">Save life skills</button><span class="note" id="auSkMsg"></span></div>
+    <div class="acts"><button class="pri" id="lSave">Save life gear</button><span class="note" id="lMsg"></span></div>
    </section>
    <section class="ptab" data-pt="gear" hidden>
     <h3>Equipment</h3>
@@ -804,15 +807,26 @@ function favRecent(){const f=fav.filter(k=>DB[k]),r=recent.filter(k=>DB[k]&&inTa
 
 /* ================= LIFE SKILLS: gear, buffs → mastery and EXP bonus (data from the game files + garmoth.com) ================= */
 let LDB=null,LIFEP=null;
-const loadLife=()=>LIFEP||(LIFEP=fetch("%%LIFEFILE%%").then(r=>r.json()).then(d=>{LDB=d;return d}).catch(()=>{LIFEP=null;return null}));
+const loadLife=()=>LIFEP||(LIFEP=fetch("%%LIFEFILE%%").then(r=>r.json()).then(d=>{LDB=d;const e=(MYGEAR&&MYGEAR.life&&MYGEAR.life.eq)||{};if(e.armor||e.tool||e.gtool)lifeLoad();return d}).catch(()=>{LIFEP=null;return null}));
 /* skill → [mastery stat, EXP stat] suffixes (garmoth stat ids) */
 const LSK={gathering:["gath","gat"],fishing:["fish","fis"],hunting:["hunt","hun"],cooking:["cook","coo"],alchemy:["alch","alc"],processing:["proc","pro"],training:["trai","trai"],trading:["","trad"],farming:["","far"],sailing:["sail","sai"],barter:["","bar"]};
-const LSLOTS=[["armor","Life clothes",[2]],["tool","Life tool",[14]],["gtool","Gathering tool",[100,101,102,103,104,105]],["rod","Fishing rod",[200]],["neck","Necklace",[9]],["ear1","Earring",[11]],["ear2","Earring",[11]],["ring1","Ring",[8]],["ring2","Ring",[8]],["belt","Belt",[10]],["alch","Alchemy stone",[12]],["art1","Artifact",[17]],["art2","Artifact",[17]],["book","Book",[13]],["knot","Knot",[600]],["orb","Orb",[601]],["carrier","Carrier",[19]]];
+/* every life skill has its own clothes and life tool, every gathering tool its own slot — all worn at once */
+const LSKN={gathering:"Gathering",fishing:"Fishing",hunting:"Hunting",cooking:"Cooking",alchemy:"Alchemy",processing:"Processing",training:"Training",trading:"Trading",farming:"Farming",sailing:"Sailing",barter:"Barter"};
+const GTOOLS=[[100,"Lumbering axe"],[101,"Fluid collector"],[102,"Hoe"],[103,"Pickaxe"],[104,"Tanning knife"],[105,"Butcher knife"]];
+const LSLOTS=[...Object.keys(LSKN).filter(k=>k!=="barter").map(k=>["cl_"+k,LSKN[k]+" clothes",[2],k]),...["fishing","hunting","cooking","alchemy","processing","training","sailing"].map(k=>["tl_"+k,LSKN[k]+" tool",[14],k]),
+  ...GTOOLS.map(([t,n])=>["g"+t,n,[t]]),["rod","Fishing rod",[200]],["neck","Necklace",[9]],["ear1","Earring",[11]],["ear2","Earring",[11]],["ring1","Ring",[8]],["ring2","Ring",[8]],["belt","Belt",[10]],["alch","Alchemy stone",[12]],["art1","Artifact",[17]],["art2","Artifact",[17]],["book","Book",[13]],["knot","Knot",[600]],["orb","Orb",[601]],["carrier","Carrier",[19]]];
 /* mastery your life skill level gives by itself (Beginner 1 = 1 … Guru 100 = 180) */
 const lvMast=n=>{if(!n)return 0;let e=0;if(n>=2)e+=10;e+=n>10?40:5*(n-1);if(n>=40)e+=300;else if(n>10)e+=10*(n-10);if(n>40){e+=5*(n-40);if(n>130)e-=5*(n-130)}return e};
 const lEnh=n=>n>=21?[...Array(16).keys()].map(i=>"+"+i).concat(["PRI","DUO","TRI","TET","PEN"]).slice(0,n):n===6?["Base","PRI","DUO","TRI","TET","PEN"]:n===11?["Base","I","II","III","IV","V","VI","VII","VIII","IX","X"]:[...Array(n).keys()].map(i=>"+"+i);
 let LIFE={pct:{},eq:{},cr:[],ls:[0,0,0,0],cons:[],gb:[]};
-function lifeLoad(){const L=(MYGEAR&&MYGEAR.life)||{};LIFE={pct:Object.assign({},L.pct||{}),eq:JSON.parse(JSON.stringify(L.eq||{})),cr:[...(L.cr||[])],ls:[...(L.ls||[0,0,0,0])].concat([0,0,0,0]).slice(0,4),cons:[...(L.cons||[])],gb:[...(L.gb||[])]}}
+/* which life skill a clothes / life tool item is for (its own mastery or EXP stat) */
+function lSkillOf(it){const E=it[3][it[3].length-1]||{};for(const k in LSKN){const c=LSK[k];if((c[0]&&E["mast"+c[0]])||(E["exp"+c[1]]))return k}return ""}
+const lFits=(it,sk)=>{const E=it[3][it[3].length-1]||{},c=LSK[sk];return !!((c[0]&&E["mast"+c[0]])||E["exp"+c[1]])&&(it[1]!==2||!/Fisher|Sailor|Trainer|Hunter|Cook|Alchemist|Craftsman|Gatherer|Farmer|Trader/.test(it[0])||new RegExp({gathering:"Gatherer",fishing:"Fisher",hunting:"Hunter",cooking:"Cook",alchemy:"Alchemist",processing:"Craftsman",training:"Trainer",trading:"Trader",farming:"Farmer",sailing:"Sailor"}[sk]||"^$").test(it[0]))};
+function lifeLoad(){const L=(MYGEAR&&MYGEAR.life)||{};const eq=JSON.parse(JSON.stringify(L.eq||{}));
+  /* first version had one clothes / tool / gathering tool slot */
+  for(const [o,pre] of [["armor","cl_"],["tool","tl_"]])if(eq[o]){const it=LDB&&LDB.it[eq[o][0]],k=it&&lSkillOf(it);if(k&&!eq[pre+k])eq[pre+k]=eq[o];if(LDB)delete eq[o]}
+  if(eq.gtool){const it=LDB&&LDB.it[eq.gtool[0]];if(it&&!eq["g"+it[1]])eq["g"+it[1]]=eq.gtool;if(LDB)delete eq.gtool}
+  LIFE={pct:Object.assign({},L.pct||{}),eq,cr:[...(L.cr||[])],ls:[...(L.ls||[0,0,0,0])].concat([0,0,0,0]).slice(0,4),cons:[...(L.cons||[])],gb:[...(L.gb||[])]}}
 function lifeStats(L){L=L||LIFE;const S={},add=(k,v)=>{v=+v;if(v)S[k]=(S[k]||0)+v};if(!LDB)return S;
   for(const [k] of LSLOTS){const e=(L.eq||{})[k],it=e&&LDB.it[e[0]];if(!it)continue;const E=it[3][Math.min(it[3].length-1,+e[1]||0)]||{};for(const x in E)add(x,E[x])}
   for(const c of L.cr||[]){const x=LDB.cr[c];if(x)for(const k in x[3])add(k,x[3][k])}
@@ -828,7 +842,8 @@ function lifeSkill(sk,L){const S=lifeStats(L),c=LSK[sk]||["",""],n=SKILLS[sk]||0
 function lifeProgress(sk,gain){const t=LDB&&LDB.exp[sk];let n=SKILLS[sk]||0;if(!t||!n)return null;const p0=Math.max(0,Math.min(99.999,+((LIFE.pct||{})[sk])||0));let have=t[n]*p0/100+gain;const n0=n;while(n<180&&have>=t[n]){have-=t[n];n++}return {n0,p0,n,p:n>=180?100:have/t[n]*100}}
 const fmtPct=p=>(Math.floor(p*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
 function paintLife(){const box=$("#lGear");if(!box)return;if(!LDB){box.innerHTML=`<p class="note">Loading…</p>`;loadLife().then(()=>paintLife());return}
-  box.innerHTML=LSLOTS.map(([k,n])=>{const e=LIFE.eq[k],it=e&&LDB.it[e[0]];return `<div class="lslot"><button data-ls="${k}" title="${it?esc(it[0]):"Pick "+n.toLowerCase()}">${it?`<img src="icons/${e[0]}.webp" alt="" onerror="this.style.visibility='hidden'">`:`<span class="le">＋</span>`}<span>${it?`<span class="n${Math.min(4,it[2]||0)}">${esc(it[0])}</span>`:esc(n)}<small>${it?esc(stTxtL(it[3][Math.min(it[3].length-1,+e[1]||0)])):"empty"}</small></span></button>${it&&it[3].length>1?`<select data-le="${k}">${lEnh(it[3].length).map((t,i)=>`<option value="${i}"${i===(+e[1]||0)?" selected":""}>${t}</option>`).join("")}</select>`:""}</div>`}).join("");
+  const grp=[["Clothes",k=>k.startsWith("cl_")],["Life tools",k=>k.startsWith("tl_")],["Gathering tools & rod",k=>/^g\d|^rod$/.test(k)],["Accessories & others",k=>!/^(cl_|tl_|g\d|rod$)/.test(k)]];
+  box.innerHTML=grp.map(([t,f])=>`<h4 class="lgh">${t}</h4>`+LSLOTS.filter(([k])=>f(k)).map(([k,n])=>{const e=LIFE.eq[k],it=e&&LDB.it[e[0]];return `<div class="lslot"><button data-ls="${k}" title="${it?esc(it[0]):"Pick "+n.toLowerCase()}">${it?`<img src="icons/${e[0]}.webp" alt="" onerror="this.style.visibility='hidden'">`:`<span class="le">＋</span>`}<span>${it?`<span class="n${Math.min(4,it[2]||0)}">${esc(it[0])}</span>`:esc(n)}<small>${it?esc(stTxtL(it[3][Math.min(it[3].length-1,+e[1]||0)])):"empty"}</small></span></button>${it&&it[3].length>1?`<select data-le="${k}">${lEnh(it[3].length).map((t,i)=>`<option value="${i}"${i===(+e[1]||0)?" selected":""}>${t}</option>`).join("")}</select>`:""}</div>`}).join("")).join("");
   const S=lifeStats(),gbN=LIFE.gb.length,lsn=LIFE.ls.filter(Boolean),ic=id=>`<img src="icons/${id}.webp" alt="" onerror="this.remove()">`;
   $("#lXs").innerHTML=`<button class="gx" data-lx="lcr"><span class="gxi">${LIFE.cr.slice(0,4).map(ic).join("")||"💎"}</span><span>Life crystals<small>${LIFE.cr.length} slotted</small></span></button><button class="gx" data-lx="lls"><span class="gxi">${lsn.map(ic).join("")||"✨"}</span><span>Lightstones<small>${lsn.length}/4${S.combo?" · "+esc(S.combo):""}</small></span></button><button class="gx" data-lx="lcons"><span class="gxi">${LIFE.cons.slice(0,4).map(ic).join("")||"🍵"}</span><span>Buffs &amp; food<small>${LIFE.cons.length} active</small></span></button><button class="gx" data-lx="lgb">🛡<span>Guild buffs<small>${gbN} active</small></span></button>`;
   paintLifeSum()}
@@ -842,7 +857,7 @@ const LSTN={explifeall:"Life EXP",mastall:"All mastery",expcoo:"Cooking EXP",exp
 const stTxtL=o=>Object.entries(o||{}).filter(([k])=>LSTN[k]).slice(0,3).map(([k,v])=>`${LSTN[k]} +${v}${k.startsWith("exp")?"%":""}`).join(" · ");
 let lPickSlot=null;
 function lifeList(){const q=norm(($("#gSetQ")||{}).value||"");
-  if(gSetK==="lpick"){const def=LSLOTS.find(x=>x[0]===lPickSlot);const L=Object.entries(LDB.it).filter(([id,it])=>def&&def[2].includes(it[1])&&(!q||norm(it[0]).includes(q))).sort((a,b)=>(b[1][2]-a[1][2])||a[1][0].localeCompare(b[1][0]));
+  if(gSetK==="lpick"){const def=LSLOTS.find(x=>x[0]===lPickSlot);const L=Object.entries(LDB.it).filter(([id,it])=>def&&def[2].includes(it[1])&&(!def[3]||lFits(it,def[3]))&&(!q||norm(it[0]).includes(q))).sort((a,b)=>(b[1][2]-a[1][2])||a[1][0].localeCompare(b[1][0]));
     return L.map(([id,it])=>`<button class="gpi g${Math.min(4,it[2]||0)}" data-li="${id}"><img src="icons/${id}.webp" alt="" onerror="this.style.visibility='hidden'"><span>${esc(it[0])}</span><small class="note">${esc(stTxtL(it[3][it[3].length-1]))}</small></button>`).join("")||`<p class="note">Nothing found.</p>`}
   if(gSetK==="lcons"){const L=Object.entries(LDB.cons).filter(([id,c])=>!q||norm(c[0]).includes(q)||norm(stTxtL(c[2])).includes(q)).sort((a,b)=>(LIFE.cons.includes(+b[0])-LIFE.cons.includes(+a[0]))||a[1][0].localeCompare(b[1][0]));
     return L.map(([id,c])=>`<button class="gpi${LIFE.cons.includes(+id)?" on":""}" data-li="${id}">${crIcon(id)}<span>${esc(c[0])}</span><small class="note">${LIFE.cons.includes(+id)?"✓ ":""}${esc(stTxtL(c[2]))}</small></button>`).join("")}
@@ -856,14 +871,14 @@ function paintLifeSet(){const B=$("#gSetB"),q=($("#gSetQ")||{}).value||"",search
   if(gSetK==="lcons"){B.innerHTML=`<p class="note">Food, draughts, elixirs, perfumes, villa and scrolls with life EXP or mastery. Tap to turn on or off (only the best food counts).</p><div class="gsel">${LIFE.cons.map(id=>{const c=LDB.cons[id];return `<button data-li="${id}" title="Remove">${crIcon(id)}${esc(c?c[0]:id)} ✕</button>`}).join("")||`<span class="note">No buffs yet.</span>`}</div>${search("Search buffs or stats…")}`;return}
   if(gSetK==="lcr"){B.innerHTML=`<p class="note">Life crystals in your life gear. Tap a crystal to add it, tap an added one to remove it (${LIFE.cr.length}/24).</p><div class="gsel">${LIFE.cr.map((id,i)=>{const c=LDB.cr[id];return `<button data-lcx="${i}" title="Remove">${crIcon(id)}${esc(c?c[0]:id)} ✕</button>`}).join("")||`<span class="note">No crystals yet.</span>`}</div>${search("Search crystals…")}`;return}
   const S=lifeStats();B.innerHTML=`<p class="note">Lightstones of Flora in your life artifacts — four of them can complete a set. Tap a slot, then a lightstone.</p><div class="glsl">${[0,1,2,3].map(i=>{const id=LIFE.ls[i],c=id&&LDB.cr[id];return `<button class="${i===lLsSlot?"on":""}" data-lls="${i}">${id?crIcon(id):"✨"}<span>${c?esc(c[0]):"Slot "+(i+1)}</span>${id?`<small data-llx="${i}" title="Remove">✕</small>`:""}</button>`}).join("")}</div>${S.combo?`<div class="gcombo">Set active: <b>${esc(S.combo)}</b> — ${esc(stTxtL((LDB.ls.find(x=>x[0]===S.combo)||[])[2]))}</div>`:`<div class="note">No lightstone set active.</div>`}${search("Search lightstones…")}`}
-const lDirty=()=>{paintLife();paintLifeSet();$("#auSkMsg").textContent="Not saved yet."};
+const lDirty=()=>{paintLife();paintLifeSet();$("#lMsg").textContent="Not saved yet."};
 function lifeSetClick(e){const c=e.target.closest("[data-li]"),id=c&&+c.dataset.li;
-  if(e.target.closest("[data-lclr]")){delete LIFE.eq[lPickSlot];paintLife();$("#auSkMsg").textContent="Not saved yet.";$("#gSet").hidden=true;return}
+  if(e.target.closest("[data-lclr]")){delete LIFE.eq[lPickSlot];paintLife();$("#lMsg").textContent="Not saved yet.";$("#gSet").hidden=true;return}
   const lx=e.target.closest("[data-llx]");if(lx){LIFE.ls[+lx.dataset.llx]=0;lDirty();return}
   const sl=e.target.closest("[data-lls]");if(sl){lLsSlot=+sl.dataset.lls;paintLifeSet();return}
   const cx=e.target.closest("[data-lcx]");if(cx){LIFE.cr.splice(+cx.dataset.lcx,1);lDirty();return}
   if(!c)return;
-  if(gSetK==="lpick"){const it=LDB.it[id];LIFE.eq[lPickSlot]=[id,it?it[3].length-1:0];paintLife();$("#auSkMsg").textContent="Not saved yet.";$("#gSet").hidden=true;return}
+  if(gSetK==="lpick"){const it=LDB.it[id];LIFE.eq[lPickSlot]=[id,it?it[3].length-1:0];paintLife();$("#lMsg").textContent="Not saved yet.";$("#gSet").hidden=true;return}
   if(gSetK==="lcons"){LIFE.cons=LIFE.cons.includes(id)?LIFE.cons.filter(x=>x!==id):[...LIFE.cons,id];lDirty();return}
   if(gSetK==="lcr"){if(LIFE.cr.length<24)LIFE.cr.push(id);lDirty();return}
   if(gSetK==="lls"){LIFE.ls[lLsSlot]=id;const nx=[0,1,2,3].find(i=>i>lLsSlot&&!LIFE.ls[i]);if(nx!=null)lLsSlot=nx;lDirty()}}
@@ -1360,7 +1375,7 @@ $("#gSet").addEventListener("change",e=>{const lg=e.target.closest("[data-lgb]")
   const f=e.target.closest("[data-gf]");if(f){GF=f.checked?+f.dataset.gf:0;gDirty()}});
 $("#gSet").addEventListener("input",e=>{if(e.target.id!=="gSetQ")return;if(gSetK&&gSetK[0]==="l"&&gSetK!=="ls"){if(LDB)$("#gSetL").innerHTML=lifeList();return}if(GDB)$("#gSetL").innerHTML=gSetList()});
 $("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const T=gearTotals();const d=await api("gear",{gear:Object.assign({},MYGEAR,{spec:SPEC,eq:EQ,jr:JR,crs:CRSV,gcr:GCR,gp:GP,gf:GF,pas:PAS,cons:CONS,ls:LSS,lv:LVL,ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T)})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
-document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];const MG=MYGEAR||{};SPEC=MG.spec==="succ"?"succ":"awak";CRSV=Object.assign({},MG.crs||{});GCR=JSON.parse(JSON.stringify(MG.gcr||{}));GP=Object.assign({},MG.gp||{});GF=+MG.gf||0;PAS=Object.assign({},MG.pas||{});CONS=[...(MG.cons||[])];LSS=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.ls)||{art1:[0,0],art2:[0,0]}));LSS.art1=LSS.art1||[0,0];LSS.art2=LSS.art2||[0,0];LVL=+(MYGEAR&&MYGEAR.lv)||0;$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
+document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="lgear")paintLife();if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];const MG=MYGEAR||{};SPEC=MG.spec==="succ"?"succ":"awak";CRSV=Object.assign({},MG.crs||{});GCR=JSON.parse(JSON.stringify(MG.gcr||{}));GP=Object.assign({},MG.gp||{});GF=+MG.gf||0;PAS=Object.assign({},MG.pas||{});CONS=[...(MG.cons||[])];LSS=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.ls)||{art1:[0,0],art2:[0,0]}));LSS.art1=LSS.art1||[0,0];LSS.art2=LSS.art2||[0,0];LVL=+(MYGEAR&&MYGEAR.lv)||0;$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
 function route(){const id=location.hash.slice(1);trackHit();
   if(id==="stats"){renderTabs();renderList();renderStats();$("#aside").classList.remove("show");return}
   if(id==="download"){renderTabs();renderList();renderDownload();$("#aside").classList.remove("show");scrollTo(0,0);return}
@@ -1601,7 +1616,7 @@ function paintSkills(){$("#auSkills").innerHTML=LS_NAMES.map(n=>{const k=n.toLow
 function readPct(){const o={};$("#auSkills").querySelectorAll(".sk").forEach(l=>{const v=+(l.querySelector(".pct")||{}).value;if(v>0)o[l.dataset.k]=Math.min(99.999,Math.round(v*1000)/1000)});return o}
 function readSkills(){const o={};$("#auSkills").querySelectorAll(".sk").forEach(l=>{const r=l.querySelector("select").value,v=+l.querySelector("input").value||1;if(r){const n=lvToN(r+" "+v);if(n)o[l.dataset.k]=n}});return o}
 function openAuth(){$("#authDlg").classList.add("open");const inn=!!ME;$("#authForm").hidden=inn;$("#auIn").hidden=!inn;document.querySelector("#authDlg>div>.atabs").style.display=inn?"none":"";
-  if(inn){secStep=null;paintSec();$("#delCodeL").hidden=!ME.twofa;$("#delMsg").textContent="";lifeLoad();paintCls();paintSkills();paintLife();$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
+  if(inn){secStep=null;paintSec();$("#delCodeL").hidden=!ME.twofa;$("#delMsg").textContent="";lifeLoad();paintCls();paintSkills();paintLife();$("#auSkMsg").textContent="";$("#lMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
 $("#authBtn").addEventListener("click",openAuth);
 $("#authX").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
 function paintCls(){const cur=ME.cls||"";$("#auClsName").textContent=cur?CLASSES.find(x=>x.toLowerCase()===cur)||"":"None picked yet.";
@@ -1610,9 +1625,10 @@ $("#auCls").addEventListener("click",async e=>{const b=e.target.closest("[data-c
   try{const d=await api("class",{cls:v});ME.cls=d.cls;paintMe();paintCls()}catch(err){$("#auSkMsg").textContent=err.message}});
 $("#authX2").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
 $("#auSkSave").addEventListener("click",async()=>{const m=$("#auSkMsg");try{const d=await api("skills",{skills:readSkills()});ME.skills=d.skills;setSkills(d.skills);LIFE.pct=readPct();
-  const g=await api("gear",{gear:Object.assign({},MYGEAR,{life:LIFE})});if(g&&g.gear)setGear(g.gear);paintLife();m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
+  const g=await api("gear",{gear:Object.assign({},MYGEAR,{life:Object.assign({},(MYGEAR&&MYGEAR.life)||{},{pct:LIFE.pct})})});if(g&&g.gear)setGear(g.gear);paintLife();m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
+$("#lSave").addEventListener("click",async()=>{const m=$("#lMsg");try{const g=await api("gear",{gear:Object.assign({},MYGEAR,{life:Object.assign({},LIFE,{pct:((MYGEAR&&MYGEAR.life)||{}).pct||{}})})});if(g&&g.gear)setGear(g.gear);paintLife();m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
 $("#lGear").addEventListener("click",e=>{const b=e.target.closest("[data-ls]");if(b){lPickSlot=b.dataset.ls;openLifeSet("lpick")}});
-$("#lGear").addEventListener("change",e=>{const s=e.target.closest("[data-le]");if(s&&LIFE.eq[s.dataset.le]){LIFE.eq[s.dataset.le][1]=+s.value;paintLife();$("#auSkMsg").textContent="Not saved yet."}});
+$("#lGear").addEventListener("change",e=>{const s=e.target.closest("[data-le]");if(s&&LIFE.eq[s.dataset.le]){LIFE.eq[s.dataset.le][1]=+s.value;paintLife();$("#lMsg").textContent="Not saved yet."}});
 $("#lXs").addEventListener("click",e=>{const b=e.target.closest("[data-lx]");if(b)openLifeSet(b.dataset.lx)});
 $("#auSkills").addEventListener("input",()=>paintLifeSum());$("#auSkills").addEventListener("change",()=>paintLifeSum());
 document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.am)));
