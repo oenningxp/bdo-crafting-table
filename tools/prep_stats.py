@@ -81,7 +81,7 @@ for k, v in x["sp"].items():
 cons = {}
 for k, v in x["cons"].items():
     st = v["st"] if isinstance(v["st"], dict) else {}
-    if keep(st):
+    if st:  # every buff garmoth lists (some only add HP / stamina), so the list matches the game
         cons[k] = [v["n"], v["type"], keep(st), {a: b for a, b in st.items() if b}]
 gf = [[f["fame"], keep(f["stats"])] for f in x["Ct"] if keep(f["stats"])]
 out = {"cls": src["cls"], "it": it, "st": {"cap": cap, "cr": cr, "sets": sets, "ls": ls, "br": g["br"], "cls": cls, "gp": x["R"], "gf": gf, "pas": pas, "cons": cons}}

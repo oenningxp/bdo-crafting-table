@@ -337,10 +337,10 @@ kbd{font-size:11px;border:1px solid var(--frame);padding:0 5px;border-radius:2px
 .delacc{margin-top:18px}.delacc summary{cursor:pointer;color:#e07a7a;font-size:13px}button.danger{border-color:#a33;color:#ff9a9a}
 @media(max-width:800px){body:not(.electron) .gfoot{margin:0 10px 90px}}
 section.ptab h3:first-child{margin-top:6px}
-.gcard{max-width:460px;margin:10px auto;border:1px solid #ffffff1f;border-radius:14px;background:#17181c;overflow:hidden}
+.gcard{max-width:380px;margin:6px auto;border:1px solid #ffffff1f;border-radius:14px;background:#17181c;overflow:hidden}
 .gboard{position:relative;width:100%;aspect-ratio:1168/1060;margin:0}
 .gsb{margin-left:auto;display:flex;gap:6px}.gsb button{width:36px;height:36px;padding:0;border-radius:8px;border:1px solid #ffffff22;background:#ffffff0a;display:grid;place-items:center;cursor:pointer}.gsb img{width:30px;height:30px;filter:grayscale(1);opacity:.45}.gsb button.on{border-color:#e0b25a}.gsb button.on img{filter:none;opacity:1}
-.ghead{display:flex;align-items:center;gap:10px;padding:12px 14px 0;font-size:20px}.ghcls{width:40px;height:40px;border-radius:8px;background:#ffffff0d;display:grid;place-items:center;overflow:hidden}.ghcls img{width:30px;height:30px}
+.ghead{display:flex;align-items:center;gap:10px;padding:8px 12px 0;font-size:18px}.ghcls{width:40px;height:40px;border-radius:8px;background:#ffffff0d;display:grid;place-items:center;overflow:hidden}.ghcls img{width:30px;height:30px}
 .gring{position:absolute;left:49.8%;top:49%;width:76%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #ffffff10;border-radius:50%;background:radial-gradient(circle,#ffffff06 0,#ffffff03 55%,transparent 70%)}
 .gbox{position:absolute;width:9.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:6px;background:linear-gradient(#ffffff0a,#ffffff04);border:1px solid #ffffff0d}
 .gslot{position:absolute;width:10.8%;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:2px solid #8b6bd3;border-radius:7px;background:#121318;display:grid;place-items:center;overflow:hidden;cursor:pointer;min-height:0}
@@ -348,15 +348,16 @@ section.ptab h3:first-child{margin-top:6px}
 .gslot:not(.on){border:1.5px dashed #ffffff30}.gslot small{font-size:clamp(7px,1.7vw,9.5px);color:var(--mute);line-height:1.05;text-align:center;padding:1px}.gslot img{width:100%;height:100%;object-fit:cover}
 .gslot b{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(13px,4.2vw,22px)/1 system-ui;color:#fff;-webkit-text-stroke:1px #b8324a;text-shadow:0 0 4px #000,0 0 2px #e05070;pointer-events:none}
 .gslot.on.g1,.gslot.on.g2{border-color:#8b6bd3}.gslot.on.g3{border-color:#e2b23a}.gslot.on.g4,.gslot.on.g5{border-color:#e06b6b}
-.gstats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff1f}.gstats div{text-align:center;padding:10px 4px;border-left:1px solid #ffffff14}.gstats div:first-child{border-left:0}
-.gstats small{display:block;color:var(--mute);letter-spacing:1px;font-size:12px}.gstats b{font-size:26px}
+.gstats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff1f}.gstats div{text-align:center;padding:5px 4px;border-left:1px solid #ffffff14}.gstats div:first-child{border-left:0}
+.gstats small{display:block;color:var(--mute);letter-spacing:1px;font-size:12px}.gstats b{font-size:22px}
 .gpick{position:fixed;inset:0;z-index:300;background:#000a;display:grid;place-items:center;padding:12px}.gpin{width:min(520px,100%);max-height:86vh;display:flex;flex-direction:column;gap:8px;background:var(--panel,#1a1b1f);border:1px solid #ffffff22;border-radius:12px;padding:12px}
 .gplv{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.gpl{overflow:auto;display:grid;gap:4px}
-.gextra{display:grid;gap:8px;margin:8px 0}.glvs{display:flex;flex-wrap:wrap;gap:16px}.glv{display:flex!important;flex-direction:row!important;justify-self:start;align-items:center;gap:8px;font-size:13px;color:var(--mute,#aaa)}.glv input{width:90px}.gxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.gx{display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:44px;text-align:left}.gx small{display:block;color:var(--mute,#999);font-size:11px}.gx .gxi{display:flex;gap:2px}.gx .gxi img{width:22px;height:22px;border-radius:3px}
+.gwhy{margin:2px 0}.gwhy summary{cursor:pointer}
+.gextra{display:grid;gap:6px;margin:4px 0}.glvs{display:flex;flex-wrap:wrap;gap:16px}.glv{display:flex!important;flex-direction:row!important;justify-self:start;align-items:center;gap:8px;font-size:13px;color:var(--mute,#aaa)}.glv input{width:90px}.gxs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}@media(max-width:520px){.gxs{grid-template-columns:repeat(2,1fr)}}.gx{display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:38px;text-align:left;font-size:13px;line-height:1.2}.gx small{display:block;color:var(--mute,#999);font-size:11px}.gx .gxi{display:flex;gap:2px}.gx .gxi img{width:22px;height:22px;border-radius:3px}
 .gsetb{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}.gsel{display:flex;flex-wrap:wrap;gap:6px}.gsel button{display:flex;align-items:center;gap:6px;padding:3px 8px;font-size:12px}.gsel img,.glsl img{width:28px;height:28px;border-radius:4px}.glsl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.glsl button{display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:40px;font-size:12px;text-align:left}.glsl button.on{border-color:var(--gold)}.gcrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}.gcrs button{position:relative;height:44px;padding:0;display:grid;place-items:center}.gcrs button.on{border-color:var(--gold)}.gcrs button.lock{opacity:.35}.gcrs img{width:34px;height:34px}.gcrs i{position:absolute;top:-4px;right:-4px;font-style:normal;font-size:10px;background:#000c;border-radius:50%;width:16px;height:16px;line-height:16px}.gpas select{margin-left:auto}.gpas{justify-content:space-between}#gPickSock button{width:36px;height:36px;padding:0}#gPickSock img{width:30px;height:30px}
 .gcombo{padding:6px 10px;border:1px solid #e0b25a66;border-radius:8px;font-size:13px}
 .gjr{display:grid;gap:2px;margin:6px 0 4px}.gjr label{font-size:13px}.gpi small{margin-left:auto;white-space:nowrap}
-.gpi{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 8px;min-height:44px}.gpi img{width:36px;height:36px;border-radius:4px}.gpi.on{border-color:var(--gold)}
+.gpi{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 8px;min-height:44px;height:auto;flex:none}.gpi img{width:36px;height:36px;border-radius:4px}.gpi.on{border-color:var(--gold)}
 .gpi.g1 span{color:#7fcf6f}.gpi.g2 span{color:#6fa8f0}.gpi.g3 span{color:#f0c850}.gpi.g4 span,.gpi.g5 span{color:#f08050}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6137772746593463" crossorigin="anonymous"></script>
@@ -444,11 +445,10 @@ section.ptab h3:first-child{margin-top:6px}
    </section>
    <section class="ptab" data-pt="gear" hidden>
     <h3>Equipment</h3>
-    <p class="note">Tap a slot to pick the item and its enhancement level.</p>
     <div class="gcard"><div class="ghead" id="gHead"></div><div class="gboard" id="gBoard"></div><div class="gstats" id="gStats"></div></div>
     <p class="note" id="gSub"></p>
     <div class="gextra"><div class="glvs"><label class="glv">Character level<input type="number" id="gLv" min="1" max="80" placeholder="e.g. 63"></label><label class="glv">Card shows<select id="gView"></select></label></div><div class="gxs" id="gXs"></div></div>
-    <p class="note">AP / AAP / DP above are your <b>All AP</b> against monsters, worked out like garmoth.com (gear, caphras, crystals, lightstones, sets, adventure logs, level and AP brackets). Each grindspot uses the higher of AP and AAP against its kind of monster (Edania, Kamasylvian, Demihuman, Human…), and DP: green = enough, red = below recommended, blue = past the AP cap.</p>
+    <details class="note gwhy"><summary>How AP / AAP / DP are worked out</summary>Your <b>All AP</b>, worked out like garmoth.com: gear, caphras, crystals, lightstones, sets, adventure logs, passives, guild, buffs, level and AP brackets. Tap a gear slot to change the item. Each grindspot uses the higher of AP and AAP against its kind of monster (Edania, Kamasylvian, Demihuman, Human…), and DP: green = enough, red = below recommended, blue = past the AP cap.</details>
     <div class="acts"><button class="pri" id="gEqSave">Save gear</button><span class="note" id="gEqMsg"></span></div>
    </section></div>
 </div></div>
@@ -1303,7 +1303,7 @@ function mergeGame(g){
   if(g.vendors){VNPC=g.vendors.npcs;for(const [gid,ids] of Object.entries(g.vendors.items)){const id=G2ID[gid];if(id&&BASE[id])BASE[id].vd=ids}}
   /* garmoth community grind data: items/hour per spot */
   GZ=g.gz||[];
-  if(g.gg&&g.gg.spots){GG=g.gg;for(const sp of GG.spots){sp.bs=sp.b>=0&&g.grind?g.grind[sp.b]:null;sp.f=GG.from;sp.to=GG.to}GG.g2id=G2ID;linkGG();liveGG()}
+  if(g.gg&&g.gg.spots){GG=g.gg;for(const sp of GG.spots){sp.bs=sp.b>=0&&g.grind?g.grind[sp.b]:null;if(sp.bs&&sp.mt&&!sp.lo)sp.bs.mt=sp.mt;sp.f=GG.from;sp.to=GG.to}GG.g2id=G2ID;linkGG();liveGG()}
   /* "Mining", "Farming"… → "Mining · <nearby town node>" */
   for(const n of Object.values(NODES))if(!n.main){const p=(n.l||[]).map(k=>NODES[k]).find(q=>q&&q.main);if(p)n.n=p.n+" · "+n.n}
   /* "any …" ingredients become real items with a swap button */
@@ -1720,7 +1720,7 @@ $("#delGo").addEventListener("click",async()=>{const m=$("#delMsg");if(!confirm(
    Slots hold [game item id, enhancement level]. Level 0 = base, 1–15 = +1…+15, 16–25 = I…X (PRI, DUO, TRI, TET, PEN, HEX, SEP, OCT, NOV, DEC). */
 /* gear data: public/gear.json (garmoth.com gear planner data) — item id → [name, slot type, grade, classes, [[ap,dp] per level]] */
 let GDB=null,GEARP=null;
-const loadGear=()=>GEARP||(GEARP=fetch("gear-63e2db4a.json").then(r=>r.json()).then(d=>{GDB=d;return d}).catch(()=>{GEARP=null;return null}));
+const loadGear=()=>GEARP||(GEARP=fetch("gear-b9e5d082.json").then(r=>r.json()).then(d=>{GDB=d;return d}).catch(()=>{GEARP=null;return null}));
 const GSLOTS=[["helmet","Helmet",[1]],["armor","Armor",[2]],["gloves","Gloves",[3]],["shoes","Shoes",[4]],["main","Main weapon",[5]],["awak","Awakening",[6]],["sub","Sub-weapon",[7]],
   ["neck","Necklace",[9]],["ear1","Earring",[11]],["ear2","Earring",[11]],["ring1","Ring",[8]],["ring2","Ring",[8]],["belt","Belt",[10]],["art1","Artifact",[17]],["art2","Artifact",[17]],["alch","Alchemy stone",[12]],["book","Tome / insignia",[13]]];
 /* adventure logs and quests that add permanent AP/DP (same values garmoth.com uses) */
