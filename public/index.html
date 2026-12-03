@@ -1715,7 +1715,7 @@ $("#delGo").addEventListener("click",async()=>{const m=$("#delMsg");if(!confirm(
    Slots hold [game item id, enhancement level]. Level 0 = base, 1–15 = +1…+15, 16–25 = I…X (PRI, DUO, TRI, TET, PEN, HEX, SEP, OCT, NOV, DEC). */
 /* gear data: public/gear.json (garmoth.com gear planner data) — item id → [name, slot type, grade, classes, [[ap,dp] per level]] */
 let GDB=null,GEARP=null;
-const loadGear=()=>GEARP||(GEARP=fetch("gear-13a70857.json").then(r=>r.json()).then(d=>{GDB=d;return d}).catch(()=>{GEARP=null;return null}));
+const loadGear=()=>GEARP||(GEARP=fetch("gear-aad3b021.json").then(r=>r.json()).then(d=>{GDB=d;return d}).catch(()=>{GEARP=null;return null}));
 const GSLOTS=[["helmet","Helmet",[1]],["armor","Armor",[2]],["gloves","Gloves",[3]],["shoes","Shoes",[4]],["main","Main weapon",[5]],["awak","Awakening",[6]],["sub","Sub-weapon",[7]],
   ["neck","Necklace",[9]],["ear1","Earring",[11]],["ear2","Earring",[11]],["ring1","Ring",[8]],["ring2","Ring",[8]],["belt","Belt",[10]],["art1","Artifact",[17]],["art2","Artifact",[17]],["alch","Alchemy stone",[12]],["book","Tome / insignia",[13]]];
 /* adventure logs and quests that add permanent AP/DP (same values garmoth.com uses) */
@@ -1750,9 +1750,9 @@ async function openPick(sl){gCur=sl;const def=GSLOTS.find(x=>x[0]===sl);$("#gPic
   await loadGear();fillLv();listPick();setTimeout(()=>$("#gPickQ").focus(),30)}
 const myClsId=()=>{const c=(ME&&ME.cls)||"";if(!c||!GDB)return null;const e=Object.entries(GDB.cls).find(([,n])=>n.toLowerCase()===c.toLowerCase());return e?+e[0]:null};
 function listPick(){if(!GDB){$("#gPickL").innerHTML=`<p class="note">Couldn't load the gear list. Try again.</p>`;return}
-  const def=GSLOTS.find(x=>x[0]===gCur),q=norm($("#gPickQ").value||""),cur=(EQ[gCur]||[])[0],ci=myClsId(),wep=["main","awak","sub"].includes(gCur);
+  const def=GSLOTS.find(x=>x[0]===gCur),q=norm($("#gPickQ").value||""),cur=(EQ[gCur]||[])[0],ci=myClsId(),wep=["main","awak","sub"].includes(gCur),own=wep||gCur==="book";
   const top=it=>{const E=it[4];return E?E[E.length-1][0]+E[E.length-1][1]:0};
-  const L=Object.entries(GDB.it).filter(([id,it])=>def[2].includes(it[1])&&(!q||norm(it[0]).includes(q))&&(!wep||ci===null||!it[3]||it[3].includes(ci))).sort((a,b)=>top(b[1])-top(a[1])||(b[1][2]||0)-(a[1][2]||0)||a[1][0].localeCompare(b[1][0])).slice(0,150);
+  const L=Object.entries(GDB.it).filter(([id,it])=>def[2].includes(it[1])&&(!q||norm(it[0]).includes(q))&&(!own||ci===null||!it[3]||it[3].includes(ci))).sort((a,b)=>top(b[1])-top(a[1])||(b[1][2]||0)-(a[1][2]||0)||a[1][0].localeCompare(b[1][0])).slice(0,150);
   $("#gPickL").innerHTML=(wep&&ci!==null?`<p class="note">Showing ${esc(GDB.cls[ci])} weapons — change your main class in Life skills.</p>`:wep?`<p class="note">Pick your main class in Life skills to see only your weapons.</p>`:"")+(L.length?L.map(([id,it])=>{const E=it[4],m=E?E[E.length-1]:null;return `<button class="gpi g${it[2]||0}${+id===cur?" on":""}" data-gi="${id}"><img src="icons/${id}.webp" alt="" onerror="this.style.visibility='hidden'"><span>${esc(it[0])}</span>${m&&(m[0]||m[1])?`<small class="note">max ${m[0]?m[0]+" AP":""}${m[0]&&m[1]?" · ":""}${m[1]?m[1]+" DP":""}</small>`:""}</button>`}).join(""):`<p class="note">Nothing found.</p>`)}
 $("#gBoard").addEventListener("click",e=>{const b=e.target.closest("[data-gs]");if(b)openPick(b.dataset.gs)});
 $("#gPickQ").addEventListener("input",listPick);
