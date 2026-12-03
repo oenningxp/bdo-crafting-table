@@ -846,6 +846,8 @@ function isBuy(id){if(id in buy)return buy[id];if(!recipe(id))return true;if(DEF
   const mk=unitPrice(id);if(!mk)return false;const cc=craftCost(id,new Set([id]));return cc==null||mk<=cc}
 function calc(id,qty,seen){if(!seen.size)COST={};const r=recipe(id);if(!r||(seen.size&&isBuy(id))||seen.has(id))return{id,qty,leaf:true};const s2=new Set(seen);s2.add(id);
   const crafts=Math.ceil(qty/outPer(r));return{id,qty,crafts,kids:r.i.map(x=>calc(pickAlt(x,s2),crafts*x[1],s2))}}
+/* life skill EXP the whole chain gives, per skill (each step's EXP per craft × its crafts) */
+function chainExp(n,acc){if(n.leaf)return acc;const r=recipe(n.id);if(r&&r.exp&&n.crafts){const k=r.sk||"Other";acc[k]=(acc[k]||0)+r.exp*n.crafts}n.kids.forEach(k=>chainExp(k,acc));return acc}
 function leaves(n,acc){if(n.leaf)acc[n.id]=(acc[n.id]||0)+n.qty;else n.kids.forEach(k=>leaves(k,acc));return acc}
 let CUR_TREE=null;
 /* sub-recipes start collapsed; open ones are remembered by their path in the tree */
@@ -879,6 +881,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;{const n=$("#cNot
   <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale of ${fmt(made)} (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
   <div class="sum"><div><small>Weight before crafting (materials)</small><b>${wIn?fmtLT(wIn):"—"}</b></div><div><small>Weight after crafting (≈${fmt(made)}× ${esc(nm(id))}${rareAvg?` + ≈${r2(rareAvg)}× ${esc(nm(rareId))}`:""})</small><b>${wtOf(id)?fmtLT(wAvg):"—"}</b>${wtOf(id)&&mkLo!==mkHi?`<small>range ${rng(wLo,wHi)}</small>`:""}</div><div><small>Difference</small><b>${wIn&&wtOf(id)?sg(wAvg-wIn):"—"}</b>${wIn&&wtOf(id)&&mkLo!==mkHi?`<small>range ${srng(wLo-wIn,wHi-wIn)}</small>`:""}</div></div>
   ${!fixed&&cr0?`<p class="note">${fmt(cr0)} craft${cr0>1?"s":""}: each one gives ${o0>1?o0+"–"+o0*4:"1–4"}${rareId?` and may add 1–2 ${esc(nm(rareId))}`:""}, — the weight shown is the average for your mastery, the range is the lowest and highest it can be.</p>`:""}
+  ${(()=>{const X=chainExp(tree,{}),K=Object.keys(X).sort((a,b)=>X[b]-X[a]);return K.length?`<div class="sum"><div><small>Life skill EXP from this ${subs?"chain":"craft"}</small><b>${K.map(k=>`${esc(k)} ${fmt(Math.round(X[k]))}`).join(" · ")}</b>${subs?`<small>every step, ${fmt(K.reduce((a,k)=>a+X[k],0))} EXP in total</small>`:""}</div></div>`:""})()}
   ${wMiss?`<p class="note">${wMiss} material${wMiss>1?"s have":" has"} no weight in the game data — the total leaves ${wMiss>1?"them":"it"} out.</p>`:""}
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
