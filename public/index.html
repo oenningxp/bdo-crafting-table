@@ -454,8 +454,7 @@ section.ptab h3:first-child{margin-top:6px}
     <p class="note">Pick an activity and set the gear you wear for it — each life skill has its own board. Gear sets your <b>mastery</b> (more items per craft) and <b>EXP bonus</b>; the calculator uses the board of the skill it crafts with. Buffs, food and guild buffs count for every skill.</p>
     <div id="lGear"></div>
     <div class="gxs" id="lXs"></div>
-    <div id="lSum"></div>
-    <div class="acts"><button class="pri" id="lSave">Save life gear</button><span class="note" id="lMsg"></span></div>
+        <div class="acts"><button class="pri" id="lSave">Save life gear</button><span class="note" id="lMsg"></span></div>
    </section>
    <section class="ptab" data-pt="gear" hidden>
     <h3>Equipment</h3>
@@ -1491,14 +1490,15 @@ function paintLife(){const box=$("#lGear");if(!box)return;if(!LDB){box.innerHTML
     return `<button class="gslot${small?" lsm":""}${k==="alch"?" galch":""}${it?" on g"+Math.min(4,it[2]||0):""}" style="left:${ps[0]}%;top:${ps[1]}%" data-ls="${k}" title="${esc(it?it[0]+(lv&&lv!=="Base"&&lv!=="+0"?" "+lv:"")+" — "+stTxtL(it[3][Math.min(it[3].length-1,+e[1]||0)]):"Pick "+n.toLowerCase())}">${it?`<img src="icons/${e[0]}.webp" alt="" onerror="this.remove()">`:`<small>${esc(n)}</small>`}${lv&&lv!=="Base"&&lv!=="+0"?`<b>${esc(lv)}</b>`:""}</button>`}).join("")}</div>
     <div class="gstats"><div><small>LEVEL</small><b>${x.lv?esc(nToLv(x.lv)):"—"}</b></div><div><small>MASTERY</small><b>${LSK[sk][0]?fmt(x.mast):"—"}</b></div><div><small>EXP BONUS</small><b>+${fmt(x.exp)}%</b></div></div></div>
     <p class="note">${S.combo?`Lightstone set: <b>${esc(S.combo)}</b> · `:""}Copy this board's accessories, artifacts, crystals and lightstones from <select id="lCopy"><option value="">—</option>${Object.entries(LSKN).filter(([k])=>k!==sk).map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select></p>`;
-  $("#lXs").innerHTML=`<button class="gx" data-lx="lcr"><span class="gxi">${B.cr.slice(0,4).map(ic).join("")||"💎"}</span><span>Crystals<small>${B.cr.length} slotted · ${esc(LSKN[sk])}</small></span></button><button class="gx" data-lx="lls"><span class="gxi">${ls.map(ic).join("")||"✨"}</span><span>Lightstones<small>${ls.length}/4${S.combo?" · "+esc(S.combo):""}</small></span></button><button class="gx" data-lx="lcons"><span class="gxi">${LIFE.cons.slice(0,4).map(ic).join("")||"🍵"}</span><span>Buffs &amp; food<small>${LIFE.cons.length} active · all skills</small></span></button><button class="gx" data-lx="lgb">🛡<span>Guild buffs<small>${LIFE.gb.length} active · all skills</small></span></button>`;
+  $("#lXs").innerHTML=`<button class="gx" data-lx="lcr"><span class="gxi">${B.cr.slice(0,4).map(ic).join("")||"💎"}</span><span>Crystals<small>${B.cr.length} slotted · ${esc(LSKN[sk])}</small></span></button><button class="gx" data-lx="lls"><span class="gxi">${ls.map(ic).join("")||"✨"}</span><span>Lightstones<small>${ls.length}/4${S.combo?" · "+esc(S.combo):""}</small></span></button><button class="gx" data-lx="lcons"><span class="gxi">${LIFE.cons.slice(0,4).map(ic).join("")||"🍵"}</span><span>Buffs &amp; food<small>${LIFE.cons.length} active · all skills</small></span></button><button class="gx" data-lx="lgb">🛡<span>Guild buffs<small>${LIFE.gb.length} active · all skills</small></span></button><button class="gx" data-lx="lsum">📊<span>All skills<small>Level, mastery &amp; EXP of each</small></span></button>`;
   paintLifeSum()}
-function paintLifeSum(){if(!LDB||!$("#lSum"))return;
+function paintLifeSum(){if(!LDB)return;if(gSetK==="lsum"&&!$("#gSet").hidden)paintLifeSet()}
+function lifeSumHtml(){if(!LDB)return "";
   /* the table follows the levels typed above, saved or not */
   const sk0=SKILLS;if($("#auSkills .sk"))SKILLS=Object.assign({},SKILLS,readSkills());const pct0=LIFE.pct;if($("#auSkills .pct"))LIFE.pct=readPct();
   const rows=LS_NAMES.map(n=>{const k=n.toLowerCase(),x=lifeSkill(k);return `<tr><td>${esc(n)}</td><td>${x.lv?esc(nToLv(x.lv))+((LIFE.pct||{})[k]?" "+fmtPct(+LIFE.pct[k]):""):"—"}</td><td>${LSK[k][0]?fmt(x.mast):"—"}</td><td>+${fmt(x.exp)}%</td></tr>`}).join("");
   SKILLS=sk0;LIFE.pct=pct0;
-  $("#lSum").innerHTML=`<table class="lsum"><thead><tr><th>Skill</th><th>Level</th><th>Mastery</th><th>EXP bonus</th></tr></thead><tbody>${rows}</tbody></table>`}
+  return `<p class="note">Each skill with the gear on its own board, plus the buffs that count for all.</p><table class="lsum"><thead><tr><th>Skill</th><th>Level</th><th>Mastery</th><th>EXP bonus</th></tr></thead><tbody>${rows}</tbody></table>`}
 const LSTN={explifeall:"Life EXP",mastall:"All mastery",expcoo:"Cooking EXP",expalc:"Alchemy EXP",exppro:"Processing EXP",expgat:"Gathering EXP",expfis:"Fishing EXP",exphun:"Hunting EXP",exptrai:"Training EXP",exptrad:"Trading EXP",expfar:"Farming EXP",expsai:"Sailing EXP",expbar:"Barter EXP",expmou:"Mount EXP",expsmou:"Mount EXP",mastcook:"Cooking mastery",mastalch:"Alchemy mastery",mastproc:"Processing mastery",mastgath:"Gathering mastery",mastfish:"Fishing mastery",masthunt:"Hunting mastery",masttrai:"Training mastery",mastsail:"Sailing mastery",fa:"Fishing speed",aft:"Auto-fishing time",ctclf:"Big fish chance",ctcrf:"Rare fish chance"};
 const stTxtL=o=>Object.entries(o||{}).filter(([k])=>LSTN[k]).slice(0,3).map(([k,v])=>`${LSTN[k]} ${v<0?"":"+"}${v}${k==="aft"?"s":k.startsWith("exp")||k.startsWith("ctc")?"%":""}`).join(" · ");
 let lPickSlot=null;
@@ -1513,6 +1513,7 @@ let lLsSlot=0;
 function paintLifeSet(){const B=$("#gSetB"),q=($("#gSetQ")||{}).value||"",search=ph=>`<input id="gSetQ" placeholder="${ph}" autocomplete="off" value="${esc(q)}"><div class="gpl" id="gSetL">${lifeList()}</div>`;
   if(!LDB){B.innerHTML=`<p class="note">Loading…</p>`;loadLife().then(paintLifeSet);return}
   if(gSetK==="lpick"){const e=lSet().eq[lPickSlot],it=e&&LDB.it[e[0]];B.innerHTML=`${it?`<div class="acts">${it[3].length>1?`<label>Enhancement <select data-le="${lPickSlot}">${lEnh(it[3].length).map((t,i)=>`<option value="${i}"${i===(+e[1]||0)?" selected":""}>${t}</option>`).join("")}</select></label>`:""}<button data-lclr="1">Remove ${esc(it[0])}</button></div>`:""}${search("Search…")}`;return}
+  if(gSetK==="lsum"){B.innerHTML=lifeSumHtml();return}
   if(gSetK==="lgb"){B.innerHTML=`<p class="note">Guild skills your guild casts for 2–3 hours. Turn on the ones that are active now.</p><div class="gjr">${LDB.gb.map(([k,n,st,note])=>`<label class="chk"><input type="checkbox" data-lgb="${k}"${LIFE.gb.includes(k)?" checked":""}> ${esc(n)} <small class="note">${esc(note)}</small></label>`).join("")}</div>`;return}
   if(gSetK==="lcons"){B.innerHTML=`<p class="note">Food, draughts, elixirs, perfumes, villa and scrolls with life EXP or mastery. Tap to turn on or off (only the best food counts).</p><div class="gsel">${LIFE.cons.map(id=>{const c=LDB.cons[id];return `<button data-li="${id}" title="Remove">${crIcon(id)}${esc(c?c[0]:id)} ✕</button>`}).join("")||`<span class="note">No buffs yet.</span>`}</div>${search("Search buffs or stats…")}`;return}
   if(gSetK==="lcr"){B.innerHTML=`<p class="note">Life crystals in your life gear. Tap a crystal to add it, tap an added one to remove it (${lSet().cr.length}/24).</p><div class="gsel">${lSet().cr.map((id,i)=>{const c=LDB.cr[id];return `<button data-lcx="${i}" title="Remove">${crIcon(id)}${esc(c?c[0]:id)} ✕</button>`}).join("")||`<span class="note">No crystals yet.</span>`}</div>${search("Search crystals…")}`;return}
@@ -1528,7 +1529,7 @@ function lifeSetClick(e){const c=e.target.closest("[data-li]"),id=c&&+c.dataset.
   if(gSetK==="lcons"){LIFE.cons=LIFE.cons.includes(id)?LIFE.cons.filter(x=>x!==id):[...LIFE.cons,id];lDirty();return}
   if(gSetK==="lcr"){const B=lSet();if(B.cr.length<24)B.cr.push(id);lDirty();return}
   if(gSetK==="lls"){const B=lSet();B.ls[lLsSlot]=id;const nx=[0,1,2,3].find(i=>i>lLsSlot&&!B.ls[i]);if(nx!=null)lLsSlot=nx;lDirty()}}
-async function openLifeSet(k){gSetK=k;$("#gSetT").textContent={lpick:"Life gear",lcr:"Life crystals",lls:"Lightstones of Flora",lcons:"Buffs & food",lgb:"Guild buffs"}[k];const Q=$("#gSetQ");if(Q)Q.value="";$("#gSet").hidden=false;paintLifeSet();await loadLife();paintLifeSet()}
+async function openLifeSet(k){gSetK=k;$("#gSetT").textContent={lpick:"Life gear",lcr:"Life crystals",lls:"Lightstones of Flora",lcons:"Buffs & food",lgb:"Guild buffs",lsum:"All life skills"}[k];const Q=$("#gSetQ");if(Q)Q.value="";$("#gSet").hidden=false;paintLifeSet();await loadLife();paintLifeSet()}
 /* most viewed item pages (all visitors), refreshed every few hours */
 let POP=(LS.get("bdoct-pop",{})||{}).l||null,popT=0;
 function loadPop(){const c=LS.get("bdoct-pop",{});if(popT||(c.t&&Date.now()-c.t<6*3600e3))return;popT=1;
