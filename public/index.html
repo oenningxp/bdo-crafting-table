@@ -1609,6 +1609,10 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   const mkLo=fixed||!cr0?made:cr0*o0,mkHi=fixed||!cr0?made:cr0*o0*4,rareId=!fixed&&cr0&&P0.rc>0?rareOf(id):null,rareHi=rareId?cr0*2:0;
   const rareAvg=rareId?cr0*P0.rare:0,wAvg=wtOf(id)*made+(rareId?wtOf(rareId)*rareAvg:0);
   const wLo=wtOf(id)*mkLo,wHi=wtOf(id)*mkHi+(rareId?wtOf(rareId)*rareHi:0),rng=(a,b)=>Math.abs(a-b)<1e-9?fmtLT(a):fmtLT(a).replace(" LT","")+" – "+fmtLT(b),sg=x=>(x>0?"+":"")+fmtLT(x),srng=(a,b)=>Math.abs(a-b)<1e-9?sg(a):sg(a).replace(" LT","")+" – "+sg(b);
+  const expHtml=(()=>{const X=chainExp(tree,{}),K=Object.keys(X).sort((a,b)=>X[b]-X[a]);if(!K.length)return "";
+    const one=k=>{const key=k.toLowerCase(),L=LSK[key]?lifeSkill(key):null,b=L?L.exp:0,g=X[k]*(1+b/100),P=LSK[key]?lifeProgress(key,g):null;
+      return `<div><small>${esc(k)} EXP${b?` (base ${fmt(Math.round(X[k]))} +${fmt(b)}%)`:""}</small><b>${fmt(Math.round(g))}</b>${P?`<small>${esc(nToLv(P.n0))} ${fmtPct(P.p0)} → <b>${esc(nToLv(P.n))} ${fmtPct(P.p)}</b></small>`:LSK[key]?`<small>Set your ${esc(k)} level in Profile › Life skills to see where you end up.</small>`:""}</div>`};
+    return `<div class="sum">${K.map(one).join("")}</div>`})();{const ce=$("#cExp");if(ce)ce.innerHTML=expHtml}
   box.innerHTML=(subs>0?`<div class="tacts"><button data-tall="1">Expand all</button><button data-tall="0">Collapse all</button></div>`:"")+`<ul class="tree">${treeHTML(tree,true)}</ul>`;CUR_TREE=tree;const bo=$("#baseOut");if(!bo)return;
   bo.innerHTML=`<h3>Base materials for ${fmt(settings.qty)}× ${esc(nm(id))}</h3>${made>settings.qty?`<p class="note">${fmt(tree.crafts)} craft${tree.crafts>1?"s":""} make${tree.crafts>1?"":"s"} ${fmt(made)} — the extra ones are counted in the sale.</p>`:""}<div class="bcards">${rows}</div>
   <div class="prow" style="margin-top:12px"><label>Sell price of ${esc(nm(id))} (each)<input type="number" min="0" inputmode="numeric" data-price="${esc(id)}" value="${prices[id]||""}" placeholder="${mkt(id)?fmt(mkt(id)[0]):"market price"}"></label></div>
@@ -1616,10 +1620,8 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale of ${fmt(made)} (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
   <div class="sum"><div><small>Weight before crafting (materials)</small><b>${wIn?fmtLT(wIn):"—"}</b></div><div><small>Weight after crafting (≈${fmt(made)}× ${esc(nm(id))}${rareAvg?` + ≈${r2(rareAvg)}× ${esc(nm(rareId))}`:""})</small><b>${wtOf(id)?fmtLT(wAvg):"—"}</b>${wtOf(id)&&mkLo!==mkHi?`<small>range ${rng(wLo,wHi)}</small>`:""}</div><div><small>Difference</small><b>${wIn&&wtOf(id)?sg(wAvg-wIn):"—"}</b>${wIn&&wtOf(id)&&mkLo!==mkHi?`<small>range ${srng(wLo-wIn,wHi-wIn)}</small>`:""}</div></div>
   ${!fixed&&cr0?`<p class="note">${fmt(cr0)} craft${cr0>1?"s":""}: each one gives ${o0>1?o0+"–"+o0*4:"1–4"}${rareId?` and may add 1–2 ${esc(nm(rareId))}`:""}, — the weight shown is the average for your mastery, the range is the lowest and highest it can be.</p>`:""}
-  ${(()=>{const X=chainExp(tree,{}),K=Object.keys(X).sort((a,b)=>X[b]-X[a]);if(!K.length)return "";
-    const one=k=>{const key=k.toLowerCase(),L=LSK[key]?lifeSkill(key):null,b=L?L.exp:0,g=X[k]*(1+b/100),P=LSK[key]?lifeProgress(key,g):null;
-      return `<div><small>${esc(k)} EXP${b?` (base ${fmt(Math.round(X[k]))} +${fmt(b)}%)`:""}</small><b>${fmt(Math.round(g))}</b>${P?`<small>${esc(nToLv(P.n0))} ${fmtPct(P.p0)} → <b>${esc(nToLv(P.n))} ${fmtPct(P.p)}</b></small>`:LSK[key]?`<small>Set your ${esc(k)} level in Profile › Life skills to see where you end up.</small>`:""}</div>`};
-    return `<div class="sum">${K.map(one).join("")}</div>`})()}
+  ${expHtml}
+
   ${wMiss?`<p class="note">${wMiss} material${wMiss>1?"s have":" has"} no weight in the game data — the total leaves ${wMiss>1?"them":"it"} out.</p>`:""}
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
@@ -1670,7 +1672,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
 
       <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
-      <p class="note" id="cNote">${procNote(id)}</p>
+      <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
       <div id="calcOut"></div></div>`:""}
   </div></div>
   <footer>Fishing spots: waypoints by flockenberger (bdo-fish-waypoints); fishing zones: bdolytics and BDOCodex; grindspots: bdolytics; grind drop rates: garmoth.com Grind Tracker. Data: read from the game client (NA, 28 Nov 2026) with bdo-data-extractor by iDevelopThings; levels, EXP and effects from BDOCodex, GrumpyG, Incendar, Garmoth, BDO Foundry and official patch notes. Market tax 35%, Value Pack returns 30% of it.</footer>`;
