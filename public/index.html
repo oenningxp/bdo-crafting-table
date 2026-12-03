@@ -442,13 +442,10 @@ section.ptab h3:first-child{margin-top:6px}
     <h3>Equipment</h3>
     <p class="note">Tap a slot to pick the item and its enhancement level.</p>
     <div class="gcard"><div class="ghead" id="gHead"></div><div class="gboard" id="gBoard"></div><div class="gstats" id="gStats"></div></div>
+    <p class="note">Grindspots use the higher of your AP and AAP, and your DP, from this gear: green = enough, red = below recommended, blue = past the AP cap.</p>
     <h3>Adventure logs &amp; quests</h3><p class="note">Permanent AP/DP that counts on your character sheet.</p>
     <div class="gjr" id="gJr"></div>
-    <div class="acts"><button class="pri" id="gEqSave">Save gear</button><button id="gUse" title="Copy AP (the higher of AP and AAP) and DP into the manual fields below">Use as my AP / DP</button><span class="note" id="gEqMsg"></span></div>
-    <h3>Manual AP / DP</h3>
-    <p class="note">Your total AP and DP — grindspots then show green when you meet the recommended AP, red when you don't, blue when you're past the spot's AP cap.</p>
-    <div class="gearset"><label>Total AP<input type="number" id="auAP" min="0" max="9999" placeholder="e.g. 2400"></label><label>Total DP<input type="number" id="auDP" min="0" max="9999" placeholder="e.g. 850"></label></div>
-    <div class="acts"><button class="pri" id="auGearSave">Save AP / DP</button><span class="note" id="auGearMsg"></span></div>
+    <div class="acts"><button class="pri" id="gEqSave">Save gear</button><span class="note" id="gEqMsg"></span></div>
    </section></div>
 </div></div>
 
@@ -1762,8 +1759,7 @@ $("#gPickL").addEventListener("click",e=>{const b=e.target.closest("[data-gi]");
 $("#gPickLv").addEventListener("change",()=>{if(EQ[gCur]){EQ[gCur][1]=+$("#gPickLv").value||0;paintBoard();$("#gEqMsg").textContent="Not saved yet."}});
 $("#gPickClr").addEventListener("click",()=>{delete EQ[gCur];$("#gPick").hidden=true;paintBoard();$("#gEqMsg").textContent="Not saved yet."});
 $("#gJr").addEventListener("change",e=>{const x=e.target.closest("[data-jr]");if(!x)return;JR=JR.filter(k=>k!==x.dataset.jr);if(x.checked)JR.push(x.dataset.jr);paintBoard();$("#gEqMsg").textContent="Not saved yet."});
-$("#gUse").addEventListener("click",()=>{const T=gearTotals();$("#auAP").value=Math.round(Math.max(T.ap,T.aap));$("#auDP").value=Math.round(T.dp);$("#auGearSave").click()});
-$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{const d=await api("gear",{gear:Object.assign({},MYGEAR,{eq:EQ,jr:JR})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved."}catch(e){m.textContent=e.message}});
+$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const T=gearTotals();const d=await api("gear",{gear:Object.assign({},MYGEAR,{eq:EQ,jr:JR,ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp)})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear);try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
 document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
 function route(){const id=location.hash.slice(1);trackHit();
   if(id==="stats"){renderTabs();renderList();renderStats();$("#aside").classList.remove("show");return}
@@ -2063,7 +2059,12 @@ const LS_RANKS=[["Beginner",10],["Apprentice",10],["Skilled",10],["Professional"
 function lvToN(s){const m=String(s||"").trim().match(/^(\w+)\s*(\d+)?/);if(!m)return 0;let base=0;for(const[r,n]of LS_RANKS){if(r.toLowerCase()===m[1].toLowerCase())return base+Math.max(1,Math.min(n,+(m[2]||1)));base+=n}return 0}
 function nToLv(n){for(const[r,c]of LS_RANKS){if(n<=c)return r+" "+n;n-=c}return "Guru 100"}
 let MYGEAR={ap:0,dp:0};try{MYGEAR=Object.assign(MYGEAR,JSON.parse(localStorage.getItem("bdoct-gear")||"{}"))}catch(e){}
-function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}route()}
+setTimeout(()=>syncGearAP().catch(()=>{}),0);
+function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}route();syncGearAP()}
+/* AP/DP always come from the saved gear (displayed AP = higher of AP and AAP); fixes old manual totals */
+async function syncGearAP(){const eq=MYGEAR&&MYGEAR.eq;if(!eq||!Object.keys(eq).length)return;await loadGear();const a=EQ,b=JR;EQ=eq;JR=MYGEAR.jr||[];let T;try{T=gearTotals()}finally{EQ=a;JR=b}
+  const ap=Math.round(Math.max(T.ap,T.aap)),dp=Math.round(T.dp);if(ap===MYGEAR.ap&&dp===MYGEAR.dp)return;MYGEAR=Object.assign({},MYGEAR,{ap,dp});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}route();
+  if(ME)api("gear",{gear:MYGEAR}).then(d=>{ME.gear=d.gear}).catch(()=>{})}
 let SKILLS={};try{SKILLS=JSON.parse(localStorage.getItem("bdoct-skills")||"{}")||{}}catch(e){}
 function setSkills(o){SKILLS=o||{};try{localStorage.setItem("bdoct-skills",JSON.stringify(SKILLS))}catch(e){}const id=location.hash.slice(1);if(DB[id])renderItem(id)}
 function skillChip(r){if(!r||!r.lv)return "";const need=lvToN(r.lv),key=String(r.sk||"").toLowerCase(),have=SKILLS[key];
@@ -2074,7 +2075,7 @@ function paintSkills(){$("#auSkills").innerHTML=LS_NAMES.map(n=>{const k=n.toLow
   $("#auSkills").querySelectorAll(".sk").forEach(l=>{const sel=l.querySelector("select"),inp=l.querySelector("input");const fix=()=>{const c=(LS_RANKS.find(x=>x[0]===sel.value)||[0,10])[1];inp.max=c;if(sel.value&&!inp.value)inp.value=1;if(+inp.value>c)inp.value=c;if(!sel.value)inp.value=""};sel.addEventListener("change",fix);inp.addEventListener("change",fix)})}
 function readSkills(){const o={};$("#auSkills").querySelectorAll(".sk").forEach(l=>{const r=l.querySelector("select").value,v=+l.querySelector("input").value||1;if(r){const n=lvToN(r+" "+v);if(n)o[l.dataset.k]=n}});return o}
 function openAuth(){$("#authDlg").classList.add("open");const inn=!!ME;$("#authForm").hidden=inn;$("#auIn").hidden=!inn;document.querySelector("#authDlg>div>.atabs").style.display=inn?"none":"";
-  if(inn){secStep=null;paintSec();$("#delCodeL").hidden=!ME.twofa;$("#delMsg").textContent="";paintCls();paintSkills();$("#auAP").value=MYGEAR.ap||"";$("#auDP").value=MYGEAR.dp||"";$("#auGearMsg").textContent="";$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
+  if(inn){secStep=null;paintSec();$("#delCodeL").hidden=!ME.twofa;$("#delMsg").textContent="";paintCls();paintSkills();$("#auSkMsg").textContent="";$("#auName").textContent=ME.nick||"(no nickname yet)";$("#auNick2").value=ME.nick||"";$("#auNickMsg").textContent=ME.nick?"":"Pick a nickname so your login name stays private."}else{setAuthMode(authMode);$("#auUser").focus()}}
 $("#authBtn").addEventListener("click",openAuth);
 $("#authX").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
 function paintCls(){const cur=ME.cls||"";$("#auClsName").textContent=cur?CLASSES.find(x=>x.toLowerCase()===cur)||"":"None picked yet.";
@@ -2082,8 +2083,7 @@ function paintCls(){const cur=ME.cls||"";$("#auClsName").textContent=cur?CLASSES
 $("#auCls").addEventListener("click",async e=>{const b=e.target.closest("[data-cls]");if(!b)return;const v=b.classList.contains("on")?"":b.dataset.cls;
   try{const d=await api("class",{cls:v});ME.cls=d.cls;paintMe();paintCls()}catch(err){$("#auSkMsg").textContent=err.message}});
 $("#authX2").addEventListener("click",()=>$("#authDlg").classList.remove("open"));
-$("#auGearSave").addEventListener("click",async()=>{const m=$("#auGearMsg");try{const d=await api("gear",{gear:{ap:$("#auAP").value,dp:$("#auDP").value,eq:(MYGEAR&&MYGEAR.eq)||{},jr:(MYGEAR&&MYGEAR.jr)||[]}});ME.gear=d.gear;setGear(d.gear);paintBoard();m.textContent="Saved."}catch(e){m.textContent=e.message}});
-$("#auSkSave").addEventListener("click",async()=>{const m=$("#auSkMsg");try{const d=await api("skills",{skills:readSkills()});ME.skills=d.skills;setSkills(d.skills);m.textContent="Saved."}catch(e){m.textContent=e.message}});
+$("#auSkSave").addEventListener("click",async()=>{const m=$("#auSkMsg");try{const d=await api("skills",{skills:readSkills()});ME.skills=d.skills;setSkills(d.skills);m.textContent="Saved.";route()}catch(e){m.textContent=e.message}});
 document.querySelectorAll("[data-am]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.am)));
 $("#authForm").addEventListener("submit",async e=>{e.preventDefault();const u=$("#auUser").value.trim(),p=$("#auPass").value,c=$("#auCode").value.trim(),ec=$("#auECode").value.trim(),mail=$("#auMail").value.trim(),msg=$("#auMsg");msg.textContent="…";
   const done=()=>{paintMe();$("#authDlg").classList.remove("open");$("#auPass").value=$("#auPass2").value=$("#auCode").value=$("#auECode").value="";pending=null;msg.textContent=""};
