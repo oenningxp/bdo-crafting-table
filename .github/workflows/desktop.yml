@@ -1,17 +1,40 @@
 name: Desktop app (Windows + Linux, Electron)
 
-# Run this workflow (Actions tab → "Run workflow") to build the Windows installer and the Linux AppImage
-# with the current site packed inside, and publish ONE GitHub release with both
-# (installer + latest.yml + blockmap, AppImage + latest-linux.yml). Installed apps update themselves from it.
-# Bump "version" in desktop/package.json first.
+# Builds the Windows installer and the Linux AppImage with the current site packed inside, and publishes
+# ONE GitHub release with both (installer + latest.yml + blockmap, AppImage + latest-linux.yml).
+# Installed apps update themselves from it.
+# It runs by itself when a push to main changes "version" in desktop/package.json
+# (no release for that version yet); it can still be run by hand from the Actions tab.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [desktop/package.json]
 
 permissions:
   contents: write
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.v.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(node -p "require('./desktop/package.json').version")
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! gh release view "v$VER" >/dev/null 2>&1; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "v$VER is already released - nothing to build"; echo "go=false" >> "$GITHUB_OUTPUT"
+          fi
+
   windows:
+    needs: check
+    if: needs.check.outputs.go == 'true'
     runs-on: windows-latest
     defaults:
       run:
@@ -38,6 +61,8 @@ jobs:
             desktop/dist/latest.yml
 
   linux:
+    needs: check
+    if: needs.check.outputs.go == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
