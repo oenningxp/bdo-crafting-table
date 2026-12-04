@@ -1908,6 +1908,8 @@ if(APP){document.body.classList.add("inapp");
     if(/^https?:/.test(u)){e.preventDefault();APP.open(u)}
     if(e.target.id==="upGo"){e.preventDefault();APP.open(APP.update.url)}
     if(e.target.id==="upNow"){e.preventDefault();APP.win("restart-update")}},true)}
+/* tests (tests/*.mjs) reach the app's functions through this hook — only on a local dev server */
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){return DB},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
 }
 </script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "161a1008e1984bfc9537f83e8f26a6de"}'></script><!-- End Cloudflare Web Analytics -->

@@ -1,0 +1,25 @@
+// Local dev server: serves public/ and runs the worker's Accounts object on an in-memory SQLite.
+//   node tests/server.mjs        (http://localhost:8766)
+// E-mails are kept in memory: GET /test/mail returns the last one. Prices come from tests/fixtures/prices.json.
+import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { DatabaseSync } from "node:sqlite";
+const here = path.dirname(new URL(import.meta.url).pathname), repo = path.resolve(here, ".."), root = path.join(repo, "public");
+const tmp = path.join(here, ".worker.mjs");
+fs.writeFileSync(tmp, fs.readFileSync(path.join(repo, "worker/index.js"), "utf8").replace(/import \{ DurableObject \} from "cloudflare:workers";/, "class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}"));
+const { Accounts } = await import(tmp + "?" + Date.now());
+const MAILS = []; Accounts.prototype.sendMail = async function (to, subject, text) { MAILS.push({ to, subject, text }); return true; };
+const db = new DatabaseSync(":memory:");
+const sql = { exec: (q, ...a) => { const st = db.prepare(q); if (/^\s*SELECT/i.test(q)) return { toArray: () => st.all(...a) }; st.run(...a); return { toArray: () => [] }; } };
+const A = new Accounts({ storage: { sql } }, {});
+const types = { ".html": "text/html", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".js": "text/javascript", ".ico": "image/x-icon" };
+http.createServer(async (req, res) => {
+  const u = new URL(req.url, "http://localhost:8766");
+  if (u.pathname === "/test/mail") { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(MAILS.at(-1) || {})); return; }
+  if (u.pathname === "/api/prices") { const d = JSON.parse(fs.readFileSync(path.join(here, "fixtures/prices.json"))); d.region = "eu"; d.t = Date.now(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(d)); return; }
+  if (u.pathname.startsWith("/api/")) {
+    let body = ""; for await (const c of req) body += c;
+    const r = await A.fetch(new Request(u, { method: req.method, headers: req.headers, body: req.method === "POST" ? body : undefined }));
+    const h = {}; r.headers.forEach((v, k) => (h[k] = v)); res.writeHead(r.status, h); res.end(await r.text()); return;
+  }
+  let f = path.join(root, decodeURIComponent(u.pathname)); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, "index.html");
+  res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
+}).listen(8766, () => console.log("http://localhost:8766"));
