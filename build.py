@@ -67,3 +67,6 @@ if old.get("h") != h:
 _ver = _json.loads((root / "desktop/package.json").read_text())["version"]
 _rel = "https://github.com/oenningxp/bdo-crafting-table/releases/latest/download/"
 (root / "public/app-version.json").write_text(_json.dumps({"version": _ver, "url": _rel + "BDO-Crafting-Table-Setup.exe", "linux": _rel + "BDO-Crafting-Table.AppImage"}))
+# the worker's price sweep only needs the ids sold on the Central Market
+_g = _json.loads((root / "public/game.json").read_text())
+(root / "public/market-ids.json").write_text(_json.dumps(sorted((int(k) for k, v in _g["items"].items() if v.get("mc")))))

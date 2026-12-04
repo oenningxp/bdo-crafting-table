@@ -133,7 +133,13 @@ async function apiProxy(request, url) {
 
 // ---- site-only updates: newer site files are downloaded into a cache that wins over the packed copy
 const CACHE = () => path.join(app.getPath("userData"), "site-cache");
-const stamp = (dir) => { try { return JSON.parse(fs.readFileSync(path.join(dir, "site-version.json"), "utf8")).t || 0; } catch { return 0; } };
+// the stamps are read from disk once and remembered (every app:// request asks); applySite() forgets them
+const STAMPS = new Map();
+const stamp = (dir) => {
+  if (STAMPS.has(dir)) return STAMPS.get(dir);
+  let t = 0; try { t = JSON.parse(fs.readFileSync(path.join(dir, "site-version.json"), "utf8")).t || 0; } catch { /* none */ }
+  STAMPS.set(dir, t); return t;
+};
 const useCache = () => stamp(CACHE()) > stamp(SITE);
 let siteUpdate = null;
 async function checkSite() {
@@ -162,6 +168,7 @@ async function applySite() {
   if (fs.existsSync(dir)) for (const d of fs.readdirSync(dir)) if (!fs.existsSync(path.join(tmp, d))) { fs.renameSync(path.join(dir, d), path.join(tmp, d)); if (fs.statSync(path.join(tmp, d)).isDirectory()) dropJson(path.join(tmp, d)); }
   fs.rmSync(dir, { recursive: true, force: true });
   fs.renameSync(tmp, dir);
+  STAMPS.clear();
   siteUpdate = null;
 }
 // ---- pictures that changed on the site: assets.json lists a fingerprint of every picture

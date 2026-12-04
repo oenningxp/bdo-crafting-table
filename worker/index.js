@@ -97,8 +97,10 @@ async function pricesSweep(request, env, url) {
   const key = new Request(`https://cache.bdoct/prices-${region}-v3`);
   const hit = await cache.match(key);
   if (hit) return new Response(await hit.text(), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
-  const g = await (await env.ASSETS.fetch(new Request(new URL("/game.json", url)))).json();
-  const ids = Object.entries(g.items).filter(([, v]) => v.mc).map(([k]) => k).sort((a, b) => a - b);
+  // market-ids.json is written by build.py: just the ids sold on the market (game.json is 3 MB)
+  let ids;
+  try { ids = (await (await env.ASSETS.fetch(new Request(new URL("/market-ids.json", url)))).json()).map(String); }
+  catch { const g = await (await env.ASSETS.fetch(new Request(new URL("/game.json", url)))).json(); ids = Object.entries(g.items).filter(([, v]) => v.mc).map(([k]) => k).sort((a, b) => a - b); }
   const out = {};
   const parse = (msg) => {
     for (const row of String(msg || "").split("|")) {
@@ -254,7 +256,9 @@ function parseGear(t) {
     }
     if (Array.isArray(L.cons)) life.cons = [...new Set(L.cons.map(id).filter(Boolean))].slice(0, 40);
     if (Array.isArray(L.gb)) life.gb = [...new Set(L.gb.filter(x => typeof x === "string" && /^[a-z]{1,12}$/.test(x)))].slice(0, 10);
-    return { ap: n(o.ap), dp: n(o.dp), eq, jr, crs, gcr, gp, gf, pas, cons, ls, lv, sap, spec: o.spec === "succ" ? "succ" : "awak", life };
+    // gv: which gear data file the AP/DP/sap totals were counted with (the site recounts when it changes)
+    const gv = /^gear-[0-9a-f]{8}\.json$/.test(o.gv || "") ? o.gv : "";
+    return { ap: n(o.ap), dp: n(o.dp), eq, jr, crs, gcr, gp, gf, pas, cons, ls, lv, sap, spec: o.spec === "succ" ? "succ" : "awak", life, gv };
   } catch { return { ap: 0, dp: 0, eq: {}, jr: [], crs: {}, gcr: {}, gp: {}, gf: 0, pas: {}, cons: [], ls: { art1: [0, 0], art2: [0, 0] }, lv: 0, sap: {} }; }
 }
 // nickname: what other people see; never the login name
