@@ -520,6 +520,9 @@ section.ptab h3:first-child{margin-top:6px}
     location.replace(NEW+location.pathname+location.search+"#mig="+btoa(unescape(encodeURIComponent(JSON.stringify(o))))+"|"+location.hash.slice(1))}).catch(()=>{})}catch(e){}})();
 {
 /* ================= DATA ================= */
+/* JSON files fetched once and shared; a failed load is forgotten so the next call retries */
+const JSONP=new Map();
+function lazyJson(url){if(!JSONP.has(url))JSONP.set(url,fetch(url).then(r=>{if(!r.ok)throw new Error(url+" "+r.status);return r.json()}).catch(e=>{JSONP.delete(url);throw e}));return JSONP.get(url)}
 %%DATA%%
 const PROCESSING=`
 %%PROCESSING%%
@@ -829,7 +832,7 @@ function favRecent(inner){const f=fav.filter(k=>DB[k]),r=recent.filter(k=>DB[k]&
 
 /* ================= LIFE SKILLS: gear, buffs → mastery and EXP bonus (data from the game files + garmoth.com) ================= */
 let LDB=null,LIFEP=null;
-const loadLife=()=>LIFEP||(LIFEP=fetch("%%LIFEFILE%%").then(r=>r.json()).then(d=>{LDB=d;const e=(MYGEAR&&MYGEAR.life&&MYGEAR.life.eq)||{};if(e.armor||e.tool||e.gtool)lifeLoad();return d}).catch(()=>{LIFEP=null;return null}));
+const loadLife=()=>LIFEP||(LIFEP=lazyJson("%%LIFEFILE%%").then(d=>{LDB=d;const e=(MYGEAR&&MYGEAR.life&&MYGEAR.life.eq)||{};if(e.armor||e.tool||e.gtool)lifeLoad();return d}).catch(()=>{LIFEP=null;return null}));
 /* skill → [mastery stat, EXP stat] suffixes (garmoth stat ids) */
 const LSK={gathering:["gath","gat"],fishing:["fish","fis"],hunting:["hunt","hun"],cooking:["cook","coo"],alchemy:["alch","alc"],processing:["proc","pro"],training:["trai","trai"],trading:["","trad"],farming:["","far"],sailing:["sail","sai"],barter:["","bar"]};
 /* every life skill has its own clothes and life tool, every gathering tool its own slot — all worn at once */
@@ -867,13 +870,13 @@ function lifeStats(L,sk){L=L||LIFE;sk=sk||L.act;const S={},add=(k,v)=>{v=+v;if(v
   for(const [k] of lBoard(sk)){const e=B.eq[k],it=e&&LDB.it[e[0]];if(!it)continue;const E=it[3][Math.min(it[3].length-1,+e[1]||0)]||{};for(const x in E)add(x,E[x])}
   for(const c of B.cr||[]){const x=LDB.cr[c];if(x)for(const k in x[3])add(k,x[3][k])}
   const pool0=[];for(const c of B.ls||[]){if(!c)continue;pool0.push(+c);const x=LDB.cr[c];if(x)for(const k in x[3])add(k,x[3][k])}
-  let best=null;for(const c of LDB.ls){const pool=[...pool0];if(c[1].every(q=>{for(const r of Array.isArray(q)?q:[q]){const j=pool.indexOf(r);if(j>=0){pool.splice(j,1);return true}}return false})&&(!best||best[1].length<c[1].length))best=c}
+  const best=bestCombo(pool0,LDB.ls);
   if(best)for(const k in best[2])add(k,best[2][k]);
-  const food={};for(const id of B.cons||[]){const x=LDB.cons[id];if(!x)continue;if(x[1]==="food"){for(const k in x[2])food[k]=Math.max(food[k]||0,x[2][k])}else for(const k in x[2])add(k,x[2][k])}for(const k in food)add(k,food[k]);
+  addCons(B.cons,LDB.cons,add,["food"]);
   for(const k of B.gb||[]){const g=LDB.gb.find(x=>x[0]===k);if(g)for(const s in g[2])add(s,g[2][s])}
   S.combo=best&&best[0];return S}
 /* {lv, mast, exp%} for one skill (lower-case name) */
-function lifeSkill(sk,L){const S=lifeStats(L,sk),c=LSK[sk]||["",""],n=SKILLS[sk]||0;return {lv:n,mast:Math.min(3000,lvMast(n)+(c[0]?(S["mast"+c[0]]||0):0)+(S.mastall||0)),exp:(S["exp"+c[1]]||0)+(S.explifeall||0),combo:S.combo}}
+function lifeSkill(sk,L,levels){const S=lifeStats(L,sk),c=LSK[sk]||["",""],n=(levels||SKILLS)[sk]||0;return {lv:n,mast:Math.min(3000,lvMast(n)+(c[0]?(S["mast"+c[0]]||0):0)+(S.mastall||0)),exp:(S["exp"+c[1]]||0)+(S.explifeall||0),combo:S.combo}}
 /* level n + pct% plus some EXP → new level and % (game EXP table) */
 /* the game table's row 0 is Beginner 1, so level n needs t[n-1] EXP to reach n+1 */
 function lifeProgress(sk,gain){const t=LDB&&LDB.exp[sk];let n=SKILLS[sk]||0;if(!t||!n)return null;const top=t.length,need=k=>t[k-1];const p0=Math.max(0,Math.min(99.999,+((LIFE.pct||{})[sk])||0));let have=need(n)*p0/100+gain;const n0=n;while(n<top&&have>=need(n)){have-=need(n);n++}return {n0,p0,n,p:n>=top?100:have/need(n)*100}}
@@ -890,9 +893,8 @@ function paintLife(){const box=$("#lGear");if(!box)return;if(!LDB){box.innerHTML
 function paintLifeSum(){if(!LDB)return;if(gSetK==="lsum"&&!$("#gSet").hidden)paintLifeSet()}
 function lifeSumHtml(){if(!LDB)return "";
   /* the table follows the levels typed above, saved or not */
-  const sk0=SKILLS;if($("#auSkills .sk"))SKILLS=Object.assign({},SKILLS,readSkills());const pct0=LIFE.pct;if($("#auSkills .pct"))LIFE.pct=readPct();
-  const rows=LS_NAMES.map(n=>{const k=n.toLowerCase(),x=lifeSkill(k);return `<tr><td>${esc(n)}</td><td>${x.lv?esc(nToLv(x.lv))+((LIFE.pct||{})[k]?" "+fmtPct(+LIFE.pct[k]):""):"—"}</td><td>${LSK[k][0]?fmt(x.mast):"—"}</td><td>+${fmt(x.exp)}%</td></tr>`}).join("");
-  SKILLS=sk0;LIFE.pct=pct0;
+  const lv=$("#auSkills .sk")?Object.assign({},SKILLS,readSkills()):SKILLS,pct=$("#auSkills .pct")?readPct():(LIFE.pct||{});
+  const rows=LS_NAMES.map(n=>{const k=n.toLowerCase(),x=lifeSkill(k,LIFE,lv);return `<tr><td>${esc(n)}</td><td>${x.lv?esc(nToLv(x.lv))+(pct[k]?" "+fmtPct(+pct[k]):""):"—"}</td><td>${LSK[k][0]?fmt(x.mast):"—"}</td><td>+${fmt(x.exp)}%</td></tr>`}).join("");
   return `<p class="note">Each skill with its own board: gear, crystals, lightstones and buffs.</p><table class="lsum"><thead><tr><th>Skill</th><th>Level</th><th>Mastery</th><th>EXP bonus</th></tr></thead><tbody>${rows}</tbody></table>`}
 const LSTN={explifeall:"Life EXP",mastall:"All mastery",expcoo:"Cooking EXP",expalc:"Alchemy EXP",exppro:"Processing EXP",expgat:"Gathering EXP",expfis:"Fishing EXP",exphun:"Hunting EXP",exptrai:"Training EXP",exptrad:"Trading EXP",expfar:"Farming EXP",expsai:"Sailing EXP",expbar:"Barter EXP",expmou:"Mount EXP",expsmou:"Mount EXP",mastcook:"Cooking mastery",mastalch:"Alchemy mastery",mastproc:"Processing mastery",mastgath:"Gathering mastery",mastfish:"Fishing mastery",masthunt:"Hunting mastery",masttrai:"Training mastery",mastsail:"Sailing mastery",fa:"Fishing speed",aft:"Auto-fishing time",ctclf:"Big fish chance",ctcrf:"Rare fish chance"};
 const stTxtL=o=>Object.entries(o||{}).filter(([k])=>LSTN[k]).slice(0,3).map(([k,v])=>`${LSTN[k]} ${v<0?"":"+"}${v}${k==="aft"?"s":k.startsWith("exp")||k.startsWith("ctc")?"%":""}`).join(" · ");
@@ -1254,7 +1256,7 @@ $("#delGo").addEventListener("click",async()=>{const m=$("#delMsg");if(!confirm(
    Slots hold [game item id, enhancement level]. Level 0 = base, 1–15 = +1…+15, 16–25 = I…X (PRI, DUO, TRI, TET, PEN, HEX, SEP, OCT, NOV, DEC). */
 /* gear data: public/gear.json (garmoth.com gear planner data) — item id → [name, slot type, grade, classes, [[ap,dp] per level]] */
 let GDB=null,GEARP=null;
-const loadGear=()=>GEARP||(GEARP=fetch("%%GEARFILE%%").then(r=>r.json()).then(d=>{GDB=d;return d}).catch(()=>{GEARP=null;return null}));
+const loadGear=()=>GEARP||(GEARP=lazyJson("%%GEARFILE%%").then(d=>{GDB=d;return d}).catch(()=>{GEARP=null;return null}));
 const GSLOTS=[["helmet","Helmet",[1]],["armor","Armor",[2]],["gloves","Gloves",[3]],["shoes","Shoes",[4]],["main","Main weapon",[5]],["awak","Awak. weapon",[6]],["sub","Sub-weapon",[7]],
   ["neck","Necklace",[9]],["ear1","Earring",[11]],["ear2","Earring",[11]],["ring1","Ring",[8]],["ring2","Ring",[8]],["belt","Belt",[10]],["art1","Artifact",[17]],["art2","Artifact",[17]],["alch","Alchemy stone",[12]],["book","Tome / insignia",[13]]];
 /* adventure logs and quests that add permanent AP/DP (same values garmoth.com uses) */
@@ -1274,6 +1276,13 @@ const lvTxt=lv=>!lv?"":lv<=15?"+"+lv:ROM[lv-16];
 const lvOpts=it=>{const n=it&&it[4]?it[4].length:1;const L=isAccLen(n)?[0,...Array.from({length:n-1},(_,i)=>16+i)]:Array.from({length:n},(_,i)=>i);
   return L.map(v=>[v,v?(v<=15?"+"+v:ROM[v-16]+(v<=20?" ("+["PRI","DUO","TRI","TET","PEN"][v-16]+")":"")):"Base"])};
 /*CALC*/
+/* shared by combat gear and life gear */
+/* the biggest lightstone set the stones complete; a required stone may be listed with alternatives */
+function bestCombo(stones,combos){let best=null;for(const c of combos){const pool=[...stones];if(c[1].every(q=>{for(const r of Array.isArray(q)?q:[q]){const j=pool.indexOf(r);if(j>=0){pool.splice(j,1);return true}}return false})&&(!best||best[1].length<c[1].length))best=c}return best}
+/* buffs: within each "best of" type (e.g. food) only the highest value of a stat counts; the rest add up */
+function addCons(ids,table,add,bestOf){const best={};for(const t of bestOf)best[t]={};
+  for(const id of ids||[]){const x=table[id];if(!x)continue;const B=best[x[1]];if(B){for(const k in x[2])if(!(k in B)||x[2][k]>B[k])B[k]=x[2][k]}else for(const k in x[2])add(k,x[2][k])}
+  for(const t in best)for(const k in best[t])add(k,best[t][k])}
 /* All AP like garmoth.com's "monster AP" view: gear (every stat per level), caphras, item/crystal sets, crystals, lightstones + their
    combo, adventure logs, server buffs, class base stats, level bonuses, AP brackets and the monster-AP bracket (310+). */
 const GPROP={dr:["mldr","radr","madr","memdr","ramdr","mamdr"],hdr:["mldr","radr","madr","memdr","ramdr","mamdr"],hmedr:["mldr","memdr"],hradr:["radr","ramdr"],hmadr:["madr","mamdr"],
@@ -1313,14 +1322,13 @@ function calcGear(o){const st=GDB&&GDB.st;if(!st)return {ap:0,aap:0,dp:0,gap:0,g
     if(CRSOCK.includes(k))for(const c of (k==="art1"||k==="art2"?lsx[k]:(o.gcr||{})[k])||[]){if(!c)continue;if(k==="art1"||k==="art2")lsAll.push(+c);const x=st.cr[c];if(x){for(const s in x[3])Et(s,x[3][s]);gset(x[4])}}
     const cp=i>=18&&it[5]&&st.cap[i]&&st.cap[i][it[5]],cs=cp&&cp[+e[2]||0];if(cs)for(const r in cs){const v=cs[r];if(r==="ap")wAP(k,v,v,v);else add(r,v)}
     gset(it[6])}
-  { const best={food:{},offensive:{}};for(const id of o.cons||[]){const x=st.cons[id];if(!x)continue;const B=best[x[1]];if(B){for(const k in x[2])if(!(k in B)||x[2][k]>B[k])B[k]=x[2][k]}else for(const k in x[2])add(k,x[2][k])}
-    for(const t in best)for(const k in best[t])add(k,best[t][k]) }
+  addCons(o.cons,st.cons,add,["food","offensive"]);
   const cset=sets(),lk=crLocked(eq),crs=o.crs||{};for(const n of CRS){const c=crs[n];if(!c||lk.includes(n))continue;const x=st.cr[c];if(!x)continue;for(const s in x[3])Et(s,x[3][s]);cset(x[4])}
   const g=Math.floor(((S.apmin||0)+(S.apmax||0))/2),h=Math.floor(((S.aapmin||0)+(S.aapmax||0))/2),dp=S.dp||0;
   for(const b of st.br.ap){if(g>=b.low&&g<=b.high)add("bap",b.bonus);if(h>=b.low&&h<=b.high)add("baap",b.bonus)}
   for(const b of st.br.dr)if(dp>=b.low&&dp<=b.high){add("dr",b.bonus);break}
   if(h>=310)add("beaaam",gTt(h));if(g>=310)add("beaam",gTt(g));
-  let best=null;for(const c of st.ls){const pool=[...lsAll];if(c[1].every(q=>{for(const r of Array.isArray(q)?q:[q]){const j=pool.indexOf(r);if(j>=0){pool.splice(j,1);return true}}return false})&&(!best||best[1].length<c[1].length))best=c}
+  const best=bestCombo(lsAll,st.ls);
   if(best)for(const k in best[2])add(k,best[2][k]);
   const sp={};for(const [k] of GSPEC)sp[k]=[Math.floor(S[k+"ap"]||0),Math.floor(S[k+"aap"]||0)];
   return {sp,ap:Math.floor(S.monsterap||0),aap:Math.floor(S.monsteraap||0),dp:Math.floor(Math.min(S.memdr||0,S.ramdr||0,S.mamdr||0)),gap:g,gaap:h,gdp:Math.floor(dp),combo:best&&best[0]}}
@@ -1328,7 +1336,10 @@ function calcGear(o){const st=GDB&&GDB.st;if(!st)return {ap:0,aap:0,dp:0,gap:0,g
 let JR=[];
 let SPEC="awak",EQ={},CRSV={},GCR={},GP={},GF=0,PAS={},CONS=[],LSS={art1:[0,0],art2:[0,0]},LVL=0,GVIEW=LS.get("bdoct-gview")||"monster";
 const gSap=T=>{const o={};for(const [k] of GSPEC)o[k]=Math.max(...T.sp[k]);return o};
-const gearTotals=()=>calcGear({spec:SPEC,eq:EQ,jr:JR,crs:CRSV,gcr:GCR,ls:LSS,lv:LVL,cls:myClsId(),gp:GP,gf:GF,pas:PAS,cons:CONS});
+/* the gear being edited, in the shape the server stores; calcGear reads that same shape */
+const draftGear=()=>({spec:SPEC,eq:EQ,jr:JR,crs:CRSV,gcr:GCR,gp:GP,gf:GF,pas:PAS,cons:CONS,ls:LSS,lv:LVL});
+const gearCalc=g=>calcGear({spec:g.spec,eq:g.eq||{},jr:g.jr||[],crs:g.crs||{},gcr:g.gcr||{},gp:g.gp||{},gf:g.gf||0,pas:g.pas||{},cons:g.cons||[],ls:g.ls||{},lv:+g.lv||0,cls:myClsId()});
+const gearTotals=()=>gearCalc(draftGear());
 /* short stat ids (garmoth) → labels for the crystal / lightstone lists */
 const STL={asp:"Attack Speed %",csp:"Casting Speed %",abad:"Back Attack Dmg",chrp:"Crit Dmg",asaed:"All Special Attack Dmg",dfm:"Dmg vs monsters",mlap:"Melee AP",rap:"Ranged AP",map:"Magic AP",ap:"AP",aap:"AAP",hap:"All AP",eaam:"Extra AP vs monsters",dp:"DP",dr:"Damage Reduction",hdr:"All DR",mdr:"Monster DR",acc:"Accuracy",ev:"Evasion",hev:"Hidden Evasion",hp:"Max HP",hpr:"HP Recovery",stam:"Max Stamina",wl:"Weight Limit",as:"Attack Speed",cs:"Casting Speed",ms:"Movement Speed",chr:"Critical Hit",chc:"Crit Chance",mpwpsp:"Max MP/WP/SP",edtad:"Extra Dmg to Adventurers",edth:"Extra Dmg to Humans",edtd:"Extra Dmg to Demihumans",edtkm:"Extra Dmg to Kama",edtae:"Extra Dmg to Edania",expcom:"Combat EXP %",expski:"Skill EXP %",kfr:"Knockback Res.",kbr:"Knockdown Res.",gr:"Grapple Res.",ssfr:"Stun Res.",ar:"All Resistance",lk:"Luck",idc:"Item Drop %",explifeall:"Life EXP %"};
 const stTxt=o=>Object.entries(o||{}).slice(0,4).map(([k,v])=>`${STL[k]||k} ${v>0?"+":""}${v}`).join(" · ");
@@ -1397,8 +1408,10 @@ function paintSet(){const B=$("#gSetB"),st=GDB&&GDB.st;if(!B)return;if(!st){B.in
 async function openSet(k){gSetK=k;$("#gSetT").textContent=SETT[k]||k;const Q=$("#gSetQ");if(Q)Q.value="";$("#gSet").hidden=false;paintSet();await loadGear();paintSet()}
 const gDirty=()=>{paintBoard();paintSet();$("#gEqMsg").textContent="Not saved yet."};
 $("#gXs").addEventListener("click",e=>{const b=e.target.closest("[data-gx]");if(b)openSet(b.dataset.gx)});
-$("#gSetX").addEventListener("click",()=>{if(gSetK&&gSetK[0]==="l"&&gSetK!=="ls"){$("#gSet").hidden=true;return}$("#gSet").hidden=true;if(gSetK==="sock"&&!$("#gPick").hidden)fillSock()});
-$("#gSet").addEventListener("click",e=>{if(e.target.id==="gSet"){$("#gSet").hidden=true;return}if(gSetK&&gSetK[0]==="l"&&gSetK!=="ls"){lifeSetClick(e);return}const st=GDB&&GDB.st;
+/* the picker dialog is shared: life-gear keys are listed here (combat gear uses the others) */
+const LIFE_DLG=new Set(["lpick","lcr","lls","lcons","lgb","lsum"]),isLifeDlg=()=>LIFE_DLG.has(gSetK);
+$("#gSetX").addEventListener("click",()=>{if(isLifeDlg()){$("#gSet").hidden=true;return}$("#gSet").hidden=true;if(gSetK==="sock"&&!$("#gPick").hidden)fillSock()});
+$("#gSet").addEventListener("click",e=>{if(e.target.id==="gSet"){$("#gSet").hidden=true;return}if(isLifeDlg()){lifeSetClick(e);return}const st=GDB&&GDB.st;
   const all=e.target.closest("[data-jrall]");if(all){JR=JR.filter(k=>!JOURNALS.some(j=>j[0]===k));if(all.dataset.jrall==="1")JR.push(...JOURNALS.map(j=>j[0]));gDirty();return}
   const pa=e.target.closest("[data-pasall]");if(pa){const ci=myClsId();PAS={};if(pa.dataset.pasall==="1")for(const [id,P] of Object.entries(st.pas))if(P[1].includes(ci)&&(SPEC==="succ"||P[3]!=="succ"))PAS[id]=P[2].length;gDirty();return}
   const spb=e.target.closest("[data-spec]");if(spb){SPEC=spb.dataset.spec;if(SPEC!=="succ")for(const id in PAS)if((st.pas[id]||[])[3]==="succ")delete PAS[id];gDirty();return}
@@ -1419,22 +1432,25 @@ $("#gSet").addEventListener("change",e=>{const le=e.target.closest("[data-le]");
   const p=e.target.closest("[data-pas]");if(p){PAS[p.dataset.pas]=+p.value;if(!PAS[p.dataset.pas])delete PAS[p.dataset.pas];gDirty();return}
   const g=e.target.closest("[data-gp]");if(g){GP[g.dataset.gp]=+g.value;if(!GP[g.dataset.gp])delete GP[g.dataset.gp];gDirty();return}
   const f=e.target.closest("[data-gf]");if(f){GF=f.checked?+f.dataset.gf:0;gDirty()}});
-$("#gSet").addEventListener("input",e=>{if(e.target.id!=="gSetQ")return;if(gSetK&&gSetK[0]==="l"&&gSetK!=="ls"){if(LDB)$("#gSetL").innerHTML=lifeList();return}if(GDB)$("#gSetL").innerHTML=gSetList()});
-$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const T=gearTotals();const d=await api("gear",{gear:Object.assign({},MYGEAR,{spec:SPEC,eq:EQ,jr:JR,crs:CRSV,gcr:GCR,gp:GP,gf:GF,pas:PAS,cons:CONS,ls:LSS,lv:LVL,ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T),gv:"%%GEARFILE%%"})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear,{_u:ME.id});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved.";(listDirty(),render())}catch(e){m.textContent=e.message}});
+$("#gSet").addEventListener("input",e=>{if(e.target.id!=="gSetQ")return;if(isLifeDlg()){if(LDB)$("#gSetL").innerHTML=lifeList();return}if(GDB)$("#gSetL").innerHTML=gSetList()});
+$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const D=draftGear(),T=gearCalc(D);const d=await api("gear",{gear:Object.assign({},MYGEAR,D,{ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T),gv:"%%GEARFILE%%"})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear,{_u:ME.id});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved.";(listDirty(),render())}catch(e){m.textContent=e.message}});
 document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="lgear")paintLife();if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];const MG=MYGEAR||{};SPEC=MG.spec==="succ"?"succ":"awak";CRSV=Object.assign({},MG.crs||{});GCR=JSON.parse(JSON.stringify(MG.gcr||{}));GP=Object.assign({},MG.gp||{});GF=+MG.gf||0;PAS=Object.assign({},MG.pas||{});CONS=[...(MG.cons||[])];LSS=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.ls)||{art1:[0,0],art2:[0,0]}));LSS.art1=LSS.art1||[0,0];LSS.art2=LSS.art2||[0,0];LVL=+(MYGEAR&&MYGEAR.lv)||0;$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
 function labelTables(root){for(const t of (root||document).querySelectorAll("table.gtab")){const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent.trim());for(const tr of t.querySelectorAll("tbody tr"))[...tr.children].forEach((td,i)=>{if(h[i]&&!td.dataset.l)td.dataset.l=h[i]})}}
 new MutationObserver(()=>labelTables($("#view"))).observe(document.getElementById("view")||document.body,{childList:true,subtree:true});
 /* route(): a navigation (counts a page view); render(): redraw what is on screen */
 function route(){trackHit();render()}
-function render(){const id=location.hash.slice(1);
-  if(id==="stats"){renderTabs();renderList();renderStats();$("#aside").classList.remove("show");return}
-  if(id==="download"){renderTabs();renderList();renderDownload();$("#aside").classList.remove("show");scrollTo(0,0);return}
-  if(id==="privacy"){renderTabs();renderList();renderPrivacy();$("#aside").classList.remove("show");scrollTo(0,0);return}
-  if(id==="donate"||id==="donate-thanks"){renderTabs();renderList();renderDonate(id==="donate-thanks");$("#aside").classList.remove("show");scrollTo(0,0);return}
-  if(/^boss-/.test(id)&&BBY[id.slice(5)]){tab="Boss Timer";LS.set("bdoct-tab",tab);renderTabs();renderBosses(id.slice(5));renderList();$("#aside").classList.remove("show");return}
-  if(/^grind-\d+$/.test(id)){tab="Grind";LS.set("bdoct-tab",tab);renderTabs();renderGrind(+id.slice(6));renderList();$("#aside").classList.remove("show");return}
-  if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t){tab=t;LS.set("bdoct-tab",tab)}}
-  renderTabs();renderItem(id);renderList();$("#aside").classList.remove("show")}
+const setTabVar=t=>{tab=t;LS.set("bdoct-tab",t)};
+/* pages that aren't items: [test, renderer, scroll to top] */
+const PAGES=[[id=>id==="stats",()=>renderStats()],[id=>id==="download",()=>renderDownload(),1],[id=>id==="privacy",()=>renderPrivacy(),1],
+  [id=>id==="donate"||id==="donate-thanks",id=>renderDonate(id==="donate-thanks"),1],
+  [id=>/^boss-/.test(id)&&BBY[id.slice(5)],id=>{setTabVar("Boss Timer");renderBosses(id.slice(5))}],
+  [id=>/^grind-\d+$/.test(id),id=>{setTabVar("Grind");renderGrind(+id.slice(6))}]];
+function render(){const id=location.hash.slice(1),pg=PAGES.find(x=>x[0](id));
+  if(pg)pg[1](id);
+  else{if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t)setTabVar(t)}renderItem(id)}
+  renderTabs();renderList();$("#aside").classList.remove("show");if(pg&&pg[2])scrollTo(0,0)}
+/* the user picks a tab (top tabs or the phone menu) */
+function setTab(t){setTabVar(t);$("#q").value="";renderTabs();renderList();if(!inTab(location.hash.slice(1),tab))renderItem(null)}
 
 /* ---- "How to find": rank worker nodes for an item ----
    cost to unlock = the node's CP + its connection node's CP; workers walk from the nearest town,
@@ -1474,7 +1490,7 @@ function gatherHtml(it){const src=gSources(it);if(!src.length)return "";const to
   return `<div class="vend"><div class="vchips">${src.slice(0,16).map((n,i)=>`<span class="chip"><i class="gdot" style="background:${GCOL[i%GCOL.length]}"></i>${esc(n)} · ${fmt(GSRC[n][1])}</span>`).join("")}${src.length>16?`<span class="chip">+${src.length-16} more</span>`:""}</div><div class="acts"><button class="pri" data-gather>📍 Show where to gather (${fmt(tot)})</button></div></div>`}
 async function openGather(id){const it=DB[id],src=gSources(it).slice(0,24);openMap([],nm(id)+" — where to gather",[]);
   $("#mapInfo").textContent="Loading gathering points…";
-  const sets=await Promise.all(src.map((n,i)=>fetch(`gather/${GSRC[n][0]}.json`).then(r=>r.json()).then(p=>({n,c:GCOL[i%GCOL.length],p:Int32Array.from(p)})).catch(()=>null)));
+  const sets=await Promise.all(src.map((n,i)=>lazyJson(`gather/${GSRC[n][0]}.json`).then(p=>({n,c:GCOL[i%GCOL.length],p:Int32Array.from(p)})).catch(()=>null)));
   MAP.gpts=sets.filter(Boolean);$("#mapTitle").textContent=nm(id)+" — where to gather";const tot=MAP.gpts.reduce((a,s)=>a+s.p.length/2,0);
   $("#mapInfo").innerHTML=`${fmt(tot)} spots · `+MAP.gpts.map(s=>`<i class="gdot" style="background:${s.c}"></i>${esc(s.n)}`).join(" ");
   /* fit the view to the points */let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of MAP.gpts)for(let i=0;i<s.p.length;i+=2){a=Math.min(a,s.p[i]);b=Math.max(b,s.p[i]);c=Math.min(c,s.p[i+1]);d=Math.max(d,s.p[i+1])}
@@ -1515,10 +1531,10 @@ function openMap(keys,title,pts){const w=$("#mapWrap");w.hidden=false;MAP.gpts=n
   $("#mapTitle").textContent=title?title+(grind||vend||bart||qst?"":pts?" — fishing spots":" — worker nodes"):"World map";$("#mapPop").hidden=true;
   $("#mapInfo").textContent=qst?"Quest area":bart?`${pts.length} island${pts.length>1?"s":""}`:vend?`${pts.length} vendor${pts.length>1?"s":""}`:grind?`${pts.length} grindspot${pts.length>1?"s":""}`:pts&&pts.length?`${pts.length} spot${pts.length>1?"s":""} · fish where the float lands`:keys&&keys.length?`${keys.length} node${keys.length>1?"s":""} highlighted`:`${Object.keys(NODES).length} nodes`;
   const go=()=>{buildMarks();fitMap();drawMap()};
-  if(MAP.meta)go();else fetch("map/meta.json").then(r=>r.json()).then(m=>{MAP.meta=m;mapEl().style.background=`rgb(${m.ocean.join(",")})`;go()}).catch(()=>{$("#mapInfo").textContent="The map is only available on the website."})}
+  if(MAP.meta)go();else lazyJson("map/meta.json").then(m=>{MAP.meta=m;mapEl().style.background=`rgb(${m.ocean.join(",")})`;go()}).catch(()=>{$("#mapInfo").textContent="The map is only available on the website."})}
 /* ---- Fishing zones: the game's regions, each with the fish whose known spots fall in it (partial lists) ---- */
 const FZ={on:LS.get("bdoct-fzones",false),hl:null};
-function loadZones(){if(FZ.p)return FZ.p;return FZ.p=Promise.all([fetch("fishzones/zones.%%FZV%%.json").then(r=>r.json()),new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src="fishzones/idx.%%FZV%%.png"})]).then(([m,img])=>{
+function loadZones(){if(FZ.p)return FZ.p;return FZ.p=Promise.all([lazyJson("fishzones/zones.%%FZV%%.json"),new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src="fishzones/idx.%%FZV%%.png"})]).then(([m,img])=>{
   const c=document.createElement("canvas");c.width=m.w;c.height=m.h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0);const d=x.getImageData(0,0,m.w,m.h).data;
   const idx=new Uint8Array(m.w*m.h);for(let i=0;i<idx.length;i++)idx[i]=d[i*4];FZ.m=m;FZ.idx=idx;FZ.byZ={};m.zones.forEach(z=>FZ.byZ[z.z]=z);paintZones();addHotMarks()}).catch(()=>{FZ.p=null})}
 function addHotMarks(){if(!FZ.m||!FZ.m.hot||!MAP.marks)return;const box=$("#mapMarks");if(box.querySelector(".mk.hot"))return;
@@ -1661,7 +1677,7 @@ setTimeout(()=>{try{lifeLoad()}catch(e){}},0);
 function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});if(ME)MYGEAR._u=ME.id;try{lifeLoad()}catch(e){}try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}syncGearAP().then(ch=>{if(!ch)(listDirty(),render())})}
 /* AP/DP always come from the saved gear (displayed AP = higher of AP and AAP); fixes old manual totals */
 /* gear.json is big (2.6 MB): only recount when the gear data changed since the totals were saved */
-async function syncGearAP(){const eq=MYGEAR&&MYGEAR.eq;if(!ME||!eq||!Object.keys(eq).length||MYGEAR.gv==="%%GEARFILE%%")return false;await loadGear();const M=MYGEAR,T=calcGear({spec:M.spec,eq,jr:M.jr||[],crs:M.crs||{},gcr:M.gcr||{},gp:M.gp||{},gf:M.gf||0,pas:M.pas||{},cons:M.cons||[],ls:M.ls||{},lv:+M.lv||0,cls:myClsId()});
+async function syncGearAP(){const eq=MYGEAR&&MYGEAR.eq;if(!ME||!eq||!Object.keys(eq).length||MYGEAR.gv==="%%GEARFILE%%")return false;await loadGear();const T=gearCalc(MYGEAR);
   const ap=Math.round(Math.max(T.ap,T.aap)),dp=Math.round(T.dp),sap=gSap(T);if(ap===MYGEAR.ap&&dp===MYGEAR.dp&&JSON.stringify(sap)===JSON.stringify(MYGEAR.sap)){MYGEAR.gv="%%GEARFILE%%";try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}return false}MYGEAR=Object.assign({},MYGEAR,{ap,dp,sap,gv:"%%GEARFILE%%"});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}(listDirty(),render());
   if(ME)api("gear",{gear:MYGEAR}).then(d=>{ME.gear=d.gear}).catch(()=>{});return true}
 let SKILLS={};try{SKILLS=JSON.parse(localStorage.getItem("bdoct-skills")||"{}")||{}}catch(e){}
@@ -1803,7 +1819,7 @@ $("#view").addEventListener("click",e=>{const r=e.target.closest(".sres [data-go
   $("#q").value="";$(".bar").classList.remove("qopen");$("#q").blur();renderList();if("#"+k===location.hash)route();else location.hash=k;scrollTo(0,0)});
 $("#fGr").value=LS.get("bdoct-fgr","");$("#fGr").addEventListener("change",e=>LS.set("bdoct-fgr",e.target.value));
 ["#fMode","#fLvl","#fGr","#fEd"].forEach(s=>$(s).addEventListener("change",renderList));
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;LS.set("bdoct-tab",tab);$("#q").value="";renderTabs();renderList();if(!inTab(location.hash.slice(1),tab))renderItem(null)});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g&&!e.target.closest("a")){location.hash=g.dataset.go}});
 $("#q").addEventListener("keydown",e=>{if(qT&&/^(Enter|ArrowUp|ArrowDown)$/.test(e.key)){clearTimeout(qT);qT=0;renderList()}const rows=[...document.querySelectorAll("#list .row")];if(!rows.length)return;
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();kbIndex=Math.max(0,Math.min(rows.length-1,kbIndex+(e.key==="ArrowDown"?1:-1)));rows.forEach((r,i)=>r.classList.toggle("kb",i===kbIndex));rows[kbIndex].scrollIntoView({block:"nearest"})}
@@ -1819,7 +1835,7 @@ function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(!mobile()){if(
   const on=box.querySelector(".mc.on");if(on)on.after(inn);else box.appendChild(inn);inn.hidden=!on}
 $("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;const t=b.dataset.mc;
   if(t===tab){mcOpen=!mcOpen;renderMCats();return}
-  mcOpen=true;tab=t;LS.set("bdoct-tab",tab);$("#q").value="";renderTabs();renderList();if(!inTab(location.hash.slice(1),tab))renderItem(null);
+  mcOpen=true;setTab(t);
   setTimeout(()=>{const r=$("#mcats .mc.on");if(r)$("#aside").scrollTop=r.offsetTop-8},30)});
 /* every map popup gets a close button */
 new MutationObserver(()=>{const p=$("#mapPop");if(!p.hidden&&p.firstElementChild&&!p.querySelector(":scope>.mpx")){const b=document.createElement("button");b.className="mpx";b.type="button";b.setAttribute("aria-label","Close");b.textContent="✕";b.onclick=e=>{e.stopPropagation();p.hidden=true};p.prepend(b);p.scrollTop=0}}).observe($("#mapPop"),{childList:true,attributes:true,attributeFilter:["hidden"]});
