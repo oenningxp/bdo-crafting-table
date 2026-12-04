@@ -2,6 +2,7 @@
 // Static files come from ./public; /api/* goes to one SQLite Durable Object that keeps
 // accounts (username + password, optional TOTP 2FA, e-mail codes), sessions, suggestions, stats and donations.
 import { DurableObject } from "cloudflare:workers";
+import { SCHEMA } from "./schema.js"; // generated from shared/schema.json by build.py
 
 export default {
   async fetch(request, env) {
@@ -196,9 +197,9 @@ async function checkTotp(secret, code, lastStep) {
 const ADMINS = ["oenningxp"];
 const validName = (u) => typeof u === "string" && /^[A-Za-z0-9_]{3,20}$/.test(u);
 // main class shown on the profile button
-const CLASSES = ["warrior","ranger","sorceress","berserker","tamer","musa","maehwa","valkyrie","kunoichi","ninja","wizard","witch","dark knight","striker","mystic","lahn","archer","shai","guardian","hashashin","nova","sage","corsair","drakania","woosa","maegu","scholar","dosa","deadeye","wukong","seraph","agent"];
+const CLASSES = SCHEMA.classes.map((c) => c.toLowerCase());
 // life skills: { cooking: 1..180, ... } (Beginner 1 = 1 … Guru 100 = 180)
-const LIFESKILLS = ["gathering","fishing","hunting","cooking","alchemy","processing","training","trading","farming","sailing","barter"];
+const LIFESKILLS = SCHEMA.lifeSkills.map((c) => c.toLowerCase());
 function cleanSkills(o) {
   const r = {};
   if (o && typeof o === "object") for (const k of LIFESKILLS) {
@@ -209,7 +210,7 @@ function cleanSkills(o) {
 }
 function parseSkills(t) { try { return cleanSkills(JSON.parse(t || "{}")); } catch { return {}; } }
 /* total AP / DP from the gear window */
-const GEAR_SLOTS = ["helmet", "armor", "gloves", "shoes", "main", "awak", "sub", "neck", "ear1", "ear2", "ring1", "ring2", "belt", "art1", "art2", "alch", "book"];
+const GEAR_SLOTS = SCHEMA.gearSlots;
 // gear: manual AP/DP totals + equipment slots {slot: [item id, enhancement 0–25]}
 function parseGear(t) {
   try {
@@ -271,38 +272,44 @@ const validEmail = (e) => e.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.tes
 const pubUser = (u, admin) => ({ nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear),
   donor: (u.donated || 0) > 0, email: u.email || "", emailOk: !!u.email_ok, twofa: !!u.totp });
 
+// ---------------------------------------------------------------- database schema
+// append new changes at the end; never edit or reorder the ones already shipped
+const MIGRATIONS = [
+  `CREATE TABLE IF NOT EXISTS users(
+      id TEXT PRIMARY KEY, name TEXT, salt TEXT, hash TEXT, totp TEXT, last_step INTEGER DEFAULT 0,
+      active INTEGER DEFAULT 0, admin INTEGER DEFAULT 0, created INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, uid TEXT, expires INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS fails(k TEXT PRIMARY KEY, n INTEGER, until INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS suggestions(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, name TEXT, item TEXT, text TEXT, status TEXT DEFAULT 'new', created INTEGER)`,
+  "ALTER TABLE users ADD COLUMN nick TEXT",
+  "ALTER TABLE suggestions ADD COLUMN guest INTEGER DEFAULT 0",
+  "ALTER TABLE suggestions ADD COLUMN iph TEXT",
+  "ALTER TABLE users ADD COLUMN skills TEXT",
+  "ALTER TABLE users ADD COLUMN cls TEXT",
+  "ALTER TABLE users ADD COLUMN gear TEXT",
+  `CREATE TABLE IF NOT EXISTS st_day(day TEXT, src TEXT, views INTEGER, PRIMARY KEY(day,src))`,
+  `CREATE TABLE IF NOT EXISTS st_vis(day TEXT, vid TEXT, src TEXT, cc TEXT, dev TEXT, uid TEXT, views INTEGER, PRIMARY KEY(day,vid))`,
+  `CREATE TABLE IF NOT EXISTS st_page(day TEXT, page TEXT, views INTEGER, PRIMARY KEY(day,page))`,
+  "ALTER TABLE users ADD COLUMN last_seen INTEGER",
+  "ALTER TABLE users ADD COLUMN donated INTEGER DEFAULT 0",
+  `CREATE TABLE IF NOT EXISTS donations(session TEXT PRIMARY KEY, uid TEXT, cents INTEGER, currency TEXT, created INTEGER)`,
+  "ALTER TABLE users ADD COLUMN email TEXT",
+  "ALTER TABLE users ADD COLUMN email_ok INTEGER DEFAULT 0",
+  `CREATE TABLE IF NOT EXISTS codes(k TEXT PRIMARY KEY, hash TEXT, data TEXT, expires INTEGER, tries INTEGER DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER, start INTEGER, until INTEGER)`,
+];
+
 export class Accounts extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS users(
-      id TEXT PRIMARY KEY, name TEXT, salt TEXT, hash TEXT, totp TEXT, last_step INTEGER DEFAULT 0,
-      active INTEGER DEFAULT 0, admin INTEGER DEFAULT 0, created INTEGER)`);
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, uid TEXT, expires INTEGER)`);
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS fails(k TEXT PRIMARY KEY, n INTEGER, until INTEGER)`);
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS suggestions(
-      id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, name TEXT, item TEXT, text TEXT, status TEXT DEFAULT 'new', created INTEGER)`);
-    try { this.sql.exec("ALTER TABLE users ADD COLUMN nick TEXT"); } catch { /* already there */ }
-    try { this.sql.exec("ALTER TABLE suggestions ADD COLUMN guest INTEGER DEFAULT 0"); } catch { /* already there */ }
-    try { this.sql.exec("ALTER TABLE suggestions ADD COLUMN iph TEXT"); } catch { /* already there */ }
-    try { this.sql.exec("ALTER TABLE users ADD COLUMN skills TEXT"); } catch { /* already there */ }
-    try { this.sql.exec("ALTER TABLE users ADD COLUMN cls TEXT"); } catch { /* already there */ }
-    try { this.sql.exec("ALTER TABLE users ADD COLUMN gear TEXT"); } catch { /* already there */ }
-    // visit stats, kept as daily totals: visitors are a random id the browser makes, never an IP
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS st_day(day TEXT, src TEXT, views INTEGER, PRIMARY KEY(day,src))`);
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS st_vis(day TEXT, vid TEXT, src TEXT, cc TEXT, dev TEXT, uid TEXT, views INTEGER, PRIMARY KEY(day,vid))`);
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS st_page(day TEXT, page TEXT, views INTEGER, PRIMARY KEY(day,page))`);
-    try { this.sql.exec("ALTER TABLE users ADD COLUMN last_seen INTEGER"); } catch { /* already there */ }
-    // donations: total in cents per user; each Stripe checkout session counted once
-    try { this.sql.exec("ALTER TABLE users ADD COLUMN donated INTEGER DEFAULT 0"); } catch { /* already there */ }
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS donations(session TEXT PRIMARY KEY, uid TEXT, cents INTEGER, currency TEXT, created INTEGER)`);
-    // e-mail (optional; when confirmed, 2FA becomes optional and the password can be reset by e-mail)
-    try { this.sql.exec("ALTER TABLE users ADD COLUMN email TEXT"); } catch { /* already there */ }
-    try { this.sql.exec("ALTER TABLE users ADD COLUMN email_ok INTEGER DEFAULT 0"); } catch { /* already there */ }
-    // one-time codes sent by e-mail, and a 2FA secret waiting for its first code: k = purpose:user
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS codes(k TEXT PRIMARY KEY, hash TEXT, data TEXT, expires INTEGER, tries INTEGER DEFAULT 0)`);
-    // rate limits: n uses since start; blocked until "until"
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER, start INTEGER, until INTEGER)`);
+    // schema changes run once each, in order; schema_version remembers how many already ran
+    this.sql.exec("CREATE TABLE IF NOT EXISTS schema_version(v INTEGER)");
+    const row = this.sql.exec("SELECT v FROM schema_version").toArray()[0];
+    let v = row ? row.v : 0;
+    for (; v < MIGRATIONS.length; v++) { try { this.sql.exec(MIGRATIONS[v]); } catch { /* an old database already has it */ } }
+    if (!row) this.sql.exec("INSERT INTO schema_version(v) VALUES(?)", v); else if (row.v !== v) this.sql.exec("UPDATE schema_version SET v=?", v);
   }
   /* true when key k may be used again: at most max uses per win ms, otherwise blocked for lock ms */
   gate(k, max, win, lock) {

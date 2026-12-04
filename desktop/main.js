@@ -199,14 +199,14 @@ async function serveFile(url) {
   try { rel = decodeURIComponent(url.pathname).replace(/^\/+/, "") || "index.html"; } catch { rel = "index.html"; }
   // never leave the site folders (e.g. %2e%2e/ in the path)
   const inside = (base, f) => f.startsWith(base + path.sep);
-  const pick = (base) => { const f = path.normalize(path.join(base, rel)); return inside(base, f) && fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
+  const pick = (base) => { const f = path.normalize(path.join(base, rel)); if (!inside(base, f)) return null; try { return fs.statSync(f).isFile() ? f : null; } catch { return null; } };
   let file = (useCache() && pick(CACHE())) || (!(/\.(webp|png)$/.test(rel) && staleInSite(rel)) && pick(SITE)) || (rel !== "index.html" && pick(CACHE()));
   if (!file && /\.(webp|png|json)$/.test(rel) && inside(CACHE(), path.normalize(path.join(CACHE(), rel)))) { // a newer site may use files the packed copy doesn't have
     try {
       const r = await fetch(SERVER + "/" + rel);
       if (r.ok && !(r.headers.get("content-type") || "").includes("text/html")) {
         const buf = Buffer.from(await r.arrayBuffer()), out = path.join(CACHE(), rel);
-        fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, buf);
+        fs.promises.mkdir(path.dirname(out), { recursive: true }).then(() => fs.promises.writeFile(out, buf)).catch(() => {});
         return new Response(buf, { headers: { "content-type": MIME[path.extname(rel)] || "application/octet-stream" } });
       }
     } catch { /* offline */ }
@@ -215,7 +215,7 @@ async function serveFile(url) {
     const c = path.join(CACHE(), "index.html");
     file = useCache() && fs.existsSync(c) ? c : path.join(SITE, "index.html");
   }
-  let body = fs.readFileSync(file);
+  let body = await fs.promises.readFile(file); // async: a big file doesn't freeze the app's windows
   // the app never shows ads: drop the AdSense script the website carries
   if (path.extname(file) === ".html") body = Buffer.from(body.toString("utf8").replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>\s*/g, ""));
   return new Response(body, { headers: { "content-type": MIME[path.extname(file)] || "application/octet-stream" } });

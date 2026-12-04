@@ -4,7 +4,7 @@
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { DatabaseSync } from "node:sqlite";
 const here = path.dirname(new URL(import.meta.url).pathname), repo = path.resolve(here, ".."), root = path.join(repo, "public");
 const tmp = path.join(here, ".worker.mjs");
-fs.writeFileSync(tmp, fs.readFileSync(path.join(repo, "worker/index.js"), "utf8").replace(/import \{ DurableObject \} from "cloudflare:workers";/, "class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}"));
+fs.writeFileSync(tmp, fs.readFileSync(path.join(repo, "worker/index.js"), "utf8").replace(/import \{ DurableObject \} from "cloudflare:workers";/, "class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}").replace('"./schema.js"', '"../worker/schema.js"'));
 const { Accounts } = await import(tmp + "?" + Date.now());
 const MAILS = []; Accounts.prototype.sendMail = async function (to, subject, text) { MAILS.push({ to, subject, text }); return true; };
 const db = new DatabaseSync(":memory:");

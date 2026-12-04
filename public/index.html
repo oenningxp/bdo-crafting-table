@@ -2084,7 +2084,7 @@ $("#gSet").addEventListener("change",e=>{const le=e.target.closest("[data-le]");
   const g=e.target.closest("[data-gp]");if(g){GP[g.dataset.gp]=+g.value;if(!GP[g.dataset.gp])delete GP[g.dataset.gp];gDirty();return}
   const f=e.target.closest("[data-gf]");if(f){GF=f.checked?+f.dataset.gf:0;gDirty()}});
 $("#gSet").addEventListener("input",e=>{if(e.target.id!=="gSetQ")return;if(isLifeDlg()){if(LDB)$("#gSetL").innerHTML=lifeList();return}if(GDB)$("#gSetL").innerHTML=gSetList()});
-$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const D=draftGear(),T=gearCalc(D);const d=await api("gear",{gear:Object.assign({},MYGEAR,D,{ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T),gv:"gear-41b8b553.json"})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear,{_u:ME.id});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}m.textContent="Saved.";(listDirty(),render())}catch(e){m.textContent=e.message}});
+$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const D=draftGear(),T=gearCalc(D);const d=await api("gear",{gear:Object.assign({},MYGEAR,D,{ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T),gv:"gear-41b8b553.json"})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear,{_u:ME.id});try{lsPut("bdoct-gear",MYGEAR)}catch(e){}m.textContent="Saved.";(listDirty(),render())}catch(e){m.textContent=e.message}});
 document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="lgear")paintLife();if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];const MG=MYGEAR||{};SPEC=MG.spec==="succ"?"succ":"awak";CRSV=Object.assign({},MG.crs||{});GCR=JSON.parse(JSON.stringify(MG.gcr||{}));GP=Object.assign({},MG.gp||{});GF=+MG.gf||0;PAS=Object.assign({},MG.pas||{});CONS=[...(MG.cons||[])];LSS=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.ls)||{art1:[0,0],art2:[0,0]}));LSS.art1=LSS.art1||[0,0];LSS.art2=LSS.art2||[0,0];LVL=+(MYGEAR&&MYGEAR.lv)||0;$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
 function labelTables(root){for(const t of (root||document).querySelectorAll("table.gtab")){const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent.trim());for(const tr of t.querySelectorAll("tbody tr"))[...tr.children].forEach((td,i)=>{if(h[i]&&!td.dataset.l)td.dataset.l=h[i]})}}
 new MutationObserver(()=>labelTables($("#view"))).observe(document.getElementById("view")||document.body,{childList:true,subtree:true});
@@ -2372,10 +2372,15 @@ const QR=(()=>{
 let ME=null,authMode="login",pending=null;
 const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw Object.assign(new Error(d.error||"Something went wrong."),{data:d});return d});
-const CLASSES=["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"];
+const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
+const CLASSES=SCHEMA.classes;
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
 function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤";mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Log in / Register";return}
   const c=ME.cls||"";b.innerHTML=(c?`<img class="clsic" src="/classes/${clsSlug(c)}.webp" alt="" onerror="this.replaceWith('👤')">`:"👤")+" "+esc(ME.nick||"Set a nickname")+(ME.donor?" "+donTag():"");b.title=c?CLASSES.find(x=>x.toLowerCase()===c)||"":""}
+/* writes only real changes, so two windows (app + overlay) don't wake each other up for nothing */
+const lsPut=(k,v)=>{const t=JSON.stringify(v);if(localStorage.getItem(k)!==t)localStorage.setItem(k,t)};
+/* another window of the site (the app's overlay, another tab) logged in/out or saved gear: follow it */
+addEventListener("storage",e=>{if(e.key==="bdoct-gear"||e.key==="bdoct-skills"||e.key===null){clearTimeout(window.__lsT);window.__lsT=setTimeout(()=>api("me").then(d=>{const u=d.user;if((u&&u.id)!==(ME&&ME.id)||u)setUser(u)}).catch(()=>{}),300)}});
 /* the one place that switches accounts: the profile, skills and gear always belong to who is logged in */
 const hasGear=g=>!!(g&&((g.eq&&Object.keys(g.eq).length)||g.life||g.ap||g.dp));
 function setUser(u){ME=u||null;paintMe();
@@ -2395,20 +2400,20 @@ function paint2fa(){const reg=authMode==="register"&&!pending,has=!!$("#auMail")
   if(!has){c.checked=true;c.disabled=true;$("#au2faWhy").textContent="— required when you don't add an e-mail"}else{c.disabled=false;$("#au2faWhy").textContent="— optional with an e-mail"}}
 $("#auMail").addEventListener("input",paint2fa);
 $("#auForgot").addEventListener("click",e=>{e.preventDefault();setAuthMode("reset");$("#auMail").focus()});
-const LS_NAMES=["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"];
+const LS_NAMES=SCHEMA.lifeSkills;
 const LS_RANKS=[["Beginner",10],["Apprentice",10],["Skilled",10],["Professional",10],["Artisan",10],["Master",30],["Guru",100]];
 function lvToN(s){const m=String(s||"").trim().match(/^(\w+)\s*(\d+)?/);if(!m)return 0;let base=0;for(const[r,n]of LS_RANKS){if(r.toLowerCase()===m[1].toLowerCase())return base+Math.max(1,Math.min(n,+(m[2]||1)));base+=n}return 0}
 function nToLv(n){for(const[r,c]of LS_RANKS){if(n<=c)return r+" "+n;n-=c}return "Guru 100"}
 let MYGEAR={ap:0,dp:0};try{MYGEAR=Object.assign(MYGEAR,JSON.parse(localStorage.getItem("bdoct-gear")||"{}"))}catch(e){}
 setTimeout(()=>{try{lifeLoad()}catch(e){}},0);
-function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});if(ME)MYGEAR._u=ME.id;try{lifeLoad()}catch(e){}try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}syncGearAP().then(ch=>{if(!ch)(listDirty(),render())})}
+function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});if(ME)MYGEAR._u=ME.id;try{lifeLoad()}catch(e){}try{lsPut("bdoct-gear",MYGEAR)}catch(e){}syncGearAP().then(ch=>{if(!ch)(listDirty(),render())})}
 /* AP/DP always come from the saved gear (displayed AP = higher of AP and AAP); fixes old manual totals */
 /* gear.json is big (2.6 MB): only recount when the gear data changed since the totals were saved */
 async function syncGearAP(){const eq=MYGEAR&&MYGEAR.eq;if(!ME||!eq||!Object.keys(eq).length||MYGEAR.gv==="gear-41b8b553.json")return false;await loadGear();const T=gearCalc(MYGEAR);
-  const ap=Math.round(Math.max(T.ap,T.aap)),dp=Math.round(T.dp),sap=gSap(T);if(ap===MYGEAR.ap&&dp===MYGEAR.dp&&JSON.stringify(sap)===JSON.stringify(MYGEAR.sap)){MYGEAR.gv="gear-41b8b553.json";try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}return false}MYGEAR=Object.assign({},MYGEAR,{ap,dp,sap,gv:"gear-41b8b553.json"});try{localStorage.setItem("bdoct-gear",JSON.stringify(MYGEAR))}catch(e){}(listDirty(),render());
+  const ap=Math.round(Math.max(T.ap,T.aap)),dp=Math.round(T.dp),sap=gSap(T);if(ap===MYGEAR.ap&&dp===MYGEAR.dp&&JSON.stringify(sap)===JSON.stringify(MYGEAR.sap)){MYGEAR.gv="gear-41b8b553.json";try{lsPut("bdoct-gear",MYGEAR)}catch(e){}return false}MYGEAR=Object.assign({},MYGEAR,{ap,dp,sap,gv:"gear-41b8b553.json"});try{lsPut("bdoct-gear",MYGEAR)}catch(e){}(listDirty(),render());
   if(ME)api("gear",{gear:MYGEAR}).then(d=>{ME.gear=d.gear}).catch(()=>{});return true}
 let SKILLS={};try{SKILLS=JSON.parse(localStorage.getItem("bdoct-skills")||"{}")||{}}catch(e){}
-function setSkills(o){SKILLS=o||{};try{localStorage.setItem("bdoct-skills",JSON.stringify(SKILLS))}catch(e){}const id=location.hash.slice(1);if(DB[id])renderItem(id)}
+function setSkills(o){SKILLS=o||{};try{lsPut("bdoct-skills",SKILLS)}catch(e){}const id=location.hash.slice(1);if(DB[id])renderItem(id)}
 function skillChip(r){if(!r||!r.lv)return "";const need=lvToN(r.lv),key=String(r.sk||"").toLowerCase(),have=SKILLS[key];
   if(!need||!have)return `<span class="chip">${esc(r.lv)}</span>`;const ok=have>=need;
   return `<span class="chip ${ok?"lvok":"lvno"}" title="Your ${esc(r.sk)}: ${esc(nToLv(have))}">${esc(r.lv)} ${ok?"✓":"✗"}</span>`}
