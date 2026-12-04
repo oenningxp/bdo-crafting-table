@@ -259,7 +259,7 @@ function parseGear(t) {
     if (Array.isArray(L.gb)) life.gb = [...new Set(L.gb.filter(x => typeof x === "string" && /^[a-z]{1,12}$/.test(x)))].slice(0, 10);
     // gv: which gear data file the AP/DP/sap totals were counted with (the site recounts when it changes)
     const gv = /^gear-[0-9a-f]{8}\.json$/.test(o.gv || "") ? o.gv : "";
-    return { ap: n(o.ap), dp: n(o.dp), eq, jr, crs, gcr, gp, gf, pas, cons, ls, lv, sap, spec: o.spec === "succ" ? "succ" : "awak", life, gv };
+    return { ap: n(o.ap), dp: n(o.dp), eq, jr, crs, gcr, gp, gf, pas, cons, cof: o.cof ? 1 : 0, ls, lv, sap, spec: o.spec === "succ" ? "succ" : "awak", life, gv };
   } catch { return { ap: 0, dp: 0, eq: {}, jr: [], crs: {}, gcr: {}, gp: {}, gf: 0, pas: {}, cons: [], ls: { art1: [0, 0], art2: [0, 0] }, lv: 0, sap: {} }; }
 }
 // nickname: what other people see; never the login name
