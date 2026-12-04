@@ -125,7 +125,7 @@ $("#gPickLv").addEventListener("change",()=>{if(EQ[gCur]){EQ[gCur][1]=+$("#gPick
 $("#gPickSock").addEventListener("click",e=>{const b=e.target.closest("[data-sock]");if(b){gSock=[gCur,+b.dataset.sock];openSet("sock")}});
 $("#gPickClr").addEventListener("click",()=>{delete EQ[gCur];delete GCR[gCur];$("#gPick").hidden=true;paintBoard();$("#gEqMsg").textContent="Not saved yet."});
 /* after a tap, show the switch's label for a moment (phones have no hover) */
-const tipAfter=sel=>{const b=$("#gHead "+sel);if(!b)return;b.classList.add("tip");setTimeout(()=>b.classList.remove("tip"),1800)};
+const tipAfter=sel=>{const b=$("#gHead "+sel);if(!b)return;b.classList.add("tipon");setTimeout(()=>b.classList.remove("tipon"),1800)};
 $("#gHead").addEventListener("click",e=>{if(e.target.closest("[data-cof]")){COF=!COF;paintBoard();$("#gEqMsg").textContent="Not saved yet.";tipAfter("[data-cof]");return}const x=e.target.closest("[data-sb]");if(!x)return;const k=x.dataset.sb;JR=JR.includes(k)?JR.filter(j=>j!==k):[...JR,k];paintBoard();$("#gEqMsg").textContent="Not saved yet.";tipAfter(`[data-sb="${k}"]`)});
 $("#gView").addEventListener("change",()=>{GVIEW=$("#gView").value;LS.set("bdoct-gview",GVIEW);paintBoard()});
 $("#gLv").addEventListener("input",()=>{const v=Math.round(+$("#gLv").value||0);LVL=v>=1&&v<=80?v:0;paintBoard();$("#gEqMsg").textContent="Not saved yet."});

@@ -337,7 +337,7 @@ section.ptab h3:first-child{margin-top:6px}
 /* hover (or a tap on phones) shows what each switch is */
 .gsb button{position:relative}
 .gsb button[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:max-content;max-width:220px;white-space:normal;text-align:left;font-size:12px;line-height:1.35;color:var(--ink);background:#101114;border:1px solid var(--frame2);border-radius:6px;padding:6px 8px;box-shadow:0 6px 18px #0009;opacity:0;pointer-events:none;transform:translateY(-3px);transition:opacity .12s,transform .12s}
-.gsb button[data-tip]:hover::after,.gsb button[data-tip]:focus-visible::after,.gsb button.tip::after{opacity:1;transform:none}
+.gsb button[data-tip]:hover::after,.gsb button[data-tip]:focus-visible::after,.gsb button.tipon::after{opacity:1;transform:none}
 .ghead{display:flex;align-items:center;gap:10px;padding:8px 12px 0;font-size:18px}.ghcls{width:40px;height:40px;border-radius:8px;background:#ffffff0d;display:grid;place-items:center;overflow:hidden}.ghcls img{width:30px;height:30px}.gxi img.dim{opacity:.45;filter:grayscale(.5)}
 .gring{position:absolute;left:49.8%;top:49%;width:76%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #ffffff10;border-radius:50%;background:radial-gradient(circle,#ffffff06 0,#ffffff03 55%,transparent 70%)}
 .gbox{position:absolute;width:9.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:6px;background:linear-gradient(#ffffff0a,#ffffff04);border:1px solid #ffffff0d}
