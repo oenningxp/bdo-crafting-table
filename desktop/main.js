@@ -156,7 +156,7 @@ async function applySite() {
   const dir = CACHE(), tmp = dir + "-new";
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { recursive: true });
-  for (const f of ["index.html", "game.json", "app-version.json", "site-version.json", "assets.json"]) {
+  for (const f of ["index.html", "game.json", "item-text.json", "market-ids.json", "app-version.json", "site-version.json", "assets.json"]) {
     const r = await fetch(SERVER + "/" + f + "?ts=" + Date.now());
     if (!r.ok) throw new Error(f + " " + r.status);
     fs.writeFileSync(path.join(tmp, f), Buffer.from(await r.arrayBuffer()));

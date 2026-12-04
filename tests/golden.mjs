@@ -50,7 +50,8 @@ const snap = await p.evaluate(async (builds) => {
 const views = {};
 for (const hsh of ["#chowder", "#beer", "#black-stone-weapon", "#essence-of-dawn-black-spirits-rage", "#shining-powder", "#melody-of-the-stars", "#steaming-hot-grilled-bird-meat", "#grind-37", "#boss-quint", "#download"]) {
   await p.evaluate((x) => (location.hash = x), hsh); await p.waitForTimeout(500);
-  const t = await p.evaluate(() => document.querySelector("#view").innerText.replace(/\d+[smh] ago|\d{1,2}:\d{2}/g, "T"));
+  let t = await p.evaluate(() => document.querySelector("#view").innerText.replace(/\d+[smh] ago|\d{1,2}:\d{2}/g, "T"));
+  if (hsh.startsWith("#boss-")) t = t.replace(/\d+/g, "N"); // countdowns
   views[hsh] = crypto.createHash("sha1").update(t).digest("hex").slice(0, 12);
 }
 const tabs = await p.$$eval("#tabs [data-tab]", (x) => x.map((e) => e.dataset.tab));

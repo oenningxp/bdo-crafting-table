@@ -62,3 +62,10 @@ a custom title bar, tray, global shortcuts and an in-game overlay. It updates it
 GitHub releases, and pulls site-only updates (Ctrl+R) from the live site.
 Build: bump `version` in `desktop/package.json`, then run the "Desktop app" workflow in GitHub Actions.
 It builds the Windows installer (NSIS) and the Linux AppImage into one release.
+
+## Data pipeline
+
+`tools/prep_game.py <pack dir>` writes `public/game.json` from the extractor pack. Then
+`python3 tools/build_data.py` runs every other step in order (grind, zones, barter, vendors, outputs,
+sources, quests, gear, life, descriptions) and checks the result; `--check` only checks.
+Finally `python3 build.py` builds the site. Tests: see `tests/README.md`.

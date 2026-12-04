@@ -520,6 +520,9 @@ section.ptab h3:first-child{margin-top:6px}
     location.replace(NEW+location.pathname+location.search+"#mig="+btoa(unescape(encodeURIComponent(JSON.stringify(o))))+"|"+location.hash.slice(1))}).catch(()=>{})}catch(e){}})();
 {
 /* ================= DATA ================= */
+/* item descriptions live in item-text.json (a fifth of the data): fetched the first time an item page needs one */
+let ITEXT=null;
+function needText(it){if(ITEXT||!it||!it.gid)return "";lazyJson("item-text.json").then(t=>{ITEXT=t;for(const k in DB){const x=DB[k];if(x.gid&&!x.d&&t[x.gid])x.d=t[x.gid]}const id=location.hash.slice(1);if(DB[id]&&DB[id].d)renderItem(id)}).catch(()=>{});return ""}
 /* JSON files fetched once and shared; a failed load is forgotten so the next call retries */
 const JSONP=new Map();
 function lazyJson(url){if(!JSONP.has(url))JSONP.set(url,fetch(url).then(r=>{if(!r.ok)throw new Error(url+" "+r.status);return r.json()}).catch(e=>{JSONP.delete(url);throw e}));return JSONP.get(url)}
@@ -670,7 +673,7 @@ function mergeGame(g){
   for(const [gs,list] of Object.entries(GR)){const id=G2ID[gs];if(!id)continue;const it=BASE[id];
     if(list.length>40&&list.every(x=>/^(COOK|ALCHEMY)$/.test(x[0]))){it.fail=1;continue}
     /* e.g. Shining Powder: the game lists the recipes that can drop it — it is a byproduct, not something you craft */
-    if(list.every(x=>/^(COOK|ALCHEMY)$/.test(x[0]))&&/byproduct of successful (alchemy|cooking)/i.test((g.items[gs]||{}).d||"")){it.byp=/cooking/i.test(g.items[gs].d)?"Cooking":"Alchemy";it.r=(it.r||[]).filter(r=>!/^(Cooking|Alchemy)$/.test(r.sk)||r.pt);continue}
+    if(list.every(x=>/^(COOK|ALCHEMY)$/.test(x[0]))&&(g.items[gs]||{}).byp){it.byp=g.items[gs].byp;it.r=(it.r||[]).filter(r=>!/^(Cooking|Alchemy)$/.test(r.sk)||r.pt);continue}
     const old=it.r||[],sks=new Set(),nr=[];
     for(const [t,s,ins,q,f] of list){const [sk,pt0,txt]=GT[t]||["Processing",t];const pt=pt0===null?s:pt0;sks.add(sk);
       const cur=old.find(r=>r.sk===sk&&(r.pt||"")===pt);
@@ -1045,7 +1048,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   const isFav=fav.includes(id);
   v.innerHTML=`<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
    <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${skillChip(r)}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<a class="chip" href="https://bdocodex.com/us/item/${it.gid}/" target="_blank" rel="noopener">BDOCodex #${it.gid} ↗</a>`:""}${mkt(id)?`<span class="chip mkt" title="Central Market EU · ${fmt(mkt(id)[2])} sold in total">Market EU ${fmt(mkt(id)[0])} · stock ${fmt(mkt(id)[1])}</span>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span></div>
-   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?`<p class="fx">${esc(it.d.replace(/<PA[^>]*>/g,""))}</p>`:""}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
+   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?`<p class="fx">${esc(it.d.replace(/<PA[^>]*>/g,""))}</p>`:needText(it)}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
    <button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} favourites" title="Favourite">${isFav?"★":"☆"}</button></div>
   <div class="cols"><div class="colA">
   ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · ${r.fx?`always makes ${esc(r.o)} per craft`:`makes ${esc(r.o||1)} per craft (base, before mastery)`}</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
