@@ -1,8 +1,11 @@
-"""Builds public/index.html from src/template.html + data files.
+"""Builds public/index.html from src/template.html, src/app.css, src/js/*.js and the data files.
 Run: python3 build.py"""
 from pathlib import Path
 root = Path(__file__).parent
+# the page: src/template.html (markup) + src/app.css + src/js/*.js (the app, in file-name order, one shared scope)
 t = (root / "src/template.html").read_text()
+t = t.replace("%%APPCSS%%", (root / "src/app.css").read_text().rstrip("\n"), 1)
+t = t.replace("%%APPJS%%", "".join(f.read_text() for f in sorted((root / "src/js").glob("*.js"))).rstrip("\n"), 1)
 data = (root / "src/alchemy-data.js").read_text()
 cooking = (root / "src/cooking.txt").read_text().strip()
 processing = (root / "src/processing.txt").read_text().strip()

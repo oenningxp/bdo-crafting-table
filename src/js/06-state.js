@@ -1,0 +1,17 @@
+/* ================= STATE ================= */
+const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Vendors","Barter","Grind","Boss Timer"];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
+let tab=LS.get("bdoct-tab","Alchemy");
+let DB={};
+let USED={},TABN={};
+const rebuild=()=>{DB=Object.assign({},BASE);
+  USED={};TABN={};for(const k in DB){const it=DB[k];(it.r||[]).forEach(r=>r.i.forEach(x=>{(USED[x[0]]??=new Set()).add(k);(x[2]||[]).forEach(a=>(USED[a]??=new Set()).add(k))}));(it.tabs||[]).forEach(t=>TABN[t]=(TABN[t]||0)+1)}};rebuild();
+const nm=id=>DB[id]?DB[id].n:id;
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const recipe=id=>{const rs=DB[id]&&DB[id].r;if(!rs||!rs.length)return null;return rs[Math.min(rsel[id]||0,rs.length-1)]};
+const usedIn=id=>[...(USED[id]||[])].filter(k=>DB[k]);
+const $=s=>document.querySelector(s);
+let kbIndex=-1;
+let openG=LS.get("bdoct-open",{});
+

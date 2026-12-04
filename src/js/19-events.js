@@ -1,0 +1,149 @@
+/* ================= EVENTS ================= */
+/* expand / collapse every group of the current tab */
+const setAllGroups=open=>{document.querySelectorAll("#list details[data-g]").forEach(d=>openG[d.dataset.g]=open);LS.set("bdoct-open",openG);renderList()};
+$("#gOpenAll").addEventListener("click",()=>setAllGroups(true));$("#gCloseAll").addEventListener("click",()=>setAllGroups(false));
+$("#list").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.g){openG[d.dataset.g]=d.open;LS.set("bdoct-open",openG);if(d.open&&!d.querySelector(".row"))renderList()}},true);
+window.addEventListener("hashchange",route);
+/* typing: wait for a short pause before searching */
+let qT=0;$("#q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(renderList,90)});
+/* phone: the search box hides behind the magnifier; results show as a list in the middle of the page */
+const openQ=()=>{$(".bar").classList.add("qopen");setTimeout(()=>$("#q").focus(),0)};
+const closeQ=()=>{$(".bar").classList.remove("qopen");if($("#q").value){$("#q").value="";renderList();(listDirty(),render())}};
+$("#qBtn").addEventListener("click",openQ);$("#qClose").addEventListener("click",closeQ);
+$("#q").addEventListener("blur",()=>{if(mobile()&&!$("#q").value)$(".bar").classList.remove("qopen")});
+function searchView(){const q=$("#q").value.trim();if(!mobile()||!q)return;
+  $("#view").innerHTML=`<h2>Search: “${esc(q)}”</h2><div class="sres list">${$("#list").innerHTML.replace(/ · ↑↓ Enter/,"")}</div>`}
+$("#view").addEventListener("click",e=>{const r=e.target.closest(".sres [data-go]");if(!r)return;const k=r.dataset.go;
+  $("#q").value="";$(".bar").classList.remove("qopen");$("#q").blur();renderList();if("#"+k===location.hash)route();else location.hash=k;scrollTo(0,0)});
+$("#fGr").value=LS.get("bdoct-fgr","");$("#fGr").addEventListener("change",e=>LS.set("bdoct-fgr",e.target.value));
+["#fMode","#fLvl","#fGr","#fEd"].forEach(s=>$(s).addEventListener("change",renderList));
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g&&!e.target.closest("a")){location.hash=g.dataset.go}});
+$("#q").addEventListener("keydown",e=>{if(qT&&/^(Enter|ArrowUp|ArrowDown)$/.test(e.key)){clearTimeout(qT);qT=0;renderList()}const rows=[...document.querySelectorAll("#list .row")];if(!rows.length)return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();kbIndex=Math.max(0,Math.min(rows.length-1,kbIndex+(e.key==="ArrowDown"?1:-1)));rows.forEach((r,i)=>r.classList.toggle("kb",i===kbIndex));rows[kbIndex].scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"){location.hash=(rows[kbIndex]||rows[0]).dataset.go}
+  else if(e.key==="Escape"){$("#q").value="";renderList()}});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
+  if(e.key==="Escape")document.querySelectorAll(".dlg.open,.swappop").forEach(d=>d.classList.contains("swappop")?d.remove():d.classList.remove("open"))});
+$("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"));
+/* ---- phone layout: categories drawer (each category opens its own groups) and a bottom icon bar */
+const mobile=()=>matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron");let mcOpen=true;
+function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(!mobile()){if(inn.parentElement!==$("#aside"))$("#aside").appendChild(inn);box.innerHTML="";return}
+  box.innerHTML=TABS.map(t=>{const n=t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:TABN[t]||0;return `<button class="mc${t===tab&&mcOpen?" on":""}" data-mc="${esc(t)}">${esc(t)} <small>${n}</small><i>›</i></button>`}).join("")+`<a class="mc mdon" href="#donate">♥ Support the site <small>no ads + Donator tag</small></a>`;
+  const on=box.querySelector(".mc.on");if(on)on.after(inn);else box.appendChild(inn);inn.hidden=!on}
+$("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;const t=b.dataset.mc;
+  if(t===tab){mcOpen=!mcOpen;renderMCats();return}
+  mcOpen=true;setTab(t);
+  setTimeout(()=>{const r=$("#mcats .mc.on");if(r)$("#aside").scrollTop=r.offsetTop-8},30)});
+/* every map popup gets a close button */
+new MutationObserver(()=>{const p=$("#mapPop");if(!p.hidden&&p.firstElementChild&&!p.querySelector(":scope>.mpx")){const b=document.createElement("button");b.className="mpx";b.type="button";b.setAttribute("aria-label","Close");b.textContent="✕";b.onclick=e=>{e.stopPropagation();p.hidden=true};p.prepend(b);p.scrollTop=0}}).observe($("#mapPop"),{childList:true,attributes:true,attributeFilter:["hidden"]});
+$("#mapLayBtn").addEventListener("click",e=>{e.stopPropagation();const o=$("#mapLay").classList.toggle("open");$("#mapLayBtn").classList.toggle("on",o)});
+document.addEventListener("click",e=>{if(!e.target.closest("#mapLay,#mapLayBtn")){$("#mapLay").classList.remove("open");$("#mapLayBtn").classList.remove("on")}});
+$("#mshade").addEventListener("click",()=>$("#aside").classList.remove("show"));
+$("#mnav").addEventListener("click",e=>{const b=e.target.closest("[data-mn]");if(!b)return;const k=b.dataset.mn;
+  if(k==="cats"){$("#aside").classList.toggle("show");return}
+  $("#aside").classList.remove("show");
+  if(k==="map")$("#mapBtn").click();else if(k==="sug")$("#sugBtn").click();else if(k==="me")$("#authBtn").click();
+  else if(k==="fav"){if(location.hash.length>1)location.hash="";else renderItem(null);scrollTo(0,0)}});
+addEventListener("resize",()=>renderMCats());
+$("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
+  const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
+  const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
+  if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);renderItem(id);renderList()}
+  const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
+  const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
+  const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}
+  const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
+  const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
+  const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grindspots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
+  if(e.target.closest("[data-qpin]")){const k=location.hash.slice(1),o=DB[k].ob[+e.target.closest("[data-qpin]").dataset.qpin],P=(QPIN[k]||{})[o];
+    if(P)openMap([],o.replace(/^Quest reward: /,"").replace(/ — .*/,""),[[P[0],P[1],P[2],"❗",""]]);return}
+  if(e.target.closest("[data-bmap]")){const it=DB[location.hash.slice(1)];const S=new Set([...(it.bt||[]),...(it.bg||[])].map(t=>t[0]));openMap([],nm(location.hash.slice(1))+" — barter islands",[...S].map(k=>BISL[k]).filter(Boolean).map(i=>[i[1],i[2],i[0],"⇄",npcIcon("<Trade>")]));return}
+  if(e.target.closest("[data-ozmap]")){const it=DB[location.hash.slice(1)];const pts=[];const seen=new Set();(it.oz||[]).forEach(o=>{const P=o.sp?gPos(o.sp):o.x?{x:o.x,z:o.z}:null;if(P&&!seen.has(o.n+o.ap)){seen.add(o.n+o.ap);pts.push([P.x,P.z,o.n,"⚔",apCls(o),o.sp?o.sp.id:0])}});openMap([],nm(location.hash.slice(1))+" — where it drops",pts);return}
+  if(e.target.closest("[data-gather]")){openGather(location.hash.slice(1));return}
+  const vm=e.target.closest("[data-vmap]");if(vm){const it=DB[location.hash.slice(1)];if(it)openMap([],nm(location.hash.slice(1))+" — NPC vendors",(it.vd||[]).map(k=>VNPC[k]).filter(Boolean).map(n=>[n[2],n[3],n[0]+(n[1]?" · "+n[1]:""),"🛒",npcIcon(n[1])]));return}
+  const gm=e.target.closest("[data-gmap]");if(gm){if(gm.dataset.gmap==="all"){openMap([],"Grindspots",grindPts(GG.spots));return}const sp=GG.spots.find(x=>x.id===+gm.dataset.gmap);openMap([],sp.n,grindPts([sp]));return}
+  const fz=e.target.closest("[data-fzone]");if(fz){openFishZones(fz.dataset.fzone);return}
+  const n1=e.target.closest("[data-node1]");if(n1){const it=DB[n1.dataset.for];openMap([+n1.dataset.node1],it.n);return}
+  const mb=e.target.closest("[data-map]");if(mb){const it=DB[mb.dataset.map];openMap(it.nodes||[],it.n);return}
+  const b=e.target.closest("[data-rsel]");if(b){rsel[id]=+b.dataset.rsel;LS.set("bdoct-rsel",rsel);renderItem(id)}});
+$("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice(1);
+  if(t.dataset.gset){const v=Math.max(0,+t.value||0);if(t.dataset.gset==="tr"){if(v>0)GSET.tr[t.dataset.sp]=v;else delete GSET.tr[t.dataset.sp]}else GSET[t.dataset.gset]=t.value===""?0:v;LS.set("bdoct-grind",GSET);const y=$("#view").scrollTop;(listDirty(),render());$("#view").scrollTop=y;return}
+  if(t.id==="rSel"){rsel[id]=+t.value;LS.set("bdoct-rsel",rsel);renderItem(id);return}
+  if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id)}
+  else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
+  else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
+  else if(t.id==="cVp"){settings.vp=t.checked;LS.set("bdoct-set",settings);renderCalc(id)}});
+
+route();
+fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();listDirty();render();loadMarket()}).catch(e=>{if(e)console.error("game data:",e)});
+setInterval(()=>{if(MARKET&&Date.now()-MARKET.t>16*60000)loadMarket()},60000);
+window.BDOCT={db:()=>DB,gen:GEN_IDS,usedIn};
+/* ---- running inside the desktop app ---- */
+const APP=window.BDOCT_APP||null;
+if(APP){document.body.classList.add("inapp");
+  const h=document.querySelector(".bar h1");if(h)h.insertAdjacentHTML("beforeend",APP.checkUpdate?` <button class="appchip" id="appVer" title="Check for updates">APP v${esc(APP.version)}</button>`:` <span class="appchip" title="Desktop app">APP v${esc(APP.version)}</span>`);
+  if(APP.checkUpdate){const vb=$("#appVer"),base=`APP v${APP.version}`;let busy=false,downloading="";
+    const say=(t,ms)=>{vb.textContent=t;if(ms)setTimeout(()=>{if(!busy&&!downloading)vb.textContent=base},ms)};
+    if(APP.onProgress)APP.onProgress(p=>{if(downloading)vb.textContent=`Downloading v${downloading} · ${p}%`});
+    vb.addEventListener("click",async()=>{if(busy||vb.onclick)return;busy=true;say("Checking for updates…");
+      const r=await APP.checkUpdate().catch(e=>({state:"error",msg:e.message}));busy=false;
+      if(r.state==="latest")say("✓ Up to date",3500);
+      else if(r.state==="downloading"){downloading=r.version;say(`Downloading v${r.version}…`)}
+      else if(r.state==="ready"){say(`v${r.version} ready — click to restart`);vb.onclick=()=>APP.win("restart-update")}
+      else say(r.state==="dev"?"Dev build":"Couldn't check — try later",3500)});
+    if(APP.onUpdate)APP.onUpdate(v=>{downloading="";vb.textContent=`v${v} ready — click to restart`;vb.onclick=()=>APP.win("restart-update")})}
+  /* site-only updates: green "Ctrl+R" next to the version; Ctrl+R (or a click) applies and reloads */
+  if(APP.applySite){const go=async b=>{if(b){b.textContent="Updating…";b.disabled=true}const r=await APP.applySite();if(r&&r.ok===false&&b){b.textContent="Retry Ctrl+R";b.disabled=false}};
+    const showR=()=>{if($("#siteUp"))return;const h=document.querySelector(".bar h1");if(!h)return;h.insertAdjacentHTML("beforeend",` <button class="siteup" id="siteUp" title="New site data is ready — press Ctrl+R or click to load it">Ctrl+R</button>`);$("#siteUp").addEventListener("click",e=>go(e.currentTarget))};
+    if(APP.onSiteUpdate)APP.onSiteUpdate(showR);
+    addEventListener("keydown",e=>{if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&(e.key==="r"||e.key==="R")){e.preventDefault();go($("#siteUp"))}})}
+  if(APP.update)document.body.insertAdjacentHTML("afterbegin",`<div class="upbar">A new version of the app is ready (v${esc(APP.update.version)}). <a href="#" id="upGo">Download update</a></div>`);
+  if(APP.win){document.body.classList.add("frameless");
+    const bar=document.querySelector(".bar");
+    bar.insertAdjacentHTML("beforeend",`<div class="wctl"><button data-w="min" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M1 5h8"/></svg></button><button data-w="max" title="Maximize" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg></button><button data-w="close" class="wx" title="Close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button></div>`);
+    const EL=APP.engine==="electron";if(EL)document.body.classList.add("electron");
+    if(!EL)["t","b","l","r","tl","tr","bl","br"].forEach(d=>document.body.insertAdjacentHTML("beforeend",`<div class="rz rz-${d}" data-rz="${d}"></div>`));
+    const setMax=m=>{document.body.classList.toggle("maxed",!!m);const b=document.querySelector('[data-w="max"]');if(b){b.title=m?"Restore":"Maximize";b.innerHTML=m?'<svg viewBox="0 0 10 10"><rect x="1.5" y="3" width="5.5" height="5.5"/><path d="M3 3V1.5h5.5V7H7"/></svg>':'<svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg>'}};
+    APP.win("state").then(setMax);addEventListener("resize",()=>APP.win("state").then(setMax));if(APP.onState)APP.onState(setMax);
+    if(APP.onUpdate)APP.onUpdate(v=>{if(document.querySelector(".upbar"))return;document.body.insertAdjacentHTML("afterbegin",`<div class="upbar">Update v${esc(v)} is ready. <a href="#" id="upNow">Restart to install</a> (or it installs next time you close the app)</div>`)});
+    const interactive=t=>t.closest("input,button,a,select,textarea,label,.wctl");
+    if(!EL){bar.addEventListener("mousedown",e=>{if(e.button===0&&!interactive(e.target)&&e.detail===1)APP.win("drag")});
+      bar.addEventListener("dblclick",e=>{if(!interactive(e.target))APP.win("max").then(setMax)})}
+    document.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b)APP.win(b.dataset.w).then(setMax)});
+    document.addEventListener("mousedown",e=>{const r=e.target.closest("[data-rz]");if(r&&e.button===0){e.preventDefault();APP.win("resize-"+r.dataset.rz)}})}
+  if(APP.overlay){document.body.classList.add("overlaymode");
+    const ttl=document.querySelector(".bar h1");if(ttl)ttl.insertAdjacentHTML("beforeend",` <span class="ovchip">OVERLAY</span>`);
+    const wc=document.querySelector(".wctl");if(wc)wc.innerHTML=`<button data-w="open-main" title="Open the full app" aria-label="Open the full app"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg></button><button data-w="close" class="wx" title="Hide overlay (Esc)" aria-label="Hide overlay"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>`;
+    const q=()=>{const i=$("#q");if(i){i.focus();i.select()}};
+    if(APP.onOverlayShown)APP.onOverlayShown(q);setTimeout(q,300);
+    addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(document.querySelector(".dlg.open,.swappop")||!$("#mapWrap").hidden)return;e.preventDefault();APP.win("close")},true)}
+  else if(APP.getSettings){const bar=document.querySelector(".bar"),ref=document.querySelector(".wctl");
+    if(ref)ref.insertAdjacentHTML("beforebegin",`<button id="setBtn" title="App settings & shortcuts" aria-label="App settings">⚙</button>`);
+    const nice=a=>a||"";
+    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#setTray").checked=st.closeToTray!==false;$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
+    $("#setBtn").addEventListener("click",openSet);$("#setX").addEventListener("click",()=>$("#setDlg").classList.remove("open"));
+    $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
+    $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));
+    $("#setAdmin").addEventListener("change",async e=>{const on=e.target.checked;await APP.setSettings({admin:on});
+      if(!on){APP.win("admin-off");$("#setAdminMsg").textContent="Turned off. Takes effect next time the app starts.";return}
+      const st=await APP.getSettings();if(st.elevated){$("#setAdminMsg").textContent="The app is running as administrator.";return}
+      $("#setAdminMsg").textContent="Windows will ask for permission — the app restarts as administrator…";APP.win("relaunch")});
+    if(APP.onNotice)APP.onNotice((kind,msg)=>{if(kind!=="admin-failed")return;$("#setAdmin").checked=false;APP.setSettings({admin:false});
+      $("#setAdminMsg").textContent="Windows didn't start the app as administrator ("+msg+"). You can also right-click the app's shortcut › Properties › Compatibility › Run this program as an administrator.";$("#setDlg").classList.add("open")});
+    const keyName=e=>{const k=e.key;if(/^F\d{1,2}$/.test(k))return k;if(k===" ")return"Space";if(k.length===1)return k.toUpperCase();
+      return{ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right",Enter:"Return",Tab:"Tab",Insert:"Insert",Delete:"Delete",Home:"Home",End:"End",PageUp:"PageUp",PageDown:"PageDown"}[k]||null};
+    document.querySelectorAll(".sc").forEach(inp=>inp.addEventListener("keydown",async e=>{e.preventDefault();
+      if(e.key==="Backspace"||e.key==="Delete"&&!e.ctrlKey&&!e.altKey){inp.value="";}
+      else{if(["Control","Alt","Shift","Meta"].includes(e.key))return;const k=keyName(e);if(!k)return;
+        const mods=[e.ctrlKey&&"Control",e.altKey&&"Alt",e.shiftKey&&"Shift",e.metaKey&&"Super"].filter(Boolean);
+        if(!mods.length&&!/^F\d/.test(k)){$("#scMsg").textContent="Use Ctrl, Alt or Shift with a key (or an F-key alone).";return}
+        inp.value=[...mods,k].join("+")}
+      const r=await APP.setSettings({shortcuts:{[inp.dataset.sc]:inp.value}});
+      $("#scMsg").textContent=r.ok[inp.dataset.sc]===false?(APP.platform==="linux"?`“${inp.value}” couldn't be set — another program uses it, or your desktop doesn't allow global shortcuts (Wayland). Try another, or use your desktop's own shortcut settings.`:`“${inp.value}” is already used by another program — pick another.`):inp.value?`Saved: ${inp.value}`:"Shortcut removed."}))}
+  document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;const u=a.getAttribute("href");
+    if(/^https?:/.test(u)){e.preventDefault();APP.open(u)}
+    if(e.target.id==="upGo"){e.preventDefault();APP.open(APP.update.url)}
+    if(e.target.id==="upNow"){e.preventDefault();APP.win("restart-update")}},true)}
+/* tests (tests/*.mjs) reach the app's functions through this hook — only on a local dev server */
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){return DB},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};

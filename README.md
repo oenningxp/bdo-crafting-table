@@ -69,3 +69,11 @@ It builds the Windows installer (NSIS) and the Linux AppImage into one release.
 `python3 tools/build_data.py` runs every other step in order (grind, zones, barter, vendors, outputs,
 sources, quests, gear, life, descriptions) and checks the result; `--check` only checks.
 Finally `python3 build.py` builds the site. Tests: see `tests/README.md`.
+
+## Source layout
+
+- `src/template.html` — page markup; `src/app.css` — styles; `src/js/NN-*.js` — the app, split by area
+  (data, search, sidebar, life gear, calculator, item page, grind, boss timer, donations, gear, map, accounts, events).
+  `build.py` joins them in file-name order into one script (they share one scope) and writes `public/index.html`.
+- `shared/schema.json` — classes, life skills and gear slots used by both the site and the worker
+  (`build.py` writes `worker/schema.js` from it).
