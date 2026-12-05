@@ -18,6 +18,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "ai.js",
       "splash.html",
       "site/**/*",
       "build/icon.ico",

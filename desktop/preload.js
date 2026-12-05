@@ -21,4 +21,13 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
   checkSite: () => ipcRenderer.invoke("site-check"),
   onOverlayShown: (fn) => ipcRenderer.on("overlay-shown", () => fn()),
   onNotice: (fn) => ipcRenderer.on("app-notice", (_e, kind, msg) => fn(kind, msg)),
+  // Ancient Adventurer — the local AI (ai.js): nothing is downloaded until the user says so
+  ai: {
+    status: () => ipcRenderer.invoke("ai-status"), // → {available, installed, size, model, version, update, downloading, running}
+    download: () => ipcRenderer.invoke("ai-download"), // → {ok, error}
+    cancel: () => ipcRenderer.invoke("ai-cancel"),
+    remove: () => ipcRenderer.invoke("ai-remove"),
+    chat: (body) => ipcRenderer.invoke("ai-chat", body), // OpenAI-style request → {ok, data | error}
+    onProgress: (fn) => ipcRenderer.on("ai-progress", (_e, p) => fn(p)),
+  },
 });

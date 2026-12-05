@@ -11,6 +11,7 @@ export default {
     if (url.pathname === "/api/prices") return prices(request, env, url);
     if (url.pathname === "/api/grind-rates") return grindRates();
     if (url.pathname === "/api/news") return news();
+    if (url.pathname.startsWith("/ai/files/")) return aiFile(request, env, url);
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return stripeWebhook(request, env);
     if (url.pathname.startsWith("/api/")) {
       const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main"));
@@ -19,6 +20,31 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+// ---------------------------------------------------------------- Ancient Adventurer downloads
+// The AI model and llama.cpp server builds live in the R2 bucket bound as AI_BUCKET (uploaded by the
+// "AI files" GitHub workflow). Range requests let the app resume a broken download.
+async function aiFile(request, env, url) {
+  if (!env.AI_BUCKET) return new Response("Not set up", { status: 404 });
+  const key = decodeURIComponent(url.pathname.slice("/ai/files/".length));
+  if (!/^[\w./-]+$/.test(key) || key.includes("..")) return new Response("Bad name", { status: 400 });
+  const range = request.headers.get("range");
+  const obj = await env.AI_BUCKET.get(key, range ? { range: request.headers } : {});
+  if (!obj) return new Response("Not found", { status: 404 });
+  const h = new Headers();
+  obj.writeHttpMetadata(h);
+  h.set("etag", obj.httpEtag);
+  h.set("accept-ranges", "bytes");
+  h.set("cache-control", "public, max-age=31536000, immutable");
+  if (range && obj.range && "offset" in obj.range) {
+    const off = obj.range.offset || 0, len = obj.range.length ?? obj.size - off;
+    h.set("content-range", `bytes ${off}-${off + len - 1}/${obj.size}`);
+    h.set("content-length", String(len));
+    return new Response(obj.body, { status: 206, headers: h });
+  }
+  h.set("content-length", String(obj.size));
+  return new Response(obj.body, { headers: h });
+}
 
 // API answers get the same safety headers as the static files (public/_headers)
 function secure(res) {
@@ -304,6 +330,8 @@ const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS codes(k TEXT PRIMARY KEY, hash TEXT, data TEXT, expires INTEGER, tries INTEGER DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER, start INTEGER, until INTEGER)`,
   "ALTER TABLE users ADD COLUMN favs TEXT",
+  // questions Ancient Adventurer (the app's local AI) couldn't answer, sent by users with "Send log"
+  `CREATE TABLE IF NOT EXISTS ai_logs(id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER, q TEXT, lang TEXT, tools TEXT, why TEXT, ver TEXT, model TEXT, iph TEXT)`,
 ];
 
 export class Accounts extends DurableObject {
@@ -472,6 +500,23 @@ export class Accounts extends DurableObject {
         this.popCache = { t: Date.now(), pages };
       }
       return json({ pages: this.popCache.pages });
+    }
+    if (path === "/api/ai-log" && method === "POST") {
+      // anonymous: the question, which tools the AI tried, app/model version — no account, IP only as a hash for the limit
+      if (!this.gate("ail:" + ip, 30, 3600e3, 3600e3)) return json({ error: "Too many logs. Try again later." }, 429);
+      const q = String(body.q || "").trim().slice(0, 500);
+      if (q.length < 2) return json({ error: "Empty question." }, 400);
+      const tools = JSON.stringify(Array.isArray(body.tools) ? body.tools.slice(0, 12).map((t) => ({ name: String((t && t.name) || "").slice(0, 40), args: JSON.stringify((t && t.args) || {}).slice(0, 200) })) : []);
+      this.sql.exec("INSERT INTO ai_logs(created,q,lang,tools,why,ver,model,iph) VALUES(?,?,?,?,?,?,?,?)", Date.now(), q,
+        String(body.lang || "").slice(0, 4), tools, String(body.why || "").slice(0, 20), String(body.ver || "").slice(0, 20), String(body.model || "").slice(0, 40), await sha256("bdoct:" + ip));
+      this.sql.exec("DELETE FROM ai_logs WHERE id <= (SELECT MAX(id) - 5000 FROM ai_logs)"); // keep the latest 5000
+      return json({ ok: true });
+    }
+    if (path === "/api/ai-logs") {
+      if (!me || !me.admin) return json({ error: "Not allowed." }, 403);
+      if (method === "DELETE") { const id = +url.searchParams.get("id") || 0; if (id) this.sql.exec("DELETE FROM ai_logs WHERE id=?", id); else this.sql.exec("DELETE FROM ai_logs"); return json({ ok: true }); }
+      const rows = [...this.sql.exec("SELECT id,created,q,lang,tools,why,ver,model FROM ai_logs ORDER BY id DESC LIMIT 500")];
+      return json({ rows });
     }
     if (path === "/api/stats" && method === "GET") {
       if (!me || !me.admin) return json({ error: "Not allowed." }, 403);

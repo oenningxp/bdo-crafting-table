@@ -488,3 +488,30 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .rtile b{font-size:20px;color:var(--gold);text-shadow:0 1px 3px #000;overflow-wrap:anywhere}.rtile small{font-size:12.5px;color:#d9d1c0;text-shadow:0 1px 2px #000}
 .rhead{border:1px solid var(--frame);border-radius:6px;padding:22px 20px;margin-bottom:14px;background-size:cover;background-position:center}
 .rhead h2{margin:0 0 4px}.rhead .note{margin:0;color:#d9d1c0}
+/* ---- Ancient Adventurer (app AI) ---- */
+.aifab{position:fixed;right:22px;bottom:22px;z-index:80;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--gold);background:#1d1a15;box-shadow:0 0 0 2px #000,0 8px 24px rgb(0 0 0/.55);display:grid;place-items:center;transition:transform .15s}
+.aifab:hover{transform:scale(1.06)}.aifab img{width:36px;height:36px}
+.aifab b{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#1d1a15;font-size:11px;border-radius:8px;padding:1px 6px;font-family:system-ui,sans-serif}
+.aipanel{position:fixed;right:22px;bottom:92px;z-index:85;width:min(420px,calc(100vw - 44px));height:min(620px,calc(100vh - 140px));display:flex;flex-direction:column;border:1px solid var(--frame2);border-radius:10px;background:#16171a;box-shadow:0 0 0 1px #000,0 18px 50px rgb(0 0 0/.65);overflow:hidden}
+.aipanel[hidden]{display:none}
+.aih{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #2a2620;background:#1d1a15}
+.aih img{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--gold);padding:3px;box-sizing:border-box}
+.aih>div{flex:1;min-width:0;display:flex;flex-direction:column}.aih b{color:var(--gold)}.aih small{color:var(--mute);font-size:11px}
+.aib{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5}
+.aim{max-width:92%;padding:8px 11px;overflow-wrap:anywhere}
+.aim.me{align-self:flex-end;background:#2a2419;border:1px solid #6d5d43;color:#ead9b0;border-radius:10px 10px 2px 10px}
+.aim.ai{align-self:flex-start;background:#1f2125;border:1px solid #2f2b24;border-radius:10px 10px 10px 2px}
+.aim.ai a{color:var(--gold)}
+.aim.think{color:var(--mute);display:flex;align-items:center;gap:2px}
+.aim .dots{display:inline-flex;gap:3px;margin-left:3px}.aim .dots i{width:4px;height:4px;border-radius:50%;background:var(--gold);animation:aidot 1.2s infinite}
+.aim .dots i:nth-child(2){animation-delay:.2s}.aim .dots i:nth-child(3){animation-delay:.4s}
+@keyframes aidot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.aim.kn{align-self:flex-start;border:1px solid #6d5d43;background:#1d1a15;border-radius:10px 10px 10px 2px;display:flex;flex-direction:column;gap:4px}
+.aim.kn .knh{display:flex;gap:8px;align-items:center}.aim.kn .knh svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.6}
+.aim.kn b{color:var(--gold)}.aim.kn small{color:var(--mute)}.aim.kn button{align-self:flex-start;margin-top:4px;min-height:28px;font-size:12px}
+.aim.kn small.ok{color:#79c35a}
+.aii{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #2a2620;background:#1a1b1e}
+.aii textarea{flex:1;resize:none;min-height:38px;max-height:120px;font:inherit;font-size:14px;padding:8px 10px;box-sizing:border-box}
+.aii button{width:42px;min-width:0;padding:0}
+.aidl{display:flex;gap:14px;align-items:flex-start}.aidl img{width:64px;height:64px;flex:none}.aidl p{margin:0 0 8px}.aidl ul{margin:4px 0 0;padding-left:18px}
+#aiDl .upp{margin:10px 0 4px}

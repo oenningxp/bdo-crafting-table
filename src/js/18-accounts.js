@@ -142,8 +142,18 @@ async function renderStats(){const v=$("#view");if(!ME||!ME.admin){v.innerHTML=`
   <h3>Countries</h3><table class="ntab"><tr><th>Country</th><th>Visitors</th><th>Views</th></tr>${d.countries.map(r=>`<tr><td>${flag(r.cc)} ${esc(r.cc)}</td><td class="n">${r.visitors}</td><td class="n">${r.views}</td></tr>`).join("")}</table>
   <h3>Most opened pages</h3><table class="ntab"><tr><th>#</th><th>Page</th><th>Views</th></tr>${d.pages.map((r,i)=>`<tr><td>${i+1}</td><td>${plink(r.page)}</td><td class="n">${r.views}</td></tr>`).join("")}</table>
   ${d.donations?`<p class="note">Donations: <b>${d.donations.n}</b> · <b>$${(d.donations.cents/100).toFixed(2)}</b> total (before Stripe fees)</p>`:""}<h3>Members (${d.users.length})</h3><table class="ntab"><tr><th>Nickname</th><th>Created</th><th>Last seen</th><th>Days active</th><th>Views</th><th>Donated</th></tr>${d.users.map(u=>`<tr><td>${esc(u.name)}${u.active?"":" <span class=\"note\">(not confirmed)</span>"}</td><td>${dt(u.created)}</td><td>${dt(u.last_seen)}</td><td class="n">${u.days||0}</td><td class="n">${u.views||0}</td><td>${u.donated?"$"+(u.donated/100).toFixed(2):""}</td></tr>`).join("")}</table>
+  <h3>Ancient Adventurer — questions it couldn't answer</h3><div id="aiLogs"><p class="note">Loading…</p></div>
   <p class="note">Counted since this report was added. Visitors are told apart by a random id their browser keeps, so one person on two devices counts twice; no IP or personal data is stored. Days are Brasília time.</p>`;
-  v.querySelectorAll("[data-sdays]").forEach(b=>b.onclick=()=>{statDays=+b.dataset.sdays;renderStats()})}
+  v.querySelectorAll("[data-sdays]").forEach(b=>b.onclick=()=>{statDays=+b.dataset.sdays;renderStats()});aiLogsView()}
+/* the AI's "Send log" questions, the same question counted once (most asked first) */
+async function aiLogsView(){const box=$("#aiLogs");if(!box)return;let d;try{d=await fetch("/api/ai-logs",{credentials:"same-origin"}).then(r=>r.json())}catch(e){box.innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
+  const rows=d.rows||[];if(!rows.length){box.innerHTML=`<p class="note">No logs yet.</p>`;return}
+  const G=new Map();rows.forEach(r=>{const k=r.q.toLowerCase().replace(/\s+/g," ").trim();const g=G.get(k)||{q:r.q,n:0,last:0,tools:new Set(),lang:r.lang,ids:[]};g.n++;g.last=Math.max(g.last,r.created);g.ids.push(r.id);
+    try{JSON.parse(r.tools||"[]").forEach(t=>g.tools.add(t.name))}catch{}G.set(k,g)});
+  const L=[...G.values()].sort((a,b)=>b.n-a.n||b.last-a.last);
+  box.innerHTML=`<div class="acts"><button id="aiLogsCopy">Copy all</button><button id="aiLogsClr">Delete all</button></div><table class="ntab"><tr><th>Asked</th><th>Question</th><th>Lang</th><th>Tools it tried</th><th>Last</th></tr>${L.map(g=>`<tr><td class="n">${g.n}</td><td>${esc(g.q)}</td><td>${esc(g.lang||"")}</td><td>${esc([...g.tools].join(", ")||"—")}</td><td>${new Date(g.last).toLocaleDateString("pt-BR")}</td></tr>`).join("")}</table>`;
+  $("#aiLogsCopy").onclick=()=>navigator.clipboard.writeText(L.map(g=>`${g.n}× ${g.q}  [${[...g.tools].join(", ")}]`).join("\n"));
+  $("#aiLogsClr").onclick=async e=>{if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Sure? Delete all";return}await fetch("/api/ai-logs",{method:"DELETE",credentials:"same-origin"});aiLogsView()}}
 const when=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 async function loadSug(){const box=$("#sugList");box.innerHTML="";if(!ME)return;
   try{const d=await api("suggestions");if(!d.list.length)return;
