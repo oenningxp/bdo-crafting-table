@@ -70,5 +70,5 @@ function renderCat(t,g){const v=$("#view"),x=tabGroups(t).find(y=>y.g===g);
     ${x&&x.ids.length?`<div class="slots big cgrid">${x.ids.map(k=>{const s=x.sub(k);return `<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span>${s?`<small>${esc(s)}</small>`:""}</a>`}).join("")}</div>`:`<p class="note">Nothing here with these filters.</p>`}</div>`;
   syncFilterBar()}
 /* item pages: where it sits (tab › category) at the top */
-function crumbHTML(id){const x=tabGroups(tab).find(y=>y.ids.includes(id));
+function crumbHTML(id){if(!inTab(id,tab))return "";const x=tabGroups(tab).find(y=>y.ids.includes(id));
   return `<nav class="crumb"><a href="#">${esc(tab)}</a>${x?` › <a href="${catHref(tab,x.g)}">${esc(catName(x.g))}</a>`:""}</nav>`}
