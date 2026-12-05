@@ -29,7 +29,7 @@ $("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"))
 /* ---- phone layout: categories drawer (each category opens its own groups) and a bottom icon bar */
 const mobile=()=>matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron");let mcOpen=true;
 function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(!mobile()){if(inn.parentElement!==$("#aside"))$("#aside").appendChild(inn);box.innerHTML="";return}
-  box.innerHTML=TABS.map(t=>{const n=t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:TABN[t]||0;return `<button class="mc${t===tab&&mcOpen?" on":""}" data-mc="${esc(t)}">${esc(t)} <small>${n}</small><i>›</i></button>`}).join("")+`<a class="mc mdon" href="#donate">♥ Support the site <small>no ads + Donator tag</small></a>`;
+  box.innerHTML=TABS.map(t=>{const n=tabCount(t);return `<button class="mc${t===tab&&mcOpen?" on":""}" data-mc="${esc(t)}">${esc(t)} <small>${n}</small><i>›</i></button>`}).join("")+`<a class="mc mdon" href="#donate">♥ Support the site <small>no ads + Donator tag</small></a>`;
   const on=box.querySelector(".mc.on");if(on)on.after(inn);else box.appendChild(inn);inn.hidden=!on}
 $("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;const t=b.dataset.mc;
   if(t===tab){mcOpen=!mcOpen;renderMCats();return}
@@ -49,7 +49,7 @@ addEventListener("resize",()=>renderMCats());
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
-  if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();renderItem(id);renderList()}
+  if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();listDirty();renderItem(id);renderTabs();renderList()}
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
   const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}

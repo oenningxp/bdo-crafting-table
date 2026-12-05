@@ -1408,7 +1408,7 @@ function iconSrcs(it){const out=[];if(it.ic&&/^(https?:\/\/|icons\/|data:)/.test
 window.nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){const p=img.parentNode;img.remove();if(p)p.classList.remove("hasimg");return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
 
 /* ================= STATE ================= */
-const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Vendors","Barter","Grind","Boss Timer"];
+const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Vendors","Barter","Grind","Boss Timer","My Recipes"];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),have=LS.get("bdoct-have",{}),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
 let tab=LS.get("bdoct-tab","Alchemy");
@@ -1440,8 +1440,10 @@ function search(qRaw){const q=norm(qRaw);if(!q)return[];const mode=$("#fMode").v
   return out.sort((a,b)=>b[1]-a[1]||nm(a[0]).length-nm(b[0]).length).slice(0,80)}
 
 /* ================= TABS & SIDEBAR ================= */
-const inTab=(k,t)=>!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
-function renderTabs(){setTimeout(renderMCats);$("#tabs").innerHTML=TABS.map(t=>{const n=t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:TABN[t]||0;return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
+/* "My Recipes" holds what you starred (★) on item pages */
+const MYR="My Recipes",inTab=(k,t)=>t===MYR?!!DB[k]&&fav.includes(k):!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
+const tabCount=t=>t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:t===MYR?fav.filter(k=>DB[k]).length:TABN[t]||0;
+function renderTabs(){setTimeout(renderMCats);$("#tabs").innerHTML=TABS.map(t=>{const n=tabCount(t);return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("")}
 function passFilters(k){const it=DB[k],lvl=$("#fLvl").value,gr=$("#fGr").value;if($("#fEd").checked&&!it.ed)return false;if(gr!==""&&(it.gr||0)!==+gr)return false;if(lvl&&!(it.r||[]).some(r=>(r.lv||"").startsWith(lvl)))return false;return true}
 function rowHTML(k,sub){const it=DB[k];return `<div class="row ${k===location.hash.slice(1)?"on":""}" data-go="${esc(k)}">${slot(k,30)}<span class="nm n${it.gr||0}">${esc(it.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`}
 const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","Reagent","Essence","Alchemy Stone","Lightstone","Magic Crystal","Edania Crystal","Crystal","Special"],Cooking:["Meal","Dish","Drink","Ingredient Dish","Feed"],Processing:["Plank & Plywood","Shard & Ingot","Pure Crystal","Gem","Crystal","Coral","Hide & Leather","Feather","Fabric & Thread","Cooking Ingredient","Jerky","Water","Powder"],"Craft House":["Life Skill Tool","Gathering Tool","Fishing Rod","Matchlock"]};
@@ -1459,6 +1461,7 @@ function renderList(){
     L.innerHTML=res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
   if(tab==="Grind"){L.innerHTML=grindList();return}
   if(tab==="Boss Timer"){L.innerHTML=bossList();return}
+  if(tab===MYR){const f=fav.filter(k=>DB[k]&&passFilters(k));L.innerHTML=f.length?f.map(k=>rowHTML(k)).join(""):`<div class="hint">Nothing here yet — open an item and tap ☆ to add it.</div>`;return}
   const ids=Object.keys(DB).filter(k=>inTab(k,tab)&&passFilters(k));
   const prods={},mats={};
   const byPt=tab==="Processing"||tab==="Craft House";
@@ -1472,7 +1475,7 @@ function renderList(){
   L.innerHTML=favRecent()+(ids.length?grp(prods,true)+grp(mats,false):`<div class="hint">No items in this tab yet — it fills up as recipes are added.</div>`);
   L.scrollTop=st;const on=L.querySelector(".row.on");if(on){const a=on.getBoundingClientRect(),b=L.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)on.scrollIntoView({block:"nearest"})}
 }
-function favRecent(inner){const f=fav.filter(k=>DB[k]),r=recent.filter(k=>DB[k]&&inTab(k,tab)&&!f.includes(k)).slice(0,6);
+function favRecent(inner){const f=[],r=recent.filter(k=>DB[k]&&inTab(k,tab)).slice(0,6); /* ★ items have their own tab now */
   const h=(f.length?`<details class="grp" data-g="fav" ${openG.fav===false?"":"open"}><summary><span>★ My recipes</span><small>${f.length}</small></summary>${f.map(k=>rowHTML(k)).join("")}</details>`:"")+(r.length?`<details class="grp" data-g="recent" ${openG.recent?"open":""}><summary><span>Recently viewed</span><small>${r.length}</small></summary>${r.map(k=>rowHTML(k)).join("")}</details>`:"");return inner?h:`<div id="favRec">${h}</div>`}
 
 /* ================= LIFE SKILLS: gear, buffs → mastery and EXP bonus (data from the game files + garmoth.com) ================= */
@@ -1695,7 +1698,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
     const sec=(t,list)=>list.length?`<h3>${t}</h3><div class="slots big">${list.map(k=>`<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div>`:"";
     v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">Pick an item on the left, or search any name (old names work too). Press <kbd>/</kbd> to search.</p>${tab==="Fishing"?`<div class="acts"><button class="pri" data-fzone="">🗺 Open the fishing zones map</button></div>`:""}
     <div class="sum"><div><small>Items in this tab</small><b>${fmt(ids.length)}</b></div><div><small>Craftable here</small><b>${fmt(withR.length)}</b></div>${byGr.map((n,g)=>n?`<div><small>${GRN[g]} grade</small><b class="n${g}">${fmt(n)}</b></div>`:"").join("")}</div>
-    ${sec("★ My recipes",fav.filter(k=>DB[k]).slice(0,24))}${sec("Recently viewed",recent.filter(k=>DB[k]&&inTab(k,tab)).slice(0,12))}${sec("Popular",pick)}</div>`;return}
+    ${tab===MYR?sec("★ My recipes",fav.filter(k=>DB[k])):""}${sec("Recently viewed",recent.filter(k=>DB[k]&&inTab(k,tab)).slice(0,12))}${sec("Popular",pick)}</div>`;return}
   recent=[id,...recent.filter(x=>x!==id)].slice(0,80);LS.set("bdoct-recent",recent);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
   const mat=x=>{let [c,q,alts]=x;const G=x.grp&&window.GMEM&&GMEM[x.grp];const auto=G&&!GROUP_PICK[x.grp];if(auto){COST={};c=pickAlt(x,new Set())}return `<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${x.en?`+${x.en} `:""}${esc(nm(c))}</span><small>${G?`${esc(G.label)} · ${auto?"cheapest":"your pick"}`:DB[c]&&DB[c].r?"craftable":"base material"}</small>${G?"":alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span>${G?`<button class="swap" data-swap="${esc(x.grp)}" title="Swap for another ${esc(G.label.replace(/^any /,""))}" aria-label="Swap ingredient">⇄</button>`:""}</div>`};
@@ -2605,7 +2608,7 @@ $("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"))
 /* ---- phone layout: categories drawer (each category opens its own groups) and a bottom icon bar */
 const mobile=()=>matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron");let mcOpen=true;
 function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(!mobile()){if(inn.parentElement!==$("#aside"))$("#aside").appendChild(inn);box.innerHTML="";return}
-  box.innerHTML=TABS.map(t=>{const n=t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:TABN[t]||0;return `<button class="mc${t===tab&&mcOpen?" on":""}" data-mc="${esc(t)}">${esc(t)} <small>${n}</small><i>›</i></button>`}).join("")+`<a class="mc mdon" href="#donate">♥ Support the site <small>no ads + Donator tag</small></a>`;
+  box.innerHTML=TABS.map(t=>{const n=tabCount(t);return `<button class="mc${t===tab&&mcOpen?" on":""}" data-mc="${esc(t)}">${esc(t)} <small>${n}</small><i>›</i></button>`}).join("")+`<a class="mc mdon" href="#donate">♥ Support the site <small>no ads + Donator tag</small></a>`;
   const on=box.querySelector(".mc.on");if(on)on.after(inn);else box.appendChild(inn);inn.hidden=!on}
 $("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;const t=b.dataset.mc;
   if(t===tab){mcOpen=!mcOpen;renderMCats();return}
@@ -2625,7 +2628,7 @@ addEventListener("resize",()=>renderMCats());
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
-  if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();renderItem(id);renderList()}
+  if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();listDirty();renderItem(id);renderTabs();renderList()}
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
   const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}

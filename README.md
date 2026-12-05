@@ -4,7 +4,7 @@
 
 A Black Desert Online crafting reference in the style of the in-game Crafting Notes — with search that actually works.
 
-- 11 tabs: Nodes, Fishing, Alchemy, Cooking, Processing, Craft House, Gathering, Vendors, Barter, Grind, Boss Timer
+- 12 tabs: Nodes, Fishing, Alchemy, Cooking, Processing, Craft House, Gathering, Vendors, Barter, Grind, Boss Timer, My Recipes
 - Click any ingredient to open its recipe or how to obtain it, all the way down to base materials
 - Fuzzy search (typos, old item names), search by ingredient, favourites, recently viewed
 - Calculator: total base materials, cost, net sale (Value Pack) and profit
