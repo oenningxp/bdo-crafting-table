@@ -32,6 +32,6 @@ const q = new URLSearchParams(location.search);
 document.getElementById("v").textContent = q.get("v") ? "v" + q.get("v") : "";
 // a few words that change while it loads (it is usually gone before the second one)
 const steps = ["Loading…", "Opening the crafting notes…", "Almost there…"]; let i = 0;
-setInterval(() => { if (i < steps.length - 1) document.getElementById("st").textContent = steps[++i]; }, 1600);
+setInterval(() => { if (i < steps.length - 1) document.getElementById("st").textContent = steps[++i]; }, 1000);
 </script>
 </body></html>
