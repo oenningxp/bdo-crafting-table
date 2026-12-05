@@ -1,0 +1,136 @@
+// News for the "Coupons" and "Patch & Events" tabs, gathered by the server once an hour
+// (shared by every visitor through the edge cache):
+//   coupons  — garmoth.com/coupons (the page's own data block), NA/EU and global codes
+//   patches  — garmoth.com/patch-notes (date, title, first class change); the full notes are on the official site
+//   events   — the weekly "events" posts Pearl Abyss puts on Steam (Black Desert, app 582660)
+// Every source is optional: one failing leaves the others in place.
+
+const UA = { "user-agent": "bdo-crafting-table (+https://bdocraft.com)" };
+const OFFICIAL = "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=";
+
+export async function news() {
+  const cache = caches.default;
+  const key = new Request("https://cache.bdoct/news-v1");
+  const hit = await cache.match(key);
+  const head = { "content-type": "application/json", "cache-control": "public, max-age=600" };
+  if (hit) return new Response(await hit.text(), { headers: head });
+  const [coupons, patches, events] = await Promise.all([getCoupons().catch(() => null), getPatches().catch(() => null), getEvents().catch(() => null)]);
+  const ok = !!(coupons || patches || events);
+  const body = JSON.stringify({ at: Date.now(), coupons: coupons || [], patches: patches || [], events: events || [] });
+  await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${coupons && events ? 3600 : 600}` } }));
+  return new Response(body, { headers: head, status: ok ? 200 : 502 });
+}
+
+// ---- garmoth pages carry their data as a Nuxt "devalue" array: objects point at other entries by index
+async function nuxtData(url) {
+  const r = await fetch(url, { headers: { ...UA, accept: "text/html" } });
+  if (!r.ok) throw new Error("http " + r.status);
+  const html = await r.text();
+  const m = html.match(/<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) throw new Error("no data");
+  const A = JSON.parse(m[1]);
+  const memo = new Map();
+  const W = new Set(["Reactive", "ShallowReactive", "Ref", "ShallowRef", "EmptyRef", "Set", "Map", "Date"]);
+  const R = (i) => {
+    if (typeof i !== "number") return i;
+    if (i < 0) return undefined;
+    if (memo.has(i)) return memo.get(i);
+    const v = A[i];
+    if (Array.isArray(v)) {
+      if (typeof v[0] === "string" && W.has(v[0])) { const r = R(v[1]); memo.set(i, r); return r; }
+      const out = []; memo.set(i, out); for (const x of v) out.push(R(x)); return out;
+    }
+    if (v && typeof v === "object") { const o = {}; memo.set(i, o); for (const k in v) o[k] = R(v[k]); return o; }
+    return v;
+  };
+  return { A, R };
+}
+
+async function getCoupons() {
+  const { A, R } = await nuxtData("https://garmoth.com/coupons");
+  const out = [], seen = new Set(), old = Date.now() - 30 * 86400e3;
+  A.forEach((v, i) => {
+    if (!v || typeof v !== "object" || Array.isArray(v) || !("code" in v) || !("expire_at" in v)) return;
+    const c = R(i);
+    const code = String(c.code || "").trim();
+    if (!/^[A-Z0-9-]{4,40}$/i.test(code) || seen.has(code)) return;
+    let reg = c.regions;
+    if (typeof reg === "string") { try { reg = JSON.parse(reg); } catch { reg = null; } }
+    reg = Array.isArray(reg) ? reg.map((x) => String(x).toLowerCase()) : null;
+    if (reg && !reg.includes("eu") && !reg.includes("na")) return; // other regions' codes don't work on NA/EU
+    const exp = Date.parse(c.expire_at) || 0;
+    if (exp && exp < old) return;
+    seen.add(code);
+    out.push({ code, regions: reg, created: Date.parse(c.created_at) || 0, exp,
+      items: (c.items || []).map((x) => [x.main_key | 0, +x.amount || 1, String(x.name || ""), x.grade | 0]) });
+  });
+  if (!out.length) throw new Error("no coupons");
+  return out.sort((a, b) => b.created - a.created).slice(0, 40);
+}
+
+async function getPatches() {
+  const { A, R } = await nuxtData("https://garmoth.com/patch-notes");
+  const out = [], seen = new Set();
+  A.forEach((v, i) => {
+    if (!v || typeof v !== "object" || Array.isArray(v) || !("patchNo" in v) || !("title" in v)) return;
+    const p = R(i), no = +p.patchNo;
+    if (!no || seen.has(no)) return;
+    seen.add(no);
+    out.push({ no, date: String(p.date || "").slice(0, 10), title: String(p.title || ""), line: String(p.line || "").slice(0, 300), url: OFFICIAL + no });
+  });
+  if (!out.length) throw new Error("no patches");
+  return out.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : b.no - a.no)).slice(0, 20);
+}
+
+// ---- Steam: weekly event posts (BBCode) turned into safe HTML, split into one section per event
+async function getEvents() {
+  const r = await fetch("https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=582660&count=10&feeds=steam_community_announcements", { headers: UA });
+  const d = await r.json();
+  const out = [];
+  for (const n of (d.appnews && d.appnews.newsitems) || []) {
+    const raw = String(n.contents || "").replace(/\{STEAM_CLAN_IMAGE\}/g, "https://clan.akamai.steamstatic.com/images");
+    const off = raw.match(/\[url=(https:\/\/www\.naeu\.playblackdesert\.com\/[^\s\]]*groupContentNo=\d+)/);
+    // one section per [h1] heading (each is one event)
+    const parts = raw.split(/\[h1\]/i);
+    const intro = parts.shift();
+    const sections = parts.map((p) => {
+      const t = p.indexOf("[/h1]");
+      const title = plain(t >= 0 ? p.slice(0, t) : "").slice(0, 140);
+      const rest = t >= 0 ? p.slice(t + 5) : p;
+      const per = period(plain(rest));
+      return { title, start: per[0], end: per[1], html: bb(rest) };
+    }).filter((s) => s.title || s.html);
+    out.push({ id: String(n.gid), date: (n.date | 0) * 1000, title: String(n.title || ""),
+      url: off ? off[1] : String(n.url || ""), intro: bb(intro), sections });
+  }
+  if (!out.length) throw new Error("no events");
+  return out;
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const plain = (s) => String(s).replace(/\[\/?[a-z0-9*]+(=[^\]]*)?[^\]]*\]/gi, " ").replace(/\{[^}]*\}/g, "").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+// "Dec 4, 2026 (Fri) 00:00 (UTC) - Dec 17, 2026 (Thu) 23:59 (UTC)" → [start, end] in ms (0 when not found)
+function period(t) {
+  const D = "([A-Z][a-z]{2,8}\\.? \\d{1,2},? \\d{4})", T = "(?:[^\\n\\d]{0,20}(\\d{1,2}:\\d{2}))?";
+  const m = t.match(new RegExp(D + T + "[^\\n]{0,40}?[-~–]\\s*" + D + T));
+  if (!m) return [0, 0];
+  const at = (d, h, dflt) => Date.parse(`${d.replace(".", "")} ${h || dflt} UTC`) || 0;
+  return [at(m[1], m[2], "00:00"), at(m[3], m[4], "23:59")];
+}
+// BBCode → HTML with only a few safe tags (text is escaped first; links and pictures must be https)
+function bb(s) {
+  let h = esc(String(s || "").replace(/\r/g, ""));
+  const url = (u) => { u = u.replace(/&amp;/g, "&"); return /^https:\/\/[^\s"'<>]+$/.test(u) ? esc(u) : ""; };
+  h = h.replace(/\[img\]\s*([^[\s]+)\s*\[\/img\]/gi, (_m, u) => (url(u) ? `<img src="${url(u)}" alt="" loading="lazy">` : ""));
+  h = h.replace(/\[url=([^\]\s]+)[^\]]*\]([\s\S]*?)\[\/url\]/gi, (_m, u, t) => (url(u) ? `<a href="${url(u)}" target="_blank" rel="noopener">${t}</a>` : t));
+  h = h.replace(/\[url\]([^[]+)\[\/url\]/gi, (_m, u) => (url(u) ? `<a href="${url(u)}" target="_blank" rel="noopener">${u}</a>` : u));
+  h = h.replace(/\[(th|td)[^\]]*?colspan=(?:&quot;)?(\d)(?:&quot;)?[^\]]*\]/gi, '<$1 colspan="$2">');
+  const T = { h1: "h4", h2: "h5", h3: "h6", b: "b", i: "i", u: "u", list: "ul", olist: "ol", table: "table", tr: "tr", td: "td", th: "th", p: "p", quote: "blockquote" };
+  h = h.replace(/\[(\/?)([a-z0-9]+)(?:[= ][^\]]*)?\]/gi, (m, sl, t) => { const x = T[t.toLowerCase()]; return x ? `<${sl}${x}>` : t === "*" ? m : t.toLowerCase() === "hr" && !sl ? "<hr>" : ""; });
+  h = h.replace(/\[\*\]/g, "<li>");
+  h = h.replace(/\s*\n\s*(?=<\/?(h\d|ul|ol|li|table|tr|td|th|p|hr|blockquote)\b)/g, "").replace(/(<\/?(h\d|ul|ol|table|tr|td|th|p|hr|blockquote)[^>]*>)\s*\n/g, "$1");
+  h = h.replace(/\n{2,}/g, "<br><br>").replace(/\n/g, "<br>").replace(/^(\s|<br>)+|(\s|<br>)+$/g, "");
+  return h.replace(/<table>/g, '<div class="evt"><table>').replace(/<\/table>/g, "</table></div>");
+}
+
+export const _test = { bb, period, plain };
