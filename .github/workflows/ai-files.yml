@@ -77,7 +77,8 @@ jobs:
             [ -n "$S" ] || { echo "no llama-server in $A"; exit 1; }
             D=$(dirname "$S"); mkdir -p "rt/$v"
             cp "$S" "rt/$v/"
-            find "$D" -maxdepth 1 -type f \( -name '*.dll' -o -name '*.so' -o -name '*.so.*' \) -exec cp {} "rt/$v/" \;
+            # libraries: real files and the version links (libx.so.1 → libx.so.1.2), copied as plain files
+            find "$D" -maxdepth 1 \( -type f -o -type l \) \( -name '*.dll' -o -name '*.so' -o -name '*.so.*' \) -exec cp -L {} "rt/$v/" \;
             ls -la "rt/$v"
           done
 
@@ -91,7 +92,7 @@ jobs:
         run: |
           chmod +x rt/linux-cpu/llama-server
           LD_LIBRARY_PATH=rt/linux-cpu rt/linux-cpu/llama-server -m model/model.gguf --host 127.0.0.1 --port 8099 --jinja -c 8192 -ngl 0 --no-webui > server.log 2>&1 &
-          for i in $(seq 1 180); do curl -sf http://127.0.0.1:8099/health && break; sleep 2; done
+          for i in $(seq 1 180); do curl -sf http://127.0.0.1:8099/health && break; kill -0 $! 2>/dev/null || { echo "server stopped:"; tail -30 server.log; exit 1; }; sleep 2; done
           node tools/ai/smoke.mjs http://127.0.0.1:8099 || { tail -50 server.log; exit 1; }
 
       - name: Upload to R2 and write the manifest
