@@ -1,1 +1,3 @@
-- The loading screen now stays for about 3 seconds
+- New: Ancient Adventurer, an AI assistant that runs on your PC (button at the bottom right). Ask in English or Portuguese about recipes, profit, drops, grindspots, bosses, coupons and events — it answers only with the app's data.
+- The AI model is downloaded only if you want it (about 2.6 GB, once); remove it any time in Settings.
+- When it doesn't know something it says so, and you can send us the question so it learns.
