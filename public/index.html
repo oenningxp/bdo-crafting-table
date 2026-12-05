@@ -479,6 +479,7 @@ a.cpi:hover>span:last-child{text-decoration:underline}
 @media(max-width:1100px){.bhero{grid-template-columns:1fr}.bpicks{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
 @media(max-width:700px){.bstage{grid-template-columns:1fr}.bclk.big{font-size:40px}}
 .bosshome{min-width:0;max-width:100%}.bhero>*{min-width:0}
+body.noside #aside{display:none!important}body.noside .body{grid-template-columns:minmax(0,1fr)!important}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
@@ -1555,6 +1556,8 @@ const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","R
 let LISTK="",LISTV=0;const listDirty=()=>LISTV++;
 function renderList(){
   const q=$("#q").value.trim(),L=$("#list");
+  /* Coupons and Patch & Events use the whole width: no list on the left (it comes back for a search) */
+  document.body.classList.toggle("noside",!q&&(tab===CPN||tab===PEV));
   {const cur=location.hash.slice(1),key=[tab,q,$("#fLvl").value,$("#fGr").value,$("#fEd").checked,$("#fMode")&&$("#fMode").value,LISTV].join("|");
   if(key===LISTK&&!q&&tab!=="Grind"&&tab!=="Boss Timer"&&tab!==CPN&&tab!==PEV){const fr=$("#favRec"),rows=[...L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`)];
     if(!DB[cur]||!inTab(cur,tab)||rows.some(r=>!fr||!fr.contains(r))){if(fr)fr.innerHTML=favRecent(true);L.querySelectorAll(".row.on").forEach(r=>r.classList.remove("on"));L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`).forEach(r=>r.classList.add("on"));return}}

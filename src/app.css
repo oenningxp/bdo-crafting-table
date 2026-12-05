@@ -465,3 +465,4 @@ a.cpi:hover>span:last-child{text-decoration:underline}
 @media(max-width:1100px){.bhero{grid-template-columns:1fr}.bpicks{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
 @media(max-width:700px){.bstage{grid-template-columns:1fr}.bclk.big{font-size:40px}}
 .bosshome{min-width:0;max-width:100%}.bhero>*{min-width:0}
+body.noside #aside{display:none!important}body.noside .body{grid-template-columns:minmax(0,1fr)!important}

@@ -16,6 +16,8 @@ const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","R
 let LISTK="",LISTV=0;const listDirty=()=>LISTV++;
 function renderList(){
   const q=$("#q").value.trim(),L=$("#list");
+  /* Coupons and Patch & Events use the whole width: no list on the left (it comes back for a search) */
+  document.body.classList.toggle("noside",!q&&(tab===CPN||tab===PEV));
   {const cur=location.hash.slice(1),key=[tab,q,$("#fLvl").value,$("#fGr").value,$("#fEd").checked,$("#fMode")&&$("#fMode").value,LISTV].join("|");
   if(key===LISTK&&!q&&tab!=="Grind"&&tab!=="Boss Timer"&&tab!==CPN&&tab!==PEV){const fr=$("#favRec"),rows=[...L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`)];
     if(!DB[cur]||!inTab(cur,tab)||rows.some(r=>!fr||!fr.contains(r))){if(fr)fr.innerHTML=favRecent(true);L.querySelectorAll(".row.on").forEach(r=>r.classList.remove("on"));L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`).forEach(r=>r.classList.add("on"));return}}
