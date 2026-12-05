@@ -11,7 +11,6 @@ export default {
     if (url.pathname === "/api/prices") return prices(request, env, url);
     if (url.pathname === "/api/grind-rates") return grindRates();
     if (url.pathname === "/api/news") return news();
-    if (url.pathname.startsWith("/ai/files/")) return aiFile(request, env, url);
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return stripeWebhook(request, env);
     if (url.pathname.startsWith("/api/")) {
       const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main"));
@@ -20,31 +19,6 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
-
-// ---------------------------------------------------------------- Ancient Adventurer downloads
-// The AI model and llama.cpp server builds live in the R2 bucket bound as AI_BUCKET (uploaded by the
-// "AI files" GitHub workflow). Range requests let the app resume a broken download.
-async function aiFile(request, env, url) {
-  if (!env.AI_BUCKET) return new Response("Not set up", { status: 404 });
-  const key = decodeURIComponent(url.pathname.slice("/ai/files/".length));
-  if (!/^[\w./-]+$/.test(key) || key.includes("..")) return new Response("Bad name", { status: 400 });
-  const range = request.headers.get("range");
-  const obj = await env.AI_BUCKET.get(key, range ? { range: request.headers } : {});
-  if (!obj) return new Response("Not found", { status: 404 });
-  const h = new Headers();
-  obj.writeHttpMetadata(h);
-  h.set("etag", obj.httpEtag);
-  h.set("accept-ranges", "bytes");
-  h.set("cache-control", "public, max-age=31536000, immutable");
-  if (range && obj.range && "offset" in obj.range) {
-    const off = obj.range.offset || 0, len = obj.range.length ?? obj.size - off;
-    h.set("content-range", `bytes ${off}-${off + len - 1}/${obj.size}`);
-    h.set("content-length", String(len));
-    return new Response(obj.body, { status: 206, headers: h });
-  }
-  h.set("content-length", String(obj.size));
-  return new Response(obj.body, { headers: h });
-}
 
 // API answers get the same safety headers as the static files (public/_headers)
 function secure(res) {

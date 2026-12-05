@@ -6,12 +6,10 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "none",
-    "run_worker_first": ["/api/*", "/ai/files/*"]
+    "run_worker_first": ["/api/*"]
   },
   "durable_objects": {
     "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }]
   },
-  // Ancient Adventurer: the AI model + llama.cpp builds (uploaded by the "AI files" workflow), served at /ai/files/…
-  "r2_buckets": [{ "binding": "AI_BUCKET", "bucket_name": "bdoct-ai" }],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Accounts"] }]
 }

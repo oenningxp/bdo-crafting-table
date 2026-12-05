@@ -515,3 +515,8 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .aii button{width:42px;min-width:0;padding:0}
 .aidl{display:flex;gap:14px;align-items:flex-start}.aidl img{width:64px;height:64px;flex:none}.aidl p{margin:0 0 8px}.aidl ul{margin:4px 0 0;padding-left:18px}
 #aiDl .upp{margin:10px 0 4px}
+.aim .aiit{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;text-decoration:none}.aim .aiit .slot{flex:none}
+.aim ul,.aim ol{margin:6px 0;padding-left:20px}.aim li{margin:2px 0}.aim p{margin:4px 0}.aim small{color:var(--mute)}
+.aim .aiok{color:#79c35a}.aim .aino{color:#e06a6a}
+.aichips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.aichips button{min-height:28px;font-size:12px;padding:0 10px;border-radius:14px}
+.aim .aicode{min-height:24px;padding:0 8px;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--gold)}

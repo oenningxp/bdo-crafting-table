@@ -342,8 +342,8 @@ function toggleOverlay() {
 }
 
 ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER, platform: process.platform === "win32" ? "windows" : process.platform, overlay: !!(overlay && e.sender === overlay.webContents) }; });
-// Ancient Adventurer (local AI, downloaded only when the user asks for it) — see ai.js
-require("./ai.js")({ app, ipcMain, getWin: () => win, SERVER, log });
+// frees the disk space of the old downloadable AI model (app 1.8.0) — see ai.js
+app.whenReady().then(() => require("./ai.js")({ app, log }));
 ipcMain.handle("open-external", (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle("get-settings", () => ({ ...settings, admin: hasAdminFlag() || (elevated && settings.admin), elevated, platform: process.platform }));
 ipcMain.handle("site-check", () => checkSite());
