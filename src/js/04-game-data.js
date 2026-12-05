@@ -1,7 +1,7 @@
 /* ================= GAME DATA (read from the game client with bdo-data-extractor) ================= */
 const GT={ALCHEMY:["Alchemy","","Alchemy (Alchemy Tool in a residence)"],SIMPLE_ALCHEMY:["Alchemy","Simple Alchemy","Processing — Simple Alchemy"],ROYALGIFT_ALCHEMY:["Alchemy","Imperial Alchemy Box","Imperial Delivery — Alchemy box"],
   COOK:["Cooking","","Cooking (Cooking Utensil in a residence)"],SIMPLE_COOK:["Cooking","Simple Cooking","Processing — Simple Cooking"],ROYALGIFT_COOK:["Cooking","Imperial Cooking Box","Imperial Delivery — Cooking box"],
-  HEAT:["Processing","Heating"],DRY:["Processing","Drying"],GRIND:["Processing","Grinding"],SHAKE:["Processing","Shaking"],FIREWOOD:["Processing","Chopping"],THINNING:["Processing","Filtering"],CRAFT:["Processing","Manufacture"],GUILD:["Processing","Guild Processing"],HOUSE:["Craft House",null]};
+  HEAT:["Processing","Heating"],DRY:["Processing","Drying"],GRIND:["Processing","Grinding"],SHAKE:["Processing","Shaking"],FIREWOOD:["Processing","Chopping"],THINNING:["Processing","Filtering"],CRAFT:["Processing","Manufacture"],GUILD:["Processing","Guild Processing"],HOUSE:["Craft House",null],EXCHANGE:["Exchange",null]};
 const GCAT={Potion:"Potion",Cook:"Dish",Etc:"Material",Mine:"Ore",Wood:"Wood",Fish:"Fish",Leather:"Hide & Leather",Seed:"Seed",Jewel:"Magic Crystal",SpecialGoods:"Special",Housing:"Furniture",Vehicle:"Mount, Ship & Wagon",Armor:"Armor",MainWeapon:"Weapon",SubWeapon:"Sub-weapon",Accessory:"Accessory",PearlGoods:"Pearl Item",BlackStone:"Black Stone"};
 const GEN_IDS=new Set([...Object.values(GENERIC),"Plywood (any)","Coral (any)"].map(slug));
 let GAME=null;const NODES={},NODE_ITEMS={};let GG=null,VNPC={},GSRC={},GZ=[],BISL={},QPIN={};

@@ -15,7 +15,9 @@ for k, v in g["items"].items():
         m = re.search(r"byproduct of successful (alchemy|cooking)", d, re.I)
         if m: v["byp"] = m.group(1).capitalize()
 if text:
-    json.dump(text, open(tp, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    old = json.load(open(tp, encoding="utf8")) if os.path.exists(tp) else {}
+    old.update(text)  # a later step may add a few descriptions: keep the ones already split
+    json.dump(old, open(tp, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     json.dump(g, open(gp, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     print(f"moved {len(text)} descriptions to item-text.json")
 else:

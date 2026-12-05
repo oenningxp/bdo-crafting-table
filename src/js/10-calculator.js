@@ -4,7 +4,9 @@ const GEAR=new Set(["MainWeapon","SubWeapon","Armor","Accessory"]);
 const gearRecipe=id=>{const r=recipe(id);return !!r&&r.i.some(x=>{const g=DB[x[0]]&&DB[x[0]].gm;return g&&GEAR.has(g.c)})};
 /* Central Market prices (via our Worker, refreshed every 15 min) */
 let MARKET=null;const mkt=id=>{const g=DB[id]&&DB[id].gid,x=MARKET&&g&&MARKET.p[g];return x&&x[0]?x:null};
-const autoPrice=id=>vendorPrice(id)||(mkt(id)?mkt(id)[0]:0);
+/* grind loot that isn't on the market (Inner Edania junk…) is worth what an NPC pays for it */
+const lootValue=id=>{const it=DB[id],x=it&&it.gm;return x&&x.sv&&!mkt(id)&&(it.gg||it.oz||x.gs)?x.sv:0};
+const autoPrice=id=>vendorPrice(id)||(mkt(id)?mkt(id)[0]:0)||lootValue(id);
 function loadMarket(){fetch("/api/prices").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MARKET=d;listDirty();render()}).catch(()=>{MARKET=null})}
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
 /* Buy or craft? Unless the user ticks it, each sub-material is bought when the market price is
@@ -53,9 +55,11 @@ let CUR_TREE=null;
 const treeOpen=new Set();
 function treeHTML(n,root,path){const r=recipe(n.id);path=(path||"")+"/"+n.id;const open=root||treeOpen.has(path);
   const tog=r&&!root?`<label title="${n.id in buy?"Your choice":"Auto: whichever is cheaper at market prices"}"><input type="checkbox" data-buy="${esc(n.id)}" ${isBuy(n.id)?"checked":""}> buy instead${n.id in buy?"":" <i>(auto)</i>"}</label>`:"";
-  const info=n.leaf?(r?"<small>bought</small>":"<small>base material</small>"):`<small>${fmt(n.crafts)} craft${n.crafts>1?"s":""}</small>`;
+  const ex=r&&r.sk==="Exchange",info=n.leaf?(r?"<small>bought</small>":"<small>base material</small>"):`<small>${fmt(n.crafts)} ${ex?"exchange":"craft"}${n.crafts>1?"s":""}</small>`;
+  /* an exchange with several accepted items (Divine Coin): how many of each it would take */
+  const alts=ex&&!n.leaf&&DB[n.id].r.length>1?`<small class="alts">= ${DB[n.id].r.filter(x=>x.i.length===1).map(x=>{const t=`<a href="#${esc(x.i[0][0])}">${fmt(n.crafts*x.i[0][1])} ${esc(nm(x.i[0][0]))}</a>`;return x===r?`<b>${t}</b>`:t}).join(" or ")} <i>(any one of them; the bold one is counted — change it on the <a href="#${esc(n.id)}">${esc(nm(n.id))}</a> page)</i></small>`:"";
   const tw=n.kids&&!root?`<button class="tw${open?" on":""}" data-tw="${esc(path)}" aria-expanded="${open}" aria-label="${open?"Collapse":"Expand"} ${esc(nm(n.id))}">${open?"▾":"▸"}</button>`:`<span class="tw0"></span>`;
-  return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}</span>${n.kids&&open?`<ul class="tree">${n.kids.map(k=>treeHTML(k,false,path)).join("")}</ul>`:""}</li>`}
+  return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}${alts}</span>${n.kids&&open?`<ul class="tree">${n.kids.map(k=>treeHTML(k,false,path)).join("")}</ul>`:""}</li>`}
 function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path);n.kids.forEach(k=>allPaths(k,path,out))}return out}
 /* item weight in LT (from the game's item table) */
 const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};
