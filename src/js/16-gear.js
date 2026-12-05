@@ -195,6 +195,7 @@ const PAGES=[[id=>id==="stats",()=>renderStats()],[id=>id==="download",()=>rende
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
   [id=>/^cpn-./.test(id),id=>{setTabVar(CPN);renderCoupons(id.slice(4))}],
   [id=>/^(ev|pn)-\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
+  [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],
   [id=>/^grind-\d+$/.test(id),id=>{setTabVar("Grind");renderGrind(+id.slice(6))}]];
 function render(){const id=location.hash.slice(1),pg=PAGES.find(x=>x[0](id));
   if(pg)pg[1](id);

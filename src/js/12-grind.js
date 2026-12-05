@@ -58,7 +58,15 @@ function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="ho
   <p class="note">Per kill ≈ chance per trash loot (a kill gives one trash with no amount bonus). Rates are community averages from player sessions (${fmt(sp.h)} hours), scaled to your drop rate, drop amount and trash/h. Prices: Central Market EU base price${MARKET?"":" (saved copy, market not loaded)"}; trash at its vendor price.</p>
   ${gPos(sp)?`<div class="acts"><button class="pri" data-gmap="${sp.id}">⚔ Show on map</button></div>`:""}`}
 
-/* grindspot tiles by region (picture, name in the AP colour, recommended AP and silver/h), best silver first */
-function gTiles(rows){const by={};rows.forEach(([sp,s])=>(by[sp.r]??=[]).push([sp,s]));
-  return GREG.concat(Object.keys(by).filter(r=>!GREG.includes(r))).filter(r=>by[r]).map(r=>`<h3>${esc(r||"Other")} <small class="note">${by[r].length}</small></h3><div class="ctiles gtiles">${by[r].map(([sp,s])=>{const bs=gBs(sp);
-    return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+"/h":"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div>`).join("")}
+/* Grind page: one picture tile per region (a piece of the world map, made by tools/make_region_art.py) */
+const regSlug=r=>String(r||"other").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function gByRegion(rows){const by={};rows.forEach(x=>(by[x[0].r]??=[]).push(x));return GREG.concat(Object.keys(by).filter(r=>!GREG.includes(r))).filter(r=>by[r]).map(r=>[r,by[r]])}
+function gTiles(rows){return `<div class="rtiles">${gByRegion(rows).map(([r,L])=>{const best=Math.max(...L.map(x=>x[1]||0)),aps=L.map(x=>gBs(x[0])).filter(Boolean).map(b=>b.ap);
+    return `<a class="rtile" href="#grindr/${regSlug(r)}"><img src="regions/${regSlug(r)}.webp" alt="" loading="lazy" data-oe="none"><span><b>${esc(r||"Other")}</b><small>${L.length} grindspot${L.length===1?"":"s"}${aps.length?` · AP ${Math.min(...aps)}${Math.max(...aps)>Math.min(...aps)?"–"+Math.max(...aps):""}`:""}${best?` · up to ${short(Math.round(best))}/h`:""}</small></span></a>`}).join("")}</div>`}
+/* one region: its grindspots (picture, name in the AP colour, recommended AP, silver/h), best silver first */
+function renderGrindRegion(slug){const v=$("#view");if(!GG){renderGrind(null);return}
+  const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]),hit=gByRegion(rows).find(([r])=>regSlug(r)===slug);
+  if(!hit){renderGrind(null);return}const [r,L]=hit;
+  v.innerHTML=`<div class="home"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><div class="rhead" style="background-image:linear-gradient(90deg,#0d0e10ee 30%,#0d0e1066),url(regions/${regSlug(r)}.webp)"><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p></div>${grindSet()}${apLegend()}
+    <div class="ctiles gtiles">${L.map(([sp,s])=>{const bs=gBs(sp);
+    return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+"/h":"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div></div>`}

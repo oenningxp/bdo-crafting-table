@@ -64,6 +64,7 @@ GitHub releases, and pulls site-only updates (Ctrl+R) from the live site.
 Release: write the "what's new" lines in `desktop/RELEASE.md`, bump `version` in `desktop/package.json`
 and push to main — the "Desktop app" workflow builds the Windows installer (NSIS, with pages) and the
 Linux AppImage into one release. The app shows RELEASE.md in its update card and installs silently.
+Region pictures for the Grind page: `python3 tools/make_region_art.py` (pieces of the world map, `public/regions/`).
 Installer pictures: `python3 tools/make_installer_art.py` (writes the BMPs in `desktop/build/`).
 `desktop/splash.html` is the loading window shown while the app starts.
 
