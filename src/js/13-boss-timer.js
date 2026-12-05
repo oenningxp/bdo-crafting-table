@@ -15,12 +15,17 @@ function berUtc(y,mo,d,h,mi){const g=Date.UTC(y,mo,d,h,mi);let t=g;for(let i=0;i
 let BCACHE={at:0,L:[]};
 function bossSpawns(){const now=Date.now();if(now-BCACHE.at<30000)return BCACHE.L;const p=berParts(now),L=[];
   for(let off=-1;off<=8;off++){const wd=(new Date(Date.UTC(p.y,p.mo,p.d+off)).getUTCDay()+6)%7;
-    for(const b of BOSS)for(const m of b.s)if(Math.floor(m/1440)===wd){const t=berUtc(p.y,p.mo,p.d+off,Math.floor(m%1440/60),m%60);if(t>now-BLIVE)L.push({b,t})}}
-  L.sort((a,b)=>a.t-b.t||a.b.n.localeCompare(b.b.n));BCACHE={at:now,L};return L}
+    for(const b of BOSS)for(const m of b.s)if(Math.floor(m/1440)===wd){const t=berUtc(p.y,p.mo,p.d+off,Math.floor(m%1440/60),m%60);if(t>now-36*36e5)L.push({b,t})}}
+  L.sort((a,b)=>a.t-b.t||a.b.n.localeCompare(b.b.n));
+  const past=L.filter(x=>x.t<=now-BLIVE),lt=past.length?past[past.length-1].t:0;BCACHE={at:now,L:L.filter(x=>x.t>now-BLIVE),prev:past.filter(x=>x.t===lt)};return BCACHE.L}
+const bossPrev=()=>{bossSpawns();return BCACHE.prev||[]};
 const bNext=b=>bossSpawns().find(x=>x.b===b);
 function cdTxt(t){const d=t-Date.now();if(d<=0)return d>-BLIVE?"Up now!":"—";const s=Math.floor(d/1000),D=Math.floor(s/86400),H=Math.floor(s%86400/3600),M=Math.floor(s%3600/60),S=s%60;
   return D?`${D}d ${H}h`:H?`${H}h ${String(M).padStart(2,"0")}m`:`${M}:${String(S).padStart(2,"0")}`}
 const cdEl=(t,c)=>`<span class="bcd${c?" "+c:""}" data-cd="${t}">${cdTxt(t)}</span>`;
+const hms=ms=>{const s=Math.max(0,Math.floor(ms/1000)),H=Math.floor(s/3600);return `${String(H).padStart(2,"0")}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`};
+const clkTxt=(t,f)=>f==="ago"?hms(Date.now()-t):hms(t-Date.now());
+const clkEl=(t,f,c)=>`<span class="bclk${c?" "+c:""}" data-clk="${t}" data-f="${f}">${clkTxt(t,f)}</span>`;
 const lTime=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 const lDay=t=>new Date(t).toLocaleDateString([],{weekday:"short"});
 const lWhen=t=>{const a=new Date(t),n=new Date(),dd=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return (dd===0?"Today":dd===1?"Tomorrow":lDay(t))+" "+lTime(t)};
@@ -37,8 +42,12 @@ async function toggleBell(id){const b=BBY[id];if(!b)return;
     if(Notification.permission!=="granted"){alert("Notifications are blocked for this site. Allow them in your browser's site settings, then try again.");return}
     try{if("serviceWorker" in navigator&&!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register("sw.js")}catch(e){}
     BBELL.add(id)}
-  LS.set("bdoct-bossbell",[...BBELL]);document.querySelectorAll(`[data-bell="${id}"]`).forEach(x=>x.outerHTML=bellBtn(b,!!x.dataset.wide))}
-function bossTick(){const now=Date.now();document.querySelectorAll("[data-cd]").forEach(el=>{const t=+el.dataset.cd,s=cdTxt(t);if(el.textContent!==s)el.textContent=s;el.classList.toggle("up",t<=now&&t>now-BLIVE);el.classList.toggle("soon",t>now&&t-now<15*60000)});
+  LS.set("bdoct-bossbell",[...BBELL]);document.querySelectorAll(`[data-bell="${id}"]`).forEach(x=>x.outerHTML=x.classList.contains("bpick")?bellPick(b):bellBtn(b,!!x.dataset.wide))}
+/* the round boss pictures on the timer page: colour = notifications on, grey = off */
+const bellPick=b=>`<button class="bpick${BBELL.has(b.id)?" on":""}" data-bell="${b.id}" style="--bc:${b.c}" title="${esc(b.n)} — ${BBELL.has(b.id)?"notifications on (click to turn off)":"click to be notified 15 min before and when it spawns"}" aria-pressed="${BBELL.has(b.id)}">${BICON.has(b.id)?`<img src="/bosses/${b.id}.webp" alt="${esc(b.n)}">`:`<span>${esc(bInit(b))}</span>`}${BBELL.has(b.id)?"<i>🔔</i>":""}</button>`;
+function bossTick(){const now=Date.now();
+  document.querySelectorAll("[data-clk]").forEach(el=>{const t=+el.dataset.clk,s=clkTxt(t,el.dataset.f);if(el.textContent!==s)el.textContent=s;
+    if(el.dataset.f!=="ago"&&t<=now&&!el.dataset.done){el.dataset.done=1;BCACHE.at=0;if(tab==="Boss Timer"&&!location.hash.slice(1))setTimeout(()=>renderBosses(null),1500)}});document.querySelectorAll("[data-cd]").forEach(el=>{const t=+el.dataset.cd,s=cdTxt(t);if(el.textContent!==s)el.textContent=s;el.classList.toggle("up",t<=now&&t>now-BLIVE);el.classList.toggle("soon",t>now&&t-now<15*60000)});
   if(!BBELL.size)return;let ch=0;for(const {b,t} of bossSpawns()){if(!BBELL.has(b.id))continue;
     for(const [lead,msg] of [[15*60000,"spawns in 15 minutes"],[0,"has spawned!"]]){const k=b.id+"@"+t+"-"+lead,due=t-lead;
       if(now>=due&&now<due+5*60000&&!BFIRED.has(k)){BFIRED.add(k);ch=1;bNotify(`${b.n} ${msg}`,`${b.at} · ${lTime(t)}`,k)}}}
@@ -47,19 +56,33 @@ setInterval(bossTick,1000);
 if(BBELL.size&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 function bossList(){const cur=location.hash.slice(1);const L=BOSS.map(b=>[b,bNext(b)]).sort((a,c)=>(a[1]?a[1].t:9e15)-(c[1]?c[1].t:9e15));
   return `<div class="hint">Next spawns · your time zone</div>`+L.map(([b,nx])=>`<div class="row ${"boss-"+b.id===cur?"on":""}" data-go="boss-${b.id}">${bBadge(b)}<span class="nm" style="color:${b.c}">${esc(b.n)}</span><span class="sub">${nx?cdEl(nx.t):""}</span></div>`).join("")}
-function bossWeek(){const now=Date.now(),L=bossSpawns().filter(x=>x.t>=now-BLIVE&&x.t<now-BLIVE+7*864e5);
-  const days=[1,2,3,4,5,6,0],DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],grid={};
-  L.forEach(({b,t})=>{const d=new Date(t),k=d.getHours()*60+d.getMinutes();((grid[k]??={})[d.getDay()]??=[]).push(b)});
+let B12=!!LS.get("bdoct-b12",false);
+const bHM=m=>{const h=Math.floor(m/60),mi=String(m%60).padStart(2,"0");return B12?`${(h+11)%12+1}:${mi} ${h<12?"AM":"PM"}`:`${String(h).padStart(2,"0")}:${mi}`};
+/* the week in the user's time zone, Monday first; the boss that is up now (or next) is outlined */
+function bossWeek(){const now=Date.now(),L=bossSpawns().filter(x=>x.t<now-BLIVE+7*864e5),hot=L[0]?L[0].t:0;
+  const days=[1,2,3,4,5,6,0],DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],grid={},today=new Date().getDay();
+  L.forEach(({b,t})=>{const d=new Date(t),k=d.getHours()*60+d.getMinutes();((grid[k]??={})[d.getDay()]??=[]).push({b,t})});
   const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b);
-  return `<div class="tscroll"><table class="gtab btab"><thead><tr><th></th>${days.map(d=>`<th>${DN[d]}</th>`).join("")}</tr></thead><tbody>${rows.map(k=>`<tr><th>${String(Math.floor(k/60)).padStart(2,"0")}:${String(k%60).padStart(2,"0")}</th>${days.map(d=>`<td>${(grid[k][d]||[]).map(b=>`<a href="#boss-${b.id}" style="color:${b.c}">${esc(b.n)}</a>`).join("<br>")||`<span class="note">–</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+  return `<div class="tscroll bweek"><table class="btab2"><thead><tr><th><span class="b12">${[["12H",1],["24H",0]].map(([l,v])=>`<button data-b12="${v}" class="${+B12===v?"on":""}">${l}</button>`).join("")}</span></th>${days.map(d=>`<th class="${d===today?"today":""}">${DN[d]}</th>`).join("")}</tr></thead><tbody>${rows.map(k=>`<tr><th>${bHM(k)}</th>${days.map(d=>{const c=grid[k][d]||[];
+    return `<td class="${d===today?"today":""}">${c.length?`<span class="bcell${c.some(x=>x.t===hot)?" hot":""}">${c.map(({b})=>`<a href="#boss-${b.id}" style="color:${b.c}">${esc(b.n)}</a>`).join("")}</span>`:`<span class="note">–</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`}
 function renderBosses(id){const v=$("#view"),b=BBY[id],now=Date.now();
-  if(!b){const L=bossSpawns().filter(x=>x.t>now-BLIVE),first=L[0],grp=first?L.filter(x=>x.t===first.t):[];
-    v.innerHTML=`<div class="home"><h2>Boss Timer</h2><p class="note">EU server world bosses, in your time zone (${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||"local")}). Tap 🔕 to get a notification 15 minutes before and when that boss spawns.</p>
-    ${first?`<div class="bnext"><small>${first.t<=now?"Up now":"Next spawn"} · ${esc(lWhen(first.t))}</small><div class="bnrow">${grp.map(x=>`<a href="#boss-${x.b.id}">${bBadge(x.b,1)}<b style="color:${x.b.c}">${esc(x.b.n)}</b></a>`).join("")}</div>${cdEl(first.t,"big")}</div>`:""}
-    <div class="acts"><button class="pri" data-bossmap>☠ Bosses on the map</button></div>
-    <h3>Coming up</h3><div class="bup">${L.slice(0,12).map(({b,t})=>`<div class="bu">${bBadge(b)}<a href="#boss-${b.id}" style="color:${b.c}">${esc(b.n)}</a><span class="note">${esc(lWhen(t))}</span>${cdEl(t)}${bellBtn(b)}</div>`).join("")}</div>
-    <h3>This week</h3>${bossWeek()}
-    <p class="note">Schedule: garmoth.com Boss Timer (EU). Notifications only work while this site or the app is open.</p></div>`;return}
+  if(!b){const L=bossSpawns(),up=L.filter(x=>x.t<=now),fut=L.filter(x=>x.t>now),t1=fut[0]&&fut[0].t,nxt=fut.filter(x=>x.t===t1),t2=fut.find(x=>x.t>t1),fol=t2?fut.filter(x=>x.t===t2.t):[],prev=up.length?up:bossPrev();
+    const pics=(g,sz)=>`<div class="bpics">${g.map(x=>`<a href="#boss-${x.b.id}" class="bport" style="--bc:${x.b.c};--bs:${sz}px" title="${esc(x.b.n)}">${BICON.has(x.b.id)?`<img src="/bosses/${x.b.id}.webp" alt="${esc(x.b.n)}">`:`<span>${esc(bInit(x.b))}</span>`}</a>`).join("")}</div>`;
+    const names=g=>`<div class="bnames">${g.map(x=>`<a href="#boss-${x.b.id}" style="color:${x.b.c}">${esc(x.b.n)}</a>`).join('<i>|</i>')}</div>`;
+    const col=(cls,label,g,clock,sz)=>`<div class="bcol ${cls}"><h4>${label}</h4>${g.length?pics(g,sz)+clock+names(g)+`<small>${esc(lWhen(g[0].t))}</small>`:`<p class="note">—</p>`}</div>`;
+    v.innerHTML=`<div class="home bosshome"><h2>Boss Timer · EU</h2>
+    <div class="bhero">
+      <div class="bstage">
+        ${col("prev",up.length?"Up now":"Previous boss",prev,prev[0]?(up.length?`<span class="bclk up">Up now!</span>`:clkEl(prev[0].t,"ago","dim")):"",96)}
+        ${col("next","Next boss",nxt,nxt[0]?clkEl(nxt[0].t,"left","big"):"",128)}
+        ${col("fol","Followed by",fol,fol[0]?clkEl(fol[0].t,"left"):"",96)}
+      </div>
+      <div class="bside"><h4>Notifications</h4><p class="note">Tap a boss to be notified 15 min before and when it spawns.</p>
+        <div class="bpicks">${BOSS.map(bellPick).join("")}</div>
+        <div class="acts"><button class="pri" data-bossmap>☠ Bosses on the map</button></div></div>
+    </div>
+    ${bossWeek()}
+    <p class="note">Your time zone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||"local")}. Schedule: garmoth.com Boss Timer (EU). Notifications only work while this site or the app is open.</p></div>`;return}
   const L=bossSpawns().filter(x=>x.b===b&&x.t<now-BLIVE+7*864e5),nx=L[0];
   v.innerHTML=`<div class="tip">${bBadge(b,1)}<div><h2 style="color:${b.c}">${esc(b.n)}</h2><div class="meta"><span class="chip">${esc(b.at)}</span><span class="chip">${b.s.length}× a week</span></div></div></div>
    ${nx?`<div class="bnext"><small>${nx.t<=now?"Up now":"Next spawn"} · ${esc(lWhen(nx.t))}</small>${cdEl(nx.t,"big")}</div>`:""}
