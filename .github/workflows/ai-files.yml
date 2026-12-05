@@ -43,9 +43,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${{ inputs.llama_tag }}"; [ -n "$TAG" ] || TAG=$(gh release view -R ggml-org/llama.cpp --json tagName -q .tagName)
+          # the newest release that has the server builds (the "latest" release can be a small one without them,
+          # e.g. a nightly-tag.txt pointing at the real build)
+          has() { gh release view "$1" -R ggml-org/llama.cpp --json assets -q '.assets[].name' 2>/dev/null > assets.txt && grep -qE 'bin-win-vulkan-x64\.(zip|tar\.gz)$' assets.txt; }
+          TAG="${{ inputs.llama_tag }}"
+          if [ -z "$TAG" ]; then
+            L=$(gh release view -R ggml-org/llama.cpp --json tagName -q .tagName)
+            C=""
+            if gh release download "$L" -R ggml-org/llama.cpp -p nightly-tag.txt -D nt 2>/dev/null; then C=$(tr -d ' \r\n' < nt/nightly-tag.txt); echo "nightly-tag.txt says: $C"; fi
+            for t in $C $(gh release list -R ggml-org/llama.cpp --limit 40 --json tagName -q '.[].tagName'); do
+              if has "$t"; then TAG=$t; break; fi
+            done
+          fi
+          [ -n "$TAG" ] && has "$TAG" || { echo "no llama.cpp release with server builds found"; exit 1; }
           echo "TAG=$TAG" >> "$GITHUB_ENV"; echo "llama.cpp $TAG"
-          gh release view "$TAG" -R ggml-org/llama.cpp --json assets -q '.assets[].name' > assets.txt
           cat assets.txt
           pick() { grep -E "$1" assets.txt | grep -vE 'cuda|hip|sycl|opencl|kompute|arm64|s390x|cudart|openEuler' | head -1; }
           mkdir -p rt
