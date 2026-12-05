@@ -1,0 +1,4 @@
+- New installer with the BDO Crafting Table look: choose where to install, open the app when it's done
+- Updates now show what's new, with a progress bar and a "Restart & update" button
+- Updating is silent: the app closes, updates and reopens by itself
+- Loading screen with the logo while the app opens

@@ -102,9 +102,10 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[] | select((.tag_name|startswith("v")) and ((.assets|map(.name)|index("BDO-Crafting-Table-Setup.exe"))==null or .tag_name=="v'"$VER"'")) | .id' |
             while read id; do echo "deleting release $id"; gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id"; done
       - name: Publish one release
+        # desktop/RELEASE.md is the "what's new" list: the release page shows it and the app's update card lists it
         run: |
           VER=$(node -p "require('./desktop/package.json').version")
           # the tag always points at the commit that was built (a re-run moves it)
           git tag -f "v$VER" && git push -f origin "v$VER"
           gh release create "v$VER" out/windows/* out/linux/* \
-            --title "BDO Crafting Table $VER" --notes "Windows 10/11 installer (.exe) and Linux AppImage. Installed apps update automatically." --latest
+            --title "BDO Crafting Table $VER" --notes-file desktop/RELEASE.md --latest

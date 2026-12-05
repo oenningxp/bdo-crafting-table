@@ -234,7 +234,15 @@ async function serveFile(url) {
 }
 
 // ---- auto-update from GitHub releases (downloads in the background, installs on restart)
-let updateReady = "", updater = null;
+let updateReady = "", updater = null, updateInfo = null;
+// the GitHub release text ("what's new") arrives as HTML: turned into plain lines for the update card
+function noteLines(n) {
+  if (Array.isArray(n)) n = n.map((x) => x && x.note || "").join("\n");
+  const ent = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " };
+  return String(n || "").replace(/<li[^>]*>/gi, "\n• ").replace(/<\/(p|li|h\d|div)>|<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "")
+    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_m, k) => ent[k]).split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 12)
+    .map((l) => l.replace(/^[-*]\s+/, "• ").slice(0, 160));
+}
 const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
   for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function startUpdater() {
@@ -242,10 +250,15 @@ function startUpdater() {
   try { ({ autoUpdater } = require("electron-updater")); } catch { return; }
   updater = autoUpdater;
   autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on("update-available", (info) => {
+    updateInfo = { version: info.version, notes: noteLines(info.releaseNotes) };
+    if (win) win.webContents.send("update-info", updateInfo);
+  });
   autoUpdater.on("download-progress", (p) => { if (win) win.webContents.send("update-progress", Math.round(p.percent || 0)); });
   autoUpdater.on("update-downloaded", (info) => {
     updateReady = info.version;
-    if (win) win.webContents.send("update-ready", info.version);
+    if (!updateInfo || updateInfo.version !== info.version) updateInfo = { version: info.version, notes: noteLines(info.releaseNotes) };
+    if (win) { win.webContents.send("update-info", updateInfo); win.webContents.send("update-ready", info.version); }
   });
   autoUpdater.checkForUpdates().catch(() => {});
   setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 6 * 3600 * 1000);
@@ -361,9 +374,30 @@ ipcMain.handle("win", (e, cmd) => {
   if (cmd === "relaunch") { log("relaunching as administrator"); return relaunchAsAdmin(); }
   if (cmd === "admin-off") { adminFlag(false); settings.admin = false; saveSettings(); return true; }
   if (cmd === "overlay") toggleOverlay();
-  if (cmd === "restart-update") { quitting = true; try { require("electron-updater").autoUpdater.quitAndInstall(); } catch { /* ignore */ } }
+  // silent install: no installer window, the app reopens by itself when it's done
+  if (cmd === "restart-update") { quitting = true; try { require("electron-updater").autoUpdater.quitAndInstall(true, true); } catch { /* ignore */ } }
   return win.isMaximized();
 });
+
+// ---- splash: a small window with the logo while the main window loads
+let splash = null, splashAt = 0;
+function showSplash() {
+  splashAt = Date.now();
+  try {
+    splash = new BrowserWindow({
+      width: 420, height: 280, frame: false, transparent: WIN, backgroundColor: WIN ? "#00000000" : "#15171a", // Linux: transparency needs a compositor resizable: false, movable: true, show: false,
+      skipTaskbar: false, alwaysOnTop: false, center: true, title: "BDO Crafting Table",
+      icon: path.join(__dirname, "build", WIN ? "icon.ico" : "icon.png"),
+      webPreferences: { contextIsolation: true, sandbox: true },
+    });
+    splash.once("ready-to-show", () => { if (splash) splash.show(); });
+    splash.on("closed", () => { splash = null; });
+    splash.loadFile(path.join(__dirname, "splash.html"), { query: { v: app.getVersion() } });
+    // never let it hang around (main window failed to load, etc.)
+    setTimeout(closeSplash, 20000);
+  } catch (e) { log("splash", e && e.message); splash = null; }
+}
+function closeSplash() { if (splash && !splash.isDestroyed()) splash.destroy(); splash = null; }
 
 function createWindow() {
   win = new BrowserWindow({
@@ -373,7 +407,12 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
   win.webContents.on("render-process-gone", (_e, d) => log("renderer gone", JSON.stringify(d)));
-  win.once("ready-to-show", () => { log("window shown"); win.maximize(); win.show(); });
+  win.once("ready-to-show", () => {
+    log("window shown");
+    // the splash stays at least ~0.9 s so it doesn't just flash
+    const wait = Math.max(0, 900 - (Date.now() - splashAt));
+    setTimeout(() => { win.maximize(); win.show(); closeSplash(); }, wait);
+  });
   const state = () => win.webContents.send("win-state", win.isMaximized());
   ["maximize", "unmaximize", "restore"].forEach((ev) => win.on(ev, state));
   // Alt+F4 (the system close) ends the app; the app's own X button hides it to the tray
@@ -382,6 +421,7 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("app://")) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
   win.webContents.on("did-finish-load", () => {
+    if (updateInfo) win.webContents.send("update-info", updateInfo);
     if (updateReady) win.webContents.send("update-ready", updateReady);
     if (siteUpdate) win.webContents.send("site-update", siteUpdate.t);
   });
@@ -406,6 +446,7 @@ app.whenReady().then(async () => {
   if (elevated && relaunched && settings.admin) adminFlag(true);
   settings.admin = hasAdminFlag() || (elevated && relaunched && settings.admin);
   saveSettings();
+  showSplash();
   createWindow();
   try { makeTray(); } catch (e) { tray = null; log("tray", e && e.message); } // no tray on some Linux desktops: the app still runs
   registerShortcuts();

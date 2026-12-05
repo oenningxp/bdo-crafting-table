@@ -93,7 +93,28 @@ if(APP){document.body.classList.add("inapp");
       else if(r.state==="downloading"){downloading=r.version;say(`Downloading v${r.version}…`)}
       else if(r.state==="ready"){say(`v${r.version} ready — click to restart`);vb.onclick=()=>APP.win("restart-update")}
       else say(r.state==="dev"?"Dev build":"Couldn't check — try later",3500)});
-    if(APP.onUpdate)APP.onUpdate(v=>{downloading="";vb.textContent=`v${v} ready — click to restart`;vb.onclick=()=>APP.win("restart-update")})}
+    if(APP.onUpdate)APP.onUpdate(v=>{downloading="";vb.textContent=`v${v} ready — click to restart`;vb.onclick=()=>upOpen?upOpen():APP.win("restart-update")})}
+  /* update card (bottom-right): what's new, download progress, "Restart & update" (installs silently and reopens) */
+  let upOpen=null;
+  if(APP.onUpdateInfo){let card=null,info=null,ready=false,pct=0,hid=false;
+    const draw=()=>{if(!info||hid)return;
+      if(!card){document.body.insertAdjacentHTML("beforeend",`<div class="upcard" role="dialog" aria-label="App update"></div>`);card=document.querySelector(".upcard")}
+      const notes=(info.notes||[]).map(l=>`<li>${esc(l.replace(/^• ?/,""))}</li>`).join("");
+      card.innerHTML=`<button class="upx" data-up="hide" title="Hide" aria-label="Hide">×</button>
+        <div class="uph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg><div><b>New version v${esc(info.version)}</b><small>You have v${esc(APP.version)}</small></div></div>
+        ${notes?`<div class="upn"><i>What's new</i><ul>${notes}</ul></div>`:""}
+        <div class="upp"><span style="width:${ready?100:pct}%"></span></div>
+        <div class="ups">${ready?"Downloaded — ready to install":`Downloading in the background… ${pct}%`}</div>
+        <div class="upb">${ready?`<button class="pri" data-up="go">Restart &amp; update</button><button data-up="hide">Later</button>`:`<button data-up="hide">Hide</button>`}</div>
+        ${ready?`<div class="upf">Takes a few seconds — the app reopens by itself. Or it installs the next time you close the app.</div>`:""}`;
+      requestAnimationFrame(()=>card.classList.add("on"))};
+    upOpen=()=>{hid=false;draw()};
+    APP.onUpdateInfo(i=>{if(!info||info.version!==i.version){info=i;ready=false;pct=0;hid=false}else info=i;draw()});
+    if(APP.onProgress)APP.onProgress(p=>{pct=p;if(card&&!hid&&!ready){const b=card.querySelector(".upp span"),t=card.querySelector(".ups");if(b)b.style.width=p+"%";if(t)t.textContent=`Downloading in the background… ${p}%`}});
+    if(APP.onUpdate)APP.onUpdate(v=>{ready=true;if(!info)info={version:v,notes:[]};hid=false;draw()});
+    document.addEventListener("click",e=>{const b=e.target.closest("[data-up]");if(!b)return;
+      if(b.dataset.up==="hide"){hid=true;if(card){card.classList.remove("on")}}
+      else if(b.dataset.up==="go"){b.disabled=true;b.textContent="Restarting…";APP.win("restart-update")}})}
   /* site-only updates: green "Ctrl+R" next to the version; Ctrl+R (or a click) applies and reloads */
   if(APP.applySite){const go=async b=>{if(b){b.textContent="Updating…";b.disabled=true}const r=await APP.applySite();if(r&&r.ok===false&&b){b.textContent="Retry Ctrl+R";b.disabled=false}};
     const showR=()=>{if($("#siteUp"))return;const h=document.querySelector(".bar h1");if(!h)return;h.insertAdjacentHTML("beforeend",` <button class="siteup" id="siteUp" title="New site data is ready — press Ctrl+R or click to load it">Ctrl+R</button>`);$("#siteUp").addEventListener("click",e=>go(e.currentTarget))};
@@ -107,7 +128,7 @@ if(APP){document.body.classList.add("inapp");
     if(!EL)["t","b","l","r","tl","tr","bl","br"].forEach(d=>document.body.insertAdjacentHTML("beforeend",`<div class="rz rz-${d}" data-rz="${d}"></div>`));
     const setMax=m=>{document.body.classList.toggle("maxed",!!m);const b=document.querySelector('[data-w="max"]');if(b){b.title=m?"Restore":"Maximize";b.innerHTML=m?'<svg viewBox="0 0 10 10"><rect x="1.5" y="3" width="5.5" height="5.5"/><path d="M3 3V1.5h5.5V7H7"/></svg>':'<svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg>'}};
     APP.win("state").then(setMax);addEventListener("resize",()=>APP.win("state").then(setMax));if(APP.onState)APP.onState(setMax);
-    if(APP.onUpdate)APP.onUpdate(v=>{if(document.querySelector(".upbar"))return;document.body.insertAdjacentHTML("afterbegin",`<div class="upbar">Update v${esc(v)} is ready. <a href="#" id="upNow">Restart to install</a> (or it installs next time you close the app)</div>`)});
+    if(APP.onUpdate&&!APP.onUpdateInfo)APP.onUpdate(v=>{if(document.querySelector(".upbar"))return;document.body.insertAdjacentHTML("afterbegin",`<div class="upbar">Update v${esc(v)} is ready. <a href="#" id="upNow">Restart to install</a> (or it installs next time you close the app)</div>`)});
     const interactive=t=>t.closest("input,button,a,select,textarea,label,.wctl");
     if(!EL){bar.addEventListener("mousedown",e=>{if(e.button===0&&!interactive(e.target)&&e.detail===1)APP.win("drag")});
       bar.addEventListener("dblclick",e=>{if(!interactive(e.target))APP.win("max").then(setMax)})}
