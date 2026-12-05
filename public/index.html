@@ -3066,7 +3066,7 @@ const AIPTW=new Set("o a os as um uma de do da dos das no na nos nas em com sem 
 const AIENW=new Set("the a an of to in on for with what which how where when why is are do does can could should my your i you it this that best most more less profit drop farm need want get make worth today now still also".split(" "));
 const aiPT=s=>{if(/[ãõçâêôà]|[áéíóú]/i.test(s))return true;let p=0,e=0;String(s).toLowerCase().split(/[^a-zà-ú]+/).forEach(w=>{if(AIPTW.has(w))p++;if(AIENW.has(w))e++});return p>e};
 const AIT={en:{think:"Cooking",none:"I haven't unlocked this Knowledge yet.",noneSub:"It isn't in the app's data, so I won't guess.",log:"Send log",logged:"Log sent — thanks! It helps the next update.",err:"Something went wrong",ph:"Ask anything · Pergunte qualquer coisa",hello:"Greetings, adventurer. Ask me about recipes, profit, drops, grindspots, bosses, coupons or events — I answer only with what this app knows."},
-  pt:{think:"Digitando",none:"Ainda não desbloqueei esse Conhecimento.",noneSub:"Isso não está nos dados do app, então não vou chutar.",log:"Enviar log",logged:"Log enviado — obrigado! Ajuda na próxima atualização.",err:"Algo deu errado",ph:"",hello:""}};
+  pt:{think:"Matutando",none:"Ainda não desbloqueei esse Conhecimento.",noneSub:"Isso não está nos dados do app, então não vou chutar.",log:"Enviar log",logged:"Log enviado — obrigado! Ajuda na próxima atualização.",err:"Algo deu errado",ph:"",hello:""}};
 
 /* ---------- tools: everything comes from this page's data ---------- */
 const aiNum=n=>n==null?null:Math.round(n);
