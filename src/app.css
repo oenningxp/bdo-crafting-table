@@ -278,7 +278,9 @@ code{background:#0f1012;border:1px solid var(--frame);padding:1px 6px;border-rad
 .bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .bcard{display:flex;gap:10px;align-items:center;padding:7px 8px;border:1px solid #2a2620;background:linear-gradient(#18191c,#121315);border-radius:2px}
 .bcard .bt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.bcard .bt a{overflow-wrap:anywhere;font-size:14px}
-.bq{display:flex;gap:8px;align-items:center}.bq input{width:118px;font-size:13px;padding:3px 6px;text-align:right}.tree .spot{color:var(--mute);margin-left:-4px}.tree .alt .q i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute);margin-right:3px}
+.bq{display:flex;gap:8px;align-items:center}.bq input{width:118px;font-size:13px;padding:3px 6px;text-align:right}.tree .spot{color:var(--mute);margin-left:-4px}
+/* name, spot and "base material" flow as one text block, so a narrow column wraps words instead of dropping a label onto its own line */
+.tree .tx{flex:1 1 0;min-width:120px}.tree .tx>small{margin-left:6px;white-space:nowrap}.tree .tx>.spot{margin-left:4px;white-space:normal}.tree .alt .q i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute);margin-right:3px}
 .bcard .farm{font-size:12px;color:var(--mute)}.bcard .farm a{font-size:12px}
 .sed textarea{width:100%;margin:6px 0}
 .bh{display:flex;align-items:center;gap:8px;position:relative;padding-bottom:4px;font-size:12px;color:var(--mute)}.bh input{width:70px;font-size:13px;padding:2px 6px;text-align:right;margin-left:4px}.bh small{margin-left:auto}
