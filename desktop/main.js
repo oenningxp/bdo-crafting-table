@@ -156,10 +156,22 @@ async function applySite() {
   const dir = CACHE(), tmp = dir + "-new";
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { recursive: true });
-  for (const f of ["index.html", "game.json", "item-text.json", "market-ids.json", "app-version.json", "site-version.json", "assets.json"]) {
-    const r = await fetch(SERVER + "/" + f + "?ts=" + Date.now());
-    if (!r.ok) throw new Error(f + " " + r.status);
-    fs.writeFileSync(path.join(tmp, f), Buffer.from(await r.arrayBuffer()));
+  // right after a deploy the server can still hand out an older index.html for a moment: the version file
+  // carries a fingerprint of index.html + game.json, so download until both match it (or give up and retry later)
+  const FILES = ["site-version.json", "index.html", "game.json", "item-text.json", "market-ids.json", "app-version.json", "assets.json"];
+  for (let tries = 0; ; tries++) {
+    const got = {};
+    for (const f of FILES) {
+      const r = await fetch(SERVER + "/" + f + "?ts=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error(f + " " + r.status);
+      got[f] = Buffer.from(await r.arrayBuffer());
+    }
+    const want = JSON.parse(got["site-version.json"].toString("utf8")).h;
+    const have = crypto.createHash("sha1").update(Buffer.concat([got["index.html"], got["game.json"]])).digest("hex").slice(0, 12);
+    if (!want || want === have) { for (const f of FILES) fs.writeFileSync(path.join(tmp, f), got[f]); break; }
+    log("site files not matching the version yet", want, have);
+    if (tries >= 3) { fs.rmSync(tmp, { recursive: true, force: true }); throw new Error("site update not ready yet"); }
+    await new Promise((res) => setTimeout(res, 15000));
   }
   // keep icons/tiles already fetched on demand
   // keep pictures fetched on demand; data files (.json) are fetched again so they are never stale
