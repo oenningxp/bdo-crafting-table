@@ -478,3 +478,4 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .cflt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;font-size:13px;color:var(--mute)}.cflt select{font-size:13px;padding:5px 8px}
 .cgrid .card small{color:var(--mute);font-size:11px}
 .chip.npc{background:#2a2419;border-color:#6d5d43;color:#ead9b0}
+.gtile{flex-direction:row;align-items:center;gap:12px}.gtile img{width:52px;height:52px;flex:none;object-fit:contain}.gtile .gico.big{font-size:30px;width:52px}.gtile>span{display:flex;flex-direction:column;gap:3px;min-width:0}.gtile b{font-size:14px;overflow-wrap:anywhere}

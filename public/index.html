@@ -492,6 +492,7 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .cflt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;font-size:13px;color:var(--mute)}.cflt select{font-size:13px;padding:5px 8px}
 .cgrid .card small{color:var(--mute);font-size:11px}
 .chip.npc{background:#2a2419;border-color:#6d5d43;color:#ead9b0}
+.gtile{flex-direction:row;align-items:center;gap:12px}.gtile img{width:52px;height:52px;flex:none;object-fit:contain}.gtile .gico.big{font-size:30px;width:52px}.gtile>span{display:flex;flex-direction:column;gap:3px;min-width:0}.gtile b{font-size:14px;overflow-wrap:anywhere}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
@@ -1932,7 +1933,8 @@ function grindList(){if(!GG)return `<div class="hint">Loading grindspots…</div
 function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">Loading grindspots…</p></div>`;return}
   const sp=GG.spots.find(x=>x.id===sid);
   if(!sp){const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]);
-    v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">${GG.spots.length} grindspots with real drop data. Pick one in the table below to see the chance of every drop and how many you'd get per hour with your buffs.</p>${grindSet()}<div class="acts"><button class="pri" data-gmap="all">⚔ Show all grindspots on the map</button></div>${apLegend()}
+    v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">${GG.spots.length} grindspots with real drop data. Pick one to see the chance of every drop and how many you'd get per hour with your buffs.</p>${grindSet()}<div class="acts"><button class="pri" data-gmap="all">⚔ Show all grindspots on the map</button></div>${apLegend()}
+    ${gTiles(rows)}
     <h3>Silver per hour (base Central Market price)</h3><div class="tscroll"><table class="gtab"><thead><tr><th>Grindspot</th><th>Region</th><th>Rec. AP</th><th>Trash/h</th><th>Silver/h</th></tr></thead><tbody>${rows.map(([sp,s])=>`<tr><td><a href="#grind-${sp.id}" class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</a>${sp.c==="Dead"?` <small class="note">(dead)</small>`:""}</td><td>${esc(sp.r)}</td><td>${gBs(sp)?gBs(sp).ap:"—"}</td><td>${fmt(gRate(sp,sp.trash,true))}</td><td><b>${short(Math.round(s))}</b></td></tr>`).join("")}</tbody></table></div>
     <p class="note">Community averages from garmoth.com Grind Tracker${GG.live?`, updated ${esc(new Date(GG.live).toLocaleDateString())}`:""}; each spot counts sessions since its last game change, normalised to no buffs and scaled to the bonuses you set above. They come from real players' sessions, so spots with few hours are less reliable.</p></div>`;return}
   const tr=gRate(sp,sp.trash,true),items=sp.d.map(d=>({d,r:gRate(sp,d[1],d[2]),p:gPrice(d)})).map(x=>Object.assign(x,{s:x.r*x.p})).sort((a,b)=>b.d[2]-a.d[2]||b.s-a.s||b.r-a.r);const tot=items.reduce((a,x)=>a+x.s,0);
@@ -1946,6 +1948,11 @@ function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="ho
   ${sp.ol?(()=>{const has=new Set(sp.d.map(d=>d[0])),more=sp.ol.filter(g=>!has.has(g)).map(g=>GG.g2id[g]).filter(Boolean);return more.length?`<h3>Also in the in-game drop list (${more.length})</h3><div class="vchips">${more.map(k=>`<a class="chip" href="#${esc(k)}">${slot(k,20)} ${esc(nm(k))}</a>`).join("")}</div><p class="note">No community drop rate yet for these.</p>`:""})():""}
   <p class="note">Per kill ≈ chance per trash loot (a kill gives one trash with no amount bonus). Rates are community averages from garmoth.com Grind Tracker (${fmt(sp.h)} hours of sessions), scaled to your drop rate, drop amount and trash/h. Prices: Central Market EU base price${MARKET?"":" (garmoth's, market not loaded)"}; trash at its vendor price.</p>
   ${gPos(sp)?`<div class="acts"><button class="pri" data-gmap="${sp.id}">⚔ Show on map</button></div>`:""}`}
+
+/* grindspot tiles by region (picture, name in the AP colour, recommended AP and silver/h), best silver first */
+function gTiles(rows){const by={};rows.forEach(([sp,s])=>(by[sp.r]??=[]).push([sp,s]));
+  return GREG.concat(Object.keys(by).filter(r=>!GREG.includes(r))).filter(r=>by[r]).map(r=>`<h3>${esc(r||"Other")} <small class="note">${by[r].length}</small></h3><div class="ctiles gtiles">${by[r].map(([sp,s])=>{const bs=gBs(sp);
+    return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+"/h":"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div>`).join("")}
 /* ================= BOSS TIMER =================
    EU schedule from garmoth.com (Dec 2026), stored as minutes from Monday 00:00 Europe/Berlin time,
    so it follows the EU server through summer time and shows in the user's own time zone. */
