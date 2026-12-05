@@ -78,9 +78,9 @@ function zonePop(z){const seen=new Set();let n=0;
   const sec=ZCAT.map(([c,label])=>{const rows=((z.d||{})[c]||[]).map(([g,sh])=>[byGid(g),sh]).filter(([k])=>k&&!seen.has(DB[k].n)&&seen.add(DB[k].n));n+=rows.length;
     return rows.length?`<h4>${label}</h4><div class="zfish">${rows.map(([k,sh])=>`<a href="#${esc(k)}" data-close>${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span>${sh?`<small>${sh>=.1?Math.round(sh*100):(sh*100).toFixed(sh>=.01?1:2)}%</small>`:""}</a>`).join("")}</div>`:""}).join("");
   $("#mapPop").innerHTML=`<b style="color:${zoneCol(z.z)}">${esc(z.n)}</b> <small>${n} catch${n===1?"":"es"}</small>${sec||`<p class="note">No fish table is known for this zone yet.</p>`}
-  <p class="note">Zones and drop tables: bdolytics (gaps filled from BDOCodex and waypoints). % = share within its group; the float's landing spot decides the zone.</p>`;$("#mapPop").hidden=false}
+  <p class="note">% = share within its group; the float's landing spot decides the zone.</p>`;$("#mapPop").hidden=false}
 function hotPop(h){$("#mapPop").innerHTML=`<b>🔥 Hotspot: ${esc(h.n)}</b> <small>Fishing ${esc(String(h.lv[0]))}+ to fish, ${esc(String(h.lv[1]))}+ to see</small>
-  <div class="zfish">${[...new Set(h.i)].map(byGid).filter(Boolean).map(k=>`<a href="#${esc(k)}" data-close>${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div><p class="note">Hotspots appear for a while, then move. Source: bdolytics.</p>`;$("#mapPop").hidden=false}
+  <div class="zfish">${[...new Set(h.i)].map(byGid).filter(Boolean).map(k=>`<a href="#${esc(k)}" data-close>${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div><p class="note">Hotspots appear for a while, then move.</p>`;$("#mapPop").hidden=false}
 function openFishZones(id){const it=DB[id];openMap([],"","");setZones(true);$("#mapTitle").textContent=it?it.n+" — fishing zones":"Fishing zones";
   const ready=()=>MAP.meta?Promise.resolve():new Promise(r=>{const t=setInterval(()=>{if(MAP.meta||$("#mapWrap").hidden){clearInterval(t);r()}},100)});
   Promise.all([loadZones(),ready()]).then(()=>{if(!FZ.m||!MAP.meta)return;const gs=new Set(it?Object.keys(DB).filter(k=>DB[k].gid&&DB[k].n===it.n).map(k=>DB[k].gid):[]),hit=new Set(gs.size?FZ.m.zones.filter(z=>z.f.some(f=>gs.has(f))).map(z=>z.z):[]);FZ.hl=hit.size?hit:null;paintZones();

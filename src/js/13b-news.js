@@ -37,7 +37,7 @@ function renderCoupons(code){const v=$("#view");loadNews();if(!NEWS){v.innerHTML
     <p class="note">Codes for the NA/EU servers. Redeem in game: <b>ESC › Adventurer Support › Redeem Coupon Code</b>, or on the official website (Shop › Redeem Coupon). The rewards go to your mailbox.</p>
     ${act.length?`<div class="cpgrid">${act.map(card).join("")}</div>`:`<p class="note">No active codes right now.</p>`}
     ${old.length?`<details class="cpold"><summary>Expired recently (${old.length})</summary><div class="cpgrid">${old.map(card).join("")}</div></details>`:""}
-    <p class="note">Codes: <a href="https://garmoth.com/coupons" target="_blank" rel="noopener">garmoth.com</a>, checked every hour.</p></div>`;
+    <p class="note">Checked every hour.</p></div>`;
   if(code){const el=document.getElementById("cpn-"+code);if(el){if(el.closest("details"))el.closest("details").open=true;el.scrollIntoView({block:"center"})}}}
 async function copyCode(code,el){let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{
     const t=document.createElement("textarea");t.value=code;document.body.appendChild(t);t.select();try{ok=document.execCommand("copy")}catch{}t.remove()}
@@ -58,8 +58,7 @@ function renderPev(id){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsW
   const when=s=>s.end?(s.end<n?`Ended ${dDate(s.end)}`:`${s.start>n?`Starts ${dDate(s.start)} · `:""}<b class="${s.end-n<2*864e5?"soon":""}">Ends in ${dur(s.end-n)}</b> · ${dDate(s.end)}`):"";
   if(post){v.innerHTML=`<div class="home evpost"><p class="note"><a href="#">‹ Patch &amp; Events</a> · ${dDate(post.date)}</p><h2>${esc(evTitle(post.title))}</h2>
       <div class="acts"><a class="btn" href="${esc(post.url)}" target="_blank" rel="noopener">Official page ↗</a></div>
-      ${post.sections.map((s,i)=>`<section class="evs${m[2]==i?" hl":""}" id="evs-${i}"><h3>${esc(s.title)}</h3>${when(s)?`<p class="evw">${when(s)}</p>`:""}<div class="evbody">${s.html}</div></section>`).join("")}
-      <p class="note">From the Black Desert posts on Steam.</p></div>`;
+      ${post.sections.map((s,i)=>`<section class="evs${m[2]==i?" hl":""}" id="evs-${i}"><h3>${esc(s.title)}</h3>${when(s)?`<p class="evw">${when(s)}</p>`:""}<div class="evbody">${s.html}</div></section>`).join("")}</div>`;
     if(m[2]!=null){const el=document.getElementById("evs-"+m[2]);if(el)el.scrollIntoView({block:"start"})}else scrollTo(0,0);return}
   const pn=/^pn-(\d+)$/.exec(id||""),ev=activeEvents();
   v.innerHTML=`<div class="home"><h2>Patch &amp; Events</h2><p class="note">NA/EU events going on now and the latest patch notes, checked every hour.</p>
@@ -67,8 +66,6 @@ function renderPev(id){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsW
     ${ev.length?`<div class="evgrid">${ev.map(({p,s,i})=>`<a class="evc" href="#ev-${esc(p.id)}-${i}"><b>${esc(s.title)}</b><small>${when(s)}</small></a>`).join("")}</div>`:`<p class="note">Nothing found right now — see the weekly posts below.</p>`}
     <h3>Patch notes</h3>
     <div class="pnl">${(NEWS.patches||[]).map(x=>`<div class="pn${pn&&+pn[1]===x.no?" hl":""}" id="pn-${x.no}"><div><b>${esc(x.title)}</b><small>${esc(x.line)}</small></div><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Read ↗</a></div>`).join("")}</div>
-    <p class="note">Class changes with old and new values: <a href="https://garmoth.com/patch-notes" target="_blank" rel="noopener">garmoth.com/patch-notes</a>.</p>
     <h3>Weekly event posts</h3>
-    <div class="pnl">${(NEWS.events||[]).map(p=>`<a class="pn" href="#ev-${esc(p.id)}"><div><b>${esc(evTitle(p.title))}</b><small>${dDate(p.date)} · ${p.sections.length} event${p.sections.length===1?"":"s"}</small></div><span class="btn">Open</span></a>`).join("")}</div>
-    <p class="note">Events: Black Desert posts on Steam · patch notes: garmoth.com and the official site.</p></div>`;
+    <div class="pnl">${(NEWS.events||[]).map(p=>`<a class="pn" href="#ev-${esc(p.id)}"><div><b>${esc(evTitle(p.title))}</b><small>${dDate(p.date)} · ${p.sections.length} event${p.sections.length===1?"":"s"}</small></div><span class="btn">Open</span></a>`).join("")}</div></div>`;
   if(pn){const el=document.getElementById("pn-"+pn[1]);if(el)el.scrollIntoView({block:"center"})}}

@@ -82,13 +82,13 @@ function renderBosses(id){const v=$("#view"),b=BBY[id],now=Date.now();
         <div class="acts"><button class="pri" data-bossmap>☠ Bosses on the map</button></div></div>
     </div>
     ${bossWeek()}
-    <p class="note">Your time zone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||"local")}. Schedule: garmoth.com Boss Timer (EU). Notifications only work while this site or the app is open.</p></div>`;return}
+    <p class="note">Your time zone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||"local")}. Notifications only work while this site or the app is open.</p></div>`;return}
   const L=bossSpawns().filter(x=>x.b===b&&x.t<now-BLIVE+7*864e5),nx=L[0];
   v.innerHTML=`<div class="tip">${bBadge(b,1)}<div><h2 style="color:${b.c}">${esc(b.n)}</h2><div class="meta"><span class="chip">${esc(b.at)}</span><span class="chip">${b.s.length}× a week</span></div></div></div>
    ${nx?`<div class="bnext"><small>${nx.t<=now?"Up now":"Next spawn"} · ${esc(lWhen(nx.t))}</small>${cdEl(nx.t,"big")}</div>`:""}
    <div class="acts">${bellBtn(b,1)}<button class="pri" data-bossmap="${b.id}">☠ Show on map</button></div>
    <h3>Weekly spawns (your time)</h3><div class="bup">${L.map(({t})=>`<div class="bu"><span>${esc(lDay(t))}</span><b>${esc(lTime(t))}</b>${cdEl(t)}</div>`).join("")}</div>
-   <p class="note">Schedule: garmoth.com Boss Timer (EU).</p>`}
+`}
 function openBossMap(id){const b=BBY[id];MAP.boss=true;LS.set("bdoct-mapboss",true);openMap([],b?b.n:"");
   const go=()=>{if($("#mapWrap").hidden)return;if(!MAP.meta)return setTimeout(go,100);const el=mapEl();$("#mapTitle").textContent=b?b.n+" — spawn":"World bosses";$("#mapInfo").textContent=b?b.at:BOSS.length+" bosses";
     if(b){MAP.cx=b.x;MAP.cz=b.z;MAP.k=Math.max(kMin(),Math.min(kMax()/8,el.clientWidth/250000));bossPop(b.id)}
