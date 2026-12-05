@@ -269,7 +269,10 @@ const validPass = (p) => typeof p === "string" && p.length >= 10 && p.length <= 
 const cleanEmail = (e) => String(e || "").trim().toLowerCase();
 const validEmail = (e) => e.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 // what the browser gets about its own account (never the 2FA secret or the login name)
-const pubUser = (u, admin) => ({ nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear),
+// key: a short fingerprint of the login name, so the site can tell accounts apart without seeing the name
+const ukey = (id) => { let h = 2166136261; for (const c of String(id || "")) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const parseFavs = (t) => { try { const a = JSON.parse(t || "[]"); return Array.isArray(a) ? [...new Set(a.filter((x) => typeof x === "string" && /^[a-z0-9-]{1,120}$/.test(x)))].slice(0, 300) : []; } catch { return []; } };
+const pubUser = (u, admin) => ({ key: ukey(u.id), nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear), favs: parseFavs(u.favs),
   donor: (u.donated || 0) > 0, email: u.email || "", emailOk: !!u.email_ok, twofa: !!u.totp });
 
 // ---------------------------------------------------------------- database schema
@@ -298,6 +301,7 @@ const MIGRATIONS = [
   "ALTER TABLE users ADD COLUMN email_ok INTEGER DEFAULT 0",
   `CREATE TABLE IF NOT EXISTS codes(k TEXT PRIMARY KEY, hash TEXT, data TEXT, expires INTEGER, tries INTEGER DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER, start INTEGER, until INTEGER)`,
+  "ALTER TABLE users ADD COLUMN favs TEXT",
 ];
 
 export class Accounts extends DurableObject {
@@ -425,7 +429,7 @@ export class Accounts extends DurableObject {
     if (!m) return null;
     const s = this.one("SELECT uid, expires FROM sessions WHERE token=?", await sha256(m[1]));
     if (!s || s.expires < Date.now()) return null;
-    const u = this.one("SELECT id, name, nick, skills, cls, gear, donated, email, email_ok, totp, salt, hash, last_step FROM users WHERE id=? AND active=1", s.uid);
+    const u = this.one("SELECT id, name, nick, skills, cls, gear, favs, donated, email, email_ok, totp, salt, hash, last_step FROM users WHERE id=? AND active=1", s.uid);
     if (u) u.admin = ADMINS.includes(u.id) ? 1 : 0;
     return u;
   }
@@ -479,6 +483,13 @@ export class Accounts extends DurableObject {
       const sk = cleanSkills(body.skills);
       this.sql.exec("UPDATE users SET skills=? WHERE id=?", JSON.stringify(sk), me.id);
       return json({ skills: sk });
+    }
+
+    if (path === "/api/favs" && method === "POST") { // My recipes (★)
+      if (!me) return json({ error: "Log in first." }, 401);
+      const f = parseFavs(JSON.stringify(body.favs || []));
+      this.sql.exec("UPDATE users SET favs=? WHERE id=?", JSON.stringify(f), me.id);
+      return json({ favs: f });
     }
 
     if (path === "/api/gear" && method === "POST") {
@@ -705,15 +716,26 @@ export class Accounts extends DurableObject {
         return json({ ok: true });
       }
       // shown by nickname only — login names never leave the server
-      const q = "SELECT s.id, COALESCE(NULLIF(u.nick,''), NULLIF(s.name,''), 'Adventurer') AS name, COALESCE(u.donated,0)>0 AS donor, s.guest, s.item, s.text, s.status, s.created FROM suggestions s LEFT JOIN users u ON u.id=s.uid";
+      const q = "SELECT s.id, COALESCE(NULLIF(u.nick,''), NULLIF(s.name,''), 'Adventurer') AS name, COALESCE(u.donated,0)>0 AS donor, s.guest, s.item, s.text, s.status, s.created, s.uid=? AS mine FROM suggestions s LEFT JOIN users u ON u.id=s.uid";
       const rows = me.admin
-        ? this.sql.exec(q + " ORDER BY s.id DESC LIMIT 300").toArray()
-        : this.sql.exec(q + " WHERE s.uid=? ORDER BY s.id DESC LIMIT 100", me.id).toArray();
+        ? this.sql.exec(q + " ORDER BY s.id DESC LIMIT 300", me.id).toArray()
+        : this.sql.exec(q + " WHERE s.uid=? ORDER BY s.id DESC LIMIT 100", me.id, me.id).toArray();
       return json({ list: rows, admin: !!me.admin });
     }
     const st = path.match(/^\/api\/suggestions\/(\d+)$/);
     if (st && method === "POST") {
-      if (!me || !me.admin) return json({ error: "Not allowed." }, 403);
+      if (!me) return json({ error: "Log in first." }, 401);
+      const s = this.one("SELECT uid, status FROM suggestions WHERE id=?", +st[1]);
+      if (!s) return json({ error: "Not found." }, 404);
+      // the author can fix or delete their own suggestion until it is handled
+      if (s.uid === me.id && (body.text !== undefined || body.delete)) {
+        if (body.delete) { this.sql.exec("DELETE FROM suggestions WHERE id=?", +st[1]); return json({ ok: true }); }
+        const text = String(body.text || "").trim().slice(0, 2000);
+        if (text.length < 3) return json({ error: "Write a few words." }, 400);
+        this.sql.exec("UPDATE suggestions SET text=? WHERE id=?", text, +st[1]);
+        return json({ ok: true });
+      }
+      if (!me.admin) return json({ error: "Not allowed." }, 403);
       // done or rejected: the suggestion is handled, so it is removed
       if (["done", "rejected"].includes(body.status)) this.sql.exec("DELETE FROM suggestions WHERE id=?", +st[1]);
       return json({ ok: true });

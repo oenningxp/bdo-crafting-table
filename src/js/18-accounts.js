@@ -11,14 +11,17 @@ function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls
 /* writes only real changes, so two windows (app + overlay) don't wake each other up for nothing */
 const lsPut=(k,v)=>{const t=JSON.stringify(v);if(localStorage.getItem(k)!==t)localStorage.setItem(k,t)};
 /* another window of the site (the app's overlay, another tab) logged in/out or saved gear: follow it */
-addEventListener("storage",e=>{if(e.key==="bdoct-gear"||e.key==="bdoct-skills"||e.key===null){clearTimeout(window.__lsT);window.__lsT=setTimeout(()=>api("me").then(d=>{const u=d.user;if((u&&u.id)!==(ME&&ME.id)||u)setUser(u)}).catch(()=>{}),300)}});
+addEventListener("storage",e=>{if(e.key==="bdoct-gear"||e.key==="bdoct-skills"||e.key===null){clearTimeout(window.__lsT);window.__lsT=setTimeout(()=>api("me").then(d=>{const u=d.user;if((u&&u.key)!==(ME&&ME.key)||u)setUser(u)}).catch(()=>{}),300)}});
 /* the one place that switches accounts: the profile, skills and gear always belong to who is logged in */
 const hasGear=g=>!!(g&&((g.eq&&Object.keys(g.eq).length)||g.life||g.ap||g.dp));
-function setUser(u){ME=u||null;paintMe();
+/* My recipes (★) follow the account: the server list and this browser's list are merged on login */
+function saveFavs(){if(ME)api("favs",{favs:fav.slice(0,300)}).catch(()=>{})}
+function mergeFavs(u){if(!u||!Array.isArray(u.favs))return;const all=[...new Set([...fav,...u.favs])].slice(0,300);const grew=all.length!==u.favs.length;fav=all;LS.set("bdoct-fav",fav);if(grew)saveFavs()}
+function setUser(u){ME=u||null;paintMe();mergeFavs(ME);
   if(!ME){setSkills({});MYGEAR={ap:0,dp:0};try{localStorage.removeItem("bdoct-gear")}catch(e){}try{lifeLoad()}catch(e){}(listDirty(),render());return}
   setSkills(ME.skills||{});
   /* the server copy wins; the local copy is kept only if it is this account's and the server has none yet */
-  setGear(hasGear(ME.gear)||MYGEAR._u!==ME.id?ME.gear:MYGEAR)}
+  setGear(hasGear(ME.gear)||MYGEAR._u!==ME.key?ME.gear:MYGEAR)}
 api("me").catch(()=>({user:null})).then(d=>setUser(d.user)).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
   const reg=m==="register",rst=m==="reset";document.querySelector('[data-am="reset"]').hidden=!rst;
@@ -37,7 +40,7 @@ function lvToN(s){const m=String(s||"").trim().match(/^(\w+)\s*(\d+)?/);if(!m)re
 function nToLv(n){for(const[r,c]of LS_RANKS){if(n<=c)return r+" "+n;n-=c}return "Guru 100"}
 let MYGEAR={ap:0,dp:0};try{MYGEAR=Object.assign(MYGEAR,JSON.parse(localStorage.getItem("bdoct-gear")||"{}"))}catch(e){}
 setTimeout(()=>{try{lifeLoad()}catch(e){}},0);
-function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});if(ME)MYGEAR._u=ME.id;try{lifeLoad()}catch(e){}try{lsPut("bdoct-gear",MYGEAR)}catch(e){}syncGearAP().then(ch=>{if(!ch)(listDirty(),render())})}
+function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});if(ME)MYGEAR._u=ME.key;try{lifeLoad()}catch(e){}try{lsPut("bdoct-gear",MYGEAR)}catch(e){}syncGearAP().then(ch=>{if(!ch)(listDirty(),render())})}
 /* AP/DP always come from the saved gear (displayed AP = higher of AP and AAP); fixes old manual totals */
 /* gear.json is big (2.6 MB): only recount when the gear data changed since the totals were saved */
 async function syncGearAP(){const eq=MYGEAR&&MYGEAR.eq;if(!ME||!eq||!Object.keys(eq).length||MYGEAR.gv==="%%GEARFILE%%")return false;await loadGear();const T=gearCalc(MYGEAR);
@@ -145,7 +148,7 @@ const when=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric
 async function loadSug(){const box=$("#sugList");box.innerHTML="";if(!ME)return;
   try{const d=await api("suggestions");if(!d.list.length)return;
     window.__sugList=d.list;
-    box.innerHTML=`<h3>${d.admin?"All suggestions":"Your suggestions"} (${d.list.length})</h3>${d.admin?`<div class="acts"><button id="sugCopy">Copy open suggestions</button><span class="note" id="sugCopyMsg"></span></div>`:""}`+d.list.map(x=>`<div class="sug ${x.status}"><div class="sh"><b>${esc(x.name)}</b>${x.donor?" "+donTag():""}${x.guest?' <small class="gst">guest</small>':""}${x.item?` · <a href="#${esc(x.item)}" data-close-sug>${esc(nm(x.item))}</a>`:""}<small>${when(x.created)} · ${esc(x.status)}</small>${d.admin?`<span class="sa"><button data-st="done" data-id="${x.id}" title="Handled — removes it">Done</button><button data-st="rejected" data-id="${x.id}" title="Rejected — removes it">Reject</button></span>`:""}</div><p>${esc(x.text)}</p></div>`).join("")}catch(e){}}
+    box.innerHTML=`<h3>${d.admin?"All suggestions":"Your suggestions"} (${d.list.length})</h3>${d.admin?`<div class="acts"><button id="sugCopy">Copy open suggestions</button><span class="note" id="sugCopyMsg"></span></div>`:""}`+d.list.map(x=>`<div class="sug ${x.status}"><div class="sh"><b>${esc(x.name)}</b>${x.donor?" "+donTag():""}${x.guest?' <small class="gst">guest</small>':""}${x.item?` · <a href="#${esc(x.item)}" data-close-sug>${esc(nm(x.item))}</a>`:""}<small>${when(x.created)} · ${esc(x.status)}</small>${d.admin?`<span class="sa"><button data-st="done" data-id="${x.id}" title="Handled — removes it">Done</button><button data-st="rejected" data-id="${x.id}" title="Rejected — removes it">Reject</button></span>`:""}${x.mine?`<span class="sa"><button data-sedit="${x.id}">Edit</button><button data-sdel="${x.id}">Delete</button></span>`:""}</div><p data-stext="${x.id}">${esc(x.text)}</p></div>`).join("")}catch(e){}}
 function openSug(){$("#sugDlg").classList.add("open");$("#sugGuest").hidden=!!ME;$("#sugName").value=LS.get("bdoct-guestname","");
 $("#sugMsg").textContent="";loadSug();(ME||$("#sugName").value?$("#sugText"):$("#sugName")).focus()}
 $("#sugBtn").addEventListener("click",openSug);
@@ -157,6 +160,12 @@ $("#sugSend").addEventListener("click",async()=>{const t=$("#sugText").value.tri
 $("#sugList").addEventListener("click",async e=>{if(e.target.id==="sugCopy"){const L=(window.__sugList||[]).filter(x=>x.status==="new");
     const txt=L.map(x=>`#${x.id} ${x.name}${x.guest?" (guest)":""}${x.item?" — item: "+nm(x.item):""} — ${when(x.created)}\n${x.text}`).join("\n\n")||"(no open suggestions)";
     try{await navigator.clipboard.writeText(txt);$("#sugCopyMsg").textContent=`Copied ${L.length}.`}catch(err){$("#sugCopyMsg").textContent="Couldn't copy."}return}const b=e.target.closest("[data-st]");if(b){await api("suggestions/"+b.dataset.id,{status:b.dataset.st}).catch(()=>{});loadSug()}
+  /* your own suggestion: fix it or take it back */
+  const ed=e.target.closest("[data-sedit]");if(ed){const id=ed.dataset.sedit,p=$(`[data-stext="${id}"]`),x=(window.__sugList||[]).find(s=>String(s.id)===id);if(!p||!x)return;
+    p.outerHTML=`<div class="sed" data-sbox="${id}"><textarea maxlength="2000" rows="4">${esc(x.text)}</textarea><div class="acts"><button data-ssave="${id}">Save</button><button data-scancel="1">Cancel</button><span class="note"></span></div></div>`;$(`[data-sbox="${id}"] textarea`).focus();return}
+  const sv=e.target.closest("[data-ssave]");if(sv){const id=sv.dataset.ssave,box=$(`[data-sbox="${id}"]`);try{await api("suggestions/"+id,{text:box.querySelector("textarea").value});loadSug()}catch(err){box.querySelector(".note").textContent=err.message}return}
+  if(e.target.closest("[data-scancel]")){loadSug();return}
+  const dl=e.target.closest("[data-sdel]");if(dl){if(dl.dataset.sure){await api("suggestions/"+dl.dataset.sdel,{delete:1}).catch(()=>{});loadSug()}else{dl.dataset.sure=1;dl.textContent="Sure? Delete"}return}
   if(e.target.closest("[data-close-sug]"))$("#sugDlg").classList.remove("open")});
 
 /* back / forward (the app has no browser buttons) — also mouse side buttons and Alt+arrows */

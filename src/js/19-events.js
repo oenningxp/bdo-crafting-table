@@ -49,7 +49,7 @@ addEventListener("resize",()=>renderMCats());
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
-  if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);renderItem(id);renderList()}
+  if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();renderItem(id);renderList()}
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
   const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}
@@ -71,6 +71,7 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
   if(t.dataset.gset){const v=Math.max(0,+t.value||0);if(t.dataset.gset==="tr"){if(v>0)GSET.tr[t.dataset.sp]=v;else delete GSET.tr[t.dataset.sp]}else GSET[t.dataset.gset]=t.value===""?0:v;LS.set("bdoct-grind",GSET);const y=$("#view").scrollTop;(listDirty(),render());$("#view").scrollTop=y;return}
   if(t.id==="rSel"){rsel[id]=+t.value;LS.set("bdoct-rsel",rsel);renderItem(id);return}
   if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id)}
+  else if(t.dataset.have!==undefined){const v=Math.max(0,Math.floor(+t.value||0));if(v)have[t.dataset.have]=v;else delete have[t.dataset.have];LS.set("bdoct-have",have);renderCalc(id)}
   else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
   else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
   else if(t.id==="cVp"){settings.vp=t.checked;LS.set("bdoct-set",settings);renderCalc(id)}});

@@ -32,5 +32,5 @@ function renderList(){
   L.scrollTop=st;const on=L.querySelector(".row.on");if(on){const a=on.getBoundingClientRect(),b=L.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)on.scrollIntoView({block:"nearest"})}
 }
 function favRecent(inner){const f=fav.filter(k=>DB[k]),r=recent.filter(k=>DB[k]&&inTab(k,tab)&&!f.includes(k)).slice(0,6);
-  const h=(f.length?`<details class="grp" data-g="fav" ${openG.fav===false?"":"open"}><summary><span>★ Favourites</span><small>${f.length}</small></summary>${f.map(k=>rowHTML(k)).join("")}</details>`:"")+(r.length?`<details class="grp" data-g="recent" ${openG.recent?"open":""}><summary><span>Recently viewed</span><small>${r.length}</small></summary>${r.map(k=>rowHTML(k)).join("")}</details>`:"");return inner?h:`<div id="favRec">${h}</div>`}
+  const h=(f.length?`<details class="grp" data-g="fav" ${openG.fav===false?"":"open"}><summary><span>★ My recipes</span><small>${f.length}</small></summary>${f.map(k=>rowHTML(k)).join("")}</details>`:"")+(r.length?`<details class="grp" data-g="recent" ${openG.recent?"open":""}><summary><span>Recently viewed</span><small>${r.length}</small></summary>${r.map(k=>rowHTML(k)).join("")}</details>`:"");return inner?h:`<div id="favRec">${h}</div>`}
 
