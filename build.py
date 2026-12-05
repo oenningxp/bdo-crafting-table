@@ -82,3 +82,36 @@ _rel = "https://github.com/oenningxp/bdo-crafting-table/releases/latest/download
 # the worker's price sweep only needs the ids sold on the Central Market
 _g = _json.loads((root / "public/game.json").read_text())
 (root / "public/market-ids.json").write_text(_json.dumps(sorted((int(k) for k, v in _g["items"].items() if v.get("mc")))))
+# security headers (public/_headers). The page's own script is allowed by its hash, so injected code can't run.
+import base64 as _b64, re as _re2
+_html = (root / "public/index.html").read_text()
+_hashes = ["'sha256-" + _b64.b64encode(hashlib.sha256(m.encode()).digest()).decode() + "'"
+           for m in _re2.findall(r"<script>(.*?)</script>", _html, _re2.S)]
+_g = "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google"
+_csp = "; ".join([
+    "default-src 'self'",
+    "script-src 'self' " + " ".join(_hashes) + " https://static.cloudflareinsights.com " + _g,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' https://cloudflareinsights.com " + _g,
+    "frame-src " + _g,
+    "worker-src 'self' blob:",
+    "frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'", "form-action 'self'",
+])
+(root / "public/_headers").write_text(f"""# written by build.py
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: {_csp}
+
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+""")
+print("CSP:", len(_hashes), "inline script(s) allowed by hash")

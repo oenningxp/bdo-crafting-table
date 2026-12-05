@@ -21,5 +21,10 @@ http.createServer(async (req, res) => {
     const h = {}; r.headers.forEach((v, k) => (h[k] = v)); res.writeHead(r.status, h); res.end(await r.text()); return;
   }
   let f = path.join(root, decodeURIComponent(u.pathname)); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, "index.html");
-  res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
+  const h = { "content-type": types[path.extname(f)] || "application/octet-stream" };
+  if (f.endsWith(".html")) { // same security policy as the live site (public/_headers)
+    const csp = (fs.readFileSync(path.join(root, "_headers"), "utf8").match(/Content-Security-Policy: (.*)/) || [])[1];
+    if (csp) h["content-security-policy"] = csp;
+  }
+  res.writeHead(200, h); fs.createReadStream(f).pipe(res);
 }).listen(8766, () => console.log("http://localhost:8766"));
