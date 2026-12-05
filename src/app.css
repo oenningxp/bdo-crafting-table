@@ -33,9 +33,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .srch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
 .srch kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mute);border:1px solid var(--frame);padding:0 5px;border-radius:2px}
 .tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--frame);background:#121316}
-.tabs{justify-content:center}.tabs button{flex:0 0 var(--tw,auto);min-width:0;box-sizing:border-box;justify-content:center;border:0;border-right:1px solid #2a2620;border-radius:0;background:none;min-height:42px;padding:0 10px;color:var(--mute);display:flex;gap:6px;white-space:nowrap;align-items:center}
+.tabs{display:grid;grid-template-columns:repeat(var(--tn,14),minmax(0,1fr))}.tabs button{min-width:0;box-sizing:border-box;justify-content:center;border:0;border-right:1px solid #2a2620;border-radius:0;background:none;min-height:42px;padding:0 10px;color:var(--mute);display:flex;gap:6px;white-space:nowrap;align-items:center}
 .tabs button.on{color:var(--gold);background:linear-gradient(#24211b,#17181b);box-shadow:inset 0 -2px 0 var(--gold)}
-.tabs.meas button{flex:0 0 auto}
+.tabs.nocount button small{display:none}.tabs.wrap button{white-space:normal;text-align:center;line-height:1.15;padding:0 4px}.tabs.tight button{font-size:12px!important;padding:0 2px}
 .tabs button small{font-size:11px;color:var(--mute);background:#0c0d0e;border:1px solid #2a2620;border-radius:8px;padding:0 6px}
 .body{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:72vh}
 aside{border-right:1px solid var(--frame);background:#131417;display:flex;flex-direction:column;max-height:calc(100vh - 120px);position:sticky;top:0}
@@ -466,3 +466,14 @@ a.cpi:hover>span:last-child{text-decoration:underline}
 @media(max-width:700px){.bstage{grid-template-columns:1fr}.bclk.big{font-size:40px}}
 .bosshome{min-width:0;max-width:100%}.bhero>*{min-width:0}
 body.noside #aside{display:none!important}body.noside .body{grid-template-columns:minmax(0,1fr)!important}
+
+/* ---- category tiles (tab pages) and category pages ---- */
+.ctiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:10px 0 18px}
+.ctile{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--frame);border-radius:4px;background:linear-gradient(#1d1f23,#16171a);color:var(--ink);min-width:0;transition:border-color .15s,transform .15s}
+.ctile:hover{border-color:var(--gold);transform:translateY(-1px)}
+.ctile b{color:var(--gold);font-size:15px;overflow-wrap:anywhere}.ctile small{color:var(--mute);font-size:12px}
+.cti{display:flex;gap:4px;min-height:34px}
+.crumb{font-size:13px;color:var(--mute);margin:0 0 8px}.crumb a{color:var(--mute)}.crumb a:hover{color:var(--gold)}.crumb span{color:var(--ink)}
+#view>.crumb{margin-bottom:12px}
+.cflt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;font-size:13px;color:var(--mute)}.cflt select{font-size:13px;padding:5px 8px}
+.cgrid .card small{color:var(--mute);font-size:11px}
