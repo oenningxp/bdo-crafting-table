@@ -10,7 +10,7 @@ const OFFICIAL = "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupCo
 
 export async function news() {
   const cache = caches.default;
-  const key = new Request("https://cache.bdoct/news-v1");
+  const key = new Request("https://cache.bdoct/news-v3");
   const hit = await cache.match(key);
   const head = { "content-type": "application/json", "cache-control": "public, max-age=600" };
   if (hit) return new Response(await hit.text(), { headers: head });
@@ -62,7 +62,8 @@ async function getCoupons() {
     if (exp && exp < old) return;
     seen.add(code);
     out.push({ code, regions: reg, created: Date.parse(c.created_at) || 0, exp,
-      items: (c.items || []).map((x) => [x.main_key | 0, +x.amount || 1, String(x.name || ""), x.grade | 0]) });
+      items: (c.items || []).map((x) => [x.main_key | 0, +x.amount || 1, String(x.name || ""), x.grade | 0,
+        /^[\w/.-]+\.(webp|png)$/.test(String(x.img || "")) ? String(x.img) : ""]) });
   });
   if (!out.length) throw new Error("no coupons");
   return out.sort((a, b) => b.created - a.created).slice(0, 40);
@@ -98,7 +99,8 @@ async function getEvents() {
       const title = plain(t >= 0 ? p.slice(0, t) : "").slice(0, 140);
       const rest = t >= 0 ? p.slice(t + 5) : p;
       const per = period(plain(rest));
-      return { title, start: per[0], end: per[1], html: bb(rest) };
+      const more = rest.match(/\[url=(https:\/\/www\.naeu\.playblackdesert\.com\/[^\s\]]*groupContentNo=\d+)/);
+      return { title, start: per[0], end: per[1], url: more ? more[1] : "", html: bb(rest) };
     }).filter((s) => s.title || s.html);
     out.push({ id: String(n.gid), date: (n.date | 0) * 1000, title: String(n.title || ""),
       url: off ? off[1] : String(n.url || ""), intro: bb(intro), sections });

@@ -3,6 +3,8 @@ const GRN=["White","Green","Blue","Yellow","Red"];
 function renderItem(id){const it=DB[id],v=$("#view");
   if(!it&&tab==="Grind"){renderGrind(null);return}
   if(!it&&tab==="Boss Timer"){renderBosses(null);return}
+  if(!it&&tab===CPN){renderCoupons(null);return}
+  if(!it&&tab===PEV){renderPev(null);return}
   if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>r.sk===tab));
     const byGr=[0,1,2,3,4].map(g=>ids.filter(k=>(DB[k].gr||0)===g).length);
     /* popular = most viewed pages of this tab on the site (last 30 days), else a few picks */

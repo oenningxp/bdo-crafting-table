@@ -55,7 +55,7 @@ for (const hsh of ["#chowder", "#beer", "#black-stone-weapon", "#essence-of-dawn
   views[hsh] = crypto.createHash("sha1").update(t).digest("hex").slice(0, 12);
 }
 const tabs = await p.$$eval("#tabs [data-tab]", (x) => x.map((e) => e.dataset.tab));
-for (const t of tabs.filter((x) => x !== "Boss Timer")) { await p.click(`#tabs [data-tab="${t}"]`); await p.waitForTimeout(250); views["list:" + t] = crypto.createHash("sha1").update(await p.evaluate(() => document.querySelector("#list").innerText)).digest("hex").slice(0, 12); }
+for (const t of tabs.filter((x) => !["Boss Timer", "Coupons", "Patch & Events"].includes(x)) /* these show time left: not stable */) { await p.click(`#tabs [data-tab="${t}"]`); await p.waitForTimeout(250); views["list:" + t] = crypto.createHash("sha1").update(await p.evaluate(() => document.querySelector("#list").innerText)).digest("hex").slice(0, 12); }
 snap.views = views; snap.errors = errs;
 await b.close();
 

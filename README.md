@@ -26,6 +26,7 @@ A Black Desert Online crafting reference in the style of the in-game Crafting No
 | `src/alchemy-data.js` | Alchemy + Simple Alchemy recipes and item info |
 | `src/cooking.txt` | Cooking recipes |
 | `worker/index.js` | Cloudflare Worker: static files, accounts, suggestions, market prices, donations |
+| `worker/news.js` | `/api/news` for the Coupons and Patch & Events tabs: garmoth.com coupons and patch notes, Steam event posts (cached 1 h) |
 | `public/game.json` | Game data read from the client (`tools/prep_game.py`) |
 | `build.py` | Builds `public/index.html` from `src/` |
 

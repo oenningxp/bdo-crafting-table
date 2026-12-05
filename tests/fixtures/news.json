@@ -1,0 +1,110 @@
+{
+ "at": 1796487865479,
+ "coupons": [
+  {
+   "code": "LOSTCHAPTER",
+   "regions": null,
+   "created": 1796440645000,
+   "exp": 1798761540000,
+   "items": [
+    [
+     17098,
+     1,
+     "[Event] Value Pack (7 Days)",
+     3,
+     "new_icon/09_cash/00017098.webp"
+    ]
+   ]
+  },
+  {
+   "code": "CHOOSEYOURREWARD",
+   "regions": null,
+   "created": 1794503217000,
+   "exp": 1796947140000,
+   "items": [
+    [
+     1000390,
+     1,
+     "[Event] Choose Your Resplendent Enhancement Box",
+     3
+    ]
+   ]
+  },
+  {
+   "code": "2026CLASSMASTERS",
+   "regions": [
+    "eu",
+    "na"
+   ],
+   "created": 1794795581000,
+   "exp": 1796342340000,
+   "items": [
+    [
+     16080,
+     500,
+     "Cron Stone",
+     3
+    ],
+    [
+     4918,
+     20,
+     "Magical Shard",
+     0
+    ],
+    [
+     4998,
+     20,
+     "Sharp Black Crystal Shard",
+     2
+    ],
+    [
+     44195,
+     20,
+     "Memory Fragment",
+     0
+    ]
+   ]
+  }
+ ],
+ "patches": [
+  {
+   "no": 10869,
+   "date": "2026-11-26",
+   "title": "Patch Notes - November 26, 2026",
+   "line": "[Woosa] Prime: Quiet Waters - Fixed the issue where storm clouds overlapped.",
+   "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=10869"
+  },
+  {
+   "no": 10844,
+   "date": "2026-11-19",
+   "title": "Patch Notes - November 19, 2026",
+   "line": "[Sage] Illusion Expansion - Fixed a buff issue.",
+   "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=10844"
+  }
+ ],
+ "events": [
+  {
+   "id": "1851095567574662",
+   "date": 1796324968000,
+   "title": "[December 3] Countdown for Calpheon Ball 2026 Begins! Twilights await~!",
+   "url": "https://www.naeu.playblackdesert.com/News/Detail?groupContentNo=5119",
+   "intro": "<h5><b>Check out this week&#39;s new events!</b></h5>",
+   "sections": [
+    {
+     "title": "Pre-Ball Login Rewards",
+     "start": 1796342400000,
+     "end": 1797551940000,
+     "url": "https://www.naeu.playblackdesert.com/News/Detail?groupContentNo=10887",
+     "html": "<ul><li> Dec 4, 2026 (Fri) 00:00 (UTC) - Dec 17, 2026 (Thu) 23:59 (UTC)</ul><h5>Gifts for 7 days before the ball!</h5><div class=\"evt\"><table><tr><th colspan=\"2\">Daily Login Rewards</th></tr><tr><td><b>Day 1</b></td><td><b>Choose Your Twilight of the End I x2</b></td></tr><tr><td><b>Day 7</b></td><td><b>Dim Origin of Dark Hunger x20</b></td></tr></table></div>"
+    },
+    {
+     "title": "Season Finale",
+     "start": 1796256000000,
+     "end": 1796947140000,
+     "url": "",
+     "html": "<ul><li> Dec 3, 2026 (Thu) after maintenance - Dec 10, 2026 (Thu) before maintenance</ul><h5>Race to the finish in the Arena of Solare!</h5>"
+    }
+   ]
+  }
+ ]
+}
