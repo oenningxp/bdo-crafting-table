@@ -53,13 +53,17 @@ function leaves(n,acc){if(n.leaf)acc[n.id]=(acc[n.id]||0)+n.qty;else n.kids.forE
 let CUR_TREE=null;
 /* sub-recipes start collapsed; open ones are remembered by their path in the tree */
 const treeOpen=new Set();
+/* grind junk (no market price) shows the spot it comes from: "Branch of Abundance (Aphrodon Temple)" */
+function spotTag(k){const it=DB[k];if(!it||mkt(k))return "";const sp=(it.gg&&it.gg[0]&&it.gg[0][0])||(it.grind&&it.grind[0])||(it.oz&&it.oz[0]);
+  return sp&&sp.n?` <small class="spot">(${esc(sp.n.replace(/^Lv\. ?\d+ /,""))})</small>`:""}
 function treeHTML(n,root,path){const r=recipe(n.id);path=(path||"")+"/"+n.id;const open=root||treeOpen.has(path);
   const tog=r&&!root?`<label title="${n.id in buy?"Your choice":"Auto: whichever is cheaper at market prices"}"><input type="checkbox" data-buy="${esc(n.id)}" ${isBuy(n.id)?"checked":""}> buy instead${n.id in buy?"":" <i>(auto)</i>"}</label>`:"";
   const ex=r&&r.sk==="Exchange",info=n.leaf?(r?"<small>bought</small>":"<small>base material</small>"):`<small>${fmt(n.crafts)} ${ex?"exchange":"craft"}${n.crafts>1?"s":""}</small>`;
-  /* an exchange with several accepted items (Divine Coin): how many of each it would take */
-  const alts=ex&&!n.leaf&&DB[n.id].r.length>1?`<small class="alts">= ${DB[n.id].r.filter(x=>x.i.length===1).map(x=>{const t=`<a href="#${esc(x.i[0][0])}">${fmt(n.crafts*x.i[0][1])} ${esc(nm(x.i[0][0]))}</a>`;return x===r?`<b>${t}</b>`:t}).join(" or ")} <i>(any one of them; the bold one is counted — change it on the <a href="#${esc(n.id)}">${esc(nm(n.id))}</a> page)</i></small>`:"";
+  /* an exchange that takes any one of several items (Divine Coin): the other choices are listed under the one counted */
+  const alts=ex&&!n.leaf&&open&&DB[n.id].r.length>1?DB[n.id].r.filter(x=>x!==r&&x.i.length===1).map(x=>{const k=x.i[0][0];
+    return `<li class="alt"><span class="tn"><span class="tw0"></span><b class="q"><i>or</i> ${fmt(n.crafts*x.i[0][1])}×</b>${slot(k,26)}<a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a>${spotTag(k)}<small>base material</small></span></li>`}).join(""):"";
   const tw=n.kids&&!root?`<button class="tw${open?" on":""}" data-tw="${esc(path)}" aria-expanded="${open}" aria-label="${open?"Collapse":"Expand"} ${esc(nm(n.id))}">${open?"▾":"▸"}</button>`:`<span class="tw0"></span>`;
-  return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}${alts}</span>${n.kids&&open?`<ul class="tree">${n.kids.map(k=>treeHTML(k,false,path)).join("")}</ul>`:""}</li>`}
+  return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${spotTag(n.id)}${info}${tog}</span>${n.kids&&open?`<ul class="tree">${n.kids.map(k=>treeHTML(k,false,path)).join("")}${alts}</ul>`:""}</li>`}
 function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path);n.kids.forEach(k=>allPaths(k,path,out))}return out}
 /* item weight in LT (from the game's item table) */
 const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};

@@ -292,7 +292,7 @@ code{background:#0f1012;border:1px solid var(--frame);padding:1px 6px;border-rad
 .bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .bcard{display:flex;gap:10px;align-items:center;padding:7px 8px;border:1px solid #2a2620;background:linear-gradient(#18191c,#121315);border-radius:2px}
 .bcard .bt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.bcard .bt a{overflow-wrap:anywhere;font-size:14px}
-.bq{display:flex;gap:8px;align-items:center}.bq input{width:118px;font-size:13px;padding:3px 6px;text-align:right}.tree .alts{display:block;flex-basis:100%;margin:2px 0 0 32px;font-size:12px;color:var(--mute)}.tree .alts a{font-size:12px}
+.bq{display:flex;gap:8px;align-items:center}.bq input{width:118px;font-size:13px;padding:3px 6px;text-align:right}.tree .spot{color:var(--mute);margin-left:-4px}.tree .alt .q i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute);margin-right:3px}
 .bcard .farm{font-size:12px;color:var(--mute)}.bcard .farm a{font-size:12px}
 .sed textarea{width:100%;margin:6px 0}
 .bh{display:flex;align-items:center;gap:8px;position:relative;padding-bottom:4px;font-size:12px;color:var(--mute)}.bh input{width:70px;font-size:13px;padding:2px 6px;text-align:right;margin-left:4px}.bh small{margin-left:auto}
@@ -1629,13 +1629,17 @@ function leaves(n,acc){if(n.leaf)acc[n.id]=(acc[n.id]||0)+n.qty;else n.kids.forE
 let CUR_TREE=null;
 /* sub-recipes start collapsed; open ones are remembered by their path in the tree */
 const treeOpen=new Set();
+/* grind junk (no market price) shows the spot it comes from: "Branch of Abundance (Aphrodon Temple)" */
+function spotTag(k){const it=DB[k];if(!it||mkt(k))return "";const sp=(it.gg&&it.gg[0]&&it.gg[0][0])||(it.grind&&it.grind[0])||(it.oz&&it.oz[0]);
+  return sp&&sp.n?` <small class="spot">(${esc(sp.n.replace(/^Lv\. ?\d+ /,""))})</small>`:""}
 function treeHTML(n,root,path){const r=recipe(n.id);path=(path||"")+"/"+n.id;const open=root||treeOpen.has(path);
   const tog=r&&!root?`<label title="${n.id in buy?"Your choice":"Auto: whichever is cheaper at market prices"}"><input type="checkbox" data-buy="${esc(n.id)}" ${isBuy(n.id)?"checked":""}> buy instead${n.id in buy?"":" <i>(auto)</i>"}</label>`:"";
   const ex=r&&r.sk==="Exchange",info=n.leaf?(r?"<small>bought</small>":"<small>base material</small>"):`<small>${fmt(n.crafts)} ${ex?"exchange":"craft"}${n.crafts>1?"s":""}</small>`;
-  /* an exchange with several accepted items (Divine Coin): how many of each it would take */
-  const alts=ex&&!n.leaf&&DB[n.id].r.length>1?`<small class="alts">= ${DB[n.id].r.filter(x=>x.i.length===1).map(x=>{const t=`<a href="#${esc(x.i[0][0])}">${fmt(n.crafts*x.i[0][1])} ${esc(nm(x.i[0][0]))}</a>`;return x===r?`<b>${t}</b>`:t}).join(" or ")} <i>(any one of them; the bold one is counted — change it on the <a href="#${esc(n.id)}">${esc(nm(n.id))}</a> page)</i></small>`:"";
+  /* an exchange that takes any one of several items (Divine Coin): the other choices are listed under the one counted */
+  const alts=ex&&!n.leaf&&open&&DB[n.id].r.length>1?DB[n.id].r.filter(x=>x!==r&&x.i.length===1).map(x=>{const k=x.i[0][0];
+    return `<li class="alt"><span class="tn"><span class="tw0"></span><b class="q"><i>or</i> ${fmt(n.crafts*x.i[0][1])}×</b>${slot(k,26)}<a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a>${spotTag(k)}<small>base material</small></span></li>`}).join(""):"";
   const tw=n.kids&&!root?`<button class="tw${open?" on":""}" data-tw="${esc(path)}" aria-expanded="${open}" aria-label="${open?"Collapse":"Expand"} ${esc(nm(n.id))}">${open?"▾":"▸"}</button>`:`<span class="tw0"></span>`;
-  return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${info}${tog}${alts}</span>${n.kids&&open?`<ul class="tree">${n.kids.map(k=>treeHTML(k,false,path)).join("")}</ul>`:""}</li>`}
+  return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${spotTag(n.id)}${info}${tog}</span>${n.kids&&open?`<ul class="tree">${n.kids.map(k=>treeHTML(k,false,path)).join("")}${alts}</ul>`:""}</li>`}
 function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path);n.kids.forEach(k=>allPaths(k,path,out))}return out}
 /* item weight in LT (from the game's item table) */
 const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};
