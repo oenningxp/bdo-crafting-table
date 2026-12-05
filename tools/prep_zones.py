@@ -72,6 +72,10 @@ def tidy_zones(extra, nodes):
         out.append(r)
     return out
 extra = tidy_zones(extra, [n for n in g["nodes"] if n[1] and n[2] in (0, 1, 2)])
+# garmoth's region code is wrong for a few spots (checked in game)
+REGION_FIX = {"Sycraia Ruins Lower Zone": "Kamasylvia", "Sycraia Ruins Upper Zone": "Kamasylvia", "Star's End": "Mountain of Eternal Winter"}
+for sp in spots:
+    if sp["n"] in REGION_FIX: sp["r"] = REGION_FIX[sp["n"]]
 g["gz"] = extra
 # vendor sell price for drops that have no garmoth price (shown when the market has none either)
 vs = os.path.join(root, "tools", "vendor-sell.json")

@@ -3761,7 +3761,7 @@
   "#chowder": "b6edbc78b78a",
   "#beer": "743d4ec4ea4c",
   "#black-stone-weapon": "dcb4d2ffa5be",
-  "#essence-of-dawn-black-spirits-rage": "f874f910f7ef",
+  "#essence-of-dawn-black-spirits-rage": "9897f4b0eda8",
   "#shining-powder": "53ad281dbda5",
   "#melody-of-the-stars": "cfde6cf03010",
   "#steaming-hot-grilled-bird-meat": "14f5364b93b8",
@@ -3777,7 +3777,7 @@
   "list:Gathering": "c4402cf95c57",
   "list:Vendors": "0b54d5b718bd",
   "list:Barter": "ec9af101a565",
-  "list:Grind": "04581e21d207"
+  "list:Grind": "521b6265b067"
  },
  "errors": []
 }
