@@ -170,15 +170,15 @@ body:not(.electron) .tip .gbig,body:not(.electron) .tip .gico.big{width:52px;hei
 body:not(.electron) #view h3{font-size:16px}
 body:not(.electron) #q::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
 
-body:not(.electron) aside,body:not(.electron) aside.show{display:flex;position:fixed;top:0;bottom:0;left:0;width:min(88vw,380px);max-height:none;z-index:7;transform:translateX(-102%);transition:transform .22s ease;border-right:1px solid var(--frame);border-bottom:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:70px}
+body:not(.electron) aside,body:not(.electron) aside.show{display:flex;position:fixed;top:0;bottom:0;left:0;width:max(50vw,170px);max-height:none;z-index:7;transform:translateX(-102%);transition:transform .22s ease;border-right:1px solid var(--frame);border-bottom:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:70px}
 body:not(.electron) aside.show{transform:none;box-shadow:12px 0 40px rgb(0 0 0/.6)}
 body:not(.electron) #mshade{display:block;position:fixed;inset:0;background:rgb(0 0 0/.55);z-index:6;opacity:0;pointer-events:none;transition:opacity .2s}
 body:not(.electron) aside.show~#mshade{opacity:1;pointer-events:auto}
 body:not(.electron) #mcats{display:block;padding:8px 0}
-body:not(.electron) #mcats .mc{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;background:none;border:0;border-bottom:1px solid #24272c;color:var(--txt,#ddd);font-size:16px;text-align:left;border-radius:0}
+body:not(.electron) #mcats .mc{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;line-height:1.2;overflow-wrap:anywhere;background:none;border:0;border-bottom:1px solid #24272c;color:var(--txt,#ddd);font-size:16px;text-align:left;border-radius:0}
 body:not(.electron) #mcats .mc small{margin-left:auto;opacity:.6;font-size:12px}
 body:not(.electron) #mcats .mc i{font-style:normal;opacity:.6;transition:transform .2s}
-body:not(.electron) #mcats .mc.on{color:#e8d29a;background:#1b1d21}
+body:not(.electron) #mcats .mc.on{color:#e8d29a;background:#1b1d21;box-shadow:inset 3px 0 0 var(--gold)}
 body:not(.electron) #mcats .mc.on i{transform:rotate(90deg)}
 body:not(.electron) #mcats #asideIn{border-bottom:1px solid #2c333b;background:#101114}
 body:not(.electron) #mcats .list{overflow:visible;flex:none}
@@ -2984,15 +2984,15 @@ $("#q").addEventListener("keydown",e=>{if(qT&&/^(Enter|ArrowUp|ArrowDown)$/.test
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
   if(e.key==="Escape")document.querySelectorAll(".dlg.open,.swappop").forEach(d=>d.classList.contains("swappop")?d.remove():d.classList.remove("open"))});
 $("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"));
-/* ---- phone layout: categories drawer (each category opens its own groups) and a bottom icon bar */
-const mobile=()=>matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron");let mcOpen=true;
-function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(!mobile()){if(inn.parentElement!==$("#aside"))$("#aside").appendChild(inn);box.innerHTML="";return}
-  box.innerHTML=TABS.map(t=>{const n=tabCount(t);return `<button class="mc${t===tab&&mcOpen?" on":""}" data-mc="${esc(t)}">${esc(t)} <small>${n}</small><i>›</i></button>`}).join("")+`<a class="mc mdon" href="#donate">♥ Support the site <small>no ads + Donator tag</small></a>`;
-  const on=box.querySelector(".mc.on");if(on)on.after(inn);else box.appendChild(inn);inn.hidden=!on}
-$("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;const t=b.dataset.mc;
-  if(t===tab){mcOpen=!mcOpen;renderMCats();return}
-  mcOpen=true;setTab(t);
-  setTimeout(()=>{const r=$("#mcats .mc.on");if(r)$("#aside").scrollTop=r.offsetTop-8},30)});
+/* ---- phone layout: a narrow drawer with the tabs (a tab closes the drawer and opens its page) and a bottom icon bar */
+const mobile=()=>matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron");
+function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(inn.parentElement!==$("#aside"))$("#aside").appendChild(inn);
+  if(!mobile()){inn.hidden=false;box.innerHTML="";return}
+  inn.hidden=true; // the item list still feeds the search results page, it just isn't shown in the drawer
+  box.innerHTML=TABS.map(t=>`<button class="mc${t===tab?" on":""}" data-mc="${esc(t)}">${esc(t)}</button>`).join("")+`<a class="mc mdon" href="#donate">♥ Support the site</a>`}
+$("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;
+  $("#aside").classList.remove("show");setTab(b.dataset.mc);
+  if(location.hash.length>1)location.hash="";else renderItem(null);renderMCats();scrollTo(0,0)});
 /* every map popup gets a close button */
 new MutationObserver(()=>{const p=$("#mapPop");if(!p.hidden&&p.firstElementChild&&!p.querySelector(":scope>.mpx")){const b=document.createElement("button");b.className="mpx";b.type="button";b.setAttribute("aria-label","Close");b.textContent="✕";b.onclick=e=>{e.stopPropagation();p.hidden=true};p.prepend(b);p.scrollTop=0}}).observe($("#mapPop"),{childList:true,attributes:true,attributeFilter:["hidden"]});
 $("#mapLayBtn").addEventListener("click",e=>{e.stopPropagation();const o=$("#mapLay").classList.toggle("open");$("#mapLayBtn").classList.toggle("on",o)});

@@ -156,15 +156,15 @@ body:not(.electron) .tip .gbig,body:not(.electron) .tip .gico.big{width:52px;hei
 body:not(.electron) #view h3{font-size:16px}
 body:not(.electron) #q::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
 
-body:not(.electron) aside,body:not(.electron) aside.show{display:flex;position:fixed;top:0;bottom:0;left:0;width:min(88vw,380px);max-height:none;z-index:7;transform:translateX(-102%);transition:transform .22s ease;border-right:1px solid var(--frame);border-bottom:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:70px}
+body:not(.electron) aside,body:not(.electron) aside.show{display:flex;position:fixed;top:0;bottom:0;left:0;width:max(50vw,170px);max-height:none;z-index:7;transform:translateX(-102%);transition:transform .22s ease;border-right:1px solid var(--frame);border-bottom:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:70px}
 body:not(.electron) aside.show{transform:none;box-shadow:12px 0 40px rgb(0 0 0/.6)}
 body:not(.electron) #mshade{display:block;position:fixed;inset:0;background:rgb(0 0 0/.55);z-index:6;opacity:0;pointer-events:none;transition:opacity .2s}
 body:not(.electron) aside.show~#mshade{opacity:1;pointer-events:auto}
 body:not(.electron) #mcats{display:block;padding:8px 0}
-body:not(.electron) #mcats .mc{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;background:none;border:0;border-bottom:1px solid #24272c;color:var(--txt,#ddd);font-size:16px;text-align:left;border-radius:0}
+body:not(.electron) #mcats .mc{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;line-height:1.2;overflow-wrap:anywhere;background:none;border:0;border-bottom:1px solid #24272c;color:var(--txt,#ddd);font-size:16px;text-align:left;border-radius:0}
 body:not(.electron) #mcats .mc small{margin-left:auto;opacity:.6;font-size:12px}
 body:not(.electron) #mcats .mc i{font-style:normal;opacity:.6;transition:transform .2s}
-body:not(.electron) #mcats .mc.on{color:#e8d29a;background:#1b1d21}
+body:not(.electron) #mcats .mc.on{color:#e8d29a;background:#1b1d21;box-shadow:inset 3px 0 0 var(--gold)}
 body:not(.electron) #mcats .mc.on i{transform:rotate(90deg)}
 body:not(.electron) #mcats #asideIn{border-bottom:1px solid #2c333b;background:#101114}
 body:not(.electron) #mcats .list{overflow:visible;flex:none}

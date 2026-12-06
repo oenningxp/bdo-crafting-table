@@ -26,15 +26,15 @@ $("#q").addEventListener("keydown",e=>{if(qT&&/^(Enter|ArrowUp|ArrowDown)$/.test
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
   if(e.key==="Escape")document.querySelectorAll(".dlg.open,.swappop").forEach(d=>d.classList.contains("swappop")?d.remove():d.classList.remove("open"))});
 $("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"));
-/* ---- phone layout: categories drawer (each category opens its own groups) and a bottom icon bar */
-const mobile=()=>matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron");let mcOpen=true;
-function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(!mobile()){if(inn.parentElement!==$("#aside"))$("#aside").appendChild(inn);box.innerHTML="";return}
-  box.innerHTML=TABS.map(t=>{const n=tabCount(t);return `<button class="mc${t===tab&&mcOpen?" on":""}" data-mc="${esc(t)}">${esc(t)} <small>${n}</small><i>›</i></button>`}).join("")+`<a class="mc mdon" href="#donate">♥ Support the site <small>no ads + Donator tag</small></a>`;
-  const on=box.querySelector(".mc.on");if(on)on.after(inn);else box.appendChild(inn);inn.hidden=!on}
-$("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;const t=b.dataset.mc;
-  if(t===tab){mcOpen=!mcOpen;renderMCats();return}
-  mcOpen=true;setTab(t);
-  setTimeout(()=>{const r=$("#mcats .mc.on");if(r)$("#aside").scrollTop=r.offsetTop-8},30)});
+/* ---- phone layout: a narrow drawer with the tabs (a tab closes the drawer and opens its page) and a bottom icon bar */
+const mobile=()=>matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron");
+function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(inn.parentElement!==$("#aside"))$("#aside").appendChild(inn);
+  if(!mobile()){inn.hidden=false;box.innerHTML="";return}
+  inn.hidden=true; // the item list still feeds the search results page, it just isn't shown in the drawer
+  box.innerHTML=TABS.map(t=>`<button class="mc${t===tab?" on":""}" data-mc="${esc(t)}">${esc(t)}</button>`).join("")+`<a class="mc mdon" href="#donate">♥ Support the site</a>`}
+$("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;
+  $("#aside").classList.remove("show");setTab(b.dataset.mc);
+  if(location.hash.length>1)location.hash="";else renderItem(null);renderMCats();scrollTo(0,0)});
 /* every map popup gets a close button */
 new MutationObserver(()=>{const p=$("#mapPop");if(!p.hidden&&p.firstElementChild&&!p.querySelector(":scope>.mpx")){const b=document.createElement("button");b.className="mpx";b.type="button";b.setAttribute("aria-label","Close");b.textContent="✕";b.onclick=e=>{e.stopPropagation();p.hidden=true};p.prepend(b);p.scrollTop=0}}).observe($("#mapPop"),{childList:true,attributes:true,attributeFilter:["hidden"]});
 $("#mapLayBtn").addEventListener("click",e=>{e.stopPropagation();const o=$("#mapLay").classList.toggle("open");$("#mapLayBtn").classList.toggle("on",o)});
