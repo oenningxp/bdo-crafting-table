@@ -26,7 +26,7 @@ const cdEl=(t,c)=>`<span class="bcd${c?" "+c:""}" data-cd="${t}">${cdTxt(t)}</sp
 const hms=ms=>{const s=Math.max(0,Math.floor(ms/1000)),H=Math.floor(s/3600);return `${String(H).padStart(2,"0")}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`};
 const clkTxt=(t,f)=>f==="ago"?hms(Date.now()-t):hms(t-Date.now());
 const clkEl=(t,f,c)=>`<span class="bclk${c?" "+c:""}" data-clk="${t}" data-f="${f}">${clkTxt(t,f)}</span>`;
-const lTime=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const lTime=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}; // always 24 h
 const lDay=t=>new Date(t).toLocaleDateString([],{weekday:"short"});
 const lWhen=t=>{const a=new Date(t),n=new Date(),dd=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return (dd===0?"Today":dd===1?"Tomorrow":lDay(t))+" "+lTime(t)};
 /* notifications: only while the site/app is open (no push server) */
@@ -56,20 +56,19 @@ setInterval(bossTick,1000);
 if(BBELL.size&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 function bossList(){const cur=location.hash.slice(1);const L=BOSS.map(b=>[b,bNext(b)]).sort((a,c)=>(a[1]?a[1].t:9e15)-(c[1]?c[1].t:9e15));
   return `<div class="hint">Next spawns · your time zone</div>`+L.map(([b,nx])=>`<div class="row ${"boss-"+b.id===cur?"on":""}" data-go="boss-${b.id}">${bBadge(b)}<span class="nm" style="color:${b.c}">${esc(b.n)}</span><span class="sub">${nx?cdEl(nx.t):""}</span></div>`).join("")}
-let B12=!!LS.get("bdoct-b12",false);
-const bHM=m=>{const h=Math.floor(m/60),mi=String(m%60).padStart(2,"0");return B12?`${(h+11)%12+1}:${mi} ${h<12?"AM":"PM"}`:`${String(h).padStart(2,"0")}:${mi}`};
+const bHM=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); // always 24 h
 /* the week in the user's time zone, Monday first; the boss that is up now (or next) is outlined.
    Phones get one day at a time (a strip of the 7 days on top, today first) instead of the wide table. */
 let BDAY=null;
 function bossWeek(){const now=Date.now(),L=bossSpawns().filter(x=>x.t<now-BLIVE+7*864e5),hot=L[0]?L[0].t:0;
   const days=[1,2,3,4,5,6,0],DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],grid={},today=new Date().getDay();
   L.forEach(({b,t})=>{const d=new Date(t),k=d.getHours()*60+d.getMinutes();((grid[k]??={})[d.getDay()]??=[]).push({b,t})});
-  const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b),b12=`<span class="b12">${[["12H",1],["24H",0]].map(([l,v])=>`<button data-b12="${v}" class="${+B12===v?"on":""}">${l}</button>`).join("")}</span>`;
-  const table=`<div class="tscroll bweek"><table class="btab2"><thead><tr><th>${b12}</th>${days.map(d=>`<th class="${d===today?"today":""}">${DN[d]}</th>`).join("")}</tr></thead><tbody>${rows.map(k=>`<tr><th>${bHM(k)}</th>${days.map(d=>{const c=grid[k][d]||[];
+  const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b);
+  const table=`<div class="tscroll bweek"><table class="btab2"><thead><tr><th></th>${days.map(d=>`<th class="${d===today?"today":""}">${DN[d]}</th>`).join("")}</tr></thead><tbody>${rows.map(k=>`<tr><th>${bHM(k)}</th>${days.map(d=>{const c=grid[k][d]||[];
     return `<td class="${d===today?"today":""}">${c.length?`<span class="bcell${c.some(x=>x.t===hot)?" hot":""}">${c.map(({b})=>`<a href="#boss-${b.id}" style="color:${b.c}">${esc(b.n)}</a>`).join("")}</span>`:`<span class="note">–</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const sel=BDAY??today,dr=rows.filter(k=>grid[k][sel]);
   const ico=b=>`<span class="bmi" style="--bc:${b.c}">${BICON.has(b.id)?`<img src="/bosses/${b.id}.webp" alt="" loading="lazy">`:`<span>${esc(bInit(b))}</span>`}</span>`;
-  const day=`<div class="bday" data-bswipe><div class="bdays">${days.map(d=>`<button data-bday="${d}" class="${d===sel?"on":""}${d===today?" today":""}">${DN[d].slice(0,3)}</button>`).join("")}${b12}</div>
+  const day=`<div class="bday" data-bswipe><div class="bdays">${days.map(d=>`<button data-bday="${d}" class="${d===sel?"on":""}${d===today?" today":""}">${DN[d].slice(0,3)}</button>`).join("")}</div>
     <div class="bdlist">${dr.length?dr.map(k=>{const c=grid[k][sel],past=sel===today&&c[0].t>now+6*864e5;
       return `<div class="bdrow${c.some(x=>x.t===hot)?" hot":""}${past?" past":""}"><b>${bHM(k)}</b><span>${c.map(({b})=>`<a href="#boss-${b.id}" style="color:${b.c}">${ico(b)}${esc(b.n)}</a>`).join("")}</span></div>`}).join(""):`<p class="note">No bosses this day.</p>`}</div></div>`;
   return `<div class="bwk">${table}${day}</div>`}
