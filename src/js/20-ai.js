@@ -150,7 +150,7 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
     <div class="aib" id="aiB"></div>
     <form class="aii" id="aiF"><textarea id="aiQ" rows="1" maxlength="300" placeholder="${AIT.en.ph}"></textarea><button class="pri" aria-label="Send">➤</button></form>
   </div>`);
-  $("#aiFab").addEventListener("click",()=>{const P=$("#aiPanel");P.hidden=!P.hidden;if(!P.hidden){if(!$("#aiB").children.length)aiBubble("ai",`<p>${esc(AIT.en.hello)}</p>${aHelp(false)}`);setTimeout(()=>$("#aiQ").focus(),30)}});
+  $("#aiFab").addEventListener("click",()=>{const P=$("#aiPanel");P.hidden=!P.hidden;if(!P.hidden){if(typeof bsState==="function")bsState("open");if(!$("#aiB").children.length)aiBubble("ai",`<p>${esc(AIT.en.hello)}</p>${aHelp(false)}`);setTimeout(()=>$("#aiQ").focus(),30)}});
   $("#aiX").addEventListener("click",()=>{$("#aiPanel").hidden=true});
   $("#aiF").addEventListener("submit",e=>{e.preventDefault();aiSend()});
   $("#aiQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiSend()}});
@@ -159,9 +159,10 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
     const t=e.target.closest("[data-aitab]");if(t){e.preventDefault();location.hash="";setTab(t.dataset.aitab)}})}
 let aiBusy=false;
 async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
-  aiBubble("me",esc(q));const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
+  aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
   await new Promise(r=>setTimeout(r,450+Math.random()*350)); // a moment of "thinking", for the charm
   let html=null;try{html=aiAnswer(q)}catch(e){html=null}
+  if(typeof bsState==="function")bsState(html?"happy":"sad");
   if(html){w.className="aim ai";w.innerHTML=html}
   else{w.className="aim kn";w.innerHTML=`<div class="knh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6M8 11h6"/></svg><b>${L.none}</b></div><small>${L.noneSub}</small><button data-ailog="${esc(JSON.stringify({q,lang:P?"pt":"en",intent:aiIntent(q)||""}))}">${L.log}</button>`}
   aiBusy=false;$("#aiB").scrollTop=$("#aiB").scrollHeight}

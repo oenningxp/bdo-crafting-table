@@ -11,7 +11,7 @@ const fs = require("fs");
 
 const SERVER = "https://bdocraft.com"; // the old workers.dev address keeps working for older app versions
 const SITE = path.join(__dirname, "site");
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp",
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".glb": "model/gltf-binary", ".json": "application/json", ".webp": "image/webp",
   ".png": "image/png", ".ico": "image/x-icon", ".svg": "image/svg+xml", ".css": "text/css" };
 
 protocol.registerSchemesAsPrivileged([
@@ -213,7 +213,7 @@ async function serveFile(url) {
   const inside = (base, f) => f.startsWith(base + path.sep);
   const pick = (base) => { const f = path.normalize(path.join(base, rel)); if (!inside(base, f)) return null; try { return fs.statSync(f).isFile() ? f : null; } catch { return null; } };
   let file = (useCache() && pick(CACHE())) || (!(/\.(webp|png)$/.test(rel) && staleInSite(rel)) && pick(SITE)) || (rel !== "index.html" && pick(CACHE()));
-  if (!file && /\.(webp|png|json)$/.test(rel) && inside(CACHE(), path.normalize(path.join(CACHE(), rel)))) { // a newer site may use files the packed copy doesn't have
+  if (!file && /\.(webp|png|json|js|glb)$/.test(rel) && inside(CACHE(), path.normalize(path.join(CACHE(), rel)))) { // a newer site may use files the packed copy doesn't have
     try {
       const r = await fetch(SERVER + "/" + rel);
       if (r.ok && !(r.headers.get("content-type") || "").includes("text/html")) {

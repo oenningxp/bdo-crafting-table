@@ -94,7 +94,7 @@ _csp = "; ".join([
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
-    "connect-src 'self' https://cloudflareinsights.com " + _g,
+    "connect-src 'self' blob: https://cloudflareinsights.com " + _g,  # blob: = textures inside the 3D model
     "frame-src " + _g,
     "worker-src 'self' blob:",
     "frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'", "form-action 'self'",

@@ -1,2 +1,1 @@
-- Ancient Adventurer is now instant and light: no AI download, it answers right away from the app's data (English and Portuguese).
-- If you had downloaded the AI model, the app frees those 2.6 GB by itself.
+- Ancient Adventurer now has a face: the Black Spirit in 3D, animated — floating, thinking while it works out the answer, happy when it knows, sad when it hasn't unlocked that Knowledge yet.
