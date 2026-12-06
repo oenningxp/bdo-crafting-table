@@ -572,3 +572,16 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
   .bmi img{width:100%;height:100%;object-fit:cover}.bmi span{font-size:9px;font-weight:700;color:var(--bc)}
   .bday .note{padding:10px;margin:0}
 }
+
+/* ---- one look for every icon-only button: the item-slot frame (square corners, thin frame, dark radial fill) ---- */
+#mnav button,#qBtn,.x,.navb button,.mapbar>button,.gsb button{border-radius:3px!important;border:1px solid #4d4638!important;
+  background:radial-gradient(circle at 50% 35%,#2b2e33,#121315 75%)!important;box-shadow:inset 0 0 8px rgb(0 0 0/.9),0 0 0 1px #000!important}
+#mnav button.on,.gsb button.on{border-color:var(--gold)!important;box-shadow:inset 0 0 8px rgb(0 0 0/.9),0 0 0 1px #000,0 0 8px rgb(215 182 115/.25)!important}
+#mnav img{border-radius:2px!important}
+/* bottom bar on phones: 25% bigger bar, buttons and icons */
+body:not(.electron) #mnav{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+body:not(.electron) #mnav button{width:60px;height:55px;font-size:25px}
+body:not(.electron) #mnav img{width:33px;height:33px}
+body:not(.electron) #mnav [data-mn="fav"]{font-size:32px}
+body:not(.electron) #mnav #mnMe img{width:33px;height:33px}
+body:not(.electron) .win{padding-bottom:88px}

@@ -5,10 +5,10 @@ function renderItem(id){const it=DB[id],v=$("#view");
   if(!it&&tab==="Boss Timer"){renderBosses(null);return}
   if(!it&&tab===CPN){renderCoupons(null);return}
   if(!it&&tab===PEV){renderPev(null);return}
-  if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>r.sk===tab));
+  if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>tab===MYR||r.sk===tab));
     const byGr=[0,1,2,3,4].map(g=>ids.filter(k=>(DB[k].gr||0)===g).length);
     const sec=(t,list)=>list.length?`<h3>${t}</h3><div class="slots big">${list.map(k=>`<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div>`:"";
-    v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">Pick a category, or search any name (old names work too).<span class="kbdh"> Press <kbd>/</kbd> to search.</span></p>${tab==="Fishing"?`<div class="acts"><button class="pri" data-fzone="">🗺 Open the fishing zones map</button></div>`:""}
+    v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">${tab===MYR?"Your saved recipes, on every device you log in on.":"Pick a category, or search any name (old names work too)."}<span class="kbdh"> Press <kbd>/</kbd> to search.</span></p>${tab==="Fishing"?`<div class="acts"><button class="pri" data-fzone="">🗺 Open the fishing zones map</button></div>`:""}
     <div class="sum tsum"><div><small>Items in this tab</small><b>${fmt(ids.length)}</b></div><div><small>Craftable here</small><b>${fmt(withR.length)}</b></div>${byGr.map((n,g)=>n?`<div><small>${GRN[g]} grade</small><b class="n${g}">${fmt(n)}</b></div>`:"").join("")}</div>
     <div class="msum"><p><b>${fmt(ids.length)}</b> items · <b>${fmt(withR.length)}</b> craftable</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
     ${tab===MYR?(fav.some(k=>DB[k])?sec("★ My recipes",fav.filter(k=>DB[k])):`<p class="note">No recipes saved yet. Open any item and tap ☆ to keep it here.</p>`):`<h3>Categories</h3>${filterBar()}${catTiles(tab)}`}</div>`;syncFilterBar();return}
