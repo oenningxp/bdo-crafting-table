@@ -524,3 +524,51 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .aifab .bscv{width:100%;height:100%;border-radius:50%;display:block}
 .aifab{overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a2419,#0d0e10 75%)}
 .aih .bscv{width:128px;height:128px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 40%,#2a2419,#0d0e10 75%)}
+
+/* ---- phones: compact tab page, 2 category tiles a row, boss timer in one row, boss week one day at a time ---- */
+.msum,.bday{display:none}
+@media(max-width:800px){
+  .home>h2{font-size:24px;margin:4px 0 2px}
+  .home>.note{font-size:13px;margin:0 0 8px}.kbdh{display:none}
+  .home .tsum{display:none}
+  .msum{display:block;margin:6px 0 10px;padding:8px 10px;border:1px solid #2a2620;background:#101113;border-radius:4px;font-size:13px;color:var(--mute)}
+  .msum p{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.msum p:first-child{display:block}.msum p+p{margin-top:6px}.msum b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .gpill{display:inline-flex;align-items:center;gap:5px}.gpill i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .gpill .g0{background:var(--g0)}.gpill .g1{background:var(--g1)}.gpill .g2{background:var(--g2)}.gpill .g3{background:var(--g3)}.gpill .g4{background:var(--g4)}
+  .gpill b.n0{color:var(--g0)}.gpill b.n1{color:var(--g1)}.gpill b.n2{color:var(--g2)}.gpill b.n3{color:var(--g3)}.gpill b.n4{color:var(--g4)}
+  .ctiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+  .ctile{padding:8px 9px;gap:3px}.ctile b{font-size:14px;line-height:1.2}.ctile small{font-size:11px}
+  .cti{gap:3px;min-height:0}.cti .slot,.cti>*{width:30px!important;height:30px!important;flex:none}
+  .cflt{margin:4px 0 8px}
+  /* boss timer: previous · next · followed by, side by side */
+  .bstage{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px;padding:10px 4px 12px}
+  .bstage .bcol{gap:4px}.bstage .bcol h4{font-size:11px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute)}
+  .bstage .bcol.next h4{color:var(--gold)}
+  .bstage .bport{--bs:58px!important;border-width:2px;box-shadow:0 0 0 1px #000,0 0 10px color-mix(in srgb,var(--bc) 35%,transparent)}
+  .bstage .bcol.next .bport{--bs:70px!important}
+  .bstage .bpics{gap:4px}.bstage .bpics:has(.bport+.bport) .bport{--bs:40px!important}.bstage .bcol.next .bpics:has(.bport+.bport) .bport{--bs:46px!important}
+  .bstage .bport span{font-size:15px}
+  .bstage .bclk{font-size:clamp(13px,4.2vw,18px);letter-spacing:0}.bstage .bclk.big{font-size:clamp(15px,5vw,22px)}
+  .bstage .bnames{font-size:12px;gap:0 4px;line-height:1.25}.bstage .bnames i{display:none}.bstage .bnames a{overflow-wrap:anywhere}
+  .bstage .bcol small{font-size:10.5px}
+  .bhero{gap:10px}
+  .bside{padding:10px 12px}.bside .note{margin:2px 0 8px}.bpicks{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))!important;gap:8px}.bpick{width:44px;height:44px}.bside .acts{margin-top:10px}
+  /* week: one day at a time */
+  .bwk .bweek{display:none}
+  .bday{display:block;margin-top:12px;border:1px solid var(--frame);border-radius:6px;background:#15171a;overflow:hidden}
+  .bdays{display:flex;align-items:center;gap:3px;padding:6px;border-bottom:1px solid #24211b;flex-wrap:wrap}
+  .bdays>button{flex:1 1 0;min-width:0;min-height:32px;padding:0 2px;font-size:12.5px}
+  .bdays>button.today{color:var(--gold)}.bdays>button.on{background:#2a2419;border-color:var(--gold);color:var(--gold)}
+  .bdays .b12{flex:0 0 100%;justify-content:flex-end;margin-top:2px}
+  .bdlist{display:flex;flex-direction:column}
+  .bdrow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #24211b}
+  .bdrow:last-child{border-bottom:0}
+  .bdrow>b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px}
+  .bdrow>span{display:flex;flex-wrap:wrap;gap:4px 14px}
+  .bdrow a{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;text-decoration:none}
+  .bdrow.hot{box-shadow:inset 3px 0 0 var(--gold);background:rgb(215 182 115/.07)}
+  .bdrow.past{opacity:.45}
+  .bmi{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--bc);overflow:hidden;display:grid;place-items:center;background:#000;flex:none}
+  .bmi img{width:100%;height:100%;object-fit:cover}.bmi span{font-size:9px;font-weight:700;color:var(--bc)}
+  .bday .note{padding:10px;margin:0}
+}

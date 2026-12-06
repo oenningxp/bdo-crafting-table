@@ -538,6 +538,54 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .aifab .bscv{width:100%;height:100%;border-radius:50%;display:block}
 .aifab{overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a2419,#0d0e10 75%)}
 .aih .bscv{width:128px;height:128px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 40%,#2a2419,#0d0e10 75%)}
+
+/* ---- phones: compact tab page, 2 category tiles a row, boss timer in one row, boss week one day at a time ---- */
+.msum,.bday{display:none}
+@media(max-width:800px){
+  .home>h2{font-size:24px;margin:4px 0 2px}
+  .home>.note{font-size:13px;margin:0 0 8px}.kbdh{display:none}
+  .home .tsum{display:none}
+  .msum{display:block;margin:6px 0 10px;padding:8px 10px;border:1px solid #2a2620;background:#101113;border-radius:4px;font-size:13px;color:var(--mute)}
+  .msum p{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.msum p:first-child{display:block}.msum p+p{margin-top:6px}.msum b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .gpill{display:inline-flex;align-items:center;gap:5px}.gpill i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .gpill .g0{background:var(--g0)}.gpill .g1{background:var(--g1)}.gpill .g2{background:var(--g2)}.gpill .g3{background:var(--g3)}.gpill .g4{background:var(--g4)}
+  .gpill b.n0{color:var(--g0)}.gpill b.n1{color:var(--g1)}.gpill b.n2{color:var(--g2)}.gpill b.n3{color:var(--g3)}.gpill b.n4{color:var(--g4)}
+  .ctiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+  .ctile{padding:8px 9px;gap:3px}.ctile b{font-size:14px;line-height:1.2}.ctile small{font-size:11px}
+  .cti{gap:3px;min-height:0}.cti .slot,.cti>*{width:30px!important;height:30px!important;flex:none}
+  .cflt{margin:4px 0 8px}
+  /* boss timer: previous · next · followed by, side by side */
+  .bstage{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px;padding:10px 4px 12px}
+  .bstage .bcol{gap:4px}.bstage .bcol h4{font-size:11px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute)}
+  .bstage .bcol.next h4{color:var(--gold)}
+  .bstage .bport{--bs:58px!important;border-width:2px;box-shadow:0 0 0 1px #000,0 0 10px color-mix(in srgb,var(--bc) 35%,transparent)}
+  .bstage .bcol.next .bport{--bs:70px!important}
+  .bstage .bpics{gap:4px}.bstage .bpics:has(.bport+.bport) .bport{--bs:40px!important}.bstage .bcol.next .bpics:has(.bport+.bport) .bport{--bs:46px!important}
+  .bstage .bport span{font-size:15px}
+  .bstage .bclk{font-size:clamp(13px,4.2vw,18px);letter-spacing:0}.bstage .bclk.big{font-size:clamp(15px,5vw,22px)}
+  .bstage .bnames{font-size:12px;gap:0 4px;line-height:1.25}.bstage .bnames i{display:none}.bstage .bnames a{overflow-wrap:anywhere}
+  .bstage .bcol small{font-size:10.5px}
+  .bhero{gap:10px}
+  .bside{padding:10px 12px}.bside .note{margin:2px 0 8px}.bpicks{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))!important;gap:8px}.bpick{width:44px;height:44px}.bside .acts{margin-top:10px}
+  /* week: one day at a time */
+  .bwk .bweek{display:none}
+  .bday{display:block;margin-top:12px;border:1px solid var(--frame);border-radius:6px;background:#15171a;overflow:hidden}
+  .bdays{display:flex;align-items:center;gap:3px;padding:6px;border-bottom:1px solid #24211b;flex-wrap:wrap}
+  .bdays>button{flex:1 1 0;min-width:0;min-height:32px;padding:0 2px;font-size:12.5px}
+  .bdays>button.today{color:var(--gold)}.bdays>button.on{background:#2a2419;border-color:var(--gold);color:var(--gold)}
+  .bdays .b12{flex:0 0 100%;justify-content:flex-end;margin-top:2px}
+  .bdlist{display:flex;flex-direction:column}
+  .bdrow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #24211b}
+  .bdrow:last-child{border-bottom:0}
+  .bdrow>b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px}
+  .bdrow>span{display:flex;flex-wrap:wrap;gap:4px 14px}
+  .bdrow a{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;text-decoration:none}
+  .bdrow.hot{box-shadow:inset 3px 0 0 var(--gold);background:rgb(215 182 115/.07)}
+  .bdrow.past{opacity:.45}
+  .bmi{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--bc);overflow:hidden;display:grid;place-items:center;background:#000;flex:none}
+  .bmi img{width:100%;height:100%;object-fit:cover}.bmi span{font-size:9px;font-weight:700;color:var(--bc)}
+  .bday .note{padding:10px;margin:0}
+}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
@@ -1890,8 +1938,9 @@ function renderItem(id){const it=DB[id],v=$("#view");
   if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>r.sk===tab));
     const byGr=[0,1,2,3,4].map(g=>ids.filter(k=>(DB[k].gr||0)===g).length);
     const sec=(t,list)=>list.length?`<h3>${t}</h3><div class="slots big">${list.map(k=>`<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div>`:"";
-    v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">Pick a category, or search any name (old names work too). Press <kbd>/</kbd> to search.</p>${tab==="Fishing"?`<div class="acts"><button class="pri" data-fzone="">🗺 Open the fishing zones map</button></div>`:""}
-    <div class="sum"><div><small>Items in this tab</small><b>${fmt(ids.length)}</b></div><div><small>Craftable here</small><b>${fmt(withR.length)}</b></div>${byGr.map((n,g)=>n?`<div><small>${GRN[g]} grade</small><b class="n${g}">${fmt(n)}</b></div>`:"").join("")}</div>
+    v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">Pick a category, or search any name (old names work too).<span class="kbdh"> Press <kbd>/</kbd> to search.</span></p>${tab==="Fishing"?`<div class="acts"><button class="pri" data-fzone="">🗺 Open the fishing zones map</button></div>`:""}
+    <div class="sum tsum"><div><small>Items in this tab</small><b>${fmt(ids.length)}</b></div><div><small>Craftable here</small><b>${fmt(withR.length)}</b></div>${byGr.map((n,g)=>n?`<div><small>${GRN[g]} grade</small><b class="n${g}">${fmt(n)}</b></div>`:"").join("")}</div>
+    <div class="msum"><p><b>${fmt(ids.length)}</b> items · <b>${fmt(withR.length)}</b> craftable</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
     ${tab===MYR?sec("★ My recipes",fav.filter(k=>DB[k])):`<h3>Categories</h3>${filterBar()}${catTiles(tab)}`}</div>`;syncFilterBar();return}
   recent=[id,...recent.filter(x=>x!==id)].slice(0,80);LS.set("bdoct-recent",recent);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
@@ -2069,13 +2118,21 @@ function bossList(){const cur=location.hash.slice(1);const L=BOSS.map(b=>[b,bNex
   return `<div class="hint">Next spawns · your time zone</div>`+L.map(([b,nx])=>`<div class="row ${"boss-"+b.id===cur?"on":""}" data-go="boss-${b.id}">${bBadge(b)}<span class="nm" style="color:${b.c}">${esc(b.n)}</span><span class="sub">${nx?cdEl(nx.t):""}</span></div>`).join("")}
 let B12=!!LS.get("bdoct-b12",false);
 const bHM=m=>{const h=Math.floor(m/60),mi=String(m%60).padStart(2,"0");return B12?`${(h+11)%12+1}:${mi} ${h<12?"AM":"PM"}`:`${String(h).padStart(2,"0")}:${mi}`};
-/* the week in the user's time zone, Monday first; the boss that is up now (or next) is outlined */
+/* the week in the user's time zone, Monday first; the boss that is up now (or next) is outlined.
+   Phones get one day at a time (a strip of the 7 days on top, today first) instead of the wide table. */
+let BDAY=null;
 function bossWeek(){const now=Date.now(),L=bossSpawns().filter(x=>x.t<now-BLIVE+7*864e5),hot=L[0]?L[0].t:0;
   const days=[1,2,3,4,5,6,0],DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],grid={},today=new Date().getDay();
   L.forEach(({b,t})=>{const d=new Date(t),k=d.getHours()*60+d.getMinutes();((grid[k]??={})[d.getDay()]??=[]).push({b,t})});
-  const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b);
-  return `<div class="tscroll bweek"><table class="btab2"><thead><tr><th><span class="b12">${[["12H",1],["24H",0]].map(([l,v])=>`<button data-b12="${v}" class="${+B12===v?"on":""}">${l}</button>`).join("")}</span></th>${days.map(d=>`<th class="${d===today?"today":""}">${DN[d]}</th>`).join("")}</tr></thead><tbody>${rows.map(k=>`<tr><th>${bHM(k)}</th>${days.map(d=>{const c=grid[k][d]||[];
-    return `<td class="${d===today?"today":""}">${c.length?`<span class="bcell${c.some(x=>x.t===hot)?" hot":""}">${c.map(({b})=>`<a href="#boss-${b.id}" style="color:${b.c}">${esc(b.n)}</a>`).join("")}</span>`:`<span class="note">–</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`}
+  const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b),b12=`<span class="b12">${[["12H",1],["24H",0]].map(([l,v])=>`<button data-b12="${v}" class="${+B12===v?"on":""}">${l}</button>`).join("")}</span>`;
+  const table=`<div class="tscroll bweek"><table class="btab2"><thead><tr><th>${b12}</th>${days.map(d=>`<th class="${d===today?"today":""}">${DN[d]}</th>`).join("")}</tr></thead><tbody>${rows.map(k=>`<tr><th>${bHM(k)}</th>${days.map(d=>{const c=grid[k][d]||[];
+    return `<td class="${d===today?"today":""}">${c.length?`<span class="bcell${c.some(x=>x.t===hot)?" hot":""}">${c.map(({b})=>`<a href="#boss-${b.id}" style="color:${b.c}">${esc(b.n)}</a>`).join("")}</span>`:`<span class="note">–</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const sel=BDAY??today,dr=rows.filter(k=>grid[k][sel]);
+  const ico=b=>`<span class="bmi" style="--bc:${b.c}">${BICON.has(b.id)?`<img src="/bosses/${b.id}.webp" alt="" loading="lazy">`:`<span>${esc(bInit(b))}</span>`}</span>`;
+  const day=`<div class="bday" data-bswipe><div class="bdays">${days.map(d=>`<button data-bday="${d}" class="${d===sel?"on":""}${d===today?" today":""}">${DN[d].slice(0,3)}</button>`).join("")}${b12}</div>
+    <div class="bdlist">${dr.length?dr.map(k=>{const c=grid[k][sel],past=sel===today&&c[0].t>now+6*864e5;
+      return `<div class="bdrow${c.some(x=>x.t===hot)?" hot":""}${past?" past":""}"><b>${bHM(k)}</b><span>${c.map(({b})=>`<a href="#boss-${b.id}" style="color:${b.c}">${ico(b)}${esc(b.n)}</a>`).join("")}</span></div>`}).join(""):`<p class="note">No bosses this day.</p>`}</div></div>`;
+  return `<div class="bwk">${table}${day}</div>`}
 function renderBosses(id){const v=$("#view"),b=BBY[id],now=Date.now();
   if(!b){const L=bossSpawns(),up=L.filter(x=>x.t<=now),fut=L.filter(x=>x.t>now),t1=fut[0]&&fut[0].t,nxt=fut.filter(x=>x.t===t1),t2=fut.find(x=>x.t>t1),fol=t2?fut.filter(x=>x.t===t2.t):[],prev=up.length?up:bossPrev();
     const pics=(g,sz)=>`<div class="bpics">${g.map(x=>`<a href="#boss-${x.b.id}" class="bport" style="--bc:${x.b.c};--bs:${sz}px" title="${esc(x.b.n)}">${BICON.has(x.b.id)?`<img src="/bosses/${x.b.id}.webp" alt="${esc(x.b.n)}">`:`<span>${esc(bInit(x.b))}</span>`}</a>`).join("")}</div>`;
@@ -2951,7 +3008,8 @@ addEventListener("resize",()=>renderMCats());
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
-  const b12=e.target.closest("[data-b12]");if(b12){B12=b12.dataset.b12==="1";LS.set("bdoct-b12",B12);const w=document.querySelector(".bweek");if(w)w.outerHTML=bossWeek();return}
+  const b12=e.target.closest("[data-b12]");if(b12){B12=b12.dataset.b12==="1";LS.set("bdoct-b12",B12);const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek();return}
+  const bd=e.target.closest("[data-bday]");if(bd){BDAY=+bd.dataset.bday;const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek();return}
   if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();listDirty();renderItem(id);renderTabs();renderList()}
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
@@ -3072,6 +3130,11 @@ if(APP){document.body.classList.add("inapp");
     if(e.target.id==="upNow"){e.preventDefault();APP.win("restart-update")}},true)}
 /* tests (tests/*.mjs) reach the app's functions through this hook — only on a local dev server */
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){return DB},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
+/* boss week on phones: swipe left/right on the day list to change the day */
+{let sx=0,sy=0;document.addEventListener("touchstart",e=>{if(!e.target.closest("[data-bswipe]"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ document.addEventListener("touchend",e=>{if(!sx||!e.target.closest("[data-bswipe]")){sx=0;return}const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;
+   if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;const order=[1,2,3,4,5,6,0],i=order.indexOf(BDAY??new Date().getDay());
+   BDAY=order[(i+(dx<0?1:6))%7];const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek()},{passive:true})}
 /* ================= ANCIENT ADVENTURER — the app's assistant (desktop app only) =================
    No AI model: it reads the question (Portuguese or English), recognises what is asked (recipe, profit,
    price, where to get, what uses it, grindspots, bosses, coupons, events, patch notes, your profile) and the

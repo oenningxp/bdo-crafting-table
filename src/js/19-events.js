@@ -49,7 +49,8 @@ addEventListener("resize",()=>renderMCats());
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
-  const b12=e.target.closest("[data-b12]");if(b12){B12=b12.dataset.b12==="1";LS.set("bdoct-b12",B12);const w=document.querySelector(".bweek");if(w)w.outerHTML=bossWeek();return}
+  const b12=e.target.closest("[data-b12]");if(b12){B12=b12.dataset.b12==="1";LS.set("bdoct-b12",B12);const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek();return}
+  const bd=e.target.closest("[data-bday]");if(bd){BDAY=+bd.dataset.bday;const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek();return}
   if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();listDirty();renderItem(id);renderTabs();renderList()}
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
@@ -170,3 +171,8 @@ if(APP){document.body.classList.add("inapp");
     if(e.target.id==="upNow"){e.preventDefault();APP.win("restart-update")}},true)}
 /* tests (tests/*.mjs) reach the app's functions through this hook — only on a local dev server */
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){return DB},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
+/* boss week on phones: swipe left/right on the day list to change the day */
+{let sx=0,sy=0;document.addEventListener("touchstart",e=>{if(!e.target.closest("[data-bswipe]"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ document.addEventListener("touchend",e=>{if(!sx||!e.target.closest("[data-bswipe]")){sx=0;return}const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;
+   if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;const order=[1,2,3,4,5,6,0],i=order.indexOf(BDAY??new Date().getDay());
+   BDAY=order[(i+(dx<0?1:6))%7];const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek()},{passive:true})}
