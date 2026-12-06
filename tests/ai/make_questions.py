@@ -1,0 +1,153 @@
+"""Builds tests/ai/questions.json: ~500 questions players may ask Ancient Adventurer (Portuguese and English,
+with slang, missing accents, typos and abbreviations), each with what the answer must be about:
+  {"q": ..., "lang": "pt"|"en", "kind": <answer kind>, "ent": <item / boss / region / grindspot name or null>}
+kinds: hello thanks help coupons patch events boss me level tax top place spot grind profit usedin where recipe price item none
+Run: python3 tests/ai/make_questions.py   (tests/ai.mjs then asks the assistant all of them)"""
+import json, random
+from pathlib import Path
+
+random.seed(7)
+OUT = Path(__file__).with_name("questions.json")
+Q = []
+def add(q, lang, kind, ent=None):
+    Q.append({"q": q, "lang": lang, "kind": kind, "ent": ent})
+
+COOK = ["Beer", "Simple Cron Meal", "Serendia Meal", "Mediah Meal", "Calpheon Meal", "Valencia Meal", "Milk Tea", "Fried Fish", "Steamed Fish",
+        "King of Jungle Hamburg", "Grilled Sausage", "Cheese Gratin", "Cooking Wine", "Dalbeol Gukbap", "Wheat Dough"]
+ALCH = ["Elixir of Frenzy", "Elixir of Wings", "Elixir of Energy", "Clear Liquid Reagent", "Pure Powder Reagent", "Oil of Tranquility", "Essence of Liquor"]
+PROC = ["Iron Ingot", "Copper Ingot", "Bronze Ingot", "Titanium Ingot", "Vanadium Ingot", "Flax Thread", "Silk Thread"]
+MATS = ["Black Stone", "Caphras Stone", "Memory Fragment", "Cron Stone", "Sharp Black Crystal Shard", "Hard Black Crystal Shard", "Concentrated Magical Black Stone",
+        "Magical Shard", "Pure Iron Crystal", "Branch of Abundance", "Trace of Nature", "Chicken Meat", "Mineral Water", "Leavening Agent", "Coal",
+        "Ancient Spirit Dust", "Wild Grass", "Perfume of Courage"]
+CRAFT = COOK + ALCH + PROC
+ANY = CRAFT + MATS
+BOSSES = ["Kzarka", "Nouver", "Kutum", "Karanda", "Garmoth", "Offin", "Vell", "Quint", "Muraka", "Bulgasal", "Uturi", "Sangoon", "Golden Pig King"]
+REGIONS = [("Valencia", "Valencia"), ("Kamasylvia", "Kamasylvia"), ("Calpheon", "Calpheon"), ("Mediah", "Mediah"), ("Serendia", "Serendia"), ("Balenos", "Balenos"),
+           ("Drieghan", "Drieghan"), ("O'dyllita", "O'dyllita"), ("loml", "Land of the Morning Light"), ("moew", "Mountain of Eternal Winter"),
+           ("edania", "Edania"), ("Ulukita", "Ulukita"), ("kama", "Kamasylvia")]
+TOWNS = ["Velia", "Heidel", "Altinova", "Grana", "Duvencrune", "Olvia", "Tarif", "Keplan", "Trent"]
+SPOTS = ["Aphrodon Temple", "Gavinya Coastal Cliff", "Orbita Castle", "Hexe Sanctuary", "Protty Cave", "Tungrad Ruins", "Star's End", "Zephyrus Castle", "Bloody Monastery", "Orc Camp"]
+LOW = lambda s: s.lower()
+
+def pick(L, n):
+    return random.sample(L, min(n, len(L)))
+
+# ---- greetings, thanks, help
+for q in ["oi", "olá", "ola", "opa", "eai", "e ai", "salve", "bom dia", "boa tarde", "boa noite", "oii"]: add(q, "pt", "hello")
+for q in ["hi", "hello", "hey", "yo", "good morning", "good evening", "hello!"]: add(q, "en", "hello")
+for q in ["obrigado", "obrigada", "valeu", "vlw", "brigado", "valeu mano", "muito obrigado!"]: add(q, "pt", "thanks")
+for q in ["thanks", "thank you", "thx", "ty", "thanks a lot"]: add(q, "en", "thanks")
+for q in ["ajuda", "o que você sabe fazer?", "o que vc sabe", "como você funciona?", "comandos"]: add(q, "pt", "help")
+for q in ["help", "what can you do?", "help me"]: add(q, "en", "help")
+
+# ---- coupons, events, patch
+for q in ["tem cupom?", "cupons ativos", "algum cupom novo?", "codigo de cupom", "tem codigo?", "quais os cupons", "cupom", "me passa os cupons"]: add(q, "pt", "coupons")
+for q in ["any coupon codes?", "coupons", "coupon code", "active codes", "are there any codes?", "new coupon?"]: add(q, "en", "coupons")
+for q in ["eventos ativos", "quais eventos tem agora?", "tem evento?", "eventos da semana", "que evento ta rolando"]: add(q, "pt", "events")
+for q in ["current events", "what events are on?", "events", "any events now?", "active events"]: add(q, "en", "events")
+for q in ["último patch", "ultimo patch", "o que mudou no patch?", "notas de atualização"]: add(q, "pt", "patch")
+for q in ["latest patch notes", "patch notes", "what changed in the last patch?", "last patch"]: add(q, "en", "patch")
+
+# ---- bosses
+for q in ["próximo boss", "proximo boss", "qual o próximo boss?", "que boss nasce agora", "bosses de hoje", "boss hoje", "quando nasce o próximo chefe?"]: add(q, "pt", "boss")
+for q in ["next boss", "when is the next world boss?", "boss timer", "bosses today", "which boss spawns next?"]: add(q, "en", "boss")
+for b in BOSSES:
+    add(random.choice([f"quando nasce {b}?", f"que horas nasce o {b}", f"horário do {b}", f"quando é o {LOW(b)}"]), "pt", "boss", b)
+    add(random.choice([f"when is {b}?", f"when does {b} spawn?", f"{b} spawn time", f"next {LOW(b)}"]), "en", "boss", b)
+
+# ---- profile, tax
+for q in ["meu ap", "quanto de ap eu tenho", "qual meu dp?", "meu gear", "meu nivel de cooking", "minhas life skills", "meu perfil"]: add(q, "pt", "me")
+for q in ["my ap", "how much AP i have now?", "how much ap do i have", "my dp", "my profile", "my life skills"]: add(q, "en", "me")
+for q in ["taxa do mercado", "qual a taxa do mercado?", "imposto do central market", "quanto o mercado cobra de taxa"]: add(q, "pt", "tax")
+for q in ["market tax", "what is the market tax?", "central market tax with value pack"]: add(q, "en", "tax")
+
+# ---- most profitable
+for q in ["o que dá mais lucro cozinhar?", "o que da mais lucro cozinhar", "mais lucrativo de cooking", "melhor coisa pra cozinhar", "o que é mais lucrativo na alquimia?",
+          "mais lucrativo alquimia", "melhor receita pra processar", "o que dá mais lucro processar?", "comida mais lucrativa", "elixir mais lucrativo"]: add(q, "pt", "top")
+for q in ["most profitable to cook", "most profitable alchemy", "best things to process", "what is the most profitable food?", "best profit cooking",
+          "most profitable processing", "best recipes to cook for money"]: add(q, "en", "top")
+
+# ---- recipes
+for it in CRAFT:
+    add(random.choice([f"como faço {it}?", f"como fazer {LOW(it)}", f"receita do {it}", f"receita de {LOW(it)}", f"ingredientes do {it}", f"o que precisa pra fazer {it}", f"materiais pra {LOW(it)}"]), "pt", "recipe", it)
+    add(random.choice([f"how to make {it}?", f"how do i craft {LOW(it)}", f"{it} recipe", f"recipe for {LOW(it)}", f"ingredients for {it}", f"what do i need to make {LOW(it)}?", f"how to cook {it}"]), "en", "recipe", it)
+
+# ---- profit
+for it in pick(CRAFT, 18):
+    add(random.choice([f"quanto lucro dá {it}?", f"lucro do {LOW(it)}", f"{it} dá lucro?", f"vale a pena fazer {it}?", f"compensa fazer {LOW(it)}?", f"{it} é lucrativo?"]), "pt", "profit", it)
+    add(random.choice([f"is {it} profitable?", f"profit of {LOW(it)}", f"how much profit does {it} make?", f"is {LOW(it)} worth it?", f"{it} profit"]), "en", "profit", it)
+for a, b in [("Elixir of Frenzy", "Elixir of Wings"), ("Beer", "Milk Tea"), ("Iron Ingot", "Copper Ingot"), ("Serendia Meal", "Calpheon Meal")]:
+    add(f"lucro de {a} ou {b}", "pt", "profit", a)
+    add(f"{a} vs {b} profit", "en", "profit", a)
+
+# ---- prices
+for it in pick(ANY, 26):
+    add(random.choice([f"preço do {it}", f"quanto custa {LOW(it)}?", f"qual o valor do {it}?", f"quanto ta o {LOW(it)} no mercado", f"preço de {it}", f"qnt custa {LOW(it)}"]), "pt", "price", it)
+    add(random.choice([f"price of {it}", f"how much is {LOW(it)}?", f"{it} price", f"how much does {it} cost?", f"what's the market price of {LOW(it)}?"]), "en", "price", it)
+for n, it in [("1000", "Black Stone"), ("500", "Caphras Stone"), ("1k", "Memory Fragment"), ("200", "Cron Stone"), ("50", "Concentrated Magical Black Stone")]:
+    add(f"preço de {n} {it}", "pt", "price", it)
+    add(f"price of {n} {LOW(it)}", "en", "price", it)
+
+# ---- where to get
+for it in pick(MATS + PROC, 22):
+    add(random.choice([f"onde consigo {it}?", f"onde dropa {LOW(it)}", f"como conseguir {it}", f"onde pego {LOW(it)}?", f"preciso de {it}", f"onde acho {it}", f"onde compro {LOW(it)}"]), "pt", "where", it)
+    add(random.choice([f"where to get {it}?", f"where can i find {LOW(it)}", f"how to get {it}", f"where does {it} drop?", f"i need {LOW(it)}", f"where to buy {it}"]), "en", "where", it)
+
+# ---- used in
+for it in pick(MATS + PROC, 14):
+    add(random.choice([f"pra que serve {it}?", f"para que serve {LOW(it)}", f"onde é usado {it}", f"{it} serve pra que?"]), "pt", "usedin", it)
+    add(random.choice([f"what is {it} used for?", f"what uses {LOW(it)}?", f"uses of {it}", f"{it} used in"]), "en", "usedin", it)
+
+# ---- grind
+for q in ["melhor grind", "melhor grind pra 2000 ap", "grind pra 1800 ap", "onde farmar prata", "melhor spot pra 2500 de ap", "melhor lugar pra farmar com 1500 ap",
+          "qual o melhor grindspot?", "grind com meu ap", "spots pra 1900 ap"]: add(q, "pt", "grind")
+for q in ["best grindspot", "best grind for 2000 ap", "where to grind with 1800 ap", "best spot for silver", "best grindspot for my ap", "where is the best grindspot",
+          "top grind spots", "farm silver 2100 ap"]: add(q, "en", "grind")
+for reg, ent in pick(REGIONS[:8], 8):
+    add(random.choice([f"grind em {reg}", f"melhor grind em {reg}", f"spots de {reg}"]), "pt", "grind", None)
+    add(random.choice([f"grind in {reg}", f"best grindspot in {reg}", f"{reg} grindspots"]), "en", "grind", None)
+for sp in SPOTS:
+    add(random.choice([f"o que dropa em {sp}?", f"drops de {sp}", f"o que cai em {LOW(sp)}", f"quanto da {sp} por hora"]), "pt", "spot", sp)
+    add(random.choice([f"what drops at {sp}?", f"{sp} drops", f"loot of {LOW(sp)}", f"what drops in {sp}"]), "en", "spot", sp)
+
+# ---- places
+for reg, ent in REGIONS:
+    add(random.choice([f"onde fica {reg}?", f"onde é {reg}", f"cade {LOW(reg)}", f"mostra {reg} no mapa"]), "pt", "place", ent)
+    add(random.choice([f"where is {reg}?", f"where's {LOW(reg)}", f"show {reg} on the map"]), "en", "place", ent)
+for t in TOWNS:
+    add(random.choice([f"onde fica {t}?", f"onde é {LOW(t)}"]), "pt", "place", t)
+    add(random.choice([f"where is {t}?", f"where's {t}"]), "en", "place", t)
+for b in pick(BOSSES, 5):
+    add(f"onde fica o {b}?", "pt", "place", b)
+    add(f"where is {b}?", "en", "place", b)
+
+# ---- life skill levels
+for it, a, b in [("Beer", "master 14", "guru 1"), ("Milk Tea", "artisan 1", "master 1"), ("Elixir of Frenzy", "master 30", "guru 10"), ("Iron Ingot", "professional 1", "artisan 1"),
+                 ("Serendia Meal", "guru 1", "guru 20"), ("Clear Liquid Reagent", "skilled 1", "professional 5")]:
+    add(f"quantas {it} de {a} pra {b}", "pt", "level", it)
+    add(f"how many {it} from {a} to {b}?", "en", "level", it)
+    add(f"how much {LOW(it)} i need to go {a} to {b}", "en", "level", it)
+
+# ---- just an item name
+for it in pick(ANY, 15):
+    add(it, "en", "item", it)
+    add(LOW(it), "en", "item", it)
+
+# ---- typos / no accents / slang (same answers)
+for q, lang, kind, ent in [
+    ("como fasso beer", "pt", "recipe", "Beer"), ("recita do milk tea", "pt", "recipe", "Milk Tea"), ("qto custa caphras", "pt", "price", "Caphras Stone"),
+    ("prco da black stone", "pt", "price", "Black Stone"), ("onde dropa memory fragmnt", "pt", "where", "Memory Fragment"), ("how to mak elixir of frenzy", "en", "recipe", "Elixir of Frenzy"),
+    ("wher to get caphras", "en", "where", "Caphras Stone"), ("price of blackstone", "en", "price", "Black Stone"), ("proximo bos", "pt", "boss", None), ("cupon", "pt", "coupons", None),
+    ("kzarka qnd nasce", "pt", "boss", "Kzarka"), ("valencia fica onde", "pt", "place", "Valencia"), ("lucro beer", "pt", "profit", "Beer"), ("beer lucro", "pt", "profit", "Beer"),
+    ("preco caphras", "pt", "price", "Caphras Stone"), ("caphras preço", "pt", "price", "Caphras Stone"), ("milk tea receita", "pt", "recipe", "Milk Tea")]:
+    add(q, lang, kind, ent)
+
+# ---- not in the app's knowledge (must say "not unlocked")
+for q in ["qual a melhor classe pra pvp?", "quem é o melhor jogador?", "quando sai a próxima classe?", "como faço pra upar rápido de 1 a 60?", "qual guild é a melhor?",
+          "quantas crons pro meu próximo brinco?", "o que eu devo upar agora no gear?", "kkkkkkk", "me conta uma piada", "quantas crons pra upar meu capacete", "preciso alimentar meu cavalo"]: add(q, "pt", "none")
+for q in ["what is the best class for pvp?", "who is the best player?", "when is the next class release?", "how much crons i need to my next earing?",
+          "what gear i up next?", "how much cron i need to ekleta ring pen to hex", "tell me a joke", "qwerty", "asdf", "how much crons i need to level up my helmet?", "how many cron stones to enhance my ring to pen", "how to recover my boat?"]: add(q, "en", "none")
+
+OUT.write_text(json.dumps(Q, ensure_ascii=False, indent=0))
+from collections import Counter
+print(len(Q), "questions", dict(Counter(x["kind"] for x in Q)))

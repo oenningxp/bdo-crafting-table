@@ -5,17 +5,20 @@
    Anything it doesn't recognise gets "I haven't unlocked this Knowledge yet" and a "Send log" button. */
 const AIAPP=window.BDOCT_APP&&window.BDOCT_APP.engine==="electron"&&!window.BDOCT_APP.overlay?window.BDOCT_APP:null;
 const AI_NAME="Ancient Adventurer";
-const AIPTW=new Set("o a os as um uma de do da dos das no na nos nas em com sem por para pra que qual quais quanto quantos quanta como onde quando porque é são tem têm dá dão faz fazer eu você vc meu minha seu sua isso isto esse essa algo melhor pior mais menos muito não sim oi olá obrigado valeu preciso quero posso pode lucro dropa farmar upar vale compensa hoje agora ainda já também serve próximo proximo cupom cupons evento eventos receita preço preco taxa taxas imposto mercado quantos pra pro preciso hoje cerveja nivel".split(" "));
-const AIENW=new Set("the a an of to in on for with what which how where when why is are do does can could should my your i you it this that best most more less profit drop farm need want get make worth today now still also next coupon coupons event events recipe price uses".split(" "));
-const aiPT=s=>{if(/[ãõçâêôà]|[áéíóú]/i.test(s))return true;let p=0,e=0;String(s).toLowerCase().split(/[^a-zà-ú]+/).forEach(w=>{if(AIPTW.has(w))p++;if(AIENW.has(w))e++});return p>e||(p>0&&p===e)}; // a tie goes to Portuguese (English item names inside Portuguese questions)
+const AIPTW=new Set("o a os as um uma de do da dos das no na nos nas em com sem por para pra que qual quais quanto quantos quanta como onde quando porque é são tem têm dá dão faz fazer eu você vc meu minha seu sua isso isto esse essa algo melhor pior mais menos muito não sim oi olá obrigado valeu preciso quero posso pode lucro dropa farmar upar vale compensa hoje agora ainda já também serve próximo proximo cupom cupons evento eventos receita preço preco taxa taxas imposto mercado quantos pra pro preciso hoje cerveja nivel ola opa eai ai salve bom boa dia tarde noite oii obrigada vlw brigado ajuda comandos ultimo minhas meus ingredientes qnt qto cade fica precisa custa ta tá vale dropa nasce quando".split(" "));
+const AIENW=new Set("the a an of to in on for with what which how where when why is are do does can could should my your i you it this that best most more less profit drop farm need want get make worth today now still also next coupon coupons event events recipe price uses me tell joke thanks lot please where much many".split(" "));
+const aiPT=s=>{if(/[ãõçâêôà]|[áéíóú]|\bk{3,}\b/i.test(s))return true;let p=0,e=0;String(s).toLowerCase().split(/[^a-zà-ú]+/).forEach(w=>{if(AIPTW.has(w))p++;if(AIENW.has(w))e++});return p>e||(p>0&&p===e)}; // a tie goes to Portuguese (English item names inside Portuguese questions)
 const AIT={en:{think:"Cooking",none:"I haven't unlocked this Knowledge yet.",noneSub:"I didn't understand that one — send it to us and I'll learn it.",log:"Send log",logged:"Log sent — thanks! It helps the next update.",
     hello:"Greetings, adventurer. Ask me about recipes, profit, prices, drops, grindspots, bosses, coupons or events — I answer with what this app knows.",ph:"Ask anything · Pergunte qualquer coisa"},
   pt:{think:"Matutando",none:"Ainda não desbloqueei esse Conhecimento.",noneSub:"Não entendi essa — mande pra gente que eu aprendo.",log:"Enviar log",logged:"Log enviado — obrigado! Ajuda na próxima atualização."}};
 
 /* ---------- reading the question ---------- */
-const AISTOP=new Set(("o a os as um uma de do da dos das no na nos nas em com sem por para pra pro que qual quais quanto quantos quanta quantas como onde quando porque eu voce vc meu minha me mim seu sua isso isto esse essa ele ela e eh sao tem ter dar da dao faz fazer faco fazendo consigo conseguir pego pegar acho achar encontro encontrar compro comprar dropa dropar drop drops farmar farmo farm vale compensa custa custo preco valor lucro lucra rentavel ganho receita receitas ingredientes ingrediente materiais material serve usado usada usa uso usos item itens agora hoje sobre diz diga mostra mostre favor ai la craftar craft cozinhar cozinho produzir fabricar obter saber " +
+const AISTOP=new Set(("o a os as um uma de do da dos das no na nos nas em com sem por para pra pro que qual quais quanto quantos quanta quantas como onde quando porque eu voce vc meu minha me mim seu sua isso isto esse essa ele ela e eh sao ta esta estao tem ter dar da dao faz fazer faco fazendo consigo conseguir pego pegar acho achar encontro encontrar compro comprar dropa dropar drop drops farmar farmo farm vale compensa custa custo preco valor lucro lucra rentavel ganho receita receitas ingredientes ingrediente materiais material serve usado usada usa uso usos item itens agora hoje sobre diz diga mostra mostre favor ai la craftar craft cozinhar cozinho produzir fabricar obter saber " +
   "the an of to in on for with what which how where when why is are do does can could should my your i you it this that get find buy make craft cook made recipe recipes ingredients materials material price prices cost costs much many profit profitable worth used uses use item items about tell me show please sell sells selling drop drops dropped farm obtain obtained want know").split(" "));
-const aiWords=q=>norm(q).replace(/[^a-z0-9' -]/g," ").split(/\s+/).filter(Boolean);
+const AIFIX={fasso:"faco",faso:"faco",facu:"faco",recita:"receita",reseita:"receita",receta:"receita",prco:"preco",presso:"preco",preso:"preco",mak:"make",maek:"make",mkae:"make",wher:"where",whre:"where",wehre:"where",bos:"boss",bosss:"boss",blackstone:"black stone",qnd:"quando",qdo:"quando",qndo:"quando",cupon:"cupom",cupons:"cupom",
+  pq:"porque",vc:"voce",tbm:"tambem",oq:"o que",oque:"o que",qual:"qual",lucrativo:"lucrativo",prof:"profit",recipie:"recipe",recipy:"recipe",ingridients:"ingredients",locate:"where"};
+const aiFix=q=>norm(q).split(/(\s+)/).map(w=>AIFIX[w]??w).join("");
+const aiWords=q=>aiFix(q).replace(/[^a-z0-9' -]/g," ").split(/\s+/).filter(Boolean);
 /* the item named in the question: the longest run of words that matches an item well */
 /* the item named in the question: the longest run of words (not starting or ending with a filler word) that
    matches an item; strict = the whole question minus filler words must be the item (when no intent word was found) */
@@ -26,7 +29,10 @@ function aiItemIn(q,strict){const W=aiWords(q),st=x=>AISTOP.has(x)||/^\d+$/.test
   const pick=ws=>{const s=search(ws.join(" "));return ok(s,ws)?s[0][0]:null};
   if(strict){let a=0,b=W.length;while(a<b&&st(W[a]))a++;while(b>a&&st(W[b-1]))b--;if(a>=b)return null;const inner=W.slice(a,b);
     return inner.some(st)&&inner.filter(x=>!st(x)).length>3?null:pick(inner)}
-  for(let n=Math.min(7,W.length);n>=1;n--)for(let i=0;i+n<=W.length;i++){const ws=W.slice(i,i+n);if(st(ws[0])||st(ws[n-1]))continue;const k=pick(ws);if(k)return k}
+  let best=null;for(let n=Math.min(7,W.length);n>=1;n--)for(let i=0;i+n<=W.length;i++){const ws=W.slice(i,i+n);if(st(ws[0])||st(ws[n-1]))continue;const s=search(ws.join(" "));if(!ok(s,ws))continue;
+    const k=s[0][0],nw=norm(nm(k)).split(" ").filter(x=>!AISTOP.has(x)).length,cw=ws.filter(x=>!st(x)).length,cov=Math.min(1,cw/Math.max(1,nw));
+    const sc=cov*10+s[0][1]/100+n*.01;if(!best||sc>best[1])best=[k,sc]}
+  if(best)return best[0];
   return null}
 function aiSpotIn(q){if(!GG)return null;const t=" "+norm(q)+" ";let best=null,bs=0;
   for(const sp of GG.spots){const w=norm(sp.n).replace(/^\[[^\]]*\]\s*/,"").split(" ").filter(x=>x.length>2);if(!w.length)continue;const hit=w.filter(x=>t.includes(" "+x)).length,s=hit/w.length;if(hit&&s>bs&&(s>=.6||hit>=2)){bs=s;best=sp}}
@@ -79,19 +85,23 @@ const AIINT=[
   ["patch",/\b(patch|patches|notas? de atualizacao|update notes?)\b/],
   ["events",/\b(eventos?|events?)\b/],
   ["boss",/\b(boss|bosses|chefes?|world ?boss|nasce|spawn|spawns)\b/],
-  ["me",/\b(meu|minha|meus|minhas|my)\s+(current\s+|atual\s+)?(ap|dp|aap|gear|nivel|niveis|level|levels|life|lifeskills?|life skills?|mastery|perfil|profile)\b|\b(ap|dp)\b.*\b(i have|do i have|eu tenho|tenho|atual)\b|\b(quanto|how much)( de)? (ap|dp)\b/],
-  ["level",/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*\d{1,3}\b|\b(level up|lvl up|upar|subir (de )?(nivel|level))\b/],
+  ["level",/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*\d{1,3}\b/],
   ["tax",/\b(taxa|taxas|imposto|tax|taxes)\b/],
   ["top",/\b(mais lucrativ\w*|mais lucro|da mais lucro|melhor lucro|most profitable|best profit|more profit|best (thing|things|item|items|recipe|recipes)? ?to (cook|craft|make|brew|process)|melhor(es)? (coisa|coisas|receita|receitas|item|itens)? ?(pra|para) (cozinhar|craftar|fazer|processar|alquimia))\b/],
-  ["place",/^(where is|where's|wheres|where are|onde (fica|e|eh|esta|ta|estao|ficam)|cade|mostra(r)? no mapa|show (me )?on (the )?map|show me where)\b/],
+  ["place",/^(where is|where's|wheres|where are|onde (fica|e|eh|esta|ta|estao|ficam)(?! usad)|cade|mostra(r)? no mapa|show (me )?on (the )?map|show me where)\b|\bfica onde\b|\bno mapa\b|\bon (the )?map\b/],
   ["spot",/\b(o que|oque|what)\b.*\b(dropa|drops?|cai|loot)\b.*\b(em|no|na|at|in)\b|\b(drops?|loot) (of|de|do|da|em|no|na|at|in)\b/],
   ["grind",/\b(grind|grinds|grindspots?|spots?|farmar prata|farm silver|silver ?\/?h|prata ?\/?h|melhor lugar)\b/],
+  ["me",/\b(meu|minha|meus|minhas|my)\s+(current\s+|atual\s+)?(ap|dp|aap|gear|nivel|niveis|level|levels|life|lifeskills?|life skills?|mastery|perfil|profile)\b|\b(ap|dp)\b.*\b(i have|do i have|eu tenho|tenho|atual)\b|\b(quanto|how much)( de)? (ap|dp)\b/],
   ["profit",/\b(lucro|lucra|lucrativo|rentavel|compensa|vale a pena|profit|profitable|worth it|margem)\b/],
   ["usedin",/\b(serve|usad[oa]s?|used (in|for)|what uses|uses of)\b/],
   ["where",/\b(i need|i want|preciso( de)?|onde|where|como (consigo|conseguir|pego|obter|acho)|how (to|do i|can i) (get|obtain|find)|dropa|drops?|obtain|conseguir)\b/],
   ["recipe",/\b(receitas?|recipes?|ingredientes?|ingredients?|materia(is|l)|como (faz|fazer|faco|crafto|cozinho|fabrico|produzo)|how (to|do i) (make|craft|cook|brew|process)|craft)\b/],
   ["price",/\b(preco|precos|price|prices|custa|cost|quanto (custa|vale|esta|ta)|how much|valor|vende por|sells? for|mercado|market)\b/]];
-function aiIntent(q){const t=norm(q).replace(/[?!.,;:]+/g," ").trim();for(const [k,re] of AIINT)if(re.test(t))return k;return null}
+function aiIntent(q){const t=aiFix(q).replace(/[?!.,;:]+/g," ").trim();
+  if(((/\bcrons?\b|\bcron stones?\b/.test(t)&&/\b(enhance|enhancing|level up|upar|subir|aprimorar|next|proximo|my|meu|minha|pen|hex|tet|tri|duo|pri)\b|\+\d/.test(t))||/\b(enhance|enhancing|aprimorar|encantar)\b/.test(t)||/\b(pri|duo|tri|tet|pen|hex)\b.*\b(to|pro|pra|para)\b.*\b(duo|tri|tet|pen|hex|sep)\b/.test(t))&&!/\bcron (meal|spice)\b/.test(t))return "enhance"; // gear enhancement: not in the app yet
+  if(/\b(need|preciso|precisa|precisam)\b.*\b(make|craft|cook|brew|fazer|cozinhar|craftar|produzir)\b/.test(t))return "recipe"; // "what do I need to make X"
+  if(/\b(drops?|loot|dropa|cai)\b/.test(t)&&aiSpotIn(q)&&!/\b(onde|where|how to get|como conseguir)\b/.test(t))return "spot"; // "Gavinya Coastal Cliff drops"
+  for(const [k,re] of AIINT)if(re.test(t))return k;return null}
 
 /* ---------- answers (HTML; numbers straight from the app's data) ---------- */
 let AICTX={item:null};
@@ -175,33 +185,37 @@ function aTax(P){const n=settings.vp?84.5:65;
 const AIHELP=P=>(P?["Como faço Cron Meal?","O que dá mais lucro cozinhar?","Onde dropa Branch of Abundance?","Melhor grind pra 2000 AP","Bosses de hoje","Tem cupom?"]:["How to make Cron Meal?","Most profitable alchemy","Where to get Black Stone?","Best grindspot in Valencia","When is Kzarka?","Any coupon codes?"]);
 const aHelp=P=>`<p>${P?"Posso responder sobre:":"I can answer about:"}</p><div class="aichips">${AIHELP(P).map(x=>`<button data-aiask="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
 
-/* question → answer HTML (null = not understood) */
-function aiAnswer(q){const P=aiPT(q),it=aiIntent(q);
-  if(it==="hello")return `<p>${P?"Olá, aventureiro!":"Hello, adventurer!"}</p>${aHelp(P)}`;
-  if(it==="thanks")return `<p>${P?"Disponha!":"Anytime!"}</p>`;
-  if(it==="help")return aHelp(P);
-  if(it==="coupons")return aCoupons(P);
-  if(it==="patch")return aPatch(P);
-  if(it==="events")return aEvents(P);
-  if(it==="boss"||(!it&&aiBossIn(q)))return aBoss(q,P);
-  if(it==="me")return aMe(P);
-  if(it==="place"){const pl=aiPlaceIn(q);if(pl)return aPlace(pl,P);if(/\b(grind|grinds|grindspots?|spots?|farmar|farm)\b/.test(norm(q)))return aGrind(q,P)} // "where is X" for an item falls through to where-to-get
-  if(it==="level")return aLevel(q,P);
-  if(it==="tax")return aTax(P);
-  if(it==="top")return aTop(q,P);
+/* question → answer HTML (null = not understood); AILAST says what it answered about (tests/ai.mjs checks it) */
+let AILAST=null;
+function aiLast(){return AILAST}
+function aiLang(q){return aiPT(q)?"pt":"en"} // for tests/ai.mjs
+function aiAnswer(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q),R=(kind,ent,h)=>{if(h!=null)AILAST={kind,ent};return h};
+  if(it==="enhance")return null; // crons / enhancement levels: the app has no enhancement data yet → "not unlocked" + Send log
+  if(it==="hello")return R("hello",null,`<p>${P?"Olá, aventureiro!":"Hello, adventurer!"}</p>${aHelp(P)}`);
+  if(it==="thanks")return R("thanks",null,`<p>${P?"Disponha!":"Anytime!"}</p>`);
+  if(it==="help")return R("help",null,aHelp(P));
+  if(it==="coupons")return R("coupons",null,aCoupons(P));
+  if(it==="patch")return R("patch",null,aPatch(P));
+  if(it==="events")return R("events",null,aEvents(P));
+  if(it==="boss"||(!it&&aiBossIn(q))){const b=aiBossIn(q);return R("boss",b&&b.n,aBoss(q,P))}
+  if(it==="me")return R("me",null,aMe(P));
+  if(it==="level"){const k=aiItemIn(norm(q).replace(/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*\d{1,3}\b/g," "));return R("level",k&&nm(k),aLevel(q,P))}
+  if(it==="tax")return R("tax",null,aTax(P));
+  if(it==="top")return R("top",null,aTop(q,P));
+  if(it==="place"){const pl=aiPlaceIn(q);if(pl)return R("place",pl.name||(pl.node&&pl.node.n)||(pl.b&&pl.b.n)||(pl.sp&&pl.sp.n),aPlace(pl,P));if(/\b(grind|grinds|grindspots?|spots?|farmar|farm)\b/.test(norm(q)))return R("grind",null,aGrind(q,P))} // "where is X" for an item falls through to where-to-get
   const sp=aiSpotIn(q);
-  if(it==="spot"&&sp)return aSpot(sp,P);
-  if(it==="grind")return sp&&!aiAP(q)&&!aiRegionIn(q)?aSpot(sp,P):aGrind(q,P);
+  if(it==="spot"&&sp)return R("spot",sp.n,aSpot(sp,P));
+  if(it==="grind")return sp&&!aiAP(q)&&!aiRegionIn(q)?R("spot",sp.n,aSpot(sp,P)):R("grind",null,aGrind(q,P));
   let k=aiItemIn(q,!it);
   if(!k&&it&&it!=="place"&&AICTX.item&&!aiWords(q).filter(x=>!AISTOP.has(x)&&!/^(e|and|o|a|isso|it|that)$/.test(x)).length)k=AICTX.item; // "e o lucro?" → the item asked about last
-  if(!k){if(sp&&!it)return aSpot(sp,P);const pl=!it||it==="where"?aiPlaceIn(q):null;return pl?aPlace(pl,P):null}
-  AICTX.item=k;
-  if(it==="profit"){const parts=norm(q).split(/\s(?:ou|or|vs|versus|x)\s/);if(parts.length===2){const a=aiItemIn(parts[0]),b=aiItemIn(parts[1]);if(a&&b&&a!==b)return aProfit(a,P)+"<hr>"+aProfit(b,P)}return aProfit(k,P)}
-  if(it==="price"){const n=norm(q).match(/\b(\d[\d.,]*)\s*(k|x|un|units?|unidades?)?\b/);let qty=0;if(n){qty=+n[1].replace(/[.,]/g,"")*(n[2]==="k"?1000:1)}return aPrice(k,P,0,qty)}
-  if(it==="usedin")return aUsed(k,P);
-  if(it==="where"||it==="spot"||it==="place")return aWhere(k,P);
-  if(it==="recipe")return aRecipe(k,P);
-  return aItem(k,P)}
+  if(!k){if(sp&&!it)return R("spot",sp.n,aSpot(sp,P));const pl=!it||it==="where"?aiPlaceIn(q):null;return pl?R("place",pl.name||(pl.node&&pl.node.n)||(pl.b&&pl.b.n)||(pl.sp&&pl.sp.n),aPlace(pl,P)):null}
+  AICTX.item=k;const e=nm(k);
+  if(it==="profit"){const parts=norm(q).split(/\s(?:ou|or|vs|versus|x)\s/);if(parts.length===2){const a=aiItemIn(parts[0]),b=aiItemIn(parts[1]);if(a&&b&&a!==b)return R("profit",nm(a),aProfit(a,P)+"<hr>"+aProfit(b,P))}return R("profit",e,aProfit(k,P))}
+  if(it==="price"){const n=norm(q).match(/\b(\d[\d.,]*)\s*(k|x|un|units?|unidades?)?\b/);let qty=0;if(n){qty=+n[1].replace(/[.,]/g,"")*(n[2]==="k"?1000:1)}return R("price",e,aPrice(k,P,0,qty))}
+  if(it==="usedin")return R("usedin",e,aUsed(k,P));
+  if(it==="where"||it==="spot"||it==="place")return R("where",e,aWhere(k,P));
+  if(it==="recipe")return R("recipe",e,aRecipe(k,P));
+  return R("item",e,aItem(k,P))}
 
 /* ---------- UI ---------- */
 function aiBubble(who,html){const B=$("#aiB");B.insertAdjacentHTML("beforeend",`<div class="aim ${who}">${html}</div>`);B.scrollTop=B.scrollHeight;return B.lastElementChild}
@@ -228,7 +242,7 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
 let aiBusy=false;
 async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
-  await new Promise(r=>setTimeout(r,5000)); // 5 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
+  await new Promise(r=>setTimeout(r,3000)); // 3 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
   let html=null;try{html=aiAnswer(q)}catch(e){html=null}
   if(typeof bsState==="function")bsState(html?"happy":"sad");
   if(html){w.className="aim ai";w.innerHTML=html}

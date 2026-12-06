@@ -1,0 +1,3458 @@
+[
+{
+"q": "oi",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "olá",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "ola",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "opa",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "eai",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "e ai",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "salve",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "bom dia",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "boa tarde",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "boa noite",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "oii",
+"lang": "pt",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "hi",
+"lang": "en",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "hello",
+"lang": "en",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "hey",
+"lang": "en",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "yo",
+"lang": "en",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "good morning",
+"lang": "en",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "good evening",
+"lang": "en",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "hello!",
+"lang": "en",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "obrigado",
+"lang": "pt",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "obrigada",
+"lang": "pt",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "valeu",
+"lang": "pt",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "vlw",
+"lang": "pt",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "brigado",
+"lang": "pt",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "valeu mano",
+"lang": "pt",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "muito obrigado!",
+"lang": "pt",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "thanks",
+"lang": "en",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "thank you",
+"lang": "en",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "thx",
+"lang": "en",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "ty",
+"lang": "en",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "thanks a lot",
+"lang": "en",
+"kind": "thanks",
+"ent": null
+},
+{
+"q": "ajuda",
+"lang": "pt",
+"kind": "help",
+"ent": null
+},
+{
+"q": "o que você sabe fazer?",
+"lang": "pt",
+"kind": "help",
+"ent": null
+},
+{
+"q": "o que vc sabe",
+"lang": "pt",
+"kind": "help",
+"ent": null
+},
+{
+"q": "como você funciona?",
+"lang": "pt",
+"kind": "help",
+"ent": null
+},
+{
+"q": "comandos",
+"lang": "pt",
+"kind": "help",
+"ent": null
+},
+{
+"q": "help",
+"lang": "en",
+"kind": "help",
+"ent": null
+},
+{
+"q": "what can you do?",
+"lang": "en",
+"kind": "help",
+"ent": null
+},
+{
+"q": "help me",
+"lang": "en",
+"kind": "help",
+"ent": null
+},
+{
+"q": "tem cupom?",
+"lang": "pt",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "cupons ativos",
+"lang": "pt",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "algum cupom novo?",
+"lang": "pt",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "codigo de cupom",
+"lang": "pt",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "tem codigo?",
+"lang": "pt",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "quais os cupons",
+"lang": "pt",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "cupom",
+"lang": "pt",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "me passa os cupons",
+"lang": "pt",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "any coupon codes?",
+"lang": "en",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "coupons",
+"lang": "en",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "coupon code",
+"lang": "en",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "active codes",
+"lang": "en",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "are there any codes?",
+"lang": "en",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "new coupon?",
+"lang": "en",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "eventos ativos",
+"lang": "pt",
+"kind": "events",
+"ent": null
+},
+{
+"q": "quais eventos tem agora?",
+"lang": "pt",
+"kind": "events",
+"ent": null
+},
+{
+"q": "tem evento?",
+"lang": "pt",
+"kind": "events",
+"ent": null
+},
+{
+"q": "eventos da semana",
+"lang": "pt",
+"kind": "events",
+"ent": null
+},
+{
+"q": "que evento ta rolando",
+"lang": "pt",
+"kind": "events",
+"ent": null
+},
+{
+"q": "current events",
+"lang": "en",
+"kind": "events",
+"ent": null
+},
+{
+"q": "what events are on?",
+"lang": "en",
+"kind": "events",
+"ent": null
+},
+{
+"q": "events",
+"lang": "en",
+"kind": "events",
+"ent": null
+},
+{
+"q": "any events now?",
+"lang": "en",
+"kind": "events",
+"ent": null
+},
+{
+"q": "active events",
+"lang": "en",
+"kind": "events",
+"ent": null
+},
+{
+"q": "último patch",
+"lang": "pt",
+"kind": "patch",
+"ent": null
+},
+{
+"q": "ultimo patch",
+"lang": "pt",
+"kind": "patch",
+"ent": null
+},
+{
+"q": "o que mudou no patch?",
+"lang": "pt",
+"kind": "patch",
+"ent": null
+},
+{
+"q": "notas de atualização",
+"lang": "pt",
+"kind": "patch",
+"ent": null
+},
+{
+"q": "latest patch notes",
+"lang": "en",
+"kind": "patch",
+"ent": null
+},
+{
+"q": "patch notes",
+"lang": "en",
+"kind": "patch",
+"ent": null
+},
+{
+"q": "what changed in the last patch?",
+"lang": "en",
+"kind": "patch",
+"ent": null
+},
+{
+"q": "last patch",
+"lang": "en",
+"kind": "patch",
+"ent": null
+},
+{
+"q": "próximo boss",
+"lang": "pt",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "proximo boss",
+"lang": "pt",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "qual o próximo boss?",
+"lang": "pt",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "que boss nasce agora",
+"lang": "pt",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "bosses de hoje",
+"lang": "pt",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "boss hoje",
+"lang": "pt",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "quando nasce o próximo chefe?",
+"lang": "pt",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "next boss",
+"lang": "en",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "when is the next world boss?",
+"lang": "en",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "boss timer",
+"lang": "en",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "bosses today",
+"lang": "en",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "which boss spawns next?",
+"lang": "en",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "horário do Kzarka",
+"lang": "pt",
+"kind": "boss",
+"ent": "Kzarka"
+},
+{
+"q": "when does Kzarka spawn?",
+"lang": "en",
+"kind": "boss",
+"ent": "Kzarka"
+},
+{
+"q": "quando é o nouver",
+"lang": "pt",
+"kind": "boss",
+"ent": "Nouver"
+},
+{
+"q": "when is Nouver?",
+"lang": "en",
+"kind": "boss",
+"ent": "Nouver"
+},
+{
+"q": "quando nasce Kutum?",
+"lang": "pt",
+"kind": "boss",
+"ent": "Kutum"
+},
+{
+"q": "when is Kutum?",
+"lang": "en",
+"kind": "boss",
+"ent": "Kutum"
+},
+{
+"q": "horário do Karanda",
+"lang": "pt",
+"kind": "boss",
+"ent": "Karanda"
+},
+{
+"q": "when is Karanda?",
+"lang": "en",
+"kind": "boss",
+"ent": "Karanda"
+},
+{
+"q": "que horas nasce o Garmoth",
+"lang": "pt",
+"kind": "boss",
+"ent": "Garmoth"
+},
+{
+"q": "when is Garmoth?",
+"lang": "en",
+"kind": "boss",
+"ent": "Garmoth"
+},
+{
+"q": "quando nasce Offin?",
+"lang": "pt",
+"kind": "boss",
+"ent": "Offin"
+},
+{
+"q": "next offin",
+"lang": "en",
+"kind": "boss",
+"ent": "Offin"
+},
+{
+"q": "quando é o vell",
+"lang": "pt",
+"kind": "boss",
+"ent": "Vell"
+},
+{
+"q": "when is Vell?",
+"lang": "en",
+"kind": "boss",
+"ent": "Vell"
+},
+{
+"q": "que horas nasce o Quint",
+"lang": "pt",
+"kind": "boss",
+"ent": "Quint"
+},
+{
+"q": "when is Quint?",
+"lang": "en",
+"kind": "boss",
+"ent": "Quint"
+},
+{
+"q": "quando é o muraka",
+"lang": "pt",
+"kind": "boss",
+"ent": "Muraka"
+},
+{
+"q": "when is Muraka?",
+"lang": "en",
+"kind": "boss",
+"ent": "Muraka"
+},
+{
+"q": "quando nasce Bulgasal?",
+"lang": "pt",
+"kind": "boss",
+"ent": "Bulgasal"
+},
+{
+"q": "when does Bulgasal spawn?",
+"lang": "en",
+"kind": "boss",
+"ent": "Bulgasal"
+},
+{
+"q": "quando nasce Uturi?",
+"lang": "pt",
+"kind": "boss",
+"ent": "Uturi"
+},
+{
+"q": "next uturi",
+"lang": "en",
+"kind": "boss",
+"ent": "Uturi"
+},
+{
+"q": "quando nasce Sangoon?",
+"lang": "pt",
+"kind": "boss",
+"ent": "Sangoon"
+},
+{
+"q": "when does Sangoon spawn?",
+"lang": "en",
+"kind": "boss",
+"ent": "Sangoon"
+},
+{
+"q": "quando nasce Golden Pig King?",
+"lang": "pt",
+"kind": "boss",
+"ent": "Golden Pig King"
+},
+{
+"q": "when does Golden Pig King spawn?",
+"lang": "en",
+"kind": "boss",
+"ent": "Golden Pig King"
+},
+{
+"q": "meu ap",
+"lang": "pt",
+"kind": "me",
+"ent": null
+},
+{
+"q": "quanto de ap eu tenho",
+"lang": "pt",
+"kind": "me",
+"ent": null
+},
+{
+"q": "qual meu dp?",
+"lang": "pt",
+"kind": "me",
+"ent": null
+},
+{
+"q": "meu gear",
+"lang": "pt",
+"kind": "me",
+"ent": null
+},
+{
+"q": "meu nivel de cooking",
+"lang": "pt",
+"kind": "me",
+"ent": null
+},
+{
+"q": "minhas life skills",
+"lang": "pt",
+"kind": "me",
+"ent": null
+},
+{
+"q": "meu perfil",
+"lang": "pt",
+"kind": "me",
+"ent": null
+},
+{
+"q": "my ap",
+"lang": "en",
+"kind": "me",
+"ent": null
+},
+{
+"q": "how much AP i have now?",
+"lang": "en",
+"kind": "me",
+"ent": null
+},
+{
+"q": "how much ap do i have",
+"lang": "en",
+"kind": "me",
+"ent": null
+},
+{
+"q": "my dp",
+"lang": "en",
+"kind": "me",
+"ent": null
+},
+{
+"q": "my profile",
+"lang": "en",
+"kind": "me",
+"ent": null
+},
+{
+"q": "my life skills",
+"lang": "en",
+"kind": "me",
+"ent": null
+},
+{
+"q": "taxa do mercado",
+"lang": "pt",
+"kind": "tax",
+"ent": null
+},
+{
+"q": "qual a taxa do mercado?",
+"lang": "pt",
+"kind": "tax",
+"ent": null
+},
+{
+"q": "imposto do central market",
+"lang": "pt",
+"kind": "tax",
+"ent": null
+},
+{
+"q": "quanto o mercado cobra de taxa",
+"lang": "pt",
+"kind": "tax",
+"ent": null
+},
+{
+"q": "market tax",
+"lang": "en",
+"kind": "tax",
+"ent": null
+},
+{
+"q": "what is the market tax?",
+"lang": "en",
+"kind": "tax",
+"ent": null
+},
+{
+"q": "central market tax with value pack",
+"lang": "en",
+"kind": "tax",
+"ent": null
+},
+{
+"q": "o que dá mais lucro cozinhar?",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "o que da mais lucro cozinhar",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "mais lucrativo de cooking",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "melhor coisa pra cozinhar",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "o que é mais lucrativo na alquimia?",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "mais lucrativo alquimia",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "melhor receita pra processar",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "o que dá mais lucro processar?",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "comida mais lucrativa",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "elixir mais lucrativo",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "most profitable to cook",
+"lang": "en",
+"kind": "top",
+"ent": null
+},
+{
+"q": "most profitable alchemy",
+"lang": "en",
+"kind": "top",
+"ent": null
+},
+{
+"q": "best things to process",
+"lang": "en",
+"kind": "top",
+"ent": null
+},
+{
+"q": "what is the most profitable food?",
+"lang": "en",
+"kind": "top",
+"ent": null
+},
+{
+"q": "best profit cooking",
+"lang": "en",
+"kind": "top",
+"ent": null
+},
+{
+"q": "most profitable processing",
+"lang": "en",
+"kind": "top",
+"ent": null
+},
+{
+"q": "best recipes to cook for money",
+"lang": "en",
+"kind": "top",
+"ent": null
+},
+{
+"q": "receita do Beer",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Beer"
+},
+{
+"q": "recipe for beer",
+"lang": "en",
+"kind": "recipe",
+"ent": "Beer"
+},
+{
+"q": "como fazer simple cron meal",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "ingredients for Simple Cron Meal",
+"lang": "en",
+"kind": "recipe",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "como faço Serendia Meal?",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Serendia Meal"
+},
+{
+"q": "ingredients for Serendia Meal",
+"lang": "en",
+"kind": "recipe",
+"ent": "Serendia Meal"
+},
+{
+"q": "receita do Mediah Meal",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Mediah Meal"
+},
+{
+"q": "ingredients for Mediah Meal",
+"lang": "en",
+"kind": "recipe",
+"ent": "Mediah Meal"
+},
+{
+"q": "materiais pra calpheon meal",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Calpheon Meal"
+},
+{
+"q": "what do i need to make calpheon meal?",
+"lang": "en",
+"kind": "recipe",
+"ent": "Calpheon Meal"
+},
+{
+"q": "como fazer valencia meal",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Valencia Meal"
+},
+{
+"q": "how to make Valencia Meal?",
+"lang": "en",
+"kind": "recipe",
+"ent": "Valencia Meal"
+},
+{
+"q": "ingredientes do Milk Tea",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Milk Tea"
+},
+{
+"q": "ingredients for Milk Tea",
+"lang": "en",
+"kind": "recipe",
+"ent": "Milk Tea"
+},
+{
+"q": "o que precisa pra fazer Fried Fish",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Fried Fish"
+},
+{
+"q": "how do i craft fried fish",
+"lang": "en",
+"kind": "recipe",
+"ent": "Fried Fish"
+},
+{
+"q": "receita do Steamed Fish",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Steamed Fish"
+},
+{
+"q": "how to make Steamed Fish?",
+"lang": "en",
+"kind": "recipe",
+"ent": "Steamed Fish"
+},
+{
+"q": "ingredientes do King of Jungle Hamburg",
+"lang": "pt",
+"kind": "recipe",
+"ent": "King of Jungle Hamburg"
+},
+{
+"q": "what do i need to make king of jungle hamburg?",
+"lang": "en",
+"kind": "recipe",
+"ent": "King of Jungle Hamburg"
+},
+{
+"q": "como faço Grilled Sausage?",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Grilled Sausage"
+},
+{
+"q": "ingredients for Grilled Sausage",
+"lang": "en",
+"kind": "recipe",
+"ent": "Grilled Sausage"
+},
+{
+"q": "como faço Cheese Gratin?",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Cheese Gratin"
+},
+{
+"q": "ingredients for Cheese Gratin",
+"lang": "en",
+"kind": "recipe",
+"ent": "Cheese Gratin"
+},
+{
+"q": "como fazer cooking wine",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Cooking Wine"
+},
+{
+"q": "recipe for cooking wine",
+"lang": "en",
+"kind": "recipe",
+"ent": "Cooking Wine"
+},
+{
+"q": "o que precisa pra fazer Dalbeol Gukbap",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Dalbeol Gukbap"
+},
+{
+"q": "ingredients for Dalbeol Gukbap",
+"lang": "en",
+"kind": "recipe",
+"ent": "Dalbeol Gukbap"
+},
+{
+"q": "receita de wheat dough",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Wheat Dough"
+},
+{
+"q": "how to cook Wheat Dough",
+"lang": "en",
+"kind": "recipe",
+"ent": "Wheat Dough"
+},
+{
+"q": "receita do Elixir of Frenzy",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "recipe for elixir of frenzy",
+"lang": "en",
+"kind": "recipe",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "ingredientes do Elixir of Wings",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Elixir of Wings"
+},
+{
+"q": "recipe for elixir of wings",
+"lang": "en",
+"kind": "recipe",
+"ent": "Elixir of Wings"
+},
+{
+"q": "receita do Elixir of Energy",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Elixir of Energy"
+},
+{
+"q": "Elixir of Energy recipe",
+"lang": "en",
+"kind": "recipe",
+"ent": "Elixir of Energy"
+},
+{
+"q": "como fazer clear liquid reagent",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "how to cook Clear Liquid Reagent",
+"lang": "en",
+"kind": "recipe",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "como fazer pure powder reagent",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Pure Powder Reagent"
+},
+{
+"q": "what do i need to make pure powder reagent?",
+"lang": "en",
+"kind": "recipe",
+"ent": "Pure Powder Reagent"
+},
+{
+"q": "materiais pra oil of tranquility",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Oil of Tranquility"
+},
+{
+"q": "how do i craft oil of tranquility",
+"lang": "en",
+"kind": "recipe",
+"ent": "Oil of Tranquility"
+},
+{
+"q": "como faço Essence of Liquor?",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Essence of Liquor"
+},
+{
+"q": "ingredients for Essence of Liquor",
+"lang": "en",
+"kind": "recipe",
+"ent": "Essence of Liquor"
+},
+{
+"q": "receita do Iron Ingot",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Iron Ingot"
+},
+{
+"q": "ingredients for Iron Ingot",
+"lang": "en",
+"kind": "recipe",
+"ent": "Iron Ingot"
+},
+{
+"q": "receita de copper ingot",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Copper Ingot"
+},
+{
+"q": "Copper Ingot recipe",
+"lang": "en",
+"kind": "recipe",
+"ent": "Copper Ingot"
+},
+{
+"q": "o que precisa pra fazer Bronze Ingot",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Bronze Ingot"
+},
+{
+"q": "recipe for bronze ingot",
+"lang": "en",
+"kind": "recipe",
+"ent": "Bronze Ingot"
+},
+{
+"q": "receita do Titanium Ingot",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Titanium Ingot"
+},
+{
+"q": "ingredients for Titanium Ingot",
+"lang": "en",
+"kind": "recipe",
+"ent": "Titanium Ingot"
+},
+{
+"q": "como faço Vanadium Ingot?",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Vanadium Ingot"
+},
+{
+"q": "how to make Vanadium Ingot?",
+"lang": "en",
+"kind": "recipe",
+"ent": "Vanadium Ingot"
+},
+{
+"q": "ingredientes do Flax Thread",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Flax Thread"
+},
+{
+"q": "recipe for flax thread",
+"lang": "en",
+"kind": "recipe",
+"ent": "Flax Thread"
+},
+{
+"q": "como fazer silk thread",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Silk Thread"
+},
+{
+"q": "how to cook Silk Thread",
+"lang": "en",
+"kind": "recipe",
+"ent": "Silk Thread"
+},
+{
+"q": "vale a pena fazer Grilled Sausage?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Grilled Sausage"
+},
+{
+"q": "is Grilled Sausage profitable?",
+"lang": "en",
+"kind": "profit",
+"ent": "Grilled Sausage"
+},
+{
+"q": "quanto lucro dá Calpheon Meal?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Calpheon Meal"
+},
+{
+"q": "how much profit does Calpheon Meal make?",
+"lang": "en",
+"kind": "profit",
+"ent": "Calpheon Meal"
+},
+{
+"q": "Elixir of Frenzy é lucrativo?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "Elixir of Frenzy profit",
+"lang": "en",
+"kind": "profit",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "Dalbeol Gukbap é lucrativo?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Dalbeol Gukbap"
+},
+{
+"q": "is dalbeol gukbap worth it?",
+"lang": "en",
+"kind": "profit",
+"ent": "Dalbeol Gukbap"
+},
+{
+"q": "Simple Cron Meal dá lucro?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "is simple cron meal worth it?",
+"lang": "en",
+"kind": "profit",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "Essence of Liquor é lucrativo?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Essence of Liquor"
+},
+{
+"q": "how much profit does Essence of Liquor make?",
+"lang": "en",
+"kind": "profit",
+"ent": "Essence of Liquor"
+},
+{
+"q": "quanto lucro dá Serendia Meal?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Serendia Meal"
+},
+{
+"q": "is serendia meal worth it?",
+"lang": "en",
+"kind": "profit",
+"ent": "Serendia Meal"
+},
+{
+"q": "Elixir of Energy dá lucro?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Elixir of Energy"
+},
+{
+"q": "profit of elixir of energy",
+"lang": "en",
+"kind": "profit",
+"ent": "Elixir of Energy"
+},
+{
+"q": "compensa fazer clear liquid reagent?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "is Clear Liquid Reagent profitable?",
+"lang": "en",
+"kind": "profit",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "vale a pena fazer Silk Thread?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Silk Thread"
+},
+{
+"q": "is Silk Thread profitable?",
+"lang": "en",
+"kind": "profit",
+"ent": "Silk Thread"
+},
+{
+"q": "lucro do pure powder reagent",
+"lang": "pt",
+"kind": "profit",
+"ent": "Pure Powder Reagent"
+},
+{
+"q": "how much profit does Pure Powder Reagent make?",
+"lang": "en",
+"kind": "profit",
+"ent": "Pure Powder Reagent"
+},
+{
+"q": "lucro do cheese gratin",
+"lang": "pt",
+"kind": "profit",
+"ent": "Cheese Gratin"
+},
+{
+"q": "profit of cheese gratin",
+"lang": "en",
+"kind": "profit",
+"ent": "Cheese Gratin"
+},
+{
+"q": "vale a pena fazer Vanadium Ingot?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Vanadium Ingot"
+},
+{
+"q": "is vanadium ingot worth it?",
+"lang": "en",
+"kind": "profit",
+"ent": "Vanadium Ingot"
+},
+{
+"q": "vale a pena fazer Wheat Dough?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Wheat Dough"
+},
+{
+"q": "is Wheat Dough profitable?",
+"lang": "en",
+"kind": "profit",
+"ent": "Wheat Dough"
+},
+{
+"q": "lucro do bronze ingot",
+"lang": "pt",
+"kind": "profit",
+"ent": "Bronze Ingot"
+},
+{
+"q": "is bronze ingot worth it?",
+"lang": "en",
+"kind": "profit",
+"ent": "Bronze Ingot"
+},
+{
+"q": "vale a pena fazer Titanium Ingot?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Titanium Ingot"
+},
+{
+"q": "Titanium Ingot profit",
+"lang": "en",
+"kind": "profit",
+"ent": "Titanium Ingot"
+},
+{
+"q": "Elixir of Wings dá lucro?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Elixir of Wings"
+},
+{
+"q": "profit of elixir of wings",
+"lang": "en",
+"kind": "profit",
+"ent": "Elixir of Wings"
+},
+{
+"q": "vale a pena fazer Flax Thread?",
+"lang": "pt",
+"kind": "profit",
+"ent": "Flax Thread"
+},
+{
+"q": "Flax Thread profit",
+"lang": "en",
+"kind": "profit",
+"ent": "Flax Thread"
+},
+{
+"q": "lucro de Elixir of Frenzy ou Elixir of Wings",
+"lang": "pt",
+"kind": "profit",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "Elixir of Frenzy vs Elixir of Wings profit",
+"lang": "en",
+"kind": "profit",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "lucro de Beer ou Milk Tea",
+"lang": "pt",
+"kind": "profit",
+"ent": "Beer"
+},
+{
+"q": "Beer vs Milk Tea profit",
+"lang": "en",
+"kind": "profit",
+"ent": "Beer"
+},
+{
+"q": "lucro de Iron Ingot ou Copper Ingot",
+"lang": "pt",
+"kind": "profit",
+"ent": "Iron Ingot"
+},
+{
+"q": "Iron Ingot vs Copper Ingot profit",
+"lang": "en",
+"kind": "profit",
+"ent": "Iron Ingot"
+},
+{
+"q": "lucro de Serendia Meal ou Calpheon Meal",
+"lang": "pt",
+"kind": "profit",
+"ent": "Serendia Meal"
+},
+{
+"q": "Serendia Meal vs Calpheon Meal profit",
+"lang": "en",
+"kind": "profit",
+"ent": "Serendia Meal"
+},
+{
+"q": "qnt custa elixir of energy",
+"lang": "pt",
+"kind": "price",
+"ent": "Elixir of Energy"
+},
+{
+"q": "what's the market price of elixir of energy?",
+"lang": "en",
+"kind": "price",
+"ent": "Elixir of Energy"
+},
+{
+"q": "preço de Wild Grass",
+"lang": "pt",
+"kind": "price",
+"ent": "Wild Grass"
+},
+{
+"q": "price of Wild Grass",
+"lang": "en",
+"kind": "price",
+"ent": "Wild Grass"
+},
+{
+"q": "quanto ta o vanadium ingot no mercado",
+"lang": "pt",
+"kind": "price",
+"ent": "Vanadium Ingot"
+},
+{
+"q": "what's the market price of vanadium ingot?",
+"lang": "en",
+"kind": "price",
+"ent": "Vanadium Ingot"
+},
+{
+"q": "quanto ta o iron ingot no mercado",
+"lang": "pt",
+"kind": "price",
+"ent": "Iron Ingot"
+},
+{
+"q": "how much does Iron Ingot cost?",
+"lang": "en",
+"kind": "price",
+"ent": "Iron Ingot"
+},
+{
+"q": "quanto ta o bronze ingot no mercado",
+"lang": "pt",
+"kind": "price",
+"ent": "Bronze Ingot"
+},
+{
+"q": "how much does Bronze Ingot cost?",
+"lang": "en",
+"kind": "price",
+"ent": "Bronze Ingot"
+},
+{
+"q": "preço do Wheat Dough",
+"lang": "pt",
+"kind": "price",
+"ent": "Wheat Dough"
+},
+{
+"q": "how much does Wheat Dough cost?",
+"lang": "en",
+"kind": "price",
+"ent": "Wheat Dough"
+},
+{
+"q": "qnt custa king of jungle hamburg",
+"lang": "pt",
+"kind": "price",
+"ent": "King of Jungle Hamburg"
+},
+{
+"q": "how much does King of Jungle Hamburg cost?",
+"lang": "en",
+"kind": "price",
+"ent": "King of Jungle Hamburg"
+},
+{
+"q": "preço do Valencia Meal",
+"lang": "pt",
+"kind": "price",
+"ent": "Valencia Meal"
+},
+{
+"q": "how much is valencia meal?",
+"lang": "en",
+"kind": "price",
+"ent": "Valencia Meal"
+},
+{
+"q": "preço do Cheese Gratin",
+"lang": "pt",
+"kind": "price",
+"ent": "Cheese Gratin"
+},
+{
+"q": "how much is cheese gratin?",
+"lang": "en",
+"kind": "price",
+"ent": "Cheese Gratin"
+},
+{
+"q": "quanto ta o chicken meat no mercado",
+"lang": "pt",
+"kind": "price",
+"ent": "Chicken Meat"
+},
+{
+"q": "how much is chicken meat?",
+"lang": "en",
+"kind": "price",
+"ent": "Chicken Meat"
+},
+{
+"q": "preço do Mineral Water",
+"lang": "pt",
+"kind": "price",
+"ent": "Mineral Water"
+},
+{
+"q": "Mineral Water price",
+"lang": "en",
+"kind": "price",
+"ent": "Mineral Water"
+},
+{
+"q": "preço de Magical Shard",
+"lang": "pt",
+"kind": "price",
+"ent": "Magical Shard"
+},
+{
+"q": "price of Magical Shard",
+"lang": "en",
+"kind": "price",
+"ent": "Magical Shard"
+},
+{
+"q": "preço do Beer",
+"lang": "pt",
+"kind": "price",
+"ent": "Beer"
+},
+{
+"q": "price of Beer",
+"lang": "en",
+"kind": "price",
+"ent": "Beer"
+},
+{
+"q": "preço de Memory Fragment",
+"lang": "pt",
+"kind": "price",
+"ent": "Memory Fragment"
+},
+{
+"q": "how much is memory fragment?",
+"lang": "en",
+"kind": "price",
+"ent": "Memory Fragment"
+},
+{
+"q": "preço de Branch of Abundance",
+"lang": "pt",
+"kind": "price",
+"ent": "Branch of Abundance"
+},
+{
+"q": "price of Branch of Abundance",
+"lang": "en",
+"kind": "price",
+"ent": "Branch of Abundance"
+},
+{
+"q": "qual o valor do Elixir of Wings?",
+"lang": "pt",
+"kind": "price",
+"ent": "Elixir of Wings"
+},
+{
+"q": "what's the market price of elixir of wings?",
+"lang": "en",
+"kind": "price",
+"ent": "Elixir of Wings"
+},
+{
+"q": "preço do Pure Iron Crystal",
+"lang": "pt",
+"kind": "price",
+"ent": "Pure Iron Crystal"
+},
+{
+"q": "price of Pure Iron Crystal",
+"lang": "en",
+"kind": "price",
+"ent": "Pure Iron Crystal"
+},
+{
+"q": "quanto custa hard black crystal shard?",
+"lang": "pt",
+"kind": "price",
+"ent": "Hard Black Crystal Shard"
+},
+{
+"q": "what's the market price of hard black crystal shard?",
+"lang": "en",
+"kind": "price",
+"ent": "Hard Black Crystal Shard"
+},
+{
+"q": "quanto ta o calpheon meal no mercado",
+"lang": "pt",
+"kind": "price",
+"ent": "Calpheon Meal"
+},
+{
+"q": "how much is calpheon meal?",
+"lang": "en",
+"kind": "price",
+"ent": "Calpheon Meal"
+},
+{
+"q": "qnt custa dalbeol gukbap",
+"lang": "pt",
+"kind": "price",
+"ent": "Dalbeol Gukbap"
+},
+{
+"q": "Dalbeol Gukbap price",
+"lang": "en",
+"kind": "price",
+"ent": "Dalbeol Gukbap"
+},
+{
+"q": "qual o valor do Perfume of Courage?",
+"lang": "pt",
+"kind": "price",
+"ent": "Perfume of Courage"
+},
+{
+"q": "what's the market price of perfume of courage?",
+"lang": "en",
+"kind": "price",
+"ent": "Perfume of Courage"
+},
+{
+"q": "qual o valor do Cron Stone?",
+"lang": "pt",
+"kind": "price",
+"ent": "Cron Stone"
+},
+{
+"q": "how much does Cron Stone cost?",
+"lang": "en",
+"kind": "price",
+"ent": "Cron Stone"
+},
+{
+"q": "preço do Pure Powder Reagent",
+"lang": "pt",
+"kind": "price",
+"ent": "Pure Powder Reagent"
+},
+{
+"q": "price of Pure Powder Reagent",
+"lang": "en",
+"kind": "price",
+"ent": "Pure Powder Reagent"
+},
+{
+"q": "quanto ta o clear liquid reagent no mercado",
+"lang": "pt",
+"kind": "price",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "how much does Clear Liquid Reagent cost?",
+"lang": "en",
+"kind": "price",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "quanto ta o grilled sausage no mercado",
+"lang": "pt",
+"kind": "price",
+"ent": "Grilled Sausage"
+},
+{
+"q": "how much does Grilled Sausage cost?",
+"lang": "en",
+"kind": "price",
+"ent": "Grilled Sausage"
+},
+{
+"q": "qual o valor do Silk Thread?",
+"lang": "pt",
+"kind": "price",
+"ent": "Silk Thread"
+},
+{
+"q": "price of Silk Thread",
+"lang": "en",
+"kind": "price",
+"ent": "Silk Thread"
+},
+{
+"q": "preço de 1000 Black Stone",
+"lang": "pt",
+"kind": "price",
+"ent": "Black Stone"
+},
+{
+"q": "price of 1000 black stone",
+"lang": "en",
+"kind": "price",
+"ent": "Black Stone"
+},
+{
+"q": "preço de 500 Caphras Stone",
+"lang": "pt",
+"kind": "price",
+"ent": "Caphras Stone"
+},
+{
+"q": "price of 500 caphras stone",
+"lang": "en",
+"kind": "price",
+"ent": "Caphras Stone"
+},
+{
+"q": "preço de 1k Memory Fragment",
+"lang": "pt",
+"kind": "price",
+"ent": "Memory Fragment"
+},
+{
+"q": "price of 1k memory fragment",
+"lang": "en",
+"kind": "price",
+"ent": "Memory Fragment"
+},
+{
+"q": "preço de 200 Cron Stone",
+"lang": "pt",
+"kind": "price",
+"ent": "Cron Stone"
+},
+{
+"q": "price of 200 cron stone",
+"lang": "en",
+"kind": "price",
+"ent": "Cron Stone"
+},
+{
+"q": "preço de 50 Concentrated Magical Black Stone",
+"lang": "pt",
+"kind": "price",
+"ent": "Concentrated Magical Black Stone"
+},
+{
+"q": "price of 50 concentrated magical black stone",
+"lang": "en",
+"kind": "price",
+"ent": "Concentrated Magical Black Stone"
+},
+{
+"q": "onde compro sharp black crystal shard",
+"lang": "pt",
+"kind": "where",
+"ent": "Sharp Black Crystal Shard"
+},
+{
+"q": "where can i find sharp black crystal shard",
+"lang": "en",
+"kind": "where",
+"ent": "Sharp Black Crystal Shard"
+},
+{
+"q": "preciso de Cron Stone",
+"lang": "pt",
+"kind": "where",
+"ent": "Cron Stone"
+},
+{
+"q": "i need cron stone",
+"lang": "en",
+"kind": "where",
+"ent": "Cron Stone"
+},
+{
+"q": "onde compro trace of nature",
+"lang": "pt",
+"kind": "where",
+"ent": "Trace of Nature"
+},
+{
+"q": "i need trace of nature",
+"lang": "en",
+"kind": "where",
+"ent": "Trace of Nature"
+},
+{
+"q": "como conseguir Pure Iron Crystal",
+"lang": "pt",
+"kind": "where",
+"ent": "Pure Iron Crystal"
+},
+{
+"q": "where to buy Pure Iron Crystal",
+"lang": "en",
+"kind": "where",
+"ent": "Pure Iron Crystal"
+},
+{
+"q": "onde dropa ancient spirit dust",
+"lang": "pt",
+"kind": "where",
+"ent": "Ancient Spirit Dust"
+},
+{
+"q": "i need ancient spirit dust",
+"lang": "en",
+"kind": "where",
+"ent": "Ancient Spirit Dust"
+},
+{
+"q": "onde compro hard black crystal shard",
+"lang": "pt",
+"kind": "where",
+"ent": "Hard Black Crystal Shard"
+},
+{
+"q": "where can i find hard black crystal shard",
+"lang": "en",
+"kind": "where",
+"ent": "Hard Black Crystal Shard"
+},
+{
+"q": "onde compro wild grass",
+"lang": "pt",
+"kind": "where",
+"ent": "Wild Grass"
+},
+{
+"q": "where can i find wild grass",
+"lang": "en",
+"kind": "where",
+"ent": "Wild Grass"
+},
+{
+"q": "onde compro black stone",
+"lang": "pt",
+"kind": "where",
+"ent": "Black Stone"
+},
+{
+"q": "where does Black Stone drop?",
+"lang": "en",
+"kind": "where",
+"ent": "Black Stone"
+},
+{
+"q": "onde acho Concentrated Magical Black Stone",
+"lang": "pt",
+"kind": "where",
+"ent": "Concentrated Magical Black Stone"
+},
+{
+"q": "where can i find concentrated magical black stone",
+"lang": "en",
+"kind": "where",
+"ent": "Concentrated Magical Black Stone"
+},
+{
+"q": "onde dropa chicken meat",
+"lang": "pt",
+"kind": "where",
+"ent": "Chicken Meat"
+},
+{
+"q": "i need chicken meat",
+"lang": "en",
+"kind": "where",
+"ent": "Chicken Meat"
+},
+{
+"q": "onde pego memory fragment?",
+"lang": "pt",
+"kind": "where",
+"ent": "Memory Fragment"
+},
+{
+"q": "how to get Memory Fragment",
+"lang": "en",
+"kind": "where",
+"ent": "Memory Fragment"
+},
+{
+"q": "onde acho Bronze Ingot",
+"lang": "pt",
+"kind": "where",
+"ent": "Bronze Ingot"
+},
+{
+"q": "where to get Bronze Ingot?",
+"lang": "en",
+"kind": "where",
+"ent": "Bronze Ingot"
+},
+{
+"q": "onde consigo Titanium Ingot?",
+"lang": "pt",
+"kind": "where",
+"ent": "Titanium Ingot"
+},
+{
+"q": "how to get Titanium Ingot",
+"lang": "en",
+"kind": "where",
+"ent": "Titanium Ingot"
+},
+{
+"q": "onde pego perfume of courage?",
+"lang": "pt",
+"kind": "where",
+"ent": "Perfume of Courage"
+},
+{
+"q": "how to get Perfume of Courage",
+"lang": "en",
+"kind": "where",
+"ent": "Perfume of Courage"
+},
+{
+"q": "onde dropa mineral water",
+"lang": "pt",
+"kind": "where",
+"ent": "Mineral Water"
+},
+{
+"q": "where to buy Mineral Water",
+"lang": "en",
+"kind": "where",
+"ent": "Mineral Water"
+},
+{
+"q": "preciso de Silk Thread",
+"lang": "pt",
+"kind": "where",
+"ent": "Silk Thread"
+},
+{
+"q": "how to get Silk Thread",
+"lang": "en",
+"kind": "where",
+"ent": "Silk Thread"
+},
+{
+"q": "onde pego caphras stone?",
+"lang": "pt",
+"kind": "where",
+"ent": "Caphras Stone"
+},
+{
+"q": "where to buy Caphras Stone",
+"lang": "en",
+"kind": "where",
+"ent": "Caphras Stone"
+},
+{
+"q": "como conseguir Branch of Abundance",
+"lang": "pt",
+"kind": "where",
+"ent": "Branch of Abundance"
+},
+{
+"q": "how to get Branch of Abundance",
+"lang": "en",
+"kind": "where",
+"ent": "Branch of Abundance"
+},
+{
+"q": "onde consigo Magical Shard?",
+"lang": "pt",
+"kind": "where",
+"ent": "Magical Shard"
+},
+{
+"q": "where can i find magical shard",
+"lang": "en",
+"kind": "where",
+"ent": "Magical Shard"
+},
+{
+"q": "onde consigo Coal?",
+"lang": "pt",
+"kind": "where",
+"ent": "Coal"
+},
+{
+"q": "where can i find coal",
+"lang": "en",
+"kind": "where",
+"ent": "Coal"
+},
+{
+"q": "onde pego vanadium ingot?",
+"lang": "pt",
+"kind": "where",
+"ent": "Vanadium Ingot"
+},
+{
+"q": "where can i find vanadium ingot",
+"lang": "en",
+"kind": "where",
+"ent": "Vanadium Ingot"
+},
+{
+"q": "como conseguir Copper Ingot",
+"lang": "pt",
+"kind": "where",
+"ent": "Copper Ingot"
+},
+{
+"q": "where can i find copper ingot",
+"lang": "en",
+"kind": "where",
+"ent": "Copper Ingot"
+},
+{
+"q": "onde é usado Ancient Spirit Dust",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Ancient Spirit Dust"
+},
+{
+"q": "what is Ancient Spirit Dust used for?",
+"lang": "en",
+"kind": "usedin",
+"ent": "Ancient Spirit Dust"
+},
+{
+"q": "Copper Ingot serve pra que?",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Copper Ingot"
+},
+{
+"q": "Copper Ingot used in",
+"lang": "en",
+"kind": "usedin",
+"ent": "Copper Ingot"
+},
+{
+"q": "Flax Thread serve pra que?",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Flax Thread"
+},
+{
+"q": "what is Flax Thread used for?",
+"lang": "en",
+"kind": "usedin",
+"ent": "Flax Thread"
+},
+{
+"q": "para que serve black stone",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Black Stone"
+},
+{
+"q": "what uses black stone?",
+"lang": "en",
+"kind": "usedin",
+"ent": "Black Stone"
+},
+{
+"q": "para que serve silk thread",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Silk Thread"
+},
+{
+"q": "what is Silk Thread used for?",
+"lang": "en",
+"kind": "usedin",
+"ent": "Silk Thread"
+},
+{
+"q": "para que serve chicken meat",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Chicken Meat"
+},
+{
+"q": "Chicken Meat used in",
+"lang": "en",
+"kind": "usedin",
+"ent": "Chicken Meat"
+},
+{
+"q": "para que serve memory fragment",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Memory Fragment"
+},
+{
+"q": "Memory Fragment used in",
+"lang": "en",
+"kind": "usedin",
+"ent": "Memory Fragment"
+},
+{
+"q": "onde é usado Cron Stone",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Cron Stone"
+},
+{
+"q": "what uses cron stone?",
+"lang": "en",
+"kind": "usedin",
+"ent": "Cron Stone"
+},
+{
+"q": "para que serve mineral water",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Mineral Water"
+},
+{
+"q": "what is Mineral Water used for?",
+"lang": "en",
+"kind": "usedin",
+"ent": "Mineral Water"
+},
+{
+"q": "pra que serve Concentrated Magical Black Stone?",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Concentrated Magical Black Stone"
+},
+{
+"q": "what is Concentrated Magical Black Stone used for?",
+"lang": "en",
+"kind": "usedin",
+"ent": "Concentrated Magical Black Stone"
+},
+{
+"q": "para que serve magical shard",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Magical Shard"
+},
+{
+"q": "Magical Shard used in",
+"lang": "en",
+"kind": "usedin",
+"ent": "Magical Shard"
+},
+{
+"q": "para que serve iron ingot",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Iron Ingot"
+},
+{
+"q": "what uses iron ingot?",
+"lang": "en",
+"kind": "usedin",
+"ent": "Iron Ingot"
+},
+{
+"q": "pra que serve Bronze Ingot?",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Bronze Ingot"
+},
+{
+"q": "uses of Bronze Ingot",
+"lang": "en",
+"kind": "usedin",
+"ent": "Bronze Ingot"
+},
+{
+"q": "para que serve trace of nature",
+"lang": "pt",
+"kind": "usedin",
+"ent": "Trace of Nature"
+},
+{
+"q": "uses of Trace of Nature",
+"lang": "en",
+"kind": "usedin",
+"ent": "Trace of Nature"
+},
+{
+"q": "melhor grind",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "melhor grind pra 2000 ap",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "grind pra 1800 ap",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "onde farmar prata",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "melhor spot pra 2500 de ap",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "melhor lugar pra farmar com 1500 ap",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "qual o melhor grindspot?",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "grind com meu ap",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "spots pra 1900 ap",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "best grindspot",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "best grind for 2000 ap",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "where to grind with 1800 ap",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "best spot for silver",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "best grindspot for my ap",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "where is the best grindspot",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "top grind spots",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "farm silver 2100 ap",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "grind em Mediah",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "Mediah grindspots",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "melhor grind em Drieghan",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "best grindspot in Drieghan",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "spots de Serendia",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "Serendia grindspots",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "spots de Calpheon",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "best grindspot in Calpheon",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "spots de Balenos",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "grind in Balenos",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "spots de O'dyllita",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "grind in O'dyllita",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "spots de Kamasylvia",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "Kamasylvia grindspots",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "grind em Valencia",
+"lang": "pt",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "best grindspot in Valencia",
+"lang": "en",
+"kind": "grind",
+"ent": null
+},
+{
+"q": "drops de Aphrodon Temple",
+"lang": "pt",
+"kind": "spot",
+"ent": "Aphrodon Temple"
+},
+{
+"q": "what drops at Aphrodon Temple?",
+"lang": "en",
+"kind": "spot",
+"ent": "Aphrodon Temple"
+},
+{
+"q": "drops de Gavinya Coastal Cliff",
+"lang": "pt",
+"kind": "spot",
+"ent": "Gavinya Coastal Cliff"
+},
+{
+"q": "Gavinya Coastal Cliff drops",
+"lang": "en",
+"kind": "spot",
+"ent": "Gavinya Coastal Cliff"
+},
+{
+"q": "drops de Orbita Castle",
+"lang": "pt",
+"kind": "spot",
+"ent": "Orbita Castle"
+},
+{
+"q": "what drops in Orbita Castle",
+"lang": "en",
+"kind": "spot",
+"ent": "Orbita Castle"
+},
+{
+"q": "o que dropa em Hexe Sanctuary?",
+"lang": "pt",
+"kind": "spot",
+"ent": "Hexe Sanctuary"
+},
+{
+"q": "what drops at Hexe Sanctuary?",
+"lang": "en",
+"kind": "spot",
+"ent": "Hexe Sanctuary"
+},
+{
+"q": "o que cai em protty cave",
+"lang": "pt",
+"kind": "spot",
+"ent": "Protty Cave"
+},
+{
+"q": "what drops in Protty Cave",
+"lang": "en",
+"kind": "spot",
+"ent": "Protty Cave"
+},
+{
+"q": "o que dropa em Tungrad Ruins?",
+"lang": "pt",
+"kind": "spot",
+"ent": "Tungrad Ruins"
+},
+{
+"q": "what drops at Tungrad Ruins?",
+"lang": "en",
+"kind": "spot",
+"ent": "Tungrad Ruins"
+},
+{
+"q": "drops de Star's End",
+"lang": "pt",
+"kind": "spot",
+"ent": "Star's End"
+},
+{
+"q": "Star's End drops",
+"lang": "en",
+"kind": "spot",
+"ent": "Star's End"
+},
+{
+"q": "o que cai em zephyrus castle",
+"lang": "pt",
+"kind": "spot",
+"ent": "Zephyrus Castle"
+},
+{
+"q": "what drops at Zephyrus Castle?",
+"lang": "en",
+"kind": "spot",
+"ent": "Zephyrus Castle"
+},
+{
+"q": "o que dropa em Bloody Monastery?",
+"lang": "pt",
+"kind": "spot",
+"ent": "Bloody Monastery"
+},
+{
+"q": "what drops in Bloody Monastery",
+"lang": "en",
+"kind": "spot",
+"ent": "Bloody Monastery"
+},
+{
+"q": "o que dropa em Orc Camp?",
+"lang": "pt",
+"kind": "spot",
+"ent": "Orc Camp"
+},
+{
+"q": "what drops at Orc Camp?",
+"lang": "en",
+"kind": "spot",
+"ent": "Orc Camp"
+},
+{
+"q": "mostra Valencia no mapa",
+"lang": "pt",
+"kind": "place",
+"ent": "Valencia"
+},
+{
+"q": "where's valencia",
+"lang": "en",
+"kind": "place",
+"ent": "Valencia"
+},
+{
+"q": "onde é Kamasylvia",
+"lang": "pt",
+"kind": "place",
+"ent": "Kamasylvia"
+},
+{
+"q": "show Kamasylvia on the map",
+"lang": "en",
+"kind": "place",
+"ent": "Kamasylvia"
+},
+{
+"q": "cade calpheon",
+"lang": "pt",
+"kind": "place",
+"ent": "Calpheon"
+},
+{
+"q": "where's calpheon",
+"lang": "en",
+"kind": "place",
+"ent": "Calpheon"
+},
+{
+"q": "mostra Mediah no mapa",
+"lang": "pt",
+"kind": "place",
+"ent": "Mediah"
+},
+{
+"q": "show Mediah on the map",
+"lang": "en",
+"kind": "place",
+"ent": "Mediah"
+},
+{
+"q": "onde é Serendia",
+"lang": "pt",
+"kind": "place",
+"ent": "Serendia"
+},
+{
+"q": "show Serendia on the map",
+"lang": "en",
+"kind": "place",
+"ent": "Serendia"
+},
+{
+"q": "cade balenos",
+"lang": "pt",
+"kind": "place",
+"ent": "Balenos"
+},
+{
+"q": "show Balenos on the map",
+"lang": "en",
+"kind": "place",
+"ent": "Balenos"
+},
+{
+"q": "onde é Drieghan",
+"lang": "pt",
+"kind": "place",
+"ent": "Drieghan"
+},
+{
+"q": "where's drieghan",
+"lang": "en",
+"kind": "place",
+"ent": "Drieghan"
+},
+{
+"q": "onde é O'dyllita",
+"lang": "pt",
+"kind": "place",
+"ent": "O'dyllita"
+},
+{
+"q": "where's o'dyllita",
+"lang": "en",
+"kind": "place",
+"ent": "O'dyllita"
+},
+{
+"q": "onde fica loml?",
+"lang": "pt",
+"kind": "place",
+"ent": "Land of the Morning Light"
+},
+{
+"q": "where's loml",
+"lang": "en",
+"kind": "place",
+"ent": "Land of the Morning Light"
+},
+{
+"q": "mostra moew no mapa",
+"lang": "pt",
+"kind": "place",
+"ent": "Mountain of Eternal Winter"
+},
+{
+"q": "where's moew",
+"lang": "en",
+"kind": "place",
+"ent": "Mountain of Eternal Winter"
+},
+{
+"q": "onde fica edania?",
+"lang": "pt",
+"kind": "place",
+"ent": "Edania"
+},
+{
+"q": "show edania on the map",
+"lang": "en",
+"kind": "place",
+"ent": "Edania"
+},
+{
+"q": "onde é Ulukita",
+"lang": "pt",
+"kind": "place",
+"ent": "Ulukita"
+},
+{
+"q": "where's ulukita",
+"lang": "en",
+"kind": "place",
+"ent": "Ulukita"
+},
+{
+"q": "onde fica kama?",
+"lang": "pt",
+"kind": "place",
+"ent": "Kamasylvia"
+},
+{
+"q": "where is kama?",
+"lang": "en",
+"kind": "place",
+"ent": "Kamasylvia"
+},
+{
+"q": "onde é velia",
+"lang": "pt",
+"kind": "place",
+"ent": "Velia"
+},
+{
+"q": "where is Velia?",
+"lang": "en",
+"kind": "place",
+"ent": "Velia"
+},
+{
+"q": "onde fica Heidel?",
+"lang": "pt",
+"kind": "place",
+"ent": "Heidel"
+},
+{
+"q": "where's Heidel",
+"lang": "en",
+"kind": "place",
+"ent": "Heidel"
+},
+{
+"q": "onde fica Altinova?",
+"lang": "pt",
+"kind": "place",
+"ent": "Altinova"
+},
+{
+"q": "where's Altinova",
+"lang": "en",
+"kind": "place",
+"ent": "Altinova"
+},
+{
+"q": "onde fica Grana?",
+"lang": "pt",
+"kind": "place",
+"ent": "Grana"
+},
+{
+"q": "where's Grana",
+"lang": "en",
+"kind": "place",
+"ent": "Grana"
+},
+{
+"q": "onde fica Duvencrune?",
+"lang": "pt",
+"kind": "place",
+"ent": "Duvencrune"
+},
+{
+"q": "where is Duvencrune?",
+"lang": "en",
+"kind": "place",
+"ent": "Duvencrune"
+},
+{
+"q": "onde é olvia",
+"lang": "pt",
+"kind": "place",
+"ent": "Olvia"
+},
+{
+"q": "where's Olvia",
+"lang": "en",
+"kind": "place",
+"ent": "Olvia"
+},
+{
+"q": "onde fica Tarif?",
+"lang": "pt",
+"kind": "place",
+"ent": "Tarif"
+},
+{
+"q": "where is Tarif?",
+"lang": "en",
+"kind": "place",
+"ent": "Tarif"
+},
+{
+"q": "onde fica Keplan?",
+"lang": "pt",
+"kind": "place",
+"ent": "Keplan"
+},
+{
+"q": "where's Keplan",
+"lang": "en",
+"kind": "place",
+"ent": "Keplan"
+},
+{
+"q": "onde é trent",
+"lang": "pt",
+"kind": "place",
+"ent": "Trent"
+},
+{
+"q": "where's Trent",
+"lang": "en",
+"kind": "place",
+"ent": "Trent"
+},
+{
+"q": "onde fica o Vell?",
+"lang": "pt",
+"kind": "place",
+"ent": "Vell"
+},
+{
+"q": "where is Vell?",
+"lang": "en",
+"kind": "place",
+"ent": "Vell"
+},
+{
+"q": "onde fica o Karanda?",
+"lang": "pt",
+"kind": "place",
+"ent": "Karanda"
+},
+{
+"q": "where is Karanda?",
+"lang": "en",
+"kind": "place",
+"ent": "Karanda"
+},
+{
+"q": "onde fica o Offin?",
+"lang": "pt",
+"kind": "place",
+"ent": "Offin"
+},
+{
+"q": "where is Offin?",
+"lang": "en",
+"kind": "place",
+"ent": "Offin"
+},
+{
+"q": "onde fica o Uturi?",
+"lang": "pt",
+"kind": "place",
+"ent": "Uturi"
+},
+{
+"q": "where is Uturi?",
+"lang": "en",
+"kind": "place",
+"ent": "Uturi"
+},
+{
+"q": "onde fica o Nouver?",
+"lang": "pt",
+"kind": "place",
+"ent": "Nouver"
+},
+{
+"q": "where is Nouver?",
+"lang": "en",
+"kind": "place",
+"ent": "Nouver"
+},
+{
+"q": "quantas Beer de master 14 pra guru 1",
+"lang": "pt",
+"kind": "level",
+"ent": "Beer"
+},
+{
+"q": "how many Beer from master 14 to guru 1?",
+"lang": "en",
+"kind": "level",
+"ent": "Beer"
+},
+{
+"q": "how much beer i need to go master 14 to guru 1",
+"lang": "en",
+"kind": "level",
+"ent": "Beer"
+},
+{
+"q": "quantas Milk Tea de artisan 1 pra master 1",
+"lang": "pt",
+"kind": "level",
+"ent": "Milk Tea"
+},
+{
+"q": "how many Milk Tea from artisan 1 to master 1?",
+"lang": "en",
+"kind": "level",
+"ent": "Milk Tea"
+},
+{
+"q": "how much milk tea i need to go artisan 1 to master 1",
+"lang": "en",
+"kind": "level",
+"ent": "Milk Tea"
+},
+{
+"q": "quantas Elixir of Frenzy de master 30 pra guru 10",
+"lang": "pt",
+"kind": "level",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "how many Elixir of Frenzy from master 30 to guru 10?",
+"lang": "en",
+"kind": "level",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "how much elixir of frenzy i need to go master 30 to guru 10",
+"lang": "en",
+"kind": "level",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "quantas Iron Ingot de professional 1 pra artisan 1",
+"lang": "pt",
+"kind": "level",
+"ent": "Iron Ingot"
+},
+{
+"q": "how many Iron Ingot from professional 1 to artisan 1?",
+"lang": "en",
+"kind": "level",
+"ent": "Iron Ingot"
+},
+{
+"q": "how much iron ingot i need to go professional 1 to artisan 1",
+"lang": "en",
+"kind": "level",
+"ent": "Iron Ingot"
+},
+{
+"q": "quantas Serendia Meal de guru 1 pra guru 20",
+"lang": "pt",
+"kind": "level",
+"ent": "Serendia Meal"
+},
+{
+"q": "how many Serendia Meal from guru 1 to guru 20?",
+"lang": "en",
+"kind": "level",
+"ent": "Serendia Meal"
+},
+{
+"q": "how much serendia meal i need to go guru 1 to guru 20",
+"lang": "en",
+"kind": "level",
+"ent": "Serendia Meal"
+},
+{
+"q": "quantas Clear Liquid Reagent de skilled 1 pra professional 5",
+"lang": "pt",
+"kind": "level",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "how many Clear Liquid Reagent from skilled 1 to professional 5?",
+"lang": "en",
+"kind": "level",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "how much clear liquid reagent i need to go skilled 1 to professional 5",
+"lang": "en",
+"kind": "level",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "Perfume of Courage",
+"lang": "en",
+"kind": "item",
+"ent": "Perfume of Courage"
+},
+{
+"q": "perfume of courage",
+"lang": "en",
+"kind": "item",
+"ent": "Perfume of Courage"
+},
+{
+"q": "Copper Ingot",
+"lang": "en",
+"kind": "item",
+"ent": "Copper Ingot"
+},
+{
+"q": "copper ingot",
+"lang": "en",
+"kind": "item",
+"ent": "Copper Ingot"
+},
+{
+"q": "Simple Cron Meal",
+"lang": "en",
+"kind": "item",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "simple cron meal",
+"lang": "en",
+"kind": "item",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "Essence of Liquor",
+"lang": "en",
+"kind": "item",
+"ent": "Essence of Liquor"
+},
+{
+"q": "essence of liquor",
+"lang": "en",
+"kind": "item",
+"ent": "Essence of Liquor"
+},
+{
+"q": "Concentrated Magical Black Stone",
+"lang": "en",
+"kind": "item",
+"ent": "Concentrated Magical Black Stone"
+},
+{
+"q": "concentrated magical black stone",
+"lang": "en",
+"kind": "item",
+"ent": "Concentrated Magical Black Stone"
+},
+{
+"q": "Black Stone",
+"lang": "en",
+"kind": "item",
+"ent": "Black Stone"
+},
+{
+"q": "black stone",
+"lang": "en",
+"kind": "item",
+"ent": "Black Stone"
+},
+{
+"q": "Silk Thread",
+"lang": "en",
+"kind": "item",
+"ent": "Silk Thread"
+},
+{
+"q": "silk thread",
+"lang": "en",
+"kind": "item",
+"ent": "Silk Thread"
+},
+{
+"q": "Ancient Spirit Dust",
+"lang": "en",
+"kind": "item",
+"ent": "Ancient Spirit Dust"
+},
+{
+"q": "ancient spirit dust",
+"lang": "en",
+"kind": "item",
+"ent": "Ancient Spirit Dust"
+},
+{
+"q": "Bronze Ingot",
+"lang": "en",
+"kind": "item",
+"ent": "Bronze Ingot"
+},
+{
+"q": "bronze ingot",
+"lang": "en",
+"kind": "item",
+"ent": "Bronze Ingot"
+},
+{
+"q": "Coal",
+"lang": "en",
+"kind": "item",
+"ent": "Coal"
+},
+{
+"q": "coal",
+"lang": "en",
+"kind": "item",
+"ent": "Coal"
+},
+{
+"q": "Sharp Black Crystal Shard",
+"lang": "en",
+"kind": "item",
+"ent": "Sharp Black Crystal Shard"
+},
+{
+"q": "sharp black crystal shard",
+"lang": "en",
+"kind": "item",
+"ent": "Sharp Black Crystal Shard"
+},
+{
+"q": "Clear Liquid Reagent",
+"lang": "en",
+"kind": "item",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "clear liquid reagent",
+"lang": "en",
+"kind": "item",
+"ent": "Clear Liquid Reagent"
+},
+{
+"q": "Cron Stone",
+"lang": "en",
+"kind": "item",
+"ent": "Cron Stone"
+},
+{
+"q": "cron stone",
+"lang": "en",
+"kind": "item",
+"ent": "Cron Stone"
+},
+{
+"q": "Calpheon Meal",
+"lang": "en",
+"kind": "item",
+"ent": "Calpheon Meal"
+},
+{
+"q": "calpheon meal",
+"lang": "en",
+"kind": "item",
+"ent": "Calpheon Meal"
+},
+{
+"q": "Fried Fish",
+"lang": "en",
+"kind": "item",
+"ent": "Fried Fish"
+},
+{
+"q": "fried fish",
+"lang": "en",
+"kind": "item",
+"ent": "Fried Fish"
+},
+{
+"q": "como fasso beer",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Beer"
+},
+{
+"q": "recita do milk tea",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Milk Tea"
+},
+{
+"q": "qto custa caphras",
+"lang": "pt",
+"kind": "price",
+"ent": "Caphras Stone"
+},
+{
+"q": "prco da black stone",
+"lang": "pt",
+"kind": "price",
+"ent": "Black Stone"
+},
+{
+"q": "onde dropa memory fragmnt",
+"lang": "pt",
+"kind": "where",
+"ent": "Memory Fragment"
+},
+{
+"q": "how to mak elixir of frenzy",
+"lang": "en",
+"kind": "recipe",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "wher to get caphras",
+"lang": "en",
+"kind": "where",
+"ent": "Caphras Stone"
+},
+{
+"q": "price of blackstone",
+"lang": "en",
+"kind": "price",
+"ent": "Black Stone"
+},
+{
+"q": "proximo bos",
+"lang": "pt",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "cupon",
+"lang": "pt",
+"kind": "coupons",
+"ent": null
+},
+{
+"q": "kzarka qnd nasce",
+"lang": "pt",
+"kind": "boss",
+"ent": "Kzarka"
+},
+{
+"q": "valencia fica onde",
+"lang": "pt",
+"kind": "place",
+"ent": "Valencia"
+},
+{
+"q": "lucro beer",
+"lang": "pt",
+"kind": "profit",
+"ent": "Beer"
+},
+{
+"q": "beer lucro",
+"lang": "pt",
+"kind": "profit",
+"ent": "Beer"
+},
+{
+"q": "preco caphras",
+"lang": "pt",
+"kind": "price",
+"ent": "Caphras Stone"
+},
+{
+"q": "caphras preço",
+"lang": "pt",
+"kind": "price",
+"ent": "Caphras Stone"
+},
+{
+"q": "milk tea receita",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Milk Tea"
+},
+{
+"q": "qual a melhor classe pra pvp?",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "quem é o melhor jogador?",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "quando sai a próxima classe?",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "como faço pra upar rápido de 1 a 60?",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "qual guild é a melhor?",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "quantas crons pro meu próximo brinco?",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "o que eu devo upar agora no gear?",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "kkkkkkk",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "me conta uma piada",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "quantas crons pra upar meu capacete",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "preciso alimentar meu cavalo",
+"lang": "pt",
+"kind": "none",
+"ent": null
+},
+{
+"q": "what is the best class for pvp?",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "who is the best player?",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "when is the next class release?",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "how much crons i need to my next earing?",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "what gear i up next?",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "how much cron i need to ekleta ring pen to hex",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "tell me a joke",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "qwerty",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "asdf",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "how much crons i need to level up my helmet?",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "how many cron stones to enhance my ring to pen",
+"lang": "en",
+"kind": "none",
+"ent": null
+},
+{
+"q": "how to recover my boat?",
+"lang": "en",
+"kind": "none",
+"ent": null
+}
+]
