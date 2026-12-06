@@ -3216,6 +3216,54 @@
 "ent": "Fried Fish"
 },
 {
+"q": "preço da pedra negra",
+"lang": "pt",
+"kind": "price",
+"ent": "Black Stone"
+},
+{
+"q": "como faço cerveja",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Beer"
+},
+{
+"q": "quantas cerveja de mestre 14 pra guru 1",
+"lang": "pt",
+"kind": "level",
+"ent": "Beer"
+},
+{
+"q": "onde consigo carne de frango",
+"lang": "pt",
+"kind": "where",
+"ent": "Chicken Meat"
+},
+{
+"q": "preço do lingote de ferro",
+"lang": "pt",
+"kind": "price",
+"ent": "Iron Ingot"
+},
+{
+"q": "receita da linha de seda",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Silk Thread"
+},
+{
+"q": "fragmento de memória preço",
+"lang": "pt",
+"kind": "price",
+"ent": "Memory Fragment"
+},
+{
+"q": "como asso frango?",
+"lang": "pt",
+"kind": "recipe",
+"ent": "Chicken Meat"
+},
+{
 "q": "como fasso beer",
 "lang": "pt",
 "kind": "recipe",

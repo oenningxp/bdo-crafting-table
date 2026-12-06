@@ -3084,19 +3084,29 @@ const AIFIX={fasso:"faco",faso:"faco",facu:"faco",recita:"receita",reseita:"rece
   pq:"porque",vc:"voce",tbm:"tambem",oq:"o que",oque:"o que",qual:"qual",lucrativo:"lucrativo",prof:"profit",recipie:"recipe",recipy:"recipe",ingridients:"ingredients",locate:"where"};
 const aiFix=q=>norm(q).split(/(\s+)/).map(w=>AIFIX[w]??w).join("");
 const aiWords=q=>aiFix(q).replace(/[^a-z0-9' -]/g," ").split(/\s+/).filter(Boolean);
+/* Portuguese → English words for item names (items are named in English, as in the game): "pedra negra" → black stone */
+const AIPT2EN={frango:"chicken",galinha:"chicken",cerveja:"beer",leite:"milk",cha:"tea",trigo:"wheat",cevada:"barley",batata:"potato",batatas:"potato",milho:"corn",ovo:"egg",ovos:"egg",queijo:"cheese",manteiga:"butter",
+  peixe:"fish",peixes:"fish",frito:"fried",frita:"fried",assado:"roasted",assada:"roasted",grelhado:"grilled",grelhada:"grilled",carne:"meat",sopa:"soup",ensopado:"stew",salada:"salad",pao:"bread",vinho:"wine",
+  mel:"honey",acucar:"sugar",sal:"salt",farinha:"flour",massa:"dough",pedra:"stone",pedras:"stone",negra:"black",negro:"black",preta:"black",cristal:"crystal",cristais:"crystal",pocao:"potion",pocoes:"potion",
+  minerio:"ore",ferro:"iron",cobre:"copper",estanho:"tin",lingote:"ingot",lingotes:"ingot",madeira:"timber",tabua:"plank",linho:"flax",seda:"silk",linha:"thread",fio:"thread",algodao:"cotton",couro:"leather",
+  osso:"bone",ossos:"bone",sangue:"blood",agua:"water",cogumelo:"mushroom",cogumelos:"mushroom",uva:"grape",morango:"strawberry",tomate:"tomato",cebola:"onion",pimenta:"pepper",abobora:"pumpkin",repolho:"cabbage",
+  cenoura:"carrot",cenouras:"carrot",maca:"apple",azeitona:"olive",oleo:"oil",essencia:"essence",fragmento:"fragment",fragmentos:"fragment",memoria:"memory",lascas:"shard",lasca:"shard",fragmentado:"shard",
+  porco:"pork",boi:"beef",camarao:"shrimp",lula:"squid",polvo:"octopus",caranguejo:"crab",ostra:"oyster",arroz:"rice",feijao:"bean",soja:"soy",cafe:"coffee",chocolate:"chocolate",bolo:"cake",torta:"pie",
+  sanduiche:"sandwich",hamburguer:"hamburg",salsicha:"sausage",lobo:"wolf",urso:"bear",veado:"deer",cavalo:"horse",racao:"feed",refeicao:"meal",refeicoes:"meal",elixir:"elixir",reagente:"reagent",
+  liquido:"liquid",po:"powder",puro:"pure",pura:"pure",especial:"special",marmita:"lunchbox",caixa:"box"};
 /* the item named in the question: the longest run of words that matches an item well */
 /* the item named in the question: the longest run of words (not starting or ending with a filler word) that
    matches an item; strict = the whole question minus filler words must be the item (when no intent word was found) */
-function aiItemIn(q,strict){const W=aiWords(q),st=x=>AISTOP.has(x)||/^\d+$/.test(x);
+function aiItemIn(q,strict){const W=aiWords(q).map(w=>AIPT2EN[w]||w),st=x=>AISTOP.has(x)||/^\d+$/.test(x);
   const ok=(s,ws)=>{if(!s.length)return false;const sc=s[0][1],core=ws.filter(x=>!st(x));
     if(core.length<=1){const w=ws.join(""),n=norm(nm(s[0][0])).replace(/ /g,"");return sc>=100||(sc>=85&&(w.length>=n.length*.5||(w.length>=6&&norm(nm(s[0][0])).startsWith(w))))} // one word: the name, most of it, or its first word
     return sc>=40}; // every word found in the name
   const pick=ws=>{const s=search(ws.join(" "));return ok(s,ws)?s[0][0]:null};
   if(strict){let a=0,b=W.length;while(a<b&&st(W[a]))a++;while(b>a&&st(W[b-1]))b--;if(a>=b)return null;const inner=W.slice(a,b);
     return inner.some(st)&&inner.filter(x=>!st(x)).length>3?null:pick(inner)}
-  let best=null;for(let n=Math.min(7,W.length);n>=1;n--)for(let i=0;i+n<=W.length;i++){const ws=W.slice(i,i+n);if(st(ws[0])||st(ws[n-1]))continue;const s=search(ws.join(" "));if(!ok(s,ws))continue;
+  let best=null;for(let n=Math.min(7,W.length);n>=1;n--)for(let i=0;i+n<=W.length;i++){const ws=W.slice(i,i+n);if(st(ws[0])||st(ws[n-1]))continue;const core=ws.filter(x=>!st(x)),s=search(core.join(" "));if(!ok(s,core))continue; // "carne de frango" → "meat chicken"
     const k=s[0][0],nw=norm(nm(k)).split(" ").filter(x=>!AISTOP.has(x)).length,cw=ws.filter(x=>!st(x)).length,cov=Math.min(1,cw/Math.max(1,nw));
-    const sc=cov*10+s[0][1]/100+n*.01;if(!best||sc>best[1])best=[k,sc]}
+    const sc=cov*10+cw+s[0][1]/100;if(!best||sc>best[1])best=[k,sc]}
   if(best)return best[0];
   return null}
 function aiSpotIn(q){if(!GG)return null;const t=" "+norm(q)+" ";let best=null,bs=0;
@@ -3160,7 +3170,7 @@ const AIINT=[
   ["profit",/\b(lucro|lucra|lucrativo|rentavel|compensa|vale a pena|profit|profitable|worth it|margem)\b/],
   ["usedin",/\b(serve|usad[oa]s?|used (in|for)|what uses|uses of)\b/],
   ["where",/\b(i need|i want|preciso( de)?|onde|where|como (consigo|conseguir|pego|obter|acho)|how (to|do i|can i) (get|obtain|find)|dropa|drops?|obtain|conseguir)\b/],
-  ["recipe",/\b(receitas?|recipes?|ingredientes?|ingredients?|materia(is|l)|como (faz|fazer|faco|crafto|cozinho|fabrico|produzo)|how (to|do i) (make|craft|cook|brew|process)|craft)\b/],
+  ["recipe",/\b(receitas?|recipes?|ingredientes?|ingredients?|materia(is|l)|como (faz|fazer|faco|crafto|cozinho|fabrico|produzo|asso|frito|preparo|preparar|cozinhar|assar|fritar)|how (to|do i) (make|craft|cook|brew|process)|craft)\b/],
   ["price",/\b(preco|precos|price|prices|custa|cost|quanto (custa|vale|esta|ta)|how much|valor|vende por|sells? for|mercado|market)\b/]];
 function aiIntent(q){const t=aiFix(q).replace(/[?!.,;:]+/g," ").trim();
   if(((/\bcrons?\b|\bcron stones?\b/.test(t)&&/\b(enhance|enhancing|level up|upar|subir|aprimorar|next|proximo|my|meu|minha|pen|hex|tet|tri|duo|pri)\b|\+\d/.test(t))||/\b(enhance|enhancing|aprimorar|encantar)\b/.test(t)||/\b(pri|duo|tri|tet|pen|hex)\b.*\b(to|pro|pra|para)\b.*\b(duo|tri|tet|pen|hex|sep)\b/.test(t))&&!/\bcron (meal|spice)\b/.test(t))return "enhance"; // gear enhancement: not in the app yet
@@ -3173,7 +3183,8 @@ let AICTX={item:null};
 const aiI=k=>`<a class="aiit" href="#${esc(k)}">${slot(k,28)}<b class="n${DB[k].gr||0}">${esc(nm(k))}</b></a>`;
 const aiS=n=>fmt(Math.round(n));
 const aiLinks=(L,max)=>L.slice(0,max).map(k=>`<a href="#${esc(k)}">${esc(nm(k))}</a>`).join(", ")+(L.length>max?" …":"");
-function aRecipe(k,P){const r=recipe(k);if(!r)return `${aiI(k)}<p>${P?"Não tem receita no app — veja como conseguir:":"It has no recipe in the app — here is how to get it:"}</p>${aWhere(k,P,1)}`;
+function aRecipe(k,P){const r=recipe(k);if(!r){const u=usedIn(k);
+    return `${aiI(k)}<p>${P?"Não tem receita própria no app — veja como conseguir:":"It has no recipe of its own in the app — here is how to get it:"}</p>${aWhere(k,P,1)}${u.length?`<p>${P?"Receitas que usam":"Recipes that use"} ${esc(nm(k))}: ${aiLinks(u.sort((a,b)=>nm(a).localeCompare(nm(b))),12)}</p>`:""}`}
   const mats=r.i.map(x=>`<li>${x[1]}× ${aiI(x[0])}${x[2]&&x[2].length?` <small>${P?"ou":"or"} ${aiLinks(x[2],3)}</small>`:""}</li>`).join("");
   const n=outPer(r);
   return `${aiI(k)}<p>${P?"Feito em":"Made with"} <b>${esc(r.sk)}${r.pt?" · "+esc(r.pt):""}</b>${r.lv?` (${esc(r.lv)})`:""}${n>1.01?` — ${P?"rende ~":"makes ~"}${(Math.round(n*100)/100).toLocaleString(P?"pt-BR":"en-US")} ${P?"por craft":"per craft"}`:""}:</p><ul>${mats}</ul>
