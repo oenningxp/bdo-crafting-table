@@ -3084,20 +3084,10 @@ const AIFIX={fasso:"faco",faso:"faco",facu:"faco",recita:"receita",reseita:"rece
   pq:"porque",vc:"voce",tbm:"tambem",oq:"o que",oque:"o que",qual:"qual",lucrativo:"lucrativo",prof:"profit",recipie:"recipe",recipy:"recipe",ingridients:"ingredients",locate:"where"};
 const aiFix=q=>norm(q).split(/(\s+)/).map(w=>AIFIX[w]??w).join("");
 const aiWords=q=>aiFix(q).replace(/[^a-z0-9' -]/g," ").split(/\s+/).filter(Boolean);
-/* Portuguese → English words for item names (items are named in English, as in the game): "pedra negra" → black stone */
-const AIPT2EN={frango:"chicken",galinha:"chicken",cerveja:"beer",leite:"milk",cha:"tea",trigo:"wheat",cevada:"barley",batata:"potato",batatas:"potato",milho:"corn",ovo:"egg",ovos:"egg",queijo:"cheese",manteiga:"butter",
-  peixe:"fish",peixes:"fish",frito:"fried",frita:"fried",assado:"roasted",assada:"roasted",grelhado:"grilled",grelhada:"grilled",carne:"meat",sopa:"soup",ensopado:"stew",salada:"salad",pao:"bread",vinho:"wine",
-  mel:"honey",acucar:"sugar",sal:"salt",farinha:"flour",massa:"dough",pedra:"stone",pedras:"stone",negra:"black",negro:"black",preta:"black",cristal:"crystal",cristais:"crystal",pocao:"potion",pocoes:"potion",
-  minerio:"ore",ferro:"iron",cobre:"copper",estanho:"tin",lingote:"ingot",lingotes:"ingot",madeira:"timber",tabua:"plank",linho:"flax",seda:"silk",linha:"thread",fio:"thread",algodao:"cotton",couro:"leather",
-  osso:"bone",ossos:"bone",sangue:"blood",agua:"water",cogumelo:"mushroom",cogumelos:"mushroom",uva:"grape",morango:"strawberry",tomate:"tomato",cebola:"onion",pimenta:"pepper",abobora:"pumpkin",repolho:"cabbage",
-  cenoura:"carrot",cenouras:"carrot",maca:"apple",azeitona:"olive",oleo:"oil",essencia:"essence",fragmento:"fragment",fragmentos:"fragment",memoria:"memory",lascas:"shard",lasca:"shard",fragmentado:"shard",
-  porco:"pork",boi:"beef",camarao:"shrimp",lula:"squid",polvo:"octopus",caranguejo:"crab",ostra:"oyster",arroz:"rice",feijao:"bean",soja:"soy",cafe:"coffee",chocolate:"chocolate",bolo:"cake",torta:"pie",
-  sanduiche:"sandwich",hamburguer:"hamburg",salsicha:"sausage",lobo:"wolf",urso:"bear",veado:"deer",cavalo:"horse",racao:"feed",refeicao:"meal",refeicoes:"meal",elixir:"elixir",reagente:"reagent",
-  liquido:"liquid",po:"powder",puro:"pure",pura:"pure",especial:"special",marmita:"lunchbox",caixa:"box"};
 /* the item named in the question: the longest run of words that matches an item well */
 /* the item named in the question: the longest run of words (not starting or ending with a filler word) that
    matches an item; strict = the whole question minus filler words must be the item (when no intent word was found) */
-function aiItemIn(q,strict){const W=aiWords(q).map(w=>AIPT2EN[w]||w),st=x=>AISTOP.has(x)||/^\d+$/.test(x);
+function aiItemIn(q,strict){const W=aiWords(q),st=x=>AISTOP.has(x)||/^\d+$/.test(x);
   const ok=(s,ws)=>{if(!s.length)return false;const sc=s[0][1],core=ws.filter(x=>!st(x));
     if(core.length<=1){const w=ws.join(""),n=norm(nm(s[0][0])).replace(/ /g,"");return sc>=100||(sc>=85&&(w.length>=n.length*.5||(w.length>=6&&norm(nm(s[0][0])).startsWith(w))))} // one word: the name, most of it, or its first word
     return sc>=40}; // every word found in the name

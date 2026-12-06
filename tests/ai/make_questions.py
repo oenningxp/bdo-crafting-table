@@ -133,12 +133,6 @@ for it in pick(ANY, 15):
     add(it, "en", "item", it)
     add(LOW(it), "en", "item", it)
 
-# ---- Portuguese item words (names are English in the game)
-for q, it in [("preço da pedra negra", "Black Stone"), ("como faço cerveja", "Beer"), ("quantas cerveja de mestre 14 pra guru 1", "Beer"), ("onde consigo carne de frango", "Chicken Meat"),
-              ("preço do lingote de ferro", "Iron Ingot"), ("receita da linha de seda", "Silk Thread"), ("fragmento de memória preço", "Memory Fragment"), ("como asso frango?", "Chicken Meat")]:
-    kind = "price" if "pre" in q else "level" if "mestre" in q else "where" if "onde" in q else "recipe"
-    add(q, "pt", kind, it)
-
 # ---- typos / no accents / slang (same answers)
 for q, lang, kind, ent in [
     ("como fasso beer", "pt", "recipe", "Beer"), ("recita do milk tea", "pt", "recipe", "Milk Tea"), ("qto custa caphras", "pt", "price", "Caphras Stone"),
