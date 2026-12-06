@@ -492,12 +492,12 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .aifab{position:fixed;right:22px;bottom:22px;z-index:80;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--gold);background:#1d1a15;box-shadow:0 0 0 2px #000,0 8px 24px rgb(0 0 0/.55);display:grid;place-items:center;transition:transform .15s}
 .aifab:hover{transform:scale(1.06)}.aifab img{width:36px;height:36px}
 .aifab b{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#1d1a15;font-size:11px;border-radius:8px;padding:1px 6px;font-family:system-ui,sans-serif}
-.aipanel{position:fixed;right:22px;bottom:92px;z-index:85;width:min(420px,calc(100vw - 44px));height:min(620px,calc(100vh - 140px));display:flex;flex-direction:column;border:1px solid var(--frame2);border-radius:10px;background:#16171a;box-shadow:0 0 0 1px #000,0 18px 50px rgb(0 0 0/.65);overflow:hidden}
+.aipanel{position:fixed;right:22px;bottom:92px;z-index:85;height:max(420px,calc(100vh - 205px));width:min(calc(max(420px,calc(100vh - 205px)) * .68),calc(100vw - 44px));display:flex;flex-direction:column;border:1px solid var(--frame2);border-radius:10px;background:#16171a;box-shadow:0 0 0 1px #000,0 18px 50px rgb(0 0 0/.65);overflow:hidden}
 .aipanel[hidden]{display:none}
 .aih{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #2a2620;background:#1d1a15}
 .aih img{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--gold);padding:3px;box-sizing:border-box}
-.aih>div{flex:1;min-width:0;display:flex;flex-direction:column}.aih b{color:var(--gold)}.aih small{color:var(--mute);font-size:11px}
-.aib{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5}
+.aih>div{flex:1;min-width:0;display:flex;flex-direction:column}.aih b{color:var(--gold);font-size:20px}.aih small{color:var(--mute);font-size:11px}
+.aib{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.55}
 .aim{max-width:92%;padding:8px 11px;overflow-wrap:anywhere}
 .aim.me{align-self:flex-end;background:#2a2419;border:1px solid #6d5d43;color:#ead9b0;border-radius:10px 10px 2px 10px}
 .aim.ai{align-self:flex-start;background:#1f2125;border:1px solid #2f2b24;border-radius:10px 10px 10px 2px}
@@ -523,4 +523,4 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 /* the 3D Black Spirit (canvases replace the logo on the button and in the chat header) */
 .aifab .bscv{width:100%;height:100%;border-radius:50%;display:block}
 .aifab{overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a2419,#0d0e10 75%)}
-.aih .bscv{width:64px;height:64px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 40%,#2a2419,#0d0e10 75%)}
+.aih .bscv{width:128px;height:128px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 40%,#2a2419,#0d0e10 75%)}

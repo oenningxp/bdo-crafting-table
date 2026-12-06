@@ -9,7 +9,7 @@ const bsLoad=()=>window.BS3D?Promise.resolve():new Promise((res,rej)=>{const s=d
 async function bsInit(){if(BSV||!AIAPP)return;BSV={state:"idle",st:0};
   try{await bsLoad();const {THREE,GLTFLoader}=window.BS3D;
     const g=await new GLTFLoader().loadAsync("models/black-spirit.glb");
-    const R=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});R.setPixelRatio(1);R.setSize(192,192,false);R.outputColorSpace=THREE.SRGBColorSpace;
+    const R=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});R.setPixelRatio(1);R.setSize(256,256,false);R.outputColorSpace=THREE.SRGBColorSpace;
     const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff0d8,0x1a1520,2.3));
     const key=new THREE.DirectionalLight(0xffe2b0,3.2);key.position.set(1.2,2.4,2.2);sc.add(key);
     const rim=new THREE.DirectionalLight(0xd7b673,2.2);rim.position.set(-1.6,1.8,-1.4);sc.add(rim);
@@ -18,10 +18,10 @@ async function bsInit(){if(BSV||!AIAPP)return;BSV={state:"idle",st:0};
     const head=new THREE.Vector3();B.Bip01_Head.getWorldPosition(head);
     const camF=new THREE.PerspectiveCamera(28,1,.01,50),camH=new THREE.PerspectiveCamera(30,1,.01,50);
     camF.position.set(head.x,head.y+.02,head.z+2.3);camF.lookAt(head.x,head.y-.06,head.z);   // button: the head and horns
-    camH.position.set(head.x,head.y-.08,head.z+1.85);camH.lookAt(head.x,head.y-.14,head.z);      // chat header: head and shoulders
+    camH.position.set(head.x,head.y-.03,head.z+2.05);camH.lookAt(head.x,head.y-.1,head.z);      // chat header: head and shoulders
     Object.assign(BSV,{THREE,R,sc,root,B,camF,camH,y0:root.position.y,cur:{},t0:performance.now(),last:0});
     for(const [id,img] of [["aiFab","bsF"],["aiPanel","bsH"]]){const host=document.getElementById(id);const im=host&&host.querySelector(id==="aiFab"?"img":".aih img");if(!im)continue;
-      const c=document.createElement("canvas");c.id=img;c.width=c.height=192;c.className="bscv";im.replaceWith(c)}
+      const c=document.createElement("canvas");c.id=img;c.width=c.height=256;c.className="bscv";im.replaceWith(c)}
     bsLoop()}
   catch(e){console.warn("Black Spirit 3D off:",e&&e.message);BSV=null}}
 /* poses: bone → [x,y,z] radians added to the rest pose (axes found on this rig: Head x=nod y=tilt z=turn,
@@ -50,5 +50,5 @@ function bsLoop(){if(!BSV||!BSV.R)return;requestAnimationFrame(bsLoop);const now
   let sc=BSV.cur._s??1,ry=0;if(st==="open"){const q=Math.min(1,e/.8),ez=1-Math.pow(1-q,3);ry=(1-ez)*Math.PI*2;sc*=.35+.65*ez;if(q>=1)BSV.state="idle"}
   root.rotation.y=ry;root.scale.setScalar(sc);root.position.y=BSV.y0+(BSV.cur._y||0);
   for(const [id,cam] of [["bsF",BSV.camF],["bsH",BSV.camH]]){const c=document.getElementById(id);if(!c||!c.getClientRects().length)continue; // shown (the button is position:fixed, so no offsetParent)
-    BSV.R.render(BSV.sc,cam);const x=c.getContext("2d");x.clearRect(0,0,192,192);x.drawImage(BSV.R.domElement,0,0)}}
+    BSV.R.render(BSV.sc,cam);const x=c.getContext("2d");x.clearRect(0,0,256,256);x.drawImage(BSV.R.domElement,0,0)}}
 if(AIAPP)setTimeout(bsInit,1200);

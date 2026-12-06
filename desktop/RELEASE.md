@@ -1,1 +1,2 @@
-- Ancient Adventurer now has a face: the Black Spirit in 3D, animated — floating, thinking while it works out the answer, happy when it knows, sad when it hasn't unlocked that Knowledge yet.
+- While the app installs an update you now see the start-up window with "Updating…" instead of nothing.
+- Ancient Adventurer: a bigger chat window and a bigger Black Spirit.

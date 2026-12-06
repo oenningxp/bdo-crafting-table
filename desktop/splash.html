@@ -16,6 +16,7 @@ h1 small{display:block;text-align:center;font-size:12px;letter-spacing:.32em;col
 .bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:2px;background:linear-gradient(90deg,transparent,#d7b673,transparent);animation:run 1.15s ease-in-out infinite}
 .st{margin-top:10px;font-size:12px;color:#9a927f;letter-spacing:.05em}
 .v{position:absolute;right:14px;bottom:10px;font-size:11px;color:#6d5d43}
+body.flat .box{border-radius:0;animation:none}body.flat .box::before{border-radius:0}body.flat{background:#0d0e10}
 @keyframes run{from{left:-40%}to{left:100%}}
 @keyframes float{50%{transform:translateY(-5px)}}
 @keyframes in{from{opacity:0;transform:scale(.97)}}
@@ -31,7 +32,9 @@ h1 small{display:block;text-align:center;font-size:12px;letter-spacing:.32em;col
 const q = new URLSearchParams(location.search);
 document.getElementById("v").textContent = q.get("v") ? "v" + q.get("v") : "";
 // a few words that change while it loads (it is usually gone before the second one)
-const steps = ["Loading…", "Opening the crafting notes…", "Almost there…"]; let i = 0;
-setInterval(() => { if (i < steps.length - 1) document.getElementById("st").textContent = steps[++i]; }, 1000);
+// ?mode=update: the same window while the app installs an update (and the picture shown during the install)
+if (q.get("mode") === "update") { document.getElementById("st").textContent = "Updating…"; if (q.get("flat")) document.body.classList.add("flat"); }
+else { const steps = ["Loading…", "Opening the crafting notes…", "Almost there…"]; let i = 0;
+  setInterval(() => { if (i < steps.length - 1) document.getElementById("st").textContent = steps[++i]; }, 1000); }
 </script>
 </body></html>

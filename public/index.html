@@ -506,12 +506,12 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .aifab{position:fixed;right:22px;bottom:22px;z-index:80;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--gold);background:#1d1a15;box-shadow:0 0 0 2px #000,0 8px 24px rgb(0 0 0/.55);display:grid;place-items:center;transition:transform .15s}
 .aifab:hover{transform:scale(1.06)}.aifab img{width:36px;height:36px}
 .aifab b{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#1d1a15;font-size:11px;border-radius:8px;padding:1px 6px;font-family:system-ui,sans-serif}
-.aipanel{position:fixed;right:22px;bottom:92px;z-index:85;width:min(420px,calc(100vw - 44px));height:min(620px,calc(100vh - 140px));display:flex;flex-direction:column;border:1px solid var(--frame2);border-radius:10px;background:#16171a;box-shadow:0 0 0 1px #000,0 18px 50px rgb(0 0 0/.65);overflow:hidden}
+.aipanel{position:fixed;right:22px;bottom:92px;z-index:85;height:max(420px,calc(100vh - 205px));width:min(calc(max(420px,calc(100vh - 205px)) * .68),calc(100vw - 44px));display:flex;flex-direction:column;border:1px solid var(--frame2);border-radius:10px;background:#16171a;box-shadow:0 0 0 1px #000,0 18px 50px rgb(0 0 0/.65);overflow:hidden}
 .aipanel[hidden]{display:none}
 .aih{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #2a2620;background:#1d1a15}
 .aih img{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--gold);padding:3px;box-sizing:border-box}
-.aih>div{flex:1;min-width:0;display:flex;flex-direction:column}.aih b{color:var(--gold)}.aih small{color:var(--mute);font-size:11px}
-.aib{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5}
+.aih>div{flex:1;min-width:0;display:flex;flex-direction:column}.aih b{color:var(--gold);font-size:20px}.aih small{color:var(--mute);font-size:11px}
+.aib{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.55}
 .aim{max-width:92%;padding:8px 11px;overflow-wrap:anywhere}
 .aim.me{align-self:flex-end;background:#2a2419;border:1px solid #6d5d43;color:#ead9b0;border-radius:10px 10px 2px 10px}
 .aim.ai{align-self:flex-start;background:#1f2125;border:1px solid #2f2b24;border-radius:10px 10px 10px 2px}
@@ -537,7 +537,7 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 /* the 3D Black Spirit (canvases replace the logo on the button and in the chat header) */
 .aifab .bscv{width:100%;height:100%;border-radius:50%;display:block}
 .aifab{overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a2419,#0d0e10 75%)}
-.aih .bscv{width:64px;height:64px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 40%,#2a2419,#0d0e10 75%)}
+.aih .bscv{width:128px;height:128px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 40%,#2a2419,#0d0e10 75%)}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
@@ -3267,7 +3267,7 @@ const bsLoad=()=>window.BS3D?Promise.resolve():new Promise((res,rej)=>{const s=d
 async function bsInit(){if(BSV||!AIAPP)return;BSV={state:"idle",st:0};
   try{await bsLoad();const {THREE,GLTFLoader}=window.BS3D;
     const g=await new GLTFLoader().loadAsync("models/black-spirit.glb");
-    const R=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});R.setPixelRatio(1);R.setSize(192,192,false);R.outputColorSpace=THREE.SRGBColorSpace;
+    const R=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});R.setPixelRatio(1);R.setSize(256,256,false);R.outputColorSpace=THREE.SRGBColorSpace;
     const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff0d8,0x1a1520,2.3));
     const key=new THREE.DirectionalLight(0xffe2b0,3.2);key.position.set(1.2,2.4,2.2);sc.add(key);
     const rim=new THREE.DirectionalLight(0xd7b673,2.2);rim.position.set(-1.6,1.8,-1.4);sc.add(rim);
@@ -3276,10 +3276,10 @@ async function bsInit(){if(BSV||!AIAPP)return;BSV={state:"idle",st:0};
     const head=new THREE.Vector3();B.Bip01_Head.getWorldPosition(head);
     const camF=new THREE.PerspectiveCamera(28,1,.01,50),camH=new THREE.PerspectiveCamera(30,1,.01,50);
     camF.position.set(head.x,head.y+.02,head.z+2.3);camF.lookAt(head.x,head.y-.06,head.z);   // button: the head and horns
-    camH.position.set(head.x,head.y-.08,head.z+1.85);camH.lookAt(head.x,head.y-.14,head.z);      // chat header: head and shoulders
+    camH.position.set(head.x,head.y-.03,head.z+2.05);camH.lookAt(head.x,head.y-.1,head.z);      // chat header: head and shoulders
     Object.assign(BSV,{THREE,R,sc,root,B,camF,camH,y0:root.position.y,cur:{},t0:performance.now(),last:0});
     for(const [id,img] of [["aiFab","bsF"],["aiPanel","bsH"]]){const host=document.getElementById(id);const im=host&&host.querySelector(id==="aiFab"?"img":".aih img");if(!im)continue;
-      const c=document.createElement("canvas");c.id=img;c.width=c.height=192;c.className="bscv";im.replaceWith(c)}
+      const c=document.createElement("canvas");c.id=img;c.width=c.height=256;c.className="bscv";im.replaceWith(c)}
     bsLoop()}
   catch(e){console.warn("Black Spirit 3D off:",e&&e.message);BSV=null}}
 /* poses: bone → [x,y,z] radians added to the rest pose (axes found on this rig: Head x=nod y=tilt z=turn,
@@ -3308,7 +3308,7 @@ function bsLoop(){if(!BSV||!BSV.R)return;requestAnimationFrame(bsLoop);const now
   let sc=BSV.cur._s??1,ry=0;if(st==="open"){const q=Math.min(1,e/.8),ez=1-Math.pow(1-q,3);ry=(1-ez)*Math.PI*2;sc*=.35+.65*ez;if(q>=1)BSV.state="idle"}
   root.rotation.y=ry;root.scale.setScalar(sc);root.position.y=BSV.y0+(BSV.cur._y||0);
   for(const [id,cam] of [["bsF",BSV.camF],["bsH",BSV.camH]]){const c=document.getElementById(id);if(!c||!c.getClientRects().length)continue; // shown (the button is position:fixed, so no offsetParent)
-    BSV.R.render(BSV.sc,cam);const x=c.getContext("2d");x.clearRect(0,0,192,192);x.drawImage(BSV.R.domElement,0,0)}}
+    BSV.R.render(BSV.sc,cam);const x=c.getContext("2d");x.clearRect(0,0,256,256);x.drawImage(BSV.R.domElement,0,0)}}
 if(AIAPP)setTimeout(bsInit,1200);
 }
 </script>

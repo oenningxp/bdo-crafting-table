@@ -377,13 +377,13 @@ ipcMain.handle("win", (e, cmd) => {
   if (cmd === "admin-off") { adminFlag(false); settings.admin = false; saveSettings(); return true; }
   if (cmd === "overlay") toggleOverlay();
   // silent install: no installer window, the app reopens by itself when it's done
-  if (cmd === "restart-update") { quitting = true; try { require("electron-updater").autoUpdater.quitAndInstall(true, true); } catch { /* ignore */ } }
+  if (cmd === "restart-update") { quitting = true; updatingSplash(); setTimeout(() => { try { require("electron-updater").autoUpdater.quitAndInstall(true, true); } catch { /* ignore */ } }, 1500); }
   return win.isMaximized();
 });
 
 // ---- splash: a small window with the logo while the main window loads
 let splash = null, splashAt = 0;
-function showSplash() {
+function showSplash(mode) {
   splashAt = Date.now();
   try {
     splash = new BrowserWindow({
@@ -394,10 +394,27 @@ function showSplash() {
     });
     splash.once("ready-to-show", () => { if (splash) splash.show(); });
     splash.on("closed", () => { splash = null; });
-    splash.loadFile(path.join(__dirname, "splash.html"), { query: { v: app.getVersion() } });
+    splash.loadFile(path.join(__dirname, "splash.html"), { query: mode === "update" ? { v: app.getVersion(), mode } : { v: app.getVersion() } });
     // never let it hang around (main window failed to load, etc.)
-    setTimeout(closeSplash, 20000);
+    if (mode !== "update") setTimeout(closeSplash, 20000);
   } catch (e) { log("splash", e && e.message); splash = null; }
+}
+// installing an update: the start-up window says "Updating…"; on Windows a small helper keeps showing it
+// (build/updating.gif) while the installer runs with the app closed, until the updated app opens
+function updatingSplash() {
+  try {
+    if (win && !win.isDestroyed()) win.hide();
+    if (overlay && !overlay.isDestroyed()) overlay.hide();
+    closeSplash(); showSplash("update");
+    if (!WIN) return;
+    const os = require("os"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "bdoct-upd-"));
+    const gif = path.join(dir, "updating.gif"), ps1 = path.join(dir, "update-splash.ps1");
+    fs.writeFileSync(gif, fs.readFileSync(path.join(__dirname, "build", "updating.gif")));
+    fs.writeFileSync(ps1, fs.readFileSync(path.join(__dirname, "update-splash.ps1")));
+    const exe = path.basename(process.execPath, ".exe");
+    require("child_process").spawn("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1, "-gif", gif, "-exe", exe],
+      { detached: true, stdio: "ignore", windowsHide: false }).unref();
+  } catch (e) { log("update splash", e && e.message); }
 }
 function closeSplash() { if (splash && !splash.isDestroyed()) splash.destroy(); splash = null; }
 
