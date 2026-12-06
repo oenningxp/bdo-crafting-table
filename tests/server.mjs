@@ -9,7 +9,7 @@ const { Accounts } = await import(tmp + "?" + Date.now());
 const MAILS = []; Accounts.prototype.sendMail = async function (to, subject, text) { MAILS.push({ to, subject, text }); return true; };
 const db = new DatabaseSync(":memory:");
 const sql = { exec: (q, ...a) => { const st = db.prepare(q); if (/^\s*SELECT/i.test(q)) return { toArray: () => st.all(...a) }; st.run(...a); return { toArray: () => [] }; } };
-const A = new Accounts({ storage: { sql } }, {});
+const A = new Accounts({ storage: { sql, setAlarm: (t) => setTimeout(() => A.alarm(), Math.max(0, t - Date.now())) } }, {});
 const types = { ".html": "text/html", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".js": "text/javascript", ".ico": "image/x-icon" };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://localhost:8766");

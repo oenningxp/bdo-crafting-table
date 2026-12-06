@@ -79,7 +79,7 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
 
 route();
 fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();listDirty();render();loadMarket()}).catch(e=>{if(e)console.error("game data:",e)});
-setInterval(()=>{if(MARKET&&Date.now()-MARKET.t>16*60000)loadMarket()},60000);
+setInterval(()=>{if(Date.now()-mktAt>30*60000)loadMarket()},60000);
 window.BDOCT={db:()=>DB,gen:GEN_IDS,usedIn};
 /* ---- running inside the desktop app ---- */
 const APP=window.BDOCT_APP||null;

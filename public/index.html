@@ -1780,7 +1780,9 @@ let MARKET=null;const mkt=id=>{const g=DB[id]&&DB[id].gid,x=MARKET&&g&&MARKET.p[
 /* grind loot that isn't on the market (Inner Edania junk…) is worth what an NPC pays for it */
 const lootValue=id=>{const it=DB[id],x=it&&it.gm;return x&&x.sv&&!mkt(id)&&(it.gg||it.oz||x.gs)?x.sv:0};
 const autoPrice=id=>vendorPrice(id)||(mkt(id)?mkt(id)[0]:0)||lootValue(id);
-function loadMarket(){fetch("/api/prices").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MARKET=d;listDirty();render()}).catch(()=>{MARKET=null})}
+/* prices: the server refreshes them every 30 min; this browser keeps its copy 30 min too (shared by its tabs) */
+let mktAt=0;function loadMarket(){const c=LS.get("bdoct-mkt",null);if(c&&c.d&&Date.now()-c.at<30*60000){mktAt=c.at;MARKET=c.d;listDirty();render();return}
+  mktAt=Date.now();fetch("/api/prices").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MARKET=d;LS.set("bdoct-mkt",{at:Date.now(),d});listDirty();render()}).catch(()=>{mktAt=Date.now()-28*60000})} // failed: keep what we have, try again in 2 min
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
 /* Buy or craft? Unless the user ticks it, each sub-material is bought when the market price is
    lower than crafting it (or when its recipe can't be priced), crafted otherwise. */
@@ -1943,7 +1945,9 @@ function linkGG(){for(const it of Object.values(BASE)){if(it.gg)it.gg=null;if(it
   for(const sp of GG.spots){sp.trash=sp.d.reduce((a,d)=>a+(d[2]?d[1]:0),0)||1;
     for(const d of sp.d){d.id=GG.g2id[d[0]]||null;if(d.id&&!d[2]){const it=BASE[d.id];(it.gg??=[]).push([sp,d[1]]);if(!it.grind&&!(it.ob||[]).some(o=>/grinding/.test(o))){it.ob=["Drops while grinding — see the grindspots below",...(it.rule?[]:(it.ob||[]))];it.rule=false}}}}}
 /* fresher garmoth averages through the worker (refreshed daily); prices stay from the bundled copy */
-function liveGG(){fetch("/api/grind-rates").then(r=>r.ok?r.json():null).then(L=>{if(!L||!L.spots)return;let n=0;
+function liveGG(){const c=LS.get("bdoct-gr",null);
+  (c&&c.L&&Date.now()-c.at<6*36e5?Promise.resolve(c.L):fetch("/api/grind-rates").then(r=>r.ok?r.json():null).then(L=>{if(L&&L.spots)LS.set("bdoct-gr",{at:Date.now(),L});return L}))
+  .then(L=>{if(!L||!L.spots)return;let n=0;
   for(const sp of GG.spots){const x=L.spots[sp.id];if(!x)continue;const price={};sp.d.forEach(d=>price[d[0]]=d[3]);
     sp.f=x[0];sp.to=x[1];sp.h=x[2];sp.s=x[3];sp.d=x[4].map(([mk,rate,tr])=>[mk,rate,tr,price[mk]||0]);n++}
   if(!n)return;GG.live=L.at;linkGG();const id=location.hash.slice(1);if(tab==="Grind"||(DB[id]&&DB[id].gg))(listDirty(),render())}).catch(()=>{})}
@@ -2107,9 +2111,9 @@ function bossPop(id){const b=BBY[id],nx=b&&bNext(b);if(!b)return;
    /api/news (the server checks once an hour): coupon codes and patch notes from garmoth.com,
    the weekly event posts Pearl Abyss puts on Steam (already turned into safe HTML by the server) */
 const CPN="Coupons",PEV="Patch & Events";
-let NEWS=LS.get("bdoct-news",null),newsAt=0,newsBusy=null;
+let NEWS=LS.get("bdoct-news",null),newsAt=NEWS?LS.get("bdoct-news-at",0):0,newsBusy=null;
 function loadNews(){if(newsBusy)return newsBusy;if(NEWS&&Date.now()-newsAt<30*60000)return Promise.resolve(NEWS);
-  newsBusy=fetch("/api/news").then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.coupons||j.events)){NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);
+  newsBusy=fetch("/api/news").then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.coupons||j.events)){NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
     renderTabs();if(tab===CPN||tab===PEV){listDirty();render()}}return NEWS}).catch(()=>NEWS).finally(()=>{newsBusy=null});return newsBusy}
 setTimeout(loadNews,2500);
 const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
@@ -2726,12 +2730,13 @@ const hasGear=g=>!!(g&&((g.eq&&Object.keys(g.eq).length)||g.life||g.ap||g.dp));
 /* My recipes (★) follow the account: the server list and this browser's list are merged on login */
 function saveFavs(){if(ME)api("favs",{favs:fav.slice(0,300)}).catch(()=>{})}
 function mergeFavs(u){if(!u||!Array.isArray(u.favs))return;const all=[...new Set([...fav,...u.favs])].slice(0,300);const grew=all.length!==u.favs.length;fav=all;LS.set("bdoct-fav",fav);if(grew)saveFavs()}
-function setUser(u){ME=u||null;paintMe();mergeFavs(ME);
+function setUser(u){ME=u||null;LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);
   if(!ME){setSkills({});MYGEAR={ap:0,dp:0};try{localStorage.removeItem("bdoct-gear")}catch(e){}try{lifeLoad()}catch(e){}(listDirty(),render());return}
   setSkills(ME.skills||{});
   /* the server copy wins; the local copy is kept only if it is this account's and the server has none yet */
   setGear(hasGear(ME.gear)||MYGEAR._u!==ME.key?ME.gear:MYGEAR)}
-api("me").catch(()=>({user:null})).then(d=>setUser(d.user)).catch(()=>{});
+/* only a browser that logged in here asks the server who it is (bdoct-in: 1 logged in, 0 not; unknown on the first visit after this change) */
+(LS.get("bdoct-in",null)===0?Promise.resolve({user:null}):api("me")).catch(()=>({user:null})).then(d=>setUser(d.user)).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
   const reg=m==="register",rst=m==="reset";document.querySelector('[data-am="reset"]').hidden=!rst;
   $("#auPass2L").hidden=!reg;$("#auNickL").hidden=!reg;$("#auMailL").hidden=!(reg||rst);$("#auQR").hidden=true;$("#auCodeL").hidden=true;$("#auECodeL").hidden=true;$("#auNewPL").hidden=true;
@@ -2826,10 +2831,14 @@ $("#auNickSave").addEventListener("click",async()=>{try{const d=await api("nickn
 $("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{setUser(null);$("#authDlg").classList.remove("open")}));
 $("#authDlg").addEventListener("click",e=>{if(e.target.closest("[data-close-auth]"))$("#authDlg").classList.remove("open")});
 $("#auStats").addEventListener("click",()=>{$("#authDlg").classList.remove("open");location.hash="#stats"});
-/* ---- visit stats: one hit per page shown (after 1.5s), sent with a random id this browser keeps — no IP is stored */
-let hitT=0;function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
+/* ---- visit stats: each page shown (after 1.5s) is queued and the queue goes out in one request every 3 minutes,
+   or when the tab is hidden or closed — one request per few minutes instead of one per page. A random id this browser keeps; no IP is stored */
+let hitT=0;const HQ=[];function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
+  const h=location.hash.slice(1);if(h==="stats")return;HQ.push(h||"tab:"+tab);if(HQ.length>=40)flushHits()},1500)}
+function flushHits(){if(!HQ.length)return;
   let v=LS.get("bdoct-vid","");if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");LS.set("bdoct-vid",v)}
-  const h=location.hash.slice(1);if(h==="stats")return;api("hit",{v,p:h||"tab:"+tab,app:!!(window.BDOCT_APP)}).catch(()=>{})},1500)}
+  try{fetch("/api/hit",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",keepalive:true,body:JSON.stringify({v,ps:HQ.splice(0,50),app:!!(window.BDOCT_APP)})}).catch(()=>{})}catch(e){}}
+setInterval(flushHits,180000);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushHits()});addEventListener("pagehide",flushHits);
 let statDays=30;
 async function renderStats(){const v=$("#view");if(!ME||!ME.admin){v.innerHTML=`<h2>Site stats</h2><p class="note">Only the site admin can see this — log in first.</p>`;return}
   v.innerHTML=`<h2>Site stats</h2><p class="note">Loading…</p>`;let d;try{d=await api("stats?days="+statDays)}catch(e){v.innerHTML=`<h2>Site stats</h2><p class="note">${esc(e.message)}</p>`;return}
@@ -2972,7 +2981,7 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
 
 route();
 fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();listDirty();render();loadMarket()}).catch(e=>{if(e)console.error("game data:",e)});
-setInterval(()=>{if(MARKET&&Date.now()-MARKET.t>16*60000)loadMarket()},60000);
+setInterval(()=>{if(Date.now()-mktAt>30*60000)loadMarket()},60000);
 window.BDOCT={db:()=>DB,gen:GEN_IDS,usedIn};
 /* ---- running inside the desktop app ---- */
 const APP=window.BDOCT_APP||null;

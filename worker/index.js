@@ -12,6 +12,18 @@ export default {
     if (url.pathname === "/api/grind-rates") return grindRates();
     if (url.pathname === "/api/news") return news();
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return stripeWebhook(request, env);
+    // no session cookie: not logged in — answered here, without waking the accounts object
+    if (url.pathname === "/api/me" && request.method === "GET" && !/(?:^|;\s*)bdoct_s=/.test(request.headers.get("cookie") || ""))
+      return secure(json({ user: null }));
+    // most viewed pages: the same for everyone, kept 1 hour in the edge cache so first visits don't all reach the accounts object
+    if (url.pathname === "/api/popular" && request.method === "GET") {
+      const key = new Request("https://cache.bdoct/popular-v1"), hit = await caches.default.match(key);
+      if (hit) return secure(new Response(await hit.text(), { headers: { "content-type": "application/json" } }));
+      const r = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main")).fetch(new Request(request.url));
+      const body = await r.text();
+      if (r.ok) await caches.default.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } }));
+      return secure(new Response(body, { status: r.status, headers: { "content-type": "application/json" } }));
+    }
     if (url.pathname.startsWith("/api/")) {
       const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main"));
       return secure(await stub.fetch(request));
@@ -83,7 +95,7 @@ async function grindRates() {
 }
 
 // ---------------------------------------------------------------- Central Market prices
-// One upstream sweep per region every 15 minutes, shared by every visitor through the edge cache.
+// One upstream sweep per region every 30 minutes, shared by every visitor through the edge cache.
 // the site uses the EU Central Market only
 const REGIONS = { eu: "eu-trade.naeu.playblackdesert.com" };
 // several visitors arriving together after the cache expires share one sweep (per Worker instance)
@@ -132,7 +144,7 @@ async function pricesSweep(request, env, url) {
   const diag = { requests: chunks.length, failed: failed.length, skipped: Math.max(0, ids.length - chunks.length * 100), sample: failed.slice(0, 3) };
   const res = new Response(JSON.stringify({ region, t: Date.now(), n: Object.keys(out).length, diag, p: out }), {
     headers: { "content-type": "application/json", // a partial sweep is retried sooner
-    "cache-control": `public, max-age=${!Object.keys(out).length ? 30 : failed.length ? 120 : 900}` },
+    "cache-control": `public, max-age=${!Object.keys(out).length ? 30 : failed.length ? 120 : 1800}` },
   });
   await cache.put(key, res.clone());
   // browsers keep it only a minute; the edge copy above is what saves the market from load
@@ -375,6 +387,8 @@ export class Accounts extends DurableObject {
     if (uid) this.sql.exec("UPDATE users SET donated=COALESCE(donated,0)+? WHERE id=?", Math.max(1, cents), uid);
     return true;
   }
+  /* visit stats are added up in memory and written to SQLite once a minute (an alarm), so a busy minute costs a few
+     rows per page and visitor instead of 4 rows per page view. A restart of the object can lose up to a minute of counts. */
   hit(body, request, me) {
     const vid = String(body.v || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
     if (vid.length < 8) return;
@@ -383,20 +397,43 @@ export class Accounts extends DurableObject {
     const day = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10); // Brasília day
     const src = body.app || request.headers.get("x-bdoct-app") ? "app" : "site", dev = /Mobi|Android|iPhone|iPad/i.test(ua) ? "mobile" : "desktop";
     const cc = String((request.cf && request.cf.country) || "??").slice(0, 2);
-    const page = String(body.p || "home").replace(/[^\w\-:.]/g, "").slice(0, 80) || "home";
-    const seen = this.one("SELECT views FROM st_vis WHERE day=? AND vid=?", day, vid);
-    if (seen && seen.views >= 1500) return; // one visitor can't flood the counts
-    this.sql.exec("INSERT INTO st_day(day,src,views) VALUES(?,?,1) ON CONFLICT(day,src) DO UPDATE SET views=views+1", day, src);
-    this.sql.exec("INSERT INTO st_page(day,page,views) VALUES(?,?,1) ON CONFLICT(day,page) DO UPDATE SET views=views+1", day, page);
-    this.sql.exec(`INSERT INTO st_vis(day,vid,src,cc,dev,uid,views) VALUES(?,?,?,?,?,?,1)
-      ON CONFLICT(day,vid) DO UPDATE SET views=views+1, uid=COALESCE(excluded.uid,uid), src=excluded.src`, day, vid, src, cc, dev, me ? me.id : null);
-    if (me) this.sql.exec("UPDATE users SET last_seen=? WHERE id=?", Date.now(), me.id);
-    if (Math.random() < 0.01) { // keep about 13 months
+    const pages = (Array.isArray(body.ps) ? body.ps : [body.p]).slice(0, 50)
+      .map((p) => String(p || "home").replace(/[^\w\-:.]/g, "").slice(0, 80) || "home");
+    const B = this.hb || (this.hb = { day: new Map(), page: new Map(), vis: new Map(), seen: new Map() });
+    const vk = day + "|" + vid;
+    let v = B.vis.get(vk);
+    if (!v) { const r = this.one("SELECT views FROM st_vis WHERE day=? AND vid=?", day, vid); v = { day, vid, src, cc, dev, uid: null, views: 0, before: r ? r.views : 0 }; B.vis.set(vk, v); }
+    const n = Math.min(pages.length, Math.max(0, 1500 - v.before - v.views)); // one visitor can't flood the counts
+    if (!n) return;
+    v.views += n; v.src = src; if (me) v.uid = me.id;
+    B.day.set(day + "|" + src, (B.day.get(day + "|" + src) || 0) + n);
+    for (const pg of pages.slice(0, n)) B.page.set(day + "|" + pg, (B.page.get(day + "|" + pg) || 0) + 1);
+    if (me) B.seen.set(me.id, Date.now());
+    if (!this.hbAlarm) { this.hbAlarm = true; this.ctx.storage.setAlarm(Date.now() + 60000); }
+  }
+  async alarm() { this.hbAlarm = false; this.flushHits(); }
+  flushHits() {
+    const B = this.hb; this.hb = null;
+    if (!B) return;
+    for (const [k, n] of B.day) { const [day, src] = k.split("|"); this.sql.exec("INSERT INTO st_day(day,src,views) VALUES(?,?,?) ON CONFLICT(day,src) DO UPDATE SET views=views+excluded.views", day, src, n); }
+    for (const [k, n] of B.page) { const i = k.indexOf("|"); this.sql.exec("INSERT INTO st_page(day,page,views) VALUES(?,?,?) ON CONFLICT(day,page) DO UPDATE SET views=views+excluded.views", k.slice(0, i), k.slice(i + 1), n); }
+    for (const v of B.vis.values()) this.sql.exec(`INSERT INTO st_vis(day,vid,src,cc,dev,uid,views) VALUES(?,?,?,?,?,?,?)
+      ON CONFLICT(day,vid) DO UPDATE SET views=views+excluded.views, uid=COALESCE(excluded.uid,uid), src=excluded.src`, v.day, v.vid, v.src, v.cc, v.dev, v.uid, v.views);
+    for (const [uid, t] of B.seen) this.sql.exec("UPDATE users SET last_seen=? WHERE id=?", t, uid);
+    if (Math.random() < 0.05) { // keep about 13 months
       const old = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
       for (const t of ["st_day", "st_vis", "st_page"]) this.sql.exec(`DELETE FROM ${t} WHERE day<?`, old);
     }
   }
+  /* the visit counter's limit per IP is kept in memory: 60 batches a minute is far more than a browser sends */
+  hitOk(ip) {
+    const now = Date.now();
+    if (!this.hitGate || now - this.hitGateAt > 60000) { this.hitGate = new Map(); this.hitGateAt = now; }
+    const n = (this.hitGate.get(ip) || 0) + 1;
+    this.hitGate.set(ip, n); return n <= 60;
+  }
   stats(days) {
+    this.flushHits(); // include the counts still in memory
     const from = new Date(Date.now() - 3 * 36e5 - (days - 1) * 864e5).toISOString().slice(0, 10);
     const A = (q, ...a) => this.sql.exec(q, ...a).toArray();
     return {
@@ -464,7 +501,7 @@ export class Accounts extends DurableObject {
     }
     const me = await this.user(request);
 
-    if (path === "/api/hit" && method === "POST") { if (this.gate("hit:" + ip, 60, 60000, 600000)) this.hit(body, request, me); return new Response(null, { status: 204 }); }
+    if (path === "/api/hit" && method === "POST") { if (this.hitOk(ip)) this.hit(body, request, me); return new Response(null, { status: 204 }); }
     if (path === "/api/popular" && method === "GET") {
       // most viewed item pages over the last 30 days (no counts, no visitor data) — the home page shows the top ones of each tab
       if (!this.popCache || Date.now() - this.popCache.t > 3600e3) {
@@ -701,6 +738,7 @@ export class Accounts extends DurableObject {
       this.sql.exec("DELETE FROM sessions WHERE uid=?", me.id);
       this.sql.exec("DELETE FROM codes WHERE k IN (?,?,?) OR data=?", "reg:" + me.id, "email:" + me.id, "2fa:" + me.id, me.id);
       this.sql.exec("UPDATE suggestions SET uid=NULL, name='Deleted account' WHERE uid=?", me.id);
+      this.flushHits(); // counts still in memory carry this account too
       this.sql.exec("UPDATE st_vis SET uid=NULL WHERE uid=?", me.id);
       this.sql.exec("UPDATE donations SET uid='' WHERE uid=?", me.id); // the payment record stays for accounting, without the account
       this.sql.exec("DELETE FROM users WHERE id=?", me.id);

@@ -17,12 +17,13 @@ const hasGear=g=>!!(g&&((g.eq&&Object.keys(g.eq).length)||g.life||g.ap||g.dp));
 /* My recipes (★) follow the account: the server list and this browser's list are merged on login */
 function saveFavs(){if(ME)api("favs",{favs:fav.slice(0,300)}).catch(()=>{})}
 function mergeFavs(u){if(!u||!Array.isArray(u.favs))return;const all=[...new Set([...fav,...u.favs])].slice(0,300);const grew=all.length!==u.favs.length;fav=all;LS.set("bdoct-fav",fav);if(grew)saveFavs()}
-function setUser(u){ME=u||null;paintMe();mergeFavs(ME);
+function setUser(u){ME=u||null;LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);
   if(!ME){setSkills({});MYGEAR={ap:0,dp:0};try{localStorage.removeItem("bdoct-gear")}catch(e){}try{lifeLoad()}catch(e){}(listDirty(),render());return}
   setSkills(ME.skills||{});
   /* the server copy wins; the local copy is kept only if it is this account's and the server has none yet */
   setGear(hasGear(ME.gear)||MYGEAR._u!==ME.key?ME.gear:MYGEAR)}
-api("me").catch(()=>({user:null})).then(d=>setUser(d.user)).catch(()=>{});
+/* only a browser that logged in here asks the server who it is (bdoct-in: 1 logged in, 0 not; unknown on the first visit after this change) */
+(LS.get("bdoct-in",null)===0?Promise.resolve({user:null}):api("me")).catch(()=>({user:null})).then(d=>setUser(d.user)).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
   const reg=m==="register",rst=m==="reset";document.querySelector('[data-am="reset"]').hidden=!rst;
   $("#auPass2L").hidden=!reg;$("#auNickL").hidden=!reg;$("#auMailL").hidden=!(reg||rst);$("#auQR").hidden=true;$("#auCodeL").hidden=true;$("#auECodeL").hidden=true;$("#auNewPL").hidden=true;
@@ -117,10 +118,14 @@ $("#auNickSave").addEventListener("click",async()=>{try{const d=await api("nickn
 $("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{setUser(null);$("#authDlg").classList.remove("open")}));
 $("#authDlg").addEventListener("click",e=>{if(e.target.closest("[data-close-auth]"))$("#authDlg").classList.remove("open")});
 $("#auStats").addEventListener("click",()=>{$("#authDlg").classList.remove("open");location.hash="#stats"});
-/* ---- visit stats: one hit per page shown (after 1.5s), sent with a random id this browser keeps — no IP is stored */
-let hitT=0;function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
+/* ---- visit stats: each page shown (after 1.5s) is queued and the queue goes out in one request every 3 minutes,
+   or when the tab is hidden or closed — one request per few minutes instead of one per page. A random id this browser keeps; no IP is stored */
+let hitT=0;const HQ=[];function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
+  const h=location.hash.slice(1);if(h==="stats")return;HQ.push(h||"tab:"+tab);if(HQ.length>=40)flushHits()},1500)}
+function flushHits(){if(!HQ.length)return;
   let v=LS.get("bdoct-vid","");if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");LS.set("bdoct-vid",v)}
-  const h=location.hash.slice(1);if(h==="stats")return;api("hit",{v,p:h||"tab:"+tab,app:!!(window.BDOCT_APP)}).catch(()=>{})},1500)}
+  try{fetch("/api/hit",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",keepalive:true,body:JSON.stringify({v,ps:HQ.splice(0,50),app:!!(window.BDOCT_APP)})}).catch(()=>{})}catch(e){}}
+setInterval(flushHits,180000);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushHits()});addEventListener("pagehide",flushHits);
 let statDays=30;
 async function renderStats(){const v=$("#view");if(!ME||!ME.admin){v.innerHTML=`<h2>Site stats</h2><p class="note">Only the site admin can see this — log in first.</p>`;return}
   v.innerHTML=`<h2>Site stats</h2><p class="note">Loading…</p>`;let d;try{d=await api("stats?days="+statDays)}catch(e){v.innerHTML=`<h2>Site stats</h2><p class="note">${esc(e.message)}</p>`;return}

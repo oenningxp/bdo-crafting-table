@@ -2,9 +2,9 @@
    /api/news (the server checks once an hour): coupon codes and patch notes from garmoth.com,
    the weekly event posts Pearl Abyss puts on Steam (already turned into safe HTML by the server) */
 const CPN="Coupons",PEV="Patch & Events";
-let NEWS=LS.get("bdoct-news",null),newsAt=0,newsBusy=null;
+let NEWS=LS.get("bdoct-news",null),newsAt=NEWS?LS.get("bdoct-news-at",0):0,newsBusy=null;
 function loadNews(){if(newsBusy)return newsBusy;if(NEWS&&Date.now()-newsAt<30*60000)return Promise.resolve(NEWS);
-  newsBusy=fetch("/api/news").then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.coupons||j.events)){NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);
+  newsBusy=fetch("/api/news").then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.coupons||j.events)){NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
     renderTabs();if(tab===CPN||tab===PEV){listDirty();render()}}return NEWS}).catch(()=>NEWS).finally(()=>{newsBusy=null});return newsBusy}
 setTimeout(loadNews,2500);
 const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
