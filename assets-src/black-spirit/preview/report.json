@@ -1,0 +1,197 @@
+{
+ "blender": "5.3.0",
+ "objects": [
+  {
+   "name": "BlackSpirit_Capa",
+   "type": "MESH",
+   "parent": "BlackSpirit_Rig",
+   "dims": [
+    0.838,
+    0.553,
+    1.322
+   ],
+   "verts": 214,
+   "faces": 347,
+   "modifiers": [
+    "ARMATURE"
+   ],
+   "shape_keys": [],
+   "vgroups": 107
+  },
+  {
+   "name": "BlackSpirit_Corpo",
+   "type": "MESH",
+   "parent": "BlackSpirit_Rig",
+   "dims": [
+    1.184,
+    1.126,
+    2.588
+   ],
+   "verts": 7906,
+   "faces": 11372,
+   "modifiers": [
+    "ARMATURE"
+   ],
+   "shape_keys": [],
+   "vgroups": 107
+  },
+  {
+   "name": "BlackSpirit_Rig",
+   "type": "ARMATURE",
+   "parent": null,
+   "dims": [
+    1.098,
+    0.64,
+    2.389
+   ],
+   "bones": [
+    "Bip01",
+    "Bip01 Footsteps",
+    "Bip01 Pelvis",
+    "Bip01 Spine",
+    "Bip01 Spine1",
+    "Bip01 Spine2",
+    "Bip01 Neck",
+    "Bip01 Head",
+    "B_eye_right",
+    "B_eye_left",
+    "B_jaw_down_all",
+    "Bip01 L Clavicle",
+    "Bip01 L UpperArm",
+    "Bip01 L Forearm",
+    "Bip01 L Hand",
+    "Bip01 L Finger0",
+    "Bip01 L Finger01",
+    "Bip01 L Finger02",
+    "Bip01 L Finger1",
+    "Bip01 L Finger11",
+    "Bip01 L Finger12",
+    "Bip01 L Finger2",
+    "Bip01 L Finger21",
+    "Bip01 L Finger22",
+    "Bip01 L Finger3",
+    "Bip01 L Finger31",
+    "Bip01 L Finger32",
+    "Bip_Arrow_00",
+    "Bip_Arrow_Up_00",
+    "Bip_Arrow_Up_01",
+    "Bip_Arrow_Down_00",
+    "Bip_Arrow_Down_01",
+    "Bip_Weapon_L",
+    "Bip01 L Finger4",
+    "Bip01 L Finger41",
+    "Bip01 L Finger42",
+    "Bip01 L ForeTwist",
+    "Bip01 L HandTwist",
+    "Bip_Shield_L",
+    "Bip01 LUpArmTwist",
+    "Bip01 LUpArmTwist1",
+    "Bip01 L ClavicleTwist",
+    "Bip01 R Clavicle",
+    "Bip01 R UpperArm",
+    "Bip01 R Forearm",
+    "Bip01 R Hand",
+    "Bip01 R Finger0",
+    "Bip01 R Finger01",
+    "Bip01 R Finger02",
+    "Bip01 R Finger1",
+    "Bip01 R Finger11",
+    "Bip01 R Finger12",
+    "Bip01 R Finger2",
+    "Bip01 R Finger21",
+    "Bip01 R Finger22",
+    "Bip01 R Finger3",
+    "Bip01 R Finger31",
+    "Bip01 R Finger32",
+    "Bip_Weapon_R",
+    "Bip01 R Finger4",
+    "Bip01 R Finger41",
+    "Bip01 R Finger42",
+    "Bip01 R ForeTwist",
+    "Bip01 R HandTwist",
+    "Bip01 RUpArmTwist",
+    "Bip01 RUpArmTwist1",
+    "Bip01 R ClavicleTwist",
+    "Bip01 L Thigh",
+    "Bip01 L Calf",
+    "Bip01 L Foot",
+    "Bip01 L Toe0",
+    "Bip01 R Thigh",
+    "Bip01 R Calf",
+    "Bip01 R Foot",
+    "Bip01 R Toe0",
+    "Bip01 L Hip",
+    "Bip01 R Hip",
+    "phy_anchor_skirt_29",
+    "phy_anchor_skirt_19",
+    "phy_anchor_skirt_18",
+    "phy_anchor_skirt_17",
+    "phy_anchor_skirt_28",
+    "phy_anchor_skirt_21",
+    "phy_anchor_skirt_22",
+    "phy_anchor_skirt_20",
+    "phy_anchor_skirt_27",
+    "phy_anchor_skirt_16",
+    "phy_anchor_skirt_15",
+    "phy_anchor_skirt_14",
+    "phy_anchor_skirt_26",
+    "phy_anchor_skirt_03",
+    "phy_anchor_skirt_02",
+    "phy_anchor_skirt_01",
+    "phy_anchor_skirt_25",
+    "phy_anchor_skirt_10",
+    "phy_anchor_skirt_09",
+    "phy_anchor_skirt_08",
+    "phy_anchor_skirt_07",
+    "phy_anchor_skirt_24",
+    "phy_anchor_skirt_06",
+    "phy_anchor_skirt_05",
+    "phy_anchor_skirt_04",
+    "phy_anchor_skirt_23",
+    "phy_anchor_skirt_13",
+    "phy_anchor_skirt_12",
+    "phy_anchor_skirt_11",
+    "B_Effect_01"
+   ]
+  }
+ ],
+ "actions": [],
+ "materials": [
+  "M0300_BlackJinny_0003",
+  "Material"
+ ],
+ "images": [
+  {
+   "name": "M0300_BlackJinny_0003",
+   "size": [
+    1024,
+    1024
+   ],
+   "packed": true,
+   "path": ""
+  },
+  {
+   "name": "Render Result",
+   "size": [
+    0,
+    0
+   ],
+   "packed": false,
+   "path": ""
+  },
+  {
+   "name": "Viewer Node",
+   "size": [
+    256,
+    256
+   ],
+   "packed": false,
+   "path": ""
+  }
+ ],
+ "frames": [
+  1,
+  250,
+  24
+ ]
+}
