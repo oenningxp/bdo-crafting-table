@@ -5,9 +5,9 @@
    Anything it doesn't recognise gets "I haven't unlocked this Knowledge yet" and a "Send log" button. */
 const AIAPP=window.BDOCT_APP&&window.BDOCT_APP.engine==="electron"&&!window.BDOCT_APP.overlay?window.BDOCT_APP:null;
 const AI_NAME="Ancient Adventurer";
-const AIPTW=new Set("o a os as um uma de do da dos das no na nos nas em com sem por para pra que qual quais quanto quantos quanta como onde quando porque é são tem têm dá dão faz fazer eu você vc meu minha seu sua isso isto esse essa algo melhor pior mais menos muito não sim oi olá obrigado valeu preciso quero posso pode lucro dropa farmar upar vale compensa hoje agora ainda já também serve próximo proximo cupom cupons evento eventos receita preço preco taxa taxas imposto mercado quantos pra preciso hoje".split(" "));
+const AIPTW=new Set("o a os as um uma de do da dos das no na nos nas em com sem por para pra que qual quais quanto quantos quanta como onde quando porque é são tem têm dá dão faz fazer eu você vc meu minha seu sua isso isto esse essa algo melhor pior mais menos muito não sim oi olá obrigado valeu preciso quero posso pode lucro dropa farmar upar vale compensa hoje agora ainda já também serve próximo proximo cupom cupons evento eventos receita preço preco taxa taxas imposto mercado quantos pra pro preciso hoje cerveja nivel".split(" "));
 const AIENW=new Set("the a an of to in on for with what which how where when why is are do does can could should my your i you it this that best most more less profit drop farm need want get make worth today now still also next coupon coupons event events recipe price uses".split(" "));
-const aiPT=s=>{if(/[ãõçâêôà]|[áéíóú]/i.test(s))return true;let p=0,e=0;String(s).toLowerCase().split(/[^a-zà-ú]+/).forEach(w=>{if(AIPTW.has(w))p++;if(AIENW.has(w))e++});return p>e};
+const aiPT=s=>{if(/[ãõçâêôà]|[áéíóú]/i.test(s))return true;let p=0,e=0;String(s).toLowerCase().split(/[^a-zà-ú]+/).forEach(w=>{if(AIPTW.has(w))p++;if(AIENW.has(w))e++});return p>e||(p>0&&p===e)}; // a tie goes to Portuguese (English item names inside Portuguese questions)
 const AIT={en:{think:"Cooking",none:"I haven't unlocked this Knowledge yet.",noneSub:"I didn't understand that one — send it to us and I'll learn it.",log:"Send log",logged:"Log sent — thanks! It helps the next update.",
     hello:"Greetings, adventurer. Ask me about recipes, profit, prices, drops, grindspots, bosses, coupons or events — I answer with what this app knows.",ph:"Ask anything · Pergunte qualquer coisa"},
   pt:{think:"Matutando",none:"Ainda não desbloqueei esse Conhecimento.",noneSub:"Não entendi essa — mande pra gente que eu aprendo.",log:"Enviar log",logged:"Log enviado — obrigado! Ajuda na próxima atualização."}};
@@ -34,6 +34,42 @@ function aiSpotIn(q){if(!GG)return null;const t=" "+norm(q)+" ";let best=null,bs
 const aiBossIn=q=>{const t=norm(q);return BOSS.find(b=>t.includes(norm(b.n)))||null};
 const aiRegionIn=q=>{const t=norm(q);return GREG.filter(Boolean).find(r=>t.includes(norm(r)))||null};
 const aiAP=q=>{const m=norm(q).match(/(\d{3,4})\s*(de\s*)?ap\b|\bap\s*(de\s*)?(\d{3,4})/);return m?+(m[1]||m[4]):0};
+/* life skill levels: "how many Beer to go from Master 14 to Guru 1" (EXP per craft from the recipe, the user's EXP bonus) */
+const AIRANK={beginner:"Beginner",iniciante:"Beginner",apprentice:"Apprentice",aprendiz:"Apprentice",skilled:"Skilled",habilidoso:"Skilled",professional:"Professional",profissional:"Professional",artisan:"Artisan",artesao:"Artisan",master:"Master",mestre:"Master",guru:"Guru"};
+function aiLevels(q){const L=[];norm(q).replace(/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*(\d{1,3})\b/g,(m,r,n)=>{L.push(lvToN(AIRANK[r]+" "+n));return m});return L.filter(Boolean)}
+function aLevel(q,P){if(!LDB){loadLife();return `<p>${P?"Carregando os dados de life skill — pergunte de novo em um instante.":"Loading the life skill data — ask again in a moment."}</p>`}
+  const lv=aiLevels(q),k=aiItemIn(norm(q).replace(/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*\d{1,3}\b/g," "));
+  const r=k&&recipe(k);if(!r||!r.exp)return k?`${aiI(k)}<p>${P?"Esse item não dá EXP de life skill no app.":"That item gives no life skill EXP in the app."}</p>`:`<p>${P?"Me diga o item e os níveis, ex.: \"quantas Beer de Master 14 pra Guru 1\".":"Tell me the item and the levels, e.g. \"how many Beer from Master 14 to Guru 1\"."}</p>`;
+  const sk=String(r.sk||"").toLowerCase(),t=LDB.exp[sk];if(!t)return `${aiI(k)}<p>${P?"Sem tabela de EXP para":"No EXP table for"} ${esc(r.sk)}.</p>`;
+  let from=lv.length>=2?lv[0]:(SKILLS[sk]||0),to=lv.length>=2?lv[1]:lv[0];if(!from||!to)return `<p>${P?"Qual o seu nível agora? Ex.: \"de Master 14 pra Guru 1\" — ou preencha suas life skills no perfil.":"What's your level now? E.g. \"from Master 14 to Guru 1\" — or fill in your life skills in your profile."}</p>`;
+  if(to<=from)[from,to]=[to,from];to=Math.min(to,t.length);
+  let need=0;for(let n=from;n<to;n++)need+=t[n-1];const pct=lv.length<2?Math.max(0,Math.min(99.999,+((LIFE.pct||{})[sk])||0)):0;need-=t[from-1]*pct/100;
+  const bonus=LSK[sk]?lifeSkill(sk).exp:0,per=r.exp*(1+bonus/100),crafts=Math.ceil(need/per),made=Math.round(crafts*outPer(r));
+  return `${aiI(k)}<p>${esc(nToLv(from))}${pct?` (${fmtPct(pct)})`:""} → <b>${esc(nToLv(to))}</b> ${P?"em":"in"} ${esc(r.sk)}:</p>
+    <ul><li>EXP ${P?"necessária":"needed"}: <b>${aiS(need)}</b></li><li>EXP ${P?"por craft":"per craft"}: <b>${aiS(per)}</b>${bonus?` (base ${aiS(r.exp)} +${fmt(bonus)}%)`:` <small>(${P?"sem bônus de EXP no seu perfil":"no EXP bonus in your profile"})</small>`}</li>
+    <li>${P?"Crafts":"Crafts"}: <b>${aiS(crafts)}</b> → ~${aiS(made)} ${esc(nm(k))}</li><li>${P?"Materiais":"Materials"}: ${r.i.map(x=>`${aiS(x[1]*crafts)}× ${esc(nm(x[0]))}`).join(", ")}</li></ul>
+    <p><small>${P?"Seu bônus de EXP vem do gear de life skill no perfil.":"Your EXP bonus comes from your life skill gear in the profile."}</small></p>`}
+/* places: regions (with the usual short names), towns/nodes, grindspots and bosses */
+const AIREG={loml:"Land of the Morning Light","morning light":"Land of the Morning Light",moew:"Mountain of Eternal Winter","eternal winter":"Mountain of Eternal Winter",
+  kama:"Kamasylvia",odyllita:"O'dyllita",odylitta:"O'dyllita",edania:"Edania","inner edania":"Inner Edania","outer edania":"Outer Edania",calph:"Calpheon",val:"Valencia"};
+function aiPlaceIn(q){const t=" "+norm(q).replace(/[?!.,;:]+/g," ")+" ";
+  for(const r of GREG.filter(Boolean).sort((a,b)=>b.length-a.length))if(t.includes(" "+norm(r)+" "))return {kind:"region",name:r};
+  for(const [a,r] of Object.entries(AIREG).sort((x,y)=>y[0].length-x[0].length))if(t.includes(" "+a+" "))return {kind:"region",name:r};
+  const b=aiBossIn(q);if(b)return {kind:"boss",b};
+  let best=null;for(const k in NODES){const n=norm(NODES[k].n);if(n.length>=4&&t.includes(" "+n+" ")&&(!best||n.length>norm(best.n).length))best=NODES[k]}
+  if(best)return {kind:"node",node:best};
+  const sp=aiSpotIn(q);if(sp)return {kind:"spot",sp};
+  return null}
+function aPlace(pl,P){
+  if(pl.kind==="region"){const names=pl.name==="Edania"?["Inner Edania","Outer Edania"]:[pl.name];const L=GG?GG.spots.filter(s=>names.includes(s.r)):[];
+    const aps=L.map(gBs).filter(Boolean).map(b=>b.ap);
+    return `<p><b>${esc(pl.name)}</b> — ${P?"região do mapa":"a region of the world map"}${names.length>1?` (${names.map(esc).join(" + ")})`:""}.</p>
+      ${L.length?`<p>${L.length} grindspot${L.length>1?"s":""}${aps.length?` · AP ${Math.min(...aps)}${Math.max(...aps)>Math.min(...aps)?"–"+Math.max(...aps):""}`:""}: ${L.slice(0,6).map(aiSpotA).join(", ")}${L.length>6?" …":""}</p>`:""}
+      <div class="aichips">${L.length?`<button data-aimap="region:${esc(pl.name)}">🗺 ${P?"Mostrar no mapa":"Show on the map"}</button>`:""}${names.map(n=>GG&&GG.spots.some(s=>s.r===n)?`<button data-aigo="grindr/${regSlug(n)}">${P?"Grindspots de":"Grindspots in"} ${esc(n)}</button>`:"").join("")}</div>`}
+  if(pl.kind==="node")return `<p><b>${esc(pl.node.n)}</b> — ${P?"lugar do mapa (node)":"a place on the world map (node)"}.</p><div class="aichips"><button data-aimap="node:${esc(pl.node.k)}">🗺 ${P?"Mostrar no mapa":"Show on the map"}</button></div>`;
+  if(pl.kind==="spot")return aSpot(pl.sp,P)+`<div class="aichips"><button data-aimap="spot:${pl.sp.id}">🗺 ${P?"Mostrar no mapa":"Show on the map"}</button></div>`;
+  if(pl.kind==="boss")return `<p><b style="color:${pl.b.c}">${esc(pl.b.n)}</b> — ${esc(pl.b.at||"")}</p><div class="aichips"><button data-aimap="boss:${esc(pl.b.id)}">🗺 ${P?"Mostrar no mapa":"Show on the map"}</button></div>`;
+  return null}
 /* intents, checked in order (normalized text: lowercase, no accents) */
 const AIINT=[
   ["hello",/^(oi+|ola|opa|eai|e ai|salve|hello|hi|hey|yo|bom dia|boa tarde|boa noite|good (morning|afternoon|evening))\b[\s!.?]*$/],
@@ -44,8 +80,10 @@ const AIINT=[
   ["events",/\b(eventos?|events?)\b/],
   ["boss",/\b(boss|bosses|chefes?|world ?boss|nasce|spawn|spawns)\b/],
   ["me",/\b(meu|minha|meus|minhas|my)\s+(current\s+|atual\s+)?(ap|dp|aap|gear|nivel|niveis|level|levels|life|lifeskills?|life skills?|mastery|perfil|profile)\b|\b(ap|dp)\b.*\b(i have|do i have|eu tenho|tenho|atual)\b|\b(quanto|how much)( de)? (ap|dp)\b/],
+  ["level",/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*\d{1,3}\b|\b(level up|lvl up|upar|subir (de )?(nivel|level))\b/],
   ["tax",/\b(taxa|taxas|imposto|tax|taxes)\b/],
   ["top",/\b(mais lucrativ\w*|mais lucro|da mais lucro|melhor lucro|most profitable|best profit|more profit|best (thing|things|item|items|recipe|recipes)? ?to (cook|craft|make|brew|process)|melhor(es)? (coisa|coisas|receita|receitas|item|itens)? ?(pra|para) (cozinhar|craftar|fazer|processar|alquimia))\b/],
+  ["place",/^(where is|where's|wheres|where are|onde (fica|e|eh|esta|ta|estao|ficam)|cade|mostra(r)? no mapa|show (me )?on (the )?map|show me where)\b/],
   ["spot",/\b(o que|oque|what)\b.*\b(dropa|drops?|cai|loot)\b.*\b(em|no|na|at|in)\b|\b(drops?|loot) (of|de|do|da|em|no|na|at|in)\b/],
   ["grind",/\b(grind|grinds|grindspots?|spots?|farmar prata|farm silver|silver ?\/?h|prata ?\/?h|melhor lugar)\b/],
   ["profit",/\b(lucro|lucra|lucrativo|rentavel|compensa|vale a pena|profit|profitable|worth it|margem)\b/],
@@ -147,19 +185,21 @@ function aiAnswer(q){const P=aiPT(q),it=aiIntent(q);
   if(it==="events")return aEvents(P);
   if(it==="boss"||(!it&&aiBossIn(q)))return aBoss(q,P);
   if(it==="me")return aMe(P);
+  if(it==="place"){const pl=aiPlaceIn(q);if(pl)return aPlace(pl,P)} // "where is X" for an item falls through to where-to-get
+  if(it==="level")return aLevel(q,P);
   if(it==="tax")return aTax(P);
   if(it==="top")return aTop(q,P);
   const sp=aiSpotIn(q);
   if(it==="spot"&&sp)return aSpot(sp,P);
   if(it==="grind")return sp&&!aiAP(q)&&!aiRegionIn(q)?aSpot(sp,P):aGrind(q,P);
   let k=aiItemIn(q,!it);
-  if(!k&&it&&AICTX.item&&aiWords(q).filter(x=>!AISTOP.has(x)).length<=1)k=AICTX.item; // "e o lucro?" → the item asked about last
-  if(!k)return sp&&!it?aSpot(sp,P):null;
+  if(!k&&it&&it!=="place"&&AICTX.item&&!aiWords(q).filter(x=>!AISTOP.has(x)&&!/^(e|and|o|a|isso|it|that)$/.test(x)).length)k=AICTX.item; // "e o lucro?" → the item asked about last
+  if(!k){if(sp&&!it)return aSpot(sp,P);const pl=!it||it==="where"?aiPlaceIn(q):null;return pl?aPlace(pl,P):null}
   AICTX.item=k;
   if(it==="profit"){const parts=norm(q).split(/\s(?:ou|or|vs|versus|x)\s/);if(parts.length===2){const a=aiItemIn(parts[0]),b=aiItemIn(parts[1]);if(a&&b&&a!==b)return aProfit(a,P)+"<hr>"+aProfit(b,P)}return aProfit(k,P)}
   if(it==="price"){const n=norm(q).match(/\b(\d[\d.,]*)\s*(k|x|un|units?|unidades?)?\b/);let qty=0;if(n){qty=+n[1].replace(/[.,]/g,"")*(n[2]==="k"?1000:1)}return aPrice(k,P,0,qty)}
   if(it==="usedin")return aUsed(k,P);
-  if(it==="where"||it==="spot")return aWhere(k,P);
+  if(it==="where"||it==="spot"||it==="place")return aWhere(k,P);
   if(it==="recipe")return aRecipe(k,P);
   return aItem(k,P)}
 
@@ -178,6 +218,12 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
   $("#aiQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiSend()}});
   $("#aiB").addEventListener("click",e=>{const b=e.target.closest("[data-ailog]");if(b){aiLog(b);return}
     const a=e.target.closest("[data-aiask]");if(a){$("#aiQ").value=a.dataset.aiask;aiSend();return}
+    const m=e.target.closest("[data-aimap]");if(m){const [kind,v]=m.dataset.aimap.split(/:(.*)/);
+      if(kind==="region"){const names=v==="Edania"?["Inner Edania","Outer Edania"]:[v];openMap([],v,grindPts(GG.spots.filter(s=>names.includes(s.r))))}
+      else if(kind==="node")openMap([+v||v],NODES[v]?NODES[v].n:v);
+      else if(kind==="spot"){const sp=GG.spots.find(s=>String(s.id)===v);if(sp)openMap([],sp.n,grindPts([sp]))}
+      else if(kind==="boss")openBossMap(v);return}
+    const g=e.target.closest("[data-aigo]");if(g){location.hash=g.dataset.aigo;return}
     const t=e.target.closest("[data-aitab]");if(t){e.preventDefault();location.hash="";setTab(t.dataset.aitab)}})}
 let aiBusy=false;
 async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
@@ -190,4 +236,4 @@ async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;
   aiBusy=false;$("#aiB").scrollTop=$("#aiB").scrollHeight}
 async function aiLog(b){let d={};try{d=JSON.parse(b.dataset.ailog)}catch{}b.disabled=true;
   try{await api("ai-log",{q:d.q,lang:d.lang,tools:[{name:d.intent||"none",args:{}}],why:"unknown",ver:AIAPP.version,model:"rules"});b.outerHTML=`<small class="ok">${(d.lang==="pt"?AIT.pt:AIT.en).logged}</small>`}catch(e){b.disabled=false;b.title=e.message}}
-if(AIAPP)aiInit();
+if(AIAPP){aiInit();setTimeout(()=>{try{loadLife()}catch{}},3000)} // the life skill EXP tables, for level questions
