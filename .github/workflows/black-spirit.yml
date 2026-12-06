@@ -1,0 +1,44 @@
+name: Black Spirit model
+
+# Turns assets-src/black-spirit/black-spirit.blend into public/models/black-spirit.glb (with its animations),
+# renders preview pictures and a report of what the file has, and bundles three.js for the app
+# (public/vendor/bs3d.js). Runs when the .blend or these tools change, or by hand.
+on:
+  push:
+    branches: [main]
+    paths: ["assets-src/black-spirit/*.blend", "tools/bs3d/**", ".github/workflows/black-spirit.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install Blender (latest)
+        run: |
+          sudo snap install blender --classic
+          blender --version | head -1
+      - name: Convert, report and preview
+        run: |
+          xvfb-run -a blender -b assets-src/black-spirit/black-spirit.blend --python tools/bs3d/blend_export.py -- out 2>&1 | tail -40
+          ls -la out
+      - name: Bundle three.js for the app
+        run: |
+          mkdir -p /tmp/b && cd /tmp/b && npm init -y >/dev/null && npm i three esbuild >/dev/null
+          cp "$GITHUB_WORKSPACE/tools/bs3d/entry.js" . && npx esbuild entry.js --bundle --minify --format=iife --outfile=bs3d.js
+          ls -la bs3d.js
+      - name: Commit the results
+        run: |
+          mkdir -p public/models public/vendor assets-src/black-spirit/preview
+          cp out/black-spirit.glb public/models/
+          cp /tmp/b/bs3d.js public/vendor/
+          cp out/report.json out/preview-*.png assets-src/black-spirit/preview/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/models public/vendor assets-src/black-spirit/preview
+          git commit -m "Black Spirit model: glb, previews and three.js bundle" && git push || echo "nothing new"
