@@ -3250,7 +3250,7 @@ function aiAnswer(q){const P=aiPT(q),it=aiIntent(q);
   if(it==="events")return aEvents(P);
   if(it==="boss"||(!it&&aiBossIn(q)))return aBoss(q,P);
   if(it==="me")return aMe(P);
-  if(it==="place"){const pl=aiPlaceIn(q);if(pl)return aPlace(pl,P)} // "where is X" for an item falls through to where-to-get
+  if(it==="place"){const pl=aiPlaceIn(q);if(pl)return aPlace(pl,P);if(/\b(grind|grinds|grindspots?|spots?|farmar|farm)\b/.test(norm(q)))return aGrind(q,P)} // "where is X" for an item falls through to where-to-get
   if(it==="level")return aLevel(q,P);
   if(it==="tax")return aTax(P);
   if(it==="top")return aTop(q,P);
