@@ -29,6 +29,7 @@ $("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"))
 /* ---- phone layout: a narrow drawer with the tabs (a tab closes the drawer and opens its page) and a bottom icon bar */
 const mobile=()=>matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron");
 function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(inn.parentElement!==$("#aside"))$("#aside").appendChild(inn);
+  const st=$('#mnav [data-mn="fav"]');if(st)st.classList.toggle("on",tab===MYR);
   if(!mobile()){inn.hidden=false;box.innerHTML="";return}
   inn.hidden=true; // the item list still feeds the search results page, it just isn't shown in the drawer
   box.innerHTML=TABS.map(t=>`<button class="mc${t===tab?" on":""}" data-mc="${esc(t)}">${esc(t)}</button>`).join("")+`<a class="mc mdon" href="#donate">♥ Support the site</a>`}
@@ -44,7 +45,7 @@ $("#mnav").addEventListener("click",e=>{const b=e.target.closest("[data-mn]");if
   if(k==="cats"){$("#aside").classList.toggle("show");return}
   $("#aside").classList.remove("show");
   if(k==="map")$("#mapBtn").click();else if(k==="sug")$("#sugBtn").click();else if(k==="me")$("#authBtn").click();
-  else if(k==="fav"){if(location.hash.length>1)location.hash="";else renderItem(null);scrollTo(0,0)}});
+  else if(k==="fav"){setTab(MYR);if(location.hash.length>1)location.hash="";else renderItem(null);renderMCats();scrollTo(0,0)}}); // the star opens My Recipes
 addEventListener("resize",()=>renderMCats());
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
