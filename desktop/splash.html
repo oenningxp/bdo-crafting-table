@@ -35,6 +35,6 @@ document.getElementById("v").textContent = q.get("v") ? "v" + q.get("v") : "";
 // ?mode=update: the same window while the app installs an update (and the picture shown during the install)
 if (q.get("mode") === "update") { document.getElementById("st").textContent = "Updating…"; if (q.get("flat")) document.body.classList.add("flat"); }
 else { const steps = ["Loading…", "Opening the crafting notes…", "Almost there…"]; let i = 0;
-  setInterval(() => { if (i < steps.length - 1) document.getElementById("st").textContent = steps[++i]; }, 1000); }
+  setInterval(() => { if (i < steps.length - 1) document.getElementById("st").textContent = steps[++i]; }, 1700); }
 </script>
 </body></html>

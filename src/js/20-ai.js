@@ -228,7 +228,7 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
 let aiBusy=false;
 async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
-  await new Promise(r=>setTimeout(r,450+Math.random()*350)); // a moment of "thinking", for the charm
+  await new Promise(r=>setTimeout(r,5000)); // 5 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
   let html=null;try{html=aiAnswer(q)}catch(e){html=null}
   if(typeof bsState==="function")bsState(html?"happy":"sad");
   if(html){w.className="aim ai";w.innerHTML=html}

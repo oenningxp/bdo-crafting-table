@@ -428,8 +428,8 @@ function createWindow() {
   win.webContents.on("render-process-gone", (_e, d) => log("renderer gone", JSON.stringify(d)));
   win.once("ready-to-show", () => {
     log("window shown");
-    // the splash stays at least 3 s (it is part of the look, not just a loading cover)
-    const wait = Math.max(0, 3000 - (Date.now() - splashAt));
+    // the splash stays at least 5 s (it is part of the look, not just a loading cover)
+    const wait = Math.max(0, 5000 - (Date.now() - splashAt));
     setTimeout(() => { win.maximize(); win.show(); closeSplash(); }, wait);
   });
   const state = () => win.webContents.send("win-state", win.isMaximized());

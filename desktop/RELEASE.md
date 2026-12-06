@@ -1,2 +1,2 @@
-- While the app installs an update you now see the start-up window with "Updating…" instead of nothing.
-- Ancient Adventurer: a bigger chat window and a bigger Black Spirit.
+- The start-up animation now plays for 5 seconds.
+- Ancient Adventurer takes a moment to think (with its animation) before answering.
