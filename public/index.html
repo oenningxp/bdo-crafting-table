@@ -2102,6 +2102,14 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
 
 /* the region of the world map behind each tab's title */
 const HERO={"Nodes":"calpheon","Fishing":"balenos","Alchemy":"serendia","Cooking":"mediah","Processing":"kamasylvia","Craft House":"valencia","Gathering":"drieghan","Vendors":"o-dyllita","Barter":"ulukita","Grind":"outer-edania","Boss Timer":"mountain-of-eternal-winter","Coupons":"land-of-the-morning-light","Patch & Events":"inner-edania","My Recipes":"calpheon"};
+/* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
+let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
+  for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
+  const m=/^Dried (.+)$/.exec(it.n||"");if(!m)return null;
+  if(!FBN){FBN={};for(const k in DB)if(fishy(k)&&!/^Dried /.test(DB[k].n||""))FBN[DB[k].n]=k}return FBN[m[1]]||null}
+function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB[b].gr||0}">${esc(nm(b))}</a>`;
+  return `<h3>Where to fish</h3><p class="note">Dried from ${a}${f.length?` — fish it at its ${f.length} spot${f.length>1?"s":""}. Nearby: ${esc([...new Set(f.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}`:" — its exact spots aren't known yet; the zones show where it lives"}.</p>
+  <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
 function heroFor(t){const v=document.getElementById("view");if(v)v.style.setProperty("--hero",`url(/regions/${HERO[t]||"calpheon"}.webp)`)}
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Red"];
@@ -2133,7 +2141,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
      ${r.by&&r.by.length?`<p class="note">Possible byproduct: ${r.by.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}`:""}
   ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map((o,i)=>`<li>${esc(o)}${QPIN[id]&&QPIN[id][o]?` <button class="qpin" data-qpin="${i}" title="Show ${esc(QPIN[id][o][2])} on the map">📍 Map</button>`:""}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}${vendorsHtml(it)}${gatherHtml(it)}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
-  ${!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
+  ${!(it.fish&&it.fish.length)&&fishBase(id)?fishFrom(fishBase(id)):!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
   ${barterHtml(it)}
   ${ozHtml(it)}
   ${it.gg&&it.gg.length?`<h3>Drop rates while grinding (${it.gg.length})</h3>${grindSet()}
