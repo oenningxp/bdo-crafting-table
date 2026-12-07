@@ -9,7 +9,7 @@ let qT=0;$("#q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(re
 /* phone: the search box hides behind the magnifier; results show as a list in the middle of the page */
 const openQ=()=>{$(".bar").classList.add("qopen");setTimeout(()=>$("#q").focus(),0)};
 const closeQ=()=>{$(".bar").classList.remove("qopen");if($("#q").value){$("#q").value="";renderList();(listDirty(),render())}};
-$("#qBtn").addEventListener("click",openQ);$("#qClose").addEventListener("click",closeQ);
+$("#qBtn").addEventListener("click",openQ);$("#qClr").addEventListener("click",()=>{const q=$("#q");q.value="";renderList();(listDirty(),render());q.focus()});$("#qClose").addEventListener("click",closeQ);
 $("#q").addEventListener("blur",()=>{if(mobile()&&!$("#q").value)$(".bar").classList.remove("qopen")});
 function searchView(){const q=$("#q").value.trim();if(!mobile()||!q)return;
   $("#view").innerHTML=`<h2>Search: “${esc(q)}”</h2><div class="sres list">${$("#list").innerHTML.replace(/ · ↑↓ Enter/,"")}</div>`}

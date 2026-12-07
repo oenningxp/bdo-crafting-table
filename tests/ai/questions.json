@@ -3486,6 +3486,18 @@
 "ent": "Tungrad"
 },
 {
+"q": "how much cron i need to upgrade my cooking clothes?",
+"lang": "en",
+"kind": "enhance",
+"ent": null
+},
+{
+"q": "crons manos clothes",
+"lang": "en",
+"kind": "enhance",
+"ent": "Manos clothes"
+},
+{
 "q": "quantas crons pro heavensmite hex",
 "lang": "pt",
 "kind": "enhance",

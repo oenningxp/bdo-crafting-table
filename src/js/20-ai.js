@@ -98,7 +98,7 @@ const AIINT=[
   ["recipe",/\b(receitas?|recipes?|ingredientes?|ingredients?|materia(is|l)|como (faz|fazer|faco|crafto|cozinho|fabrico|produzo|asso|frito|preparo|preparar|cozinhar|assar|fritar)|how (to|do i) (make|craft|cook|brew|process)|craft)\b/],
   ["price",/\b(preco|precos|price|prices|custa|cost|quanto (custa|vale|esta|ta)|how much|valor|vende por|sells? for|mercado|market)\b/]];
 function aiIntent(q){const t=aiFix(q).replace(/[?!.,;:]+/g," ").trim();
-  if(((/\bcrons?\b|\bcron stones?\b/.test(t)&&(/\b(enhance|enhancing|level up|upar|subir|aprimorar|next|proximo|my|meu|minha|pen|hex|tet|tri|duo|pri|sep|oct|nov|dec|heavensmite|abyssveil|oathgrip|furystride)\b|\+\d/.test(t)||ENHW.test(t)))||/\b(enhance|enhancing|aprimorar|encantar)\b/.test(t)||/\b(pri|duo|tri|tet|pen|hex)\b.*\b(to|pro|pra|para)\b.*\b(duo|tri|tet|pen|hex|sep)\b/.test(t))&&!/\bcron (meal|spice)\b/.test(t))return "enhance"; // gear enhancement (crons per level)
+  if(((/\bcrons?\b|\bcron stones?\b/.test(t)&&(/\b(enhance|enhancing|level up|upar|subir|aprimorar|next|proximo|my|meu|minha|pen|hex|tet|tri|duo|pri|sep|oct|nov|dec|clothes|roupa|roupas|ring|earring|necklace|belt|helmet|armor|armour|gloves|shoes|weapon|anel|brinco|colar|cinto|capacete|luva|luvas|arma|gear|heavensmite|abyssveil|oathgrip|furystride)\b|\+\d/.test(t)||ENHW.test(t)))||/\b(enhance|enhancing|aprimorar|encantar)\b/.test(t)||/\b(pri|duo|tri|tet|pen|hex)\b.*\b(to|pro|pra|para)\b.*\b(duo|tri|tet|pen|hex|sep)\b/.test(t))&&!/\bcron (meal|spice)\b/.test(t))return "enhance"; // gear enhancement (crons per level)
   if(/\b(need|preciso|precisa|precisam)\b.*\b(make|craft|cook|brew|fazer|cozinhar|craftar|produzir)\b/.test(t))return "recipe"; // "what do I need to make X"
   if(/\b(drops?|loot|dropa|cai)\b/.test(t)&&aiSpotIn(q)&&!/\b(onde|where|how to get|como conseguir)\b/.test(t))return "spot"; // "Gavinya Coastal Cliff drops"
   for(const [k,re] of AIINT)if(re.test(t))return k;return null}
@@ -222,7 +222,8 @@ const ENH=[{n:"Ekleta",kinds:["Ring","Earring","Necklace","Belt"],re:/\bekleta\b
   ["Giath / Red Nose / Bheg / Muskan",A,"giath|griffon|red nose|bheg|leebur|muskan",",,38,114,429"],["Dim Tree / Urugon",A,"dim tree|urugon",",,43,131,493"],
   ["Akum / Lemoria",A,"akum|lemoria",",,14,42,175"],["Tuvala",A,"tuvala",",,25,75,165"],["Naru",A,"naru",",,1,2,3"],
   ["Green armour",A,"agerian|fortuna|grunil|hercules|heve|rocaba|taritas|talis|zereth",",,10,31,54"],
-  ["Manos clothes",["Armor"],"manos \\w+'s clothes",",,60,355,1680"],["Loggia clothes",["Armor"],"loggia \\w+'s clothes",",,20,120,525"],
+  ["Manos clothes",["Armor","Clothes"],"manos( \\w+'s)? clothes",",,60,355,1680"],["Loggia clothes",["Armor","Clothes"],"loggia( \\w+'s)? clothes",",,20,120,525"],
+  ["Carta / Roroju / Gorgath… clothes",["Armor","Clothes"],"(carta|crio|gorgath|izaro|robeau|roroju|srulk)( \\w+'s)? clothes",",,35,210,950"],
   ["Sovereign",W,"sovereign",",320,560,780,970,1350,1550,2250,2760,3920"],["Godr-Ayed",W,"godr-ayed",",,620,980,1820"],
   ["Kzarka / Offin / Kutum / Nouver / Dragon Slayer",W,"kzarka|offin|kutum|nouver|dragon slayer",",,34,127,531"],
   ["Dandelion / Artina Sol",W,"dandelion|artina|resolute",",,40,146,611"],["Liverto",W,"liverto",",,37,89,393"],["Tuvala",W,"tuvala",",,25,75,165"],
@@ -232,7 +233,7 @@ const ENH=[{n:"Ekleta",kinds:["Ring","Earring","Necklace","Belt"],re:/\bekleta\b
 const ACC={ring:"Ring",rings:"Ring",anel:"Ring",earring:"Earring",earing:"Earring",earrings:"Earring",brinco:"Earring",necklace:"Necklace",colar:"Necklace",belt:"Belt",cinto:"Belt",
   helmet:"Helmet",helm:"Helmet",capacete:"Helmet",elmo:"Helmet",armor:"Armor",armour:"Armor",chest:"Armor",armadura:"Armor",peitoral:"Armor",gloves:"Gloves",glove:"Gloves",luva:"Gloves",luvas:"Gloves",
   shoes:"Shoes",boots:"Shoes",bota:"Shoes",botas:"Shoes",sapato:"Shoes",sapatos:"Shoes",weapon:"Weapon",weapons:"Weapon",arma:"Weapon",armas:"Weapon",awakening:"Weapon",awak:"Weapon",
-  despertar:"Weapon",sub:"Weapon",subweapon:"Weapon",secundaria:"Weapon",mainhand:"Weapon",main:"Weapon",principal:"Weapon",
+  clothes:"Clothes",roupa:"Clothes",roupas:"Clothes",vestimenta:"Clothes",despertar:"Weapon",sub:"Weapon",subweapon:"Weapon",secundaria:"Weapon",mainhand:"Weapon",main:"Weapon",principal:"Weapon",
   longsword:"Weapon",greatsword:"Weapon",scythe:"Weapon",shield:"Weapon",dagger:"Weapon",kunai:"Weapon",longbow:"Weapon",staff:"Weapon",blade:"Weapon",amulet:"Weapon"};
 const ENHW=new RegExp(ENH.map(f=>f.re.source).join("|")); // any gear family we know (aiIntent)
 const famFor=(t,kind)=>ENH.find(f=>f.re.test(t)&&(!kind||f.kinds.includes(kind)));
@@ -241,12 +242,18 @@ const ESLOT={Helmet:["helmet"],Armor:["armor"],Gloves:["gloves"],Shoes:["shoes"]
 function myEq(kinds){const E=(MYGEAR&&MYGEAR.eq)||{},seen=new Set(),out=[];if(!GDB)return out;
   for(const k of kinds)for(const s of ESLOT[k]){const e=E[s],it=e&&GDB.it[e[0]];if(!it)continue;const key=e[0]+":"+e[1];if(seen.has(key))continue;seen.add(key);
     const nm=it[0];out.push({kind:k,name:nm,lv:+e[1]||0,fam:famFor(nm.toLowerCase(),k)})}return out}
+const LSKW={cooking:"cooking",cook:"cooking",culinaria:"cooking",cozinha:"cooking",alchemy:"alchemy",alquimia:"alchemy",gathering:"gathering",coleta:"gathering",
+  fishing:"fishing",pesca:"fishing",hunting:"hunting",caca:"hunting",processing:"processing",processamento:"processing",training:"training",treinamento:"training",
+  trading:"trading",comercio:"trading",farming:"farming",fazenda:"farming",sailing:"sailing",navegacao:"sailing"};
+function myClothes(sk){const S=(MYGEAR&&MYGEAR.life&&MYGEAR.life.sets)||{},out=[],seen=new Set();if(!LDB)return out;
+  for(const k of sk?[sk]:Object.keys(S)){const e=S[k]&&S[k].eq&&S[k].eq.armor,it=e&&LDB.it[e[0]];if(!it||seen.has(e[0]+":"+e[1]))continue;seen.add(e[0]+":"+e[1]);
+    out.push({kind:"Clothes",name:it[0],lv:+e[1]||0,fam:famFor(it[0].toLowerCase(),"Clothes")})}return out}
 function lvLabel(lv){return !lv?"Base":lv<=15?"+"+lv:ELV[lv-16]}
 /* one level of a family: "1,420 Cron Stones per attempt · base chance … · Agris" */
 function enhLine(f,i,P){const c=f.cron[i];
   return `${c?`<b>${fmt(c)}</b> ${P?"Cron Stones por tentativa":"Cron Stones per attempt"}`:c===0?(P?"sem Cron Stones nesse nível":"no Cron Stones at this level"):(P?"não dá pra usar Cron Stones nesse nível":"Cron Stones can't be used at this level")}`+
     (f.stack?` · ${f.chance?`${P?"chance base":"base chance"} ${f.chance[i]}% · `:""}${f.stack[i]} ${P?"de stack":"stacks"} → ${f.rate[i]}% · ${f.agris[i]} Agris`:"")}
-function aEnhMine(e,P,to){const f=e.fam,acc=["Ring","Earring","Necklace","Belt"].includes(e.kind);
+function aEnhMine(e,P,to){const f=e.fam,acc=["Ring","Earring","Necklace","Belt","Clothes"].includes(e.kind);
   const head=`${P?"Seu":"Your"} <b>${esc(e.name)}</b> ${P?"está em":"is at"} <b>${lvLabel(e.lv)}</b>`;
   if(!f)return `<p>${head}. ${P?"Ainda não tenho a tabela de crons dessa peça.":"I don't have the cron table for this piece yet."}</p>`;
   let i=to!=null?to:e.lv>=16?e.lv-15:(acc||e.lv===15)?0:-1;
@@ -256,14 +263,19 @@ function aEnhMine(e,P,to){const f=e.fam,acc=["Ring","Earring","Necklace","Belt"]
 function aEnh(q,P){const t=aiFix(q).toLowerCase(),w=t.split(/[^a-z0-9+'-]+/);
   let kind=w.map(x=>ACC[x]).find(Boolean);const ed=ENH[1];if(!kind)kind=w.map(x=>ed.names[x]).find(Boolean);
   const fam=famFor(t,kind)||(!kind&&famFor(t));
+  aEnh.ent=fam?fam.n:null;
   const lv=w.map(x=>ELV.indexOf(x.toUpperCase())).filter(i=>i>=0);
   const lvTo=lv.length>=2?lv[lv.length-1]:lv.length===1&&/\b(to|pra|para|pro)\b/.test(t)?lv[0]:null;
+  if(!fam&&kind==="Clothes"){ // life skill clothes: the life gear saved on the profile, else the tables
+    const sk=w.map(x=>LSKW[x]).find(Boolean),eq=myClothes(sk);if(eq.length)return eq.map(e=>aEnhMine(e,P,lvTo)).join("");
+    const F=ENH.filter(f=>f.kinds.includes("Clothes"));
+    return `<p>${P?"Crons por tentativa das roupas de life skill:":"Cron Stones per attempt for life skill clothes:"}</p><div class="tscroll"><table class="aitab"><tr><th></th>${[2,3,4].map(i=>`<th>${ELV[i-1]} → ${ELV[i]}</th>`).join("")}</tr>${F.map(f=>`<tr><td>${esc(f.n)}</td>${[2,3,4].map(i=>`<td><b>${fmt(f.cron[i])}</b></td>`).join("")}</tr>`).join("")}</table></div><p class="note">${P?"Salve seu life gear no perfil (Profile → Life gear) que eu digo o da sua roupa.":"Save your life gear on your profile (Profile → Life gear) and I'll tell you yours."}</p>`}
   if(!fam){ // no gear family named: use the gear saved on the profile
     const all=/\b(gear|equipamento|equipamentos|set)\b/.test(t)&&!kind,eq=myEq(kind?[kind]:all?Object.keys(ESLOT):[]);
     if(eq.length)return eq.map(e=>aEnhMine(e,P,lvTo)).join("");
     if(!kind&&!all)return null;
     return `<p>${P?"Me diga qual peça e o nível, por exemplo: <i>Deboreka Ring TRI pra TET</i> ou <i>Blackstar TET pra PEN</i>. Se você salvar seu gear no perfil (Profile → Gear → Save gear), eu leio de lá — aí é só perguntar \"quantas crons pro meu anel\".":"Tell me which piece and the level, e.g. <i>Deboreka Ring TRI to TET</i> or <i>Blackstar TET to PEN</i>. If you save your gear on your profile (Profile → Gear → Save gear) I'll read it from there — then just ask \"how many crons for my ring\"."}</p>`}
-  const name=`${fam.n}${kind&&fam.kinds.length>1?" "+(kind==="Weapon"?(P?"(arma)":"weapon"):kind):""}`;
+  const name=`${fam.n}${kind&&kind!=="Clothes"&&fam.kinds.length>1?" "+(kind==="Weapon"?(P?"(arma)":"weapon"):kind):""}`;
   // the level being attempted: "pen to hex" → HEX; "to hex" → HEX; "pen" + next/próximo → HEX; a single level otherwise → that level
   let to=null;if(lv.length>=2)to=lv[lv.length-1];else if(lv.length===1)to=/\b(next|proximo|proxima|from|de)\b/.test(t)&&!/\b(to|pra|para|pro)\b/.test(t)?lv[0]+1:lv[0];
   if(to!=null&&to>=0&&to<ELV.length){const i=to,C=fam.chance&&fam.stack;
@@ -279,7 +291,7 @@ let AILAST=null;
 function aiLast(){return AILAST}
 function aiLang(q){return aiPT(q)?"pt":"en"} // for tests/ai.mjs
 function aiAnswer(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q),R=(kind,ent,h)=>{if(h!=null)AILAST={kind,ent};return h};
-  if(it==="enhance"){const h=aEnh(q,P);const f=famFor(aiFix(q).toLowerCase());return R("enhance",f?f.n:null,h)} // crons per level (Ekleta so far); other gear → "not unlocked"
+  if(it==="enhance"){aEnh.ent=null;const h=aEnh(q,P);return R("enhance",aEnh.ent,h)} // crons per level (Ekleta so far); other gear → "not unlocked"
   if(it==="hello")return R("hello",null,`<p>${P?"Olá, aventureiro!":"Hello, adventurer!"}</p>${aHelp(P)}`);
   if(it==="thanks")return R("thanks",null,`<p>${P?"Disponha!":"Anytime!"}</p>`);
   if(it==="help")return R("help",null,aHelp(P));
@@ -332,7 +344,7 @@ let aiBusy=false;
 async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
   await new Promise(r=>setTimeout(r,3000)); // 3 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
-  let html=null;if(MYGEAR&&MYGEAR.eq&&!GDB&&aiIntent(q)==="enhance")await loadGear();try{html=aiAnswer(q)}catch(e){html=null}
+  let html=null;if(aiIntent(q)==="enhance"){if(MYGEAR&&MYGEAR.eq&&!GDB)await loadGear();if(MYGEAR&&MYGEAR.life&&!LDB)await loadLife()}try{html=aiAnswer(q)}catch(e){html=null}
   if(typeof bsState==="function")bsState(html?"happy":"sad");
   if(html){w.className="aim ai";w.innerHTML=html}
   else{w.className="aim kn";w.innerHTML=`<div class="knh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6M8 11h6"/></svg><b>${L.none}</b></div><small>${L.noneSub}</small><button data-ailog="${esc(JSON.stringify({q,lang:P?"pt":"en",intent:aiIntent(q)||""}))}">${L.log}</button>`}
@@ -340,4 +352,4 @@ async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;
 async function aiLog(b){let d={};try{d=JSON.parse(b.dataset.ailog)}catch{}b.disabled=true;
   try{await api("ai-log",{q:d.q,lang:d.lang,tools:[{name:d.intent||"none",args:{}}],why:"unknown",ver:AIAPP.version,model:"rules"});b.outerHTML=`<small class="ok">${(d.lang==="pt"?AIT.pt:AIT.en).logged}</small>`}catch(e){b.disabled=false;b.title=e.message}}
 if(AIAPP){aiInit();setTimeout(()=>{try{loadLife()}catch{}},3000)} // the life skill EXP tables, for level questions
-function aiTestGear(eq){MYGEAR=Object.assign({},MYGEAR,{eq});return loadGear().then(()=>1)} // for tests/ai.mjs
+function aiTestGear(eq,life){MYGEAR=Object.assign({},MYGEAR,{eq},life?{life}:{});return Promise.all([loadGear(),loadLife()]).then(()=>1)} // for tests/ai.mjs
