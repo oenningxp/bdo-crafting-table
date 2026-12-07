@@ -1,3 +1,1 @@
-- New logo: the grade seal (a bronze diamond with the four grade colours around the crafted item), on the app icon, the taskbar and the installer.
-- The AI answers Cron Stones per enhancement level for most gear, including your saved gear and life skill clothes.
-- Search: a bigger button to clear what you typed.
+- The taskbar and window icon now show the full logo (the same as in the app header), without the square tile.
