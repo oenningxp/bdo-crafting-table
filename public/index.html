@@ -672,7 +672,9 @@ button,input,select,textarea,.tabs button,.best .bp,.aifab b{font-family:var(--s
    - one sans family, as in the game; the world map behind each tab title (launcher-style, full width)
    Item slots keep their own look (the site-wide slot rule).
    ===================================================================================================== */
-:root{--bg:#12141a;--win:#171a21;--pan:#1c1f27;--pan2:#262a34;--frame:#353b48;--frame2:#5a657b;
+/* the game's own font (Strong Sword) when it is installed on this PC — it can't be shipped with the site; Fira Sans otherwise */
+:root{--sans:"Strong Sword","Fira Sans","Noto Sans",system-ui,sans-serif;
+  --bg:#12141a;--win:#171a21;--pan:#1c1f27;--pan2:#262a34;--frame:#353b48;--frame2:#5a657b;
   --ink:#e9ecf2;--mute:#99a2b3;--gold:#d2ad5e;--steel:#8fb3e0;--serif:var(--sans);
   --panel:linear-gradient(#1f232c,#191c23);--line:#313743;--glow:0 0 0 1px #8fb3e055,0 0 14px #8fb3e026}
 body{background:radial-gradient(1200px 520px at 50% -180px,#253044 0,transparent 70%),#12141a}
