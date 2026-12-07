@@ -6,11 +6,12 @@ function renderTabs(){setTimeout(renderMCats);$("#tabs").innerHTML=TABS.map(t=>{
 /* every tab in one row, all the same width; when they don't fit, the counts go, then long names wrap, then the text gets smaller */
 function fitTabs(){const T=$("#tabs");if(!T||!T.offsetWidth)return;T.style.setProperty("--tn",T.children.length);
   // the text + count must fit inside the button's padding (scrollWidth misses text running into the padding)
-  const R=document.createRange(),over=()=>[...T.children].some(b=>{R.selectNodeContents(b);const w=R.getBoundingClientRect().width,cs=getComputedStyle(b);return b.scrollWidth>b.clientWidth+1||w>b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+.5});
+  const R=document.createRange(),over=()=>[...T.children].some(b=>{R.selectNodeContents(b);const w=R.getBoundingClientRect().width,cs=getComputedStyle(b);return b.scrollWidth>b.clientWidth+1||w>b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+.5-(T.classList.contains("nocount")?0:6)});
   T.classList.remove("nocount","wrap","tight");for(const c of ["nocount","wrap","tight"]){if(!over())break;T.classList.add(c)}}
 addEventListener("resize",()=>{clearTimeout(fitTabs.t);fitTabs.t=setTimeout(fitTabs,80)});
 /* a locally installed game font can arrive after the first fit and is wider: fit again */
 try{document.fonts.ready.then(fitTabs);document.fonts.addEventListener("loadingdone",()=>fitTabs())}catch(e){}
+try{new ResizeObserver(()=>{clearTimeout(fitTabs.t);fitTabs.t=setTimeout(fitTabs,60)}).observe($("#tabs"))}catch(e){}setTimeout(fitTabs,400);setTimeout(fitTabs,1500);
 function passFilters(k){const it=DB[k],lvl=$("#fLvl").value,gr=$("#fGr").value;if($("#fEd").checked&&!it.ed)return false;if(gr!==""&&(it.gr||0)!==+gr)return false;if(lvl&&!(it.r||[]).some(r=>(r.lv||"").startsWith(lvl)))return false;return true}
 function rowHTML(k,sub){const it=DB[k];return `<div class="row ${k===location.hash.slice(1)?"on":""}" data-go="${esc(k)}">${slot(k,30)}<span class="nm n${it.gr||0}">${esc(it.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`}
 const CAT_ORDER={Alchemy:["Elixir","Perfume","Draught","Potion","Oil","Blood","Reagent","Essence","Alchemy Stone","Lightstone","Magic Crystal","Edania Crystal","Crystal","Special"],Cooking:["Meal","Dish","Drink","Ingredient Dish","Feed"],Processing:["Plank & Plywood","Shard & Ingot","Pure Crystal","Gem","Crystal","Coral","Hide & Leather","Feather","Fabric & Thread","Cooking Ingredient","Jerky","Water","Powder"],"Craft House":["Life Skill Tool","Gathering Tool","Fishing Rod","Matchlock"]};
