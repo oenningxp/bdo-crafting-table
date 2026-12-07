@@ -1,4 +1,4 @@
-// News for the "Coupons" and "Patch & Events" tabs, gathered by the server once an hour
+// News for the "Coupons" and "Patch & Events" tabs, gathered by the server every 4 hours (0h, 4h, 8h, 12h, 16h, 20h Brasília, UTC-3)
 // (shared by every visitor through the edge cache):
 //   coupons  — garmoth.com/coupons (the page's own data block), NA/EU and global codes
 //   patches  — garmoth.com/patch-notes (date, title, first class change); the full notes are on the official site
@@ -8,16 +8,20 @@
 const UA = { "user-agent": "bdo-crafting-table (+https://bdocraft.com)" };
 const OFFICIAL = "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=";
 
+// next 4-hour slot: Brasília 0h/4h/8h/12h/16h/20h = 03/07/11/15/19/23 UTC
+const SLOT = 4 * 36e5, OFF = 3 * 36e5;
+const nextSlot = (t) => Math.floor((t - OFF) / SLOT) * SLOT + OFF + SLOT;
+
 export async function news() {
   const cache = caches.default;
-  const key = new Request("https://cache.bdoct/news-v3");
+  const key = new Request("https://cache.bdoct/news-v4");
   const hit = await cache.match(key);
   const head = { "content-type": "application/json", "cache-control": "public, max-age=600" };
   if (hit) return new Response(await hit.text(), { headers: head });
   const [coupons, patches, events] = await Promise.all([getCoupons().catch(() => null), getPatches().catch(() => null), getEvents().catch(() => null)]);
   const ok = !!(coupons || patches || events);
   const body = JSON.stringify({ at: Date.now(), coupons: coupons || [], patches: patches || [], events: events || [] });
-  await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${coupons && events ? 3600 : 600}` } }));
+  await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${coupons && events ? Math.max(60, Math.round((nextSlot(Date.now()) - Date.now()) / 1000) + 60) : 600}` } }));
   return new Response(body, { headers: head, status: ok ? 200 : 502 });
 }
 

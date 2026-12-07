@@ -3,10 +3,25 @@
    the weekly event posts Pearl Abyss puts on Steam (already turned into safe HTML by the server) */
 const CPN="Coupons",PEV="Patch & Events";
 let NEWS=LS.get("bdoct-news",null),newsAt=NEWS?LS.get("bdoct-news-at",0):0,newsBusy=null;
-function loadNews(){if(newsBusy)return newsBusy;if(NEWS&&Date.now()-newsAt<30*60000)return Promise.resolve(NEWS);
-  newsBusy=fetch("/api/news").then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.coupons||j.events)){NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
+/* the server refreshes at Brasília 0h/4h/8h/12h/16h/20h (UTC-3); fetch again once a new slot started (+3 min for the server's own fetch) */
+const NSLOT=4*36e5,NOFF=3*36e5,slotStart=t=>Math.floor((t-NOFF)/NSLOT)*NSLOT+NOFF;
+const newsStale=()=>!NEWS||newsAt<slotStart(Date.now()-3*6e4)+3*6e4;
+function loadNews(){if(newsBusy)return newsBusy;if(!newsStale())return Promise.resolve(NEWS);
+  newsBusy=fetch("/api/news?s="+slotStart(Date.now()-3*6e4)).then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.coupons||j.events)){cpnNotify(j);NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
     renderTabs();if(tab===CPN||tab===PEV){listDirty();render()}}return NEWS}).catch(()=>NEWS).finally(()=>{newsBusy=null});return newsBusy}
 setTimeout(loadNews,2500);
+(function newsTimer(){const n=Date.now(),t=slotStart(n)+NSLOT+3*6e4+Math.random()*12e4;setTimeout(()=>{loadNews();newsTimer()},Math.min(t-n,2**31-1))})();
+/* new-coupon notifications: only while the site/app is open (no push server) */
+const cpnOn=()=>LS.get("bdoct-cpn-notify",0)===1&&"Notification"in window&&Notification.permission==="granted";
+function cpnNotify(j){const codes=(j.coupons||[]).filter(c=>!c.exp||c.exp>Date.now()).map(c=>c.code),seen=LS.get("bdoct-cpn-seen",null);
+  LS.set("bdoct-cpn-seen",[...new Set([...(seen||[]),...codes])].slice(-200));
+  const fresh=seen?codes.filter(c=>!seen.includes(c)):[];if(!fresh.length||!cpnOn())return;
+  try{const n=new Notification(fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon",{body:fresh.join(" · "),icon:"icon-192.png",tag:"bdoct-cpn"});
+    n.onclick=()=>{window.focus();openTab(CPN);n.close()}}catch(e){}}
+async function cpnToggle(){if(!("Notification"in window))return;
+  if(cpnOn()){LS.set("bdoct-cpn-notify",0)}else{const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();LS.set("bdoct-cpn-notify",p==="granted"?1:0)}
+  if(tab===CPN)render()}
+const slotTimes=()=>{const s=slotStart(Date.now());return [0,1,2,3,4,5].map(i=>s+i*NSLOT).sort((a,b)=>new Date(a).getHours()-new Date(b).getHours()).map(t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false})).join(", ")};
 const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
 const dDate=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
 const dShort=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short"});
@@ -37,7 +52,9 @@ function renderCoupons(code){const v=$("#view");loadNews();if(!NEWS){v.innerHTML
     <p class="note">Codes for the NA/EU servers. Redeem in game: <b>ESC › Adventurer Support › Redeem Coupon Code</b>, or on the official website (Shop › Redeem Coupon). The rewards go to your mailbox.</p>
     ${act.length?`<div class="cpgrid">${act.map(card).join("")}</div>`:`<p class="note">No active codes right now.</p>`}
     ${old.length?`<details class="cpold"><summary>Expired recently (${old.length})</summary><div class="cpgrid">${old.map(card).join("")}</div></details>`:""}
-    <p class="note">Checked every hour.</p></div>`;
+    <p class="note">Checked every 4 hours (${slotTimes()} your time).</p>
+    ${"Notification"in window?`<p><button id="cpnBell" class="${cpnOn()?"pri":""}">${cpnOn()?"🔔 Notifications on — turn off":"🔔 Notify me of new coupons"}</button></p><p class="note">${Notification.permission==="denied"?"Notifications are blocked for this site — allow them in the browser's site settings.":"The notice shows while the site or the app is open (it can be in the background)."}</p>`:""}</div>`;
+  const bell=$("#cpnBell");if(bell)bell.onclick=cpnToggle;
   if(code){const el=document.getElementById("cpn-"+code);if(el){if(el.closest("details"))el.closest("details").open=true;el.scrollIntoView({block:"center"})}}}
 async function copyCode(code,el){let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{
     const t=document.createElement("textarea");t.value=code;document.body.appendChild(t);t.select();try{ok=document.execCommand("copy")}catch{}t.remove()}
