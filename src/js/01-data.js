@@ -29,6 +29,12 @@ const GROUPS={"Cereals (any)":["any grain",["Wheat","Barley","Corn","Potato","Sw
   "Bird Meat (any)":["any bird meat",["Chicken Meat","Flamingo Meat","Kuku Bird Meat","Waragon Meat","Bird Meat","Ground Bird Meat"]],
   "Reptile Meat (any)":["any reptile meat",["Lizard Meat","Rhino Meat","Worm Meat","Snake Meat","Scorpion Meat","Crocodile Meat","Dinosaur Meat"]],
   "Seafood (any)":["any seafood",["Starfish","Oyster","Shrimp","Clam","Hermit Crab","Sea Urchin","Sea Cucumber"]],
+  /* alchemy bloods: the game treats each group as one ingredient (grumpygreen.cricket alchemy substitutions, bdocodex item groups) */
+  "Blood Group 1":["any blood of group 1",["Wolf Blood","Flamingo Blood","Rhino Blood","Cheetah Dragon Blood"]],
+  "Blood Group 2":["any blood of group 2",["Deer Blood","Sheep Blood","Pig Blood","Waragon Blood","Ox Blood","Llama Blood","Goat Blood"]],
+  "Blood Group 3":["any blood of group 3",["Weasel Blood","Fox Blood","Raccoon Blood","Scorpion Blood","Marmot Blood"]],
+  "Blood Group 4":["any blood of group 4",["Troll Blood","Bear Blood","Ogre Blood","Dinosaur Blood","Yak Blood","Lion Blood"]],
+  "Blood Group 5":["any blood of group 5",["Worm Blood","Lizard Blood","Bat Blood","Kuku Bird Blood","Cobra Blood"]],
   "Dried Fish (any)":["any dried fish",null],"Fish (any)":["any fresh fish",null]};
 let GROUP_PICK={};
 function applyGroups(){const G=window.GMEM||{};for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{if(!x.grp)return;

@@ -83,6 +83,9 @@ function mergeGame(g){
     else mem=Object.keys(BASE).filter(id=>BASE[id].fish&&(BASE[id].gr||0)<=1).sort((a,b)=>BASE[a].n.localeCompare(BASE[b].n));
     if(mem.length)GMEM[gid]={label,mem}}
   window.GMEM=GMEM;
+  /* a recipe that names one blood takes any blood of its group: turn it into the group, keeping the named one as the default */
+  const BLG={};for(const g in GMEM)if(/^blood-group/.test(g))GMEM[g].mem.forEach(m=>BLG[m]=g);
+  for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{const g=BLG[x[0]];if(!g||x.grp)return;x[2]=[x[0],...(x[2]||[])];x[0]=g}));
   for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{const G=GMEM[x[0]];if(!G)return;
     const hint=(x[2]||[]).find(a=>G.mem.includes(a));x.grp=x[0];x.def=hint||G.mem[0];x[0]=x.def;x[2]=G.mem.filter(m=>m!==x[0])}));
   GROUP_PICK=LS.get("bdoct-grp",{});applyGroups();

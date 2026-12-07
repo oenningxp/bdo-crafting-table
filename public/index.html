@@ -1580,6 +1580,12 @@ const GROUPS={"Cereals (any)":["any grain",["Wheat","Barley","Corn","Potato","Sw
   "Bird Meat (any)":["any bird meat",["Chicken Meat","Flamingo Meat","Kuku Bird Meat","Waragon Meat","Bird Meat","Ground Bird Meat"]],
   "Reptile Meat (any)":["any reptile meat",["Lizard Meat","Rhino Meat","Worm Meat","Snake Meat","Scorpion Meat","Crocodile Meat","Dinosaur Meat"]],
   "Seafood (any)":["any seafood",["Starfish","Oyster","Shrimp","Clam","Hermit Crab","Sea Urchin","Sea Cucumber"]],
+  /* alchemy bloods: the game treats each group as one ingredient (grumpygreen.cricket alchemy substitutions, bdocodex item groups) */
+  "Blood Group 1":["any blood of group 1",["Wolf Blood","Flamingo Blood","Rhino Blood","Cheetah Dragon Blood"]],
+  "Blood Group 2":["any blood of group 2",["Deer Blood","Sheep Blood","Pig Blood","Waragon Blood","Ox Blood","Llama Blood","Goat Blood"]],
+  "Blood Group 3":["any blood of group 3",["Weasel Blood","Fox Blood","Raccoon Blood","Scorpion Blood","Marmot Blood"]],
+  "Blood Group 4":["any blood of group 4",["Troll Blood","Bear Blood","Ogre Blood","Dinosaur Blood","Yak Blood","Lion Blood"]],
+  "Blood Group 5":["any blood of group 5",["Worm Blood","Lizard Blood","Bat Blood","Kuku Bird Blood","Cobra Blood"]],
   "Dried Fish (any)":["any dried fish",null],"Fish (any)":["any fresh fish",null]};
 let GROUP_PICK={};
 function applyGroups(){const G=window.GMEM||{};for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{if(!x.grp)return;
@@ -1747,6 +1753,9 @@ function mergeGame(g){
     else mem=Object.keys(BASE).filter(id=>BASE[id].fish&&(BASE[id].gr||0)<=1).sort((a,b)=>BASE[a].n.localeCompare(BASE[b].n));
     if(mem.length)GMEM[gid]={label,mem}}
   window.GMEM=GMEM;
+  /* a recipe that names one blood takes any blood of its group: turn it into the group, keeping the named one as the default */
+  const BLG={};for(const g in GMEM)if(/^blood-group/.test(g))GMEM[g].mem.forEach(m=>BLG[m]=g);
+  for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{const g=BLG[x[0]];if(!g||x.grp)return;x[2]=[x[0],...(x[2]||[])];x[0]=g}));
   for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{const G=GMEM[x[0]];if(!G)return;
     const hint=(x[2]||[]).find(a=>G.mem.includes(a));x.grp=x[0];x.def=hint||G.mem[0];x[0]=x.def;x[2]=G.mem.filter(m=>m!==x[0])}));
   GROUP_PICK=LS.get("bdoct-grp",{});applyGroups();
