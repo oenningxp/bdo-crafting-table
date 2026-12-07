@@ -713,11 +713,11 @@
    "kids": 2
   },
   "elixir-of-steel-defense": {
-   "cost": 398000,
+   "cost": 368908,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
+   "exp": "{\"Alchemy\":64420}",
    "kids": 2
   },
   "emerald-great-sea-fountain": {
@@ -921,11 +921,11 @@
    "kids": 3
   },
   "grade-1-weapon-reform-stone": {
-   "cost": 65950,
+   "cost": 48503,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
+   "exp": "{\"Alchemy\":34000}",
    "kids": 5
   },
   "grape-crate": {
@@ -1269,7 +1269,7 @@
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":999200}",
+   "exp": "{\"Alchemy\":3994800}",
    "kids": 4
   },
   "hughols-kerispear": {
@@ -1277,7 +1277,7 @@
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":999200}",
+   "exp": "{\"Alchemy\":3994800}",
    "kids": 4
   },
   "hughols-vediant": {
@@ -1285,11 +1285,11 @@
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":999200}",
+   "exp": "{\"Alchemy\":3994800}",
    "kids": 4
   },
   "immortal-armor-draught": {
-   "cost": 12588711,
+   "cost": 12506537,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
@@ -1297,7 +1297,7 @@
    "kids": 2
   },
   "immortal-perfume-of-deep-sea": {
-   "cost": 60552254,
+   "cost": 60059210,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
@@ -1305,11 +1305,11 @@
    "kids": 2
   },
   "improved-elixir-of-amity": {
-   "cost": 491000,
+   "cost": 480668,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
+   "exp": "{\"Alchemy\":134440}",
    "kids": 2
   },
   "intermediate-cooking-utensil": {
@@ -1621,15 +1621,15 @@
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":2262800}",
+   "exp": "{\"Alchemy\":2796000}",
    "kids": 5
   },
   "manor-kamasylvian-elf-of-peace-statue": {
-   "cost": 109970891,
+   "cost": 108696182,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":14141600}",
+   "exp": "{\"Alchemy\":17470800}",
    "kids": 5
   },
   "manor-palace-ceremonial-shade": {
@@ -1641,11 +1641,11 @@
    "kids": 4
   },
   "manor-snow-white-lotus-fountain": {
-   "cost": 33027978,
+   "cost": 32773036,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":2828400}",
+   "exp": "{\"Alchemy\":3495200}",
    "kids": 5
   },
   "manor-sunflare-chandelier": {
@@ -1889,7 +1889,7 @@
    "kids": 5
   },
   "oil-of-regeneration": {
-   "cost": 138784,
+   "cost": 127162,
    "buy": false,
    "per": 2.828536,
    "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
@@ -2065,11 +2065,11 @@
    "kids": 2
   },
   "party-elixir-of-expert-training": {
-   "cost": 290000,
+   "cost": 260998,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
+   "exp": "{\"Alchemy\":134440}",
    "kids": 2
   },
   "party-elixir-of-perfect-human-hunt": {
@@ -2081,7 +2081,7 @@
    "kids": 2
   },
   "party-elixir-of-swiftness": {
-   "cost": 100944,
+   "cost": 89323,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
@@ -2089,11 +2089,11 @@
    "kids": 2
   },
   "party-harmony-draught-demihuman": {
-   "cost": 20834084,
+   "cost": 20815580,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":98440}",
+   "exp": "{\"Alchemy\":134440}",
    "kids": 4
   },
   "party-soaring-wings-elixir": {
@@ -2185,7 +2185,7 @@
    "kids": 5
   },
   "reason-of-okiara": {
-   "cost": 867007764,
+   "cost": 855386159,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
@@ -2241,35 +2241,35 @@
    "kids": 1
   },
   "rocaba-helmet-of-intimidation": {
-   "cost": 178400,
+   "cost": 160953,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
+   "exp": "{\"Alchemy\":34000}",
    "kids": 3
   },
   "rosar-blade-of-temptation": {
-   "cost": 179100,
+   "cost": 161653,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
+   "exp": "{\"Alchemy\":34000}",
    "kids": 3
   },
   "rosar-longsword-of-crimson-flame": {
-   "cost": 179100,
+   "cost": 161653,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
+   "exp": "{\"Alchemy\":34000}",
    "kids": 3
   },
   "rosar-shuriken-of-destruction": {
-   "cost": 153100,
+   "cost": 135653,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
+   "exp": "{\"Alchemy\":34000}",
    "kids": 3
   },
   "rough-marble-crate": {
@@ -2313,11 +2313,11 @@
    "kids": 3
   },
   "second-tier-of-the-fountain": {
-   "cost": 69652554,
+   "cost": 68539081,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":10324600}",
+   "exp": "{\"Alchemy\":12322600}",
    "kids": 5
   },
   "seleth-blade-of-destruction": {
@@ -2657,11 +2657,11 @@
    "kids": 3
   },
   "taritas-helmet-of-iron-wall": {
-   "cost": 146400,
+   "cost": 128953,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
+   "exp": "{\"Alchemy\":34000}",
    "kids": 3
   },
   "terrashard": {
@@ -2705,8 +2705,8 @@
    "kids": 1
   },
   "trade-wagon-flag": {
-   "cost": 383551,
-   "buy": true,
+   "cost": 317807,
+   "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":67200}",
@@ -3766,7 +3766,7 @@
   "#melody-of-the-stars": "5f3cfc202a18",
   "#steaming-hot-grilled-bird-meat": "dcf508b265bf",
   "#grind-37": "8bd54cbcac49",
-  "#boss-quint": "989946dca28e",
+  "#boss-quint": "66f98a476410",
   "#download": "a6f590a816be",
   "list:Nodes": "f346407ff181",
   "list:Fishing": "7acea2fff264",
