@@ -1,1 +1,2 @@
-- The taskbar and window icon now show the full logo (the same as in the app header), without the square tile.
+- New setting (gear button): "Don't show boss notifications while Black Desert is open" — the game shows its own. Coupon notifications still come.
+- Cooking and alchemy: every interchangeable ingredient (vegetables, meat, grains, blood groups…) now has the swap button.

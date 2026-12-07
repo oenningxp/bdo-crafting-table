@@ -39,7 +39,7 @@ if (!gotLock && !relaunched) { log("second copy, exiting"); app.exit(0); }
 
 // ---- administrator: Black Desert runs elevated, and Windows doesn't pass key presses made in an
 // elevated window to a normal app's global shortcuts. Running the app elevated too fixes that.
-const { execFileSync, spawn } = require("child_process");
+const { execFileSync, execFile, spawn } = require("child_process");
 let elevated = false;
 const WIN = process.platform === "win32";
 if (WIN) try { execFileSync("net", ["session"], { stdio: "ignore", windowsHide: true }); elevated = true; } catch { /* not admin */ }
@@ -279,7 +279,7 @@ ipcMain.handle("check-update", async () => {
 // ---- app settings: shortcuts, close-to-tray
 const settingsFile = () => path.join(app.getPath("userData"), "settings.json");
 // Linux desktops often hide tray icons (GNOME), so the close button quits there unless the user turns it on
-const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "" }, closeToTray: process.platform === "win32", admin: false };
+const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "" }, closeToTray: process.platform === "win32", admin: false, muteInGame: false };
 let settings = DEFAULTS;
 function saveSettings() { try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ } }
 function loadSettings() {
@@ -359,10 +359,19 @@ ipcMain.handle("set-settings", (_e, s) => {
   const next = { shortcuts: { ...settings.shortcuts, ...sc } };
   if (typeof s.closeToTray === "boolean") { next.closeToTray = s.closeToTray; next.trayLinux = 1; }
   if (typeof s.admin === "boolean" && WIN) next.admin = s.admin;
+  if (typeof s.muteInGame === "boolean") next.muteInGame = s.muteInGame;
   settings = { ...settings, ...next };
   try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ }
   return { settings, ok: registerShortcuts() };
 });
+// is Black Desert running? (the notifications can stay quiet while you play) — checked at most every 20 s
+let gameAt = 0, gameOn = false;
+ipcMain.handle("game-running", () => new Promise((res) => {
+  if (Date.now() - gameAt < 20000) return res(gameOn);
+  const done = (on) => { gameAt = Date.now(); gameOn = on; res(on); };
+  if (WIN) execFile("tasklist", ["/FI", "IMAGENAME eq BlackDesert64.exe", "/NH", "/FO", "CSV"], { windowsHide: true, timeout: 5000 }, (err, out) => done(!err && /blackdesert64\.exe/i.test(out || "")));
+  else execFile("ps", ["-A", "-o", "comm="], { timeout: 5000 }, (err, out) => done(!err && /blackdesert/i.test(out || "")));
+}));
 ipcMain.handle("win", (e, cmd) => {
   if (overlay && e.sender === overlay.webContents) { // overlay: every window button just hides it
     if (cmd === "close" || cmd === "min") overlay.hide();

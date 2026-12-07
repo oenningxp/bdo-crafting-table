@@ -884,6 +884,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
   <label>Show the app window<input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
   <p class="note" id="scMsg"></p>
   <h3>Window</h3>
+  <label class="chk" hidden><input type="checkbox" id="setMute"> Don't show boss notifications while Black Desert is open — the game has its own (coupon notices still come)</label>
   <label class="chk"><input type="checkbox" id="setTray"> The ✕ button hides the app to the system tray (Alt+F4 always quits)</label>
   <label class="chk"><input type="checkbox" id="setAdmin"> <span>Run as administrator — needed for the shortcuts to work while Black Desert (which runs as administrator) is in front. Windows asks for permission each time the app starts.</span></label>
   <p class="note" id="setAdminMsg"></p>
@@ -2303,7 +2304,9 @@ const lWhen=t=>{const a=new Date(t),n=new Date(),dd=Math.round((new Date(a.getFu
 /* notifications: only while the site/app is open (no push server) */
 let BBELL=new Set(LS.get("bdoct-bossbell",[])),BFIRED=new Set(LS.get("bdoct-bossfired",[]));
 const bellBtn=(b,wide)=>`<button class="bell${BBELL.has(b.id)?" on":""}${wide?" wide":""}" data-bell="${b.id}" data-wide="${wide?1:""}" title="${BBELL.has(b.id)?"Notifications on — click to turn off":"Notify me 15 min before and when it spawns"}" aria-label="Notify ${esc(b.n)}">${BBELL.has(b.id)?"🔔":"🔕"}${wide?(BBELL.has(b.id)?" Notifications on":" Notify me"):""}</button>`;
-async function bNotify(title,body,tag){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
+/* app setting: boss notices stay quiet while Black Desert is open (the game shows its own); coupons always notify */
+async function inGameMute(){try{const A=window.BDOCT_APP;if(!A||!A.gameRunning)return false;const st=await A.getSettings();return !!st.muteInGame&&await A.gameRunning()}catch(e){return false}}
+async function bNotify(title,body,tag){try{if(!("Notification" in window)||Notification.permission!=="granted")return;if(await inGameMute())return;
   const reg="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
   if(reg)reg.showNotification(title,{body,tag,icon:"icon-192.png",badge:"icon-192.png"});else new Notification(title,{body,tag,icon:"icon-192.png"})}catch(e){}}
 async function toggleBell(id){const b=BBY[id];if(!b)return;
@@ -3333,10 +3336,11 @@ if(APP){document.body.classList.add("inapp");
   else if(APP.getSettings){const bar=document.querySelector(".bar"),ref=document.querySelector(".wctl");
     if(ref)ref.insertAdjacentHTML("beforebegin",`<button id="setBtn" title="App settings & shortcuts" aria-label="App settings">⚙</button>`);
     const nice=a=>a||"";
-    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#setTray").checked=st.closeToTray!==false;$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
+    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#setTray").checked=st.closeToTray!==false;{const mu=$("#setMute");if(APP.gameRunning){mu.closest("label").hidden=false;mu.checked=!!st.muteInGame}}$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
     $("#setBtn").addEventListener("click",openSet);$("#setX").addEventListener("click",()=>$("#setDlg").classList.remove("open"));
     $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
     $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));
+    $("#setMute").addEventListener("change",e=>APP.setSettings({muteInGame:e.target.checked}));
     $("#setAdmin").addEventListener("change",async e=>{const on=e.target.checked;await APP.setSettings({admin:on});
       if(!on){APP.win("admin-off");$("#setAdminMsg").textContent="Turned off. Takes effect next time the app starts.";return}
       const st=await APP.getSettings();if(st.elevated){$("#setAdminMsg").textContent="The app is running as administrator.";return}
