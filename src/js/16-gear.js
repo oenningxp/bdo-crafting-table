@@ -187,7 +187,7 @@ function labelTables(root){for(const t of (root||document).querySelectorAll("tab
 new MutationObserver(()=>labelTables($("#view"))).observe(document.getElementById("view")||document.body,{childList:true,subtree:true});
 /* route(): a navigation (counts a page view); render(): redraw what is on screen */
 function route(){trackHit();render()}
-const setTabVar=t=>{tab=t;LS.set("bdoct-tab",t)};
+const setTabVar=t=>{tab=t;LS.set("bdoct-tab",t);heroFor(t)};
 /* pages that aren't items: [test, renderer, scroll to top] */
 const PAGES=[[id=>id==="stats",()=>renderStats()],[id=>id==="download",()=>renderDownload(),1],[id=>id==="privacy",()=>renderPrivacy(),1],
   [id=>id==="donate"||id==="donate-thanks",id=>renderDonate(id==="donate-thanks"),1],

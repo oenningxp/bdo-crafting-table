@@ -647,3 +647,98 @@ button,input,select,textarea,.tabs button,.best .bp,.aifab b{font-family:var(--s
   .msum{margin:0 0 10px}.msum p:first-child{display:block;margin:0 0 4px}
   .home>h2{font-size:28px}
 }
+
+/* =====================================================================================================
+   DESIGN D — "Black Desert's remastered UI, on the web"
+   Read from the game's own UI textures (renewal/frame, renewal/button, console_frame_00, escape-menu icons):
+   - slate-blue translucent panels (#1a1b22 → #262a34), 1 px steel lines (#353b48 / #5a657b)
+   - steel-blue glow (#8fb3e0) on what is selected or hovered, like a selected slot in the game
+   - the gold gradient (#d9b768 → #9a7a3c) only on the one primary action
+   - ◇ diamond markers on section titles, the open tab and the item card; gold hairlines that fade at the ends
+   - one sans family, as in the game; the world map behind each tab title (launcher-style, full width)
+   Item slots keep their own look (the site-wide slot rule).
+   ===================================================================================================== */
+:root{--bg:#12141a;--win:#171a21;--pan:#1c1f27;--pan2:#262a34;--frame:#353b48;--frame2:#5a657b;
+  --ink:#e9ecf2;--mute:#99a2b3;--gold:#d2ad5e;--steel:#8fb3e0;--serif:var(--sans);
+  --panel:linear-gradient(#1f232c,#191c23);--line:#313743;--glow:0 0 0 1px #8fb3e055,0 0 14px #8fb3e026}
+body{background:radial-gradient(1200px 520px at 50% -180px,#253044 0,transparent 70%),#12141a}
+h1,h2,h3,.home>h2,.tip h2,.ctile b,.gtile b,.rtile b,.mapbar b{font-family:var(--sans)}
+/* full-width window */
+@media(min-width:801px){.win{max-width:none;margin:0;height:100vh;border:0;background:none;box-shadow:none}}
+main{background:none}
+/* header: slate glass, gold hairline fading at both ends */
+.bar{background:linear-gradient(#1d2129f2,#161920f2);backdrop-filter:blur(10px);box-shadow:none;position:relative;border:0}
+.bar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#b8935066 20%,#d2ad5e 50%,#b8935066 80%,transparent)}
+.bar h1{font-weight:600;font-size:19px;color:#f2e6c9;letter-spacing:.01em}
+.srch{background:#0f1116cc;border:1px solid var(--frame);border-radius:4px}
+.srch:focus-within{border-color:var(--steel);box-shadow:var(--glow)}
+.srch input,.srch input:focus{background:none;border:0;box-shadow:none}
+#authBtn.pri{background:linear-gradient(#d9b768,#9a7a3c);color:#1a1408;border:1px solid #e6c98a;font-weight:600;box-shadow:inset 0 1px 0 #fff3,0 2px 8px #0006}
+#authBtn.pri:hover{filter:brightness(1.08);color:#1a1408}
+.bar>#mapBtn:hover,.bar>#sugBtn:hover,.bar>#dlBtn:hover,.bar>#donBtn:hover{background:#ffffff0a;border-color:var(--frame2);color:#fff}
+/* buttons and fields */
+button,a.btn,.home a.btn,.home span.btn{background:linear-gradient(#262a34,#1c1f27);border:1px solid var(--frame);color:var(--ink)}
+button:hover,a.btn:hover{border-color:var(--steel);color:#fff;box-shadow:var(--glow)}
+button.pri{background:linear-gradient(#2d2718,#1f1b13);border-color:var(--gold);color:#f0d692}
+button.pri:hover{border-color:#e6c98a;box-shadow:0 0 0 1px #d2ad5e55,0 0 14px #d2ad5e26;color:#fff1c8}
+input,select,textarea{background:#0f1116;border:1px solid var(--frame);border-radius:3px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--steel);outline:0;box-shadow:var(--glow)}
+/* tabs */
+.tabs{background:#14171d;border-bottom:1px solid #2a303b}
+.tabs button{color:#a9b1c0;border-right:1px solid #1f242d;background:none;position:relative;box-shadow:none}
+.tabs button:hover{color:#fff;background:#ffffff06;box-shadow:none}
+.tabs button.on{color:#fff;background:linear-gradient(#2b3140,#1f242e);box-shadow:inset 0 0 0 1px var(--frame2),inset 0 -2px 0 var(--steel)}
+.tabs button.on:before{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);background:#12141a;border:1px solid #c8d6ea}
+.tabs button small{background:#0e1015;border:1px solid #2a303b;color:var(--mute)}
+.tabs button.on small{border-color:var(--frame2);color:#dfe6f1}
+/* page padding */
+@media(min-width:801px){main#view{padding:0 28px 28px}.gfoot{margin-left:28px}}
+/* tab hero: the world map behind the title, cooled to slate; each tab has its own region */
+.home{position:relative;isolation:isolate}
+.home:before{content:"";position:absolute;left:-28px;right:-28px;top:0;height:250px;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#12141a33,#12141a 95%),linear-gradient(90deg,#12141ae6 10%,#12141a40 60%,#12141a99),var(--hero,url(/regions/calpheon.webp)) center 40%/cover;filter:saturate(.75)}
+.home>h2{font-size:clamp(34px,4vw,56px);font-weight:600;letter-spacing:-.02em;color:#fff;padding-top:clamp(28px,4vw,56px);text-shadow:0 2px 18px #000a}
+.home>.note{color:#c3cad6}.msum b{color:#fff}
+/* section titles: ◇ + hairline */
+h3{font-weight:600;font-size:18px;color:#f2e6c9;border:0;position:relative;padding-left:18px;padding-bottom:8px}
+h3:before{content:""!important;position:absolute;left:2px;top:calc(50% - 8px);width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--gold);background:#3a2f1a;margin:0}
+h3:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#d2ad5e88,#5a657b55 40%,transparent)}
+/* panels everywhere: slate + steel line; hover/selected = steel glow */
+.ctile,.cpn,.evc,.pn,.bside,.bweek,.bstage,.mat,.panel,.bcard,.sum>div,.card,.dlopt,.lslot,.bday{background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:inset 0 1px 0 #ffffff0a}
+.ctile:hover,.pn:hover,.card:hover,.mat:hover,.bcard:hover,.dlopt:hover{border-color:var(--steel);box-shadow:var(--glow),inset 0 1px 0 #ffffff12;background:linear-gradient(#262b36,#1d2129)}
+.ctile{padding:14px}.ctile b{font-weight:600;color:#f2f4f8}
+.cpn.hl{border-color:var(--gold);box-shadow:0 0 0 1px #d2ad5e55,0 0 14px #d2ad5e26}
+.cph code{color:#f0d692}
+.rtile{border-color:var(--line);border-radius:4px}.rtile:hover{border-color:var(--steel);box-shadow:var(--glow)}
+/* item card */
+.tip{background:linear-gradient(135deg,#232836,#191c24);border:1px solid #3d4453;border-radius:4px;position:relative;box-shadow:inset 0 1px 0 #ffffff10,0 12px 40px #0006}
+.tip:before{content:"";position:absolute;top:0;left:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#12141a;border:1px solid #c8d6ea}
+.tip h2{font-weight:600;font-size:clamp(28px,2.6vw,44px);letter-spacing:-.02em}
+.tip .meta .chip{background:#ffffff0a;border:1px solid #2d333f;border-radius:3px}
+.crumb a{color:var(--mute)}.crumb a:hover{color:#fff}
+/* boss timer, week, dialogs, side list, update card, AI panel */
+.bweek table th,.bweek table td{border-color:#262b35}
+.bcell.hot{border-color:var(--steel);box-shadow:var(--glow)}
+.dlg>div{background:linear-gradient(#1f232c,#171a21);border:1px solid #3d4453;border-radius:4px;box-shadow:0 20px 60px #000a;position:relative}
+.dlg>div:before{content:"";position:absolute;top:0;left:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#12141a;border:1px solid #c8d6ea}
+.atabs button.on,.atabs [data-am].on,.atabs [data-pt].on{border-color:var(--steel);color:#fff;box-shadow:var(--glow)}
+aside{background:#15181e}
+.row:hover{background:#ffffff08}.row.on{background:linear-gradient(90deg,#8fb3e01f,transparent);box-shadow:inset 2px 0 0 var(--steel)}
+.upcard{background:linear-gradient(#1f232c,#171a21);border-color:#3d4453;border-radius:4px}
+.aipanel{background:linear-gradient(#1c2029,#14171d);border-color:#3d4453;border-radius:6px}
+.mapbar{background:linear-gradient(#1d2129,#161920);border-bottom:1px solid var(--frame)}
+.gfoot{color:#7d8697}
+/* phones */
+@media(max-width:800px){
+  .home:before{left:-12px;right:-12px;height:200px}
+  body:not(.electron) #mnav{background:linear-gradient(#1d2129,#14171d);border-top:0;box-shadow:0 -1px 0 var(--frame)}
+  body:not(.electron) #mnav:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#d2ad5e,transparent)}
+  body:not(.electron) aside{background:#171a21}
+  body:not(.electron) #mcats .mc.on{box-shadow:inset 3px 0 0 var(--steel);color:#fff;background:#ffffff0a}
+}
+/* phone bottom bar: the game's own escape-menu glyphs, tinted steel; the open one gold.
+   Logged in, the account button shows the class symbol instead. */
+#mnav .mi{display:block;width:30px;height:30px;background:#c3cede;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat}
+#mnav button.on .mi{background:#e3c27a}
+#mnav button.on{border-color:var(--gold)!important;box-shadow:0 0 0 1px #d2ad5e55,0 0 12px #d2ad5e33,inset 0 0 8px #000!important}
+#mnMe.on{border-color:var(--frame)!important;box-shadow:inset 0 0 8px rgb(0 0 0/.9),0 0 0 1px #000!important}

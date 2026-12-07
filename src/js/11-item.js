@@ -1,3 +1,6 @@
+/* the region of the world map behind each tab's title */
+const HERO={"Nodes":"calpheon","Fishing":"balenos","Alchemy":"serendia","Cooking":"mediah","Processing":"kamasylvia","Craft House":"valencia","Gathering":"drieghan","Vendors":"o-dyllita","Barter":"ulukita","Grind":"outer-edania","Boss Timer":"mountain-of-eternal-winter","Coupons":"land-of-the-morning-light","Patch & Events":"inner-edania","My Recipes":"calpheon"};
+function heroFor(t){const v=document.getElementById("view");if(v)v.style.setProperty("--hero",`url(/regions/${HERO[t]||"calpheon"}.webp)`)}
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Red"];
 function renderItem(id){const it=DB[id],v=$("#view");

@@ -6,7 +6,7 @@ const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-
 const SCHEMA=%%SCHEMA%%;/* shared/schema.json: the same lists the server checks against */
 const CLASSES=SCHEMA.classes;
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
-function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:"👤";mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Log in / Register";return}
+function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:`<i class="mi" style="--mi:url(/ui/mn-me.png)"></i>`;mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Log in / Register";return}
   const c=ME.cls||"";b.innerHTML=(c?`<img class="clsic" src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:"👤")+" "+esc(ME.nick||"Set a nickname")+(ME.donor?" "+donTag():"");b.title=c?CLASSES.find(x=>x.toLowerCase()===c)||"":""}
 /* writes only real changes, so two windows (app + overlay) don't wake each other up for nothing */
 const lsPut=(k,v)=>{const t=JSON.stringify(v);if(localStorage.getItem(k)!==t)localStorage.setItem(k,t)};

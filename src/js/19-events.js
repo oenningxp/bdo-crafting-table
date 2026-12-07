@@ -182,3 +182,4 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){ret
  document.addEventListener("touchend",e=>{if(!g)return;const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y,s=g;g=null;
    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
    if(!s.open&&dx>0){$("#aside").classList.add("show");renderMCats()}else if(s.open&&dx<0)$("#aside").classList.remove("show")},{passive:true})}
+heroFor(tab);
