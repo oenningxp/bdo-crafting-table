@@ -1,2 +1,3 @@
-- New look: the same letters on every screen (a book typeface for names and titles, a clear one for numbers and buttons), quieter top buttons, the tab counts in one line under the title.
-- The app now downloads the site's fonts like its pictures.
+- New logo: the grade seal (a bronze diamond with the four grade colours around the crafted item), on the app icon, the taskbar and the installer.
+- The AI answers Cron Stones per enhancement level for most gear, including your saved gear and life skill clothes.
+- Search: a bigger button to clear what you typed.
