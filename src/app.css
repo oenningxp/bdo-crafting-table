@@ -754,3 +754,7 @@ aside{background:#15181e}
 @media(max-width:800px){body:not(.electron) #qClr{display:none}body:not(.electron) .srch input#q{padding-right:10px}}
 
 input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none!important;appearance:none!important;display:none!important}
+
+/* header logo: the mark on its own, as tall as the bar allows */
+.bar h1 img.logo{width:46px;height:46px;margin:-8px -2px -8px -6px;background:none;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 1px 2px rgb(0 0 0/.6))}
+@media(max-width:800px){.bar h1 img.logo{width:38px;height:38px;margin:-6px -2px}}

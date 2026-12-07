@@ -768,6 +768,10 @@ aside{background:#15181e}
 @media(max-width:800px){body:not(.electron) #qClr{display:none}body:not(.electron) .srch input#q{padding-right:10px}}
 
 input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none!important;appearance:none!important;display:none!important}
+
+/* header logo: the mark on its own, as tall as the bar allows */
+.bar h1 img.logo{width:46px;height:46px;margin:-8px -2px -8px -6px;background:none;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 1px 2px rgb(0 0 0/.6))}
+@media(max-width:800px){.bar h1 img.logo{width:38px;height:38px;margin:-6px -2px}}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
@@ -775,7 +779,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 <div class="win">
   <div class="bar">
     <span class="navb"><button id="navBack" title="Back (Alt+←)" aria-label="Back">‹</button><button id="navFwd" title="Forward (Alt+→)" aria-label="Forward">›</button></span>
-    <h1><img src="icon-192.png" alt="" width="30" height="30" data-oe="none">BDO Crafting Table</h1>
+    <h1><img class="logo" src="logo-mark.png" alt="" width="46" height="46" data-oe="none">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn" aria-label="Categories"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd><button id="qClr" type="button" aria-label="Clear search" title="Clear">✕</button><button id="qClose" type="button" aria-label="Close search">✕</button></div>
     <button id="qBtn" type="button" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
