@@ -176,3 +176,9 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){ret
  document.addEventListener("touchend",e=>{if(!sx||!e.target.closest("[data-bswipe]")){sx=0;return}const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;
    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;const order=[1,2,3,4,5,6,0],i=order.indexOf(BDAY??new Date().getDay());
    BDAY=order[(i+(dx<0?1:6))%7];const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek()},{passive:true})}
+/* phones: swipe right from the left edge opens the tabs drawer, swipe left closes it (not on the map or in a dialog) */
+{let g=null;document.addEventListener("touchstart",e=>{g=null;if(!mobile()||!$("#mapWrap").hidden||document.querySelector(".dlg.open")||e.touches.length>1)return;
+   const t=e.touches[0],open=$("#aside").classList.contains("show");if(open||t.clientX<=40)g={x:t.clientX,y:t.clientY,open}},{passive:true});
+ document.addEventListener("touchend",e=>{if(!g)return;const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y,s=g;g=null;
+   if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+   if(!s.open&&dx>0){$("#aside").classList.add("show");renderMCats()}else if(s.open&&dx<0)$("#aside").classList.remove("show")},{passive:true})}

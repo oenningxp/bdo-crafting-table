@@ -581,9 +581,9 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 /* bottom bar on phones: 25% bigger bar, buttons and icons */
 /* phone bottom bar: 48 px square buttons like the item slots in My Recipes, picture filling the slot;
    extra room under them so they clear the rounded screen corners and the home bar */
-body:not(.electron) #mnav{padding:9px 12px calc(14px + env(safe-area-inset-bottom))}
+body:not(.electron) #mnav{padding:9px 12px calc(20px + env(safe-area-inset-bottom))}
 body:not(.electron) #mnav button{width:48px;height:48px;min-height:48px;font-size:26px;position:relative;overflow:hidden}
 body:not(.electron) #mnav img{position:absolute;inset:2px;width:calc(100% - 4px)!important;height:calc(100% - 4px)!important;object-fit:contain}
 body:not(.electron) #mnav [data-mn="fav"]{font-size:28px}
 body:not(.electron) #mnav #mnMe img{object-fit:cover}
-body:not(.electron) .win{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+body:not(.electron) .win{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
