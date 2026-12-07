@@ -595,12 +595,72 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 /* bottom bar on phones: 25% bigger bar, buttons and icons */
 /* phone bottom bar: 48 px square buttons like the item slots in My Recipes, picture filling the slot;
    extra room under them so they clear the rounded screen corners and the home bar */
-body:not(.electron) #mnav{padding:9px 12px calc(20px + env(safe-area-inset-bottom))}
+@media(max-width:800px){body:not(.electron) #mnav{padding:9px 12px calc(20px + env(safe-area-inset-bottom))}
 body:not(.electron) #mnav button{width:48px;height:48px;min-height:48px;font-size:26px;position:relative;overflow:hidden}
 body:not(.electron) #mnav img{position:absolute;inset:2px;width:calc(100% - 4px)!important;height:calc(100% - 4px)!important;object-fit:contain}
 body:not(.electron) #mnav [data-mn="fav"]{font-size:28px}
 body:not(.electron) #mnav #mnMe img{object-fit:cover}
-body:not(.electron) .win{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body:not(.electron) .win{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+
+/* =====================================================================================================
+   DESIGN V2 — "the artisan's recipe book on a BDO workbench"
+   - Type: Cardo (an old-style book serif) for names you read — the site name, page titles, item and
+     category names; Fira Sans for everything you use — buttons, numbers, prices, labels. Self-hosted, so
+     every device shows the same letters. Numbers are tabular so prices line up.
+   - Colour: night-slate panels (the game's own UI), brass for headings and whatever is selected,
+     parchment ink for text; grade colours stay the game's.
+   - The item slot (bronze frame, grade border) is the one recurring shape; no uppercase labels.
+   ===================================================================================================== */
+@font-face{font-family:"Cardo";src:url(/fonts/Cardo-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Cardo";src:url(/fonts/Cardo-Bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Fira Sans";src:url(/fonts/FiraSans-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Fira Sans";src:url(/fonts/FiraSans-Medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"Fira Sans";src:url(/fonts/FiraSans-SemiBold.woff) format("woff");font-weight:600 700;font-display:swap}
+:root{--serif:"Cardo",Georgia,serif;--sans:"Fira Sans","Noto Sans",system-ui,sans-serif;
+  --bg:#101216;--win:#15171c;--pan:#1a1d23;--pan2:#22262d;--frame:#4f4230;--frame2:#75623f;
+  --ink:#e8e0cd;--mute:#a0977f;--gold:#d6b36a}
+body{font:15px/1.55 var(--sans);font-feature-settings:"tnum" 1,"lnum" 1;background:radial-gradient(1400px 700px at 72% -12%,#1e1b15 0,transparent 62%),var(--bg)}
+@media(min-width:1600px){body{font-size:16px}}
+h1,h2,h3,.mapbar b{font-family:var(--serif);font-weight:700}
+h2{letter-spacing:-.005em}
+h3{font-size:17px;letter-spacing:0;font-weight:700}
+button,input,select,textarea,.tabs button,.best .bp,.aifab b{font-family:var(--sans)}
+/* site name: a book title, not a shouted label */
+.bar h1{font-family:var(--serif);text-transform:none;letter-spacing:.01em;font-size:20px;font-weight:700;color:var(--gold)}
+/* header actions: one primary (log in), the rest quiet until hovered */
+.bar>#mapBtn,.bar>#sugBtn,.bar>#dlBtn,.bar>#donBtn{background:none;border-color:transparent;color:var(--ink)}
+.bar>#mapBtn:hover,.bar>#sugBtn:hover,.bar>#dlBtn:hover,.bar>#donBtn:hover{border-color:var(--frame2);color:var(--gold);background:#ffffff06}
+.bar>#donBtn{color:#f19aa8}
+#authBtn.pri{background:linear-gradient(#3a3122,#241f17);border-color:var(--gold);color:#f3dda4;font-weight:500}
+/* tabs: names in the UI face, the open one marked by a brass underline */
+.tabs button{font-family:var(--sans);font-weight:500;font-size:14.5px}
+.tabs button.on{box-shadow:inset 0 -2px 0 var(--gold)}
+/* page titles and the names of things */
+.home>h2,.tip h2,.boss h2{font-family:var(--serif)}
+.ctile b,.gtile b,.rtile b{font-family:var(--serif);font-weight:700;letter-spacing:.005em}
+.ctile b{font-size:16.5px}
+/* tab page: the counts sit in one line under the title (they used to take a whole row of boxes) */
+.msum{display:block;margin:2px 0 14px;padding:0;border:0;background:none;font-size:14px;color:var(--mute)}
+.msum p{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.msum p:first-child{display:inline;margin-right:18px}
+.msum p+p{display:inline-flex;margin-top:0}.msum b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.gpill{display:inline-flex;align-items:center;gap:6px}.gpill i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.gpill .g0{background:var(--g0)}.gpill .g1{background:var(--g1)}.gpill .g2{background:var(--g2)}.gpill .g3{background:var(--g3)}.gpill .g4{background:var(--g4)}
+.gpill b.n0{color:var(--g0)}.gpill b.n1{color:var(--g1)}.gpill b.n2{color:var(--g2)}.gpill b.n3{color:var(--g3)}.gpill b.n4{color:var(--g4)}
+/* item page: the name is the moment — large serif in its grade colour; facts below it are quiet */
+.tip h2{font-size:clamp(28px,2.6vw,40px);line-height:1.1}
+.tip .meta .chip{background:#ffffff08;border-color:transparent;color:var(--mute)}
+.tip .meta .chip.mkt{background:rgb(121 195 90/.12);border-color:rgb(121 195 90/.35);color:#bfe3a9}
+.tip .meta .chip.npc{background:rgb(215 182 115/.1);border-color:rgb(215 182 115/.3);color:#ead3a0}
+.tip .meta .chip.ed{color:var(--acc)}
+.tip .meta .chip.v,.tip .meta .chip.u{background:none;padding-left:2px}
+/* no uppercase labels anywhere */
+.mappop h4,.mk.city span small,.best .bp,.upn i{text-transform:none;letter-spacing:.01em}
+@media(max-width:800px){
+  .bstage .bcol h4{text-transform:none;letter-spacing:0;font-size:12px}
+  .bar h1{font-size:18px}
+  .msum{margin:0 0 10px}.msum p:first-child{display:block;margin:0 0 4px}
+  .home>h2{font-size:28px}
+}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
@@ -1954,8 +2014,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
     const byGr=[0,1,2,3,4].map(g=>ids.filter(k=>(DB[k].gr||0)===g).length);
     const sec=(t,list)=>list.length?`<h3>${t}</h3><div class="slots big">${list.map(k=>`<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div>`:"";
     v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">${tab===MYR?"Your saved recipes, on every device you log in on.":"Pick a category, or search any name (old names work too)."}<span class="kbdh"> Press <kbd>/</kbd> to search.</span></p>${tab==="Fishing"?`<div class="acts"><button class="pri" data-fzone="">🗺 Open the fishing zones map</button></div>`:""}
-    <div class="sum tsum"><div><small>Items in this tab</small><b>${fmt(ids.length)}</b></div><div><small>Craftable here</small><b>${fmt(withR.length)}</b></div>${byGr.map((n,g)=>n?`<div><small>${GRN[g]} grade</small><b class="n${g}">${fmt(n)}</b></div>`:"").join("")}</div>
-    <div class="msum"><p><b>${fmt(ids.length)}</b> items · <b>${fmt(withR.length)}</b> craftable</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
+    <div class="msum"><p><b>${fmt(ids.length)}</b> items, <b>${fmt(withR.length)}</b> with a recipe</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
     ${tab===MYR?(fav.some(k=>DB[k])?sec("★ My recipes",fav.filter(k=>DB[k])):`<p class="note">No recipes saved yet. Open any item and tap ☆ to keep it here.</p>`):`<h3>Categories</h3>${filterBar()}${catTiles(tab)}`}</div>`;syncFilterBar();return}
   recent=[id,...recent.filter(x=>x!==id)].slice(0,80);LS.set("bdoct-recent",recent);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));

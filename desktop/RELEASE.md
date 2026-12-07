@@ -1,2 +1,2 @@
-- The start-up animation now plays for 5 seconds.
-- Ancient Adventurer takes a moment to think (with its animation) before answering.
+- New look: the same letters on every screen (a book typeface for names and titles, a clear one for numbers and buttons), quieter top buttons, the tab counts in one line under the title.
+- The app now downloads the site's fonts like its pictures.
