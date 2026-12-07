@@ -3427,7 +3427,7 @@ const AIINT=[
   ["recipe",/\b(receitas?|recipes?|ingredientes?|ingredients?|materia(is|l)|como (faz|fazer|faco|crafto|cozinho|fabrico|produzo|asso|frito|preparo|preparar|cozinhar|assar|fritar)|how (to|do i) (make|craft|cook|brew|process)|craft)\b/],
   ["price",/\b(preco|precos|price|prices|custa|cost|quanto (custa|vale|esta|ta)|how much|valor|vende por|sells? for|mercado|market)\b/]];
 function aiIntent(q){const t=aiFix(q).replace(/[?!.,;:]+/g," ").trim();
-  if(((/\bcrons?\b|\bcron stones?\b/.test(t)&&/\b(enhance|enhancing|level up|upar|subir|aprimorar|next|proximo|my|meu|minha|pen|hex|tet|tri|duo|pri|sep|oct|nov|dec|ekleta|edana|heavensmite|abyssveil|oathgrip|furystride)\b|\+\d/.test(t))||/\b(enhance|enhancing|aprimorar|encantar)\b/.test(t)||/\b(pri|duo|tri|tet|pen|hex)\b.*\b(to|pro|pra|para)\b.*\b(duo|tri|tet|pen|hex|sep)\b/.test(t))&&!/\bcron (meal|spice)\b/.test(t))return "enhance"; // gear enhancement (crons per level)
+  if(((/\bcrons?\b|\bcron stones?\b/.test(t)&&(/\b(enhance|enhancing|level up|upar|subir|aprimorar|next|proximo|my|meu|minha|pen|hex|tet|tri|duo|pri|sep|oct|nov|dec|heavensmite|abyssveil|oathgrip|furystride)\b|\+\d/.test(t)||ENHW.test(t)))||/\b(enhance|enhancing|aprimorar|encantar)\b/.test(t)||/\b(pri|duo|tri|tet|pen|hex)\b.*\b(to|pro|pra|para)\b.*\b(duo|tri|tet|pen|hex|sep)\b/.test(t))&&!/\bcron (meal|spice)\b/.test(t))return "enhance"; // gear enhancement (crons per level)
   if(/\b(need|preciso|precisa|precisam)\b.*\b(make|craft|cook|brew|fazer|cozinhar|craftar|produzir)\b/.test(t))return "recipe"; // "what do I need to make X"
   if(/\b(drops?|loot|dropa|cai)\b/.test(t)&&aiSpotIn(q)&&!/\b(onde|where|how to get|como conseguir)\b/.test(t))return "spot"; // "Gavinya Coastal Cliff drops"
   for(const [k,re] of AIINT)if(re.test(t))return k;return null}
@@ -3517,57 +3517,98 @@ const aHelp=P=>`<p>${P?"Posso responder sobre:":"I can answer about:"}</p><div c
 
 /* ---- enhancement: cron stones, chances and Agris per level, gear family by gear family (only what we have) ---- */
 const ELV=["PRI","DUO","TRI","TET","PEN","HEX","SEP","OCT","NOV","DEC"];
+/* Cron Stones per attempt, by the level being attempted (PRI…DEC). Detailed tables (chance/stack/Agris) from the gear guides the
+   user sent; the rest is crons only, from garmoth.com/cron-stones-cost (its "Base" column = attempt PRI, …, "NOV" = attempt DEC). */
 const ENH=[{n:"Ekleta",kinds:["Ring","Earring","Necklace","Belt"],re:/\bekleta\b/,
   chance:[1.83,1.57,1.33,1.11,.91,.73,.58,.44,.31,.20],stack:[140,155,175,195,205,220,230,265,305,310],
   rate:[27.45,25.905,24.605,22.755,19.565,16.79,13.92,12.1,9.765,6.4],agris:[7,7,8,9,10,12,14,16,20,30],
   cron:[0,290,590,960,1150,1420,1590,1780,2790,3130]},
  {n:"Edana",kinds:["Helmet","Armor","Gloves","Shoes"],re:/\bedana\b|heavensmite|abyssveil|oathgrip|furystride/,
-  names:{heavensmite:"Helmet",abyssveil:"Armor",oathgrip:"Gloves",furystride:"Shoes"},chance:null,
+  names:{heavensmite:"Helmet",abyssveil:"Armor",oathgrip:"Gloves",furystride:"Shoes"},
   stack:[120,150,180,210,240,270,300,310,320,350],rate:[68.9,47.2,31.35,24.2,14.87,6.66,5.89,4.99,2.32,1.74],
   agris:[2,3,5,8,11,22,25,30,65,85],cron:[0,890,910,940,970,1320,1760,2250,2760,3280]}];
+(()=>{const A=["Helmet","Armor","Gloves","Shoes"],W=["Weapon"],R=["Ring"],N=["Necklace"],B=["Belt"],E=["Earring"],AC=[...R,...N,...B,...E];
+ const L=[ // [label, kinds, name regex, crons for PRI…DEC ("" = cron can't be used)]
+  ["Apeiron",AC,"apeiron",",2160,2290,2490,2670,2820,2980,3050,3290,3620"],["Kharazad",AC,"kharazad",",120,280,540,840,1090,1480,1880,2850,3650"],
+  ["Preonne",AC,"preonne",",360,670,990,1430,1890,2390,2690,2750,2810"],["Deboreka",AC,"deboreka","95,288,865,2405,11548"],
+  ["Manos (gem)",R,"manos (ruby|topaz) ring","9,29,107,342,1173"],["Manos (gem)",N,"manos (diamond|emerald|ruby|sapphire|topaz) necklace","12,37,137,436,1497"],
+  ["Manos (coral)",B,"manos \\w+ coral belt","37,112,336,934,4484"],["Manos (gem)",E,"manos (ruby|topaz) earring","7,22,82,261,896"],["Manos (gem)",E,"manos sapphire earring","9,29,107,342,1173"],
+  ["Manos",AC,"manos","25,80,275,1100,2200"],["Tuvala",AC,"tuvala","10,20,40,60,120"],["Naru",AC,"naru","1,2,3,7"],["Geranoa",AC,"geranoa","1,2,35,135,330"],["Loggia",AC,"loggia","1,1,5,20,65"],
+  ["Tungrad",E,"tungrad|ethereal","47,142,427,1187,5699"],["Tungrad",[...R,...N,...B],"tungrad|ominous|asadal|lunar|river necklace|taebaek|turo","62,187,562,1562,7499"],
+  ["Dawn / Black Distortion",E,"dawn earring|vaha|black distortion","62,187,562,1562,7499"],["Narc",E,"narc","37,112,337,937,4499"],
+  ["Blue Whale / Khalk",E,"blue whale|khalk","22,67,202,562,2699"],["Red Coral",E,"red coral","7,22,82,262,899"],["Blue Coral",E,"blue coral","2,7,27,87,299"],
+  ["Witch's",E,"witch","6,18,68,218,499"],["Mesto",E,"mesto|token of friendship","2,7,27,87,199"],["Ridell",E,"ridell","1,1,5,17,39"],
+  ["Eye of the Ruins",R,"eye of the ruins","37,112,337,937,4499"],["Forest Ronaros",R,"ronaros","18,56,168,468,2249"],["Ocean Haze",R,"ocean haze","47,142,427,1187,5699"],
+  ["Cadry",R,"cadry","24,74,275,874,2999"],["Crescent",R,"crescent guardian","24,74,224,625,2999"],["Rainbow Coral",R,"rainbow coral","13,39,119,331,1059"],
+  ["Red Coral",R,"red coral","1,5,19,61,139"],["Blue Coral",R,"blue coral","2,7,27,87,199"],["Mark of Shadow",R,"mark of shadow","6,18,68,218,499"],["Kagtum",R,"kagtum","8,26,98,314,718"],
+  ["Laytenn / Ogre",N,"laytenn|ogre","47,142,427,1187,5699"],["Serap's",N,"serap","24,74,224,625,2999"],["Sicil's",N,"sicil","29,89,269,749,3600"],
+  ["Ancient Guardian's Seal",N,"ancient guardian","9,29,109,349,799"],["Bensho's",N,"bensho","4,14,54,174,399"],["Good Deeds",N,"good deeds","11,33,123,393,899"],
+  ["Shultz",N,"shultz","6,18,68,218,499"],["Scarla",N,"scarla","2,7,27,87,199"],
+  ["Basilisk's",B,"basilisk","37,112,337,937,4499"],["Centaurus",B,"centaurus","37,112,412,1312,4499"],["Orkinrad / Valtarra",B,"orkinrad|valtarra","47,142,427,1187,5699"],
+  ["Ancient Weapon Core",B,"ancient weapon core","7,22,82,262,599"],["Shultz",B,"shultz","3,11,41,131,299"],["Tree Spirit",B,"tree spirit","18,56,168,468,1499"],
+  ["Blackstar",W,"blackstar",",,100,591,3670"],["Blackstar",["Armor"],"blackstar",",,220,680,1350"],["Blackstar",A,"blackstar",",,190,570,980"],
+  ["Labreska / Fallen God / Dahn / Ator",A,"labreska|fallen god|dahn|ator's",",1500,2100,2700,4000"],
+  ["Giath / Red Nose / Bheg / Muskan",A,"giath|griffon|red nose|bheg|leebur|muskan",",,38,114,429"],["Dim Tree / Urugon",A,"dim tree|urugon",",,43,131,493"],
+  ["Akum / Lemoria",A,"akum|lemoria",",,14,42,175"],["Tuvala",A,"tuvala",",,25,75,165"],["Naru",A,"naru",",,1,2,3"],
+  ["Green armour",A,"agerian|fortuna|grunil|hercules|heve|rocaba|taritas|talis|zereth",",,10,31,54"],
+  ["Manos clothes",["Armor"],"manos \\w+'s clothes",",,60,355,1680"],["Loggia clothes",["Armor"],"loggia \\w+'s clothes",",,20,120,525"],
+  ["Sovereign",W,"sovereign",",320,560,780,970,1350,1550,2250,2760,3920"],["Godr-Ayed",W,"godr-ayed",",,620,980,1820"],
+  ["Kzarka / Offin / Kutum / Nouver / Dragon Slayer",W,"kzarka|offin|kutum|nouver|dragon slayer",",,34,127,531"],
+  ["Dandelion / Artina Sol",W,"dandelion|artina|resolute",",,40,146,611"],["Liverto",W,"liverto",",,37,89,393"],["Tuvala",W,"tuvala",",,25,75,165"],
+  ["Green weapon",W,"ain|azwell|bares|elsh|kalis|krea|rosar|seleth|yuria",",,19,37,69"],["Naru",W,"naru",",,1,2,3"],
+  ["Green accessory",AC,"bares|elisha|hesus|kalis|talis|yuria","1,1,1,4,9"]];
+ for(const [n,kinds,re,v] of L){const c=v.split(",").map(x=>x===""?null:+x);while(c.length<10)c.push(null);ENH.push({n,kinds,re:new RegExp("\\b("+re+")\\b"),cron:c})}})();
 const ACC={ring:"Ring",rings:"Ring",anel:"Ring",earring:"Earring",earing:"Earring",earrings:"Earring",brinco:"Earring",necklace:"Necklace",colar:"Necklace",belt:"Belt",cinto:"Belt",
   helmet:"Helmet",helm:"Helmet",capacete:"Helmet",elmo:"Helmet",armor:"Armor",armour:"Armor",chest:"Armor",armadura:"Armor",peitoral:"Armor",gloves:"Gloves",glove:"Gloves",luva:"Gloves",luvas:"Gloves",
-  shoes:"Shoes",boots:"Shoes",bota:"Shoes",botas:"Shoes",sapato:"Shoes",sapatos:"Shoes"};
+  shoes:"Shoes",boots:"Shoes",bota:"Shoes",botas:"Shoes",sapato:"Shoes",sapatos:"Shoes",weapon:"Weapon",weapons:"Weapon",arma:"Weapon",armas:"Weapon",awakening:"Weapon",awak:"Weapon",
+  despertar:"Weapon",sub:"Weapon",subweapon:"Weapon",secundaria:"Weapon",mainhand:"Weapon",main:"Weapon",principal:"Weapon",
+  longsword:"Weapon",greatsword:"Weapon",scythe:"Weapon",shield:"Weapon",dagger:"Weapon",kunai:"Weapon",longbow:"Weapon",staff:"Weapon",blade:"Weapon",amulet:"Weapon"};
+const ENHW=new RegExp(ENH.map(f=>f.re.source).join("|")); // any gear family we know (aiIntent)
+const famFor=(t,kind)=>ENH.find(f=>f.re.test(t)&&(!kind||f.kinds.includes(kind)));
 /* the player's saved gear (profile → Gear): slots hold [item id, level]; 16–25 = PRI…DEC */
-const ESLOT={Helmet:["helmet"],Armor:["armor"],Gloves:["gloves"],Shoes:["shoes"],Ring:["ring1","ring2"],Earring:["ear1","ear2"],Necklace:["neck"],Belt:["belt"]};
+const ESLOT={Helmet:["helmet"],Armor:["armor"],Gloves:["gloves"],Shoes:["shoes"],Weapon:["main","awak","sub"],Ring:["ring1","ring2"],Earring:["ear1","ear2"],Necklace:["neck"],Belt:["belt"]};
 function myEq(kinds){const E=(MYGEAR&&MYGEAR.eq)||{},seen=new Set(),out=[];if(!GDB)return out;
   for(const k of kinds)for(const s of ESLOT[k]){const e=E[s],it=e&&GDB.it[e[0]];if(!it)continue;const key=e[0]+":"+e[1];if(seen.has(key))continue;seen.add(key);
-    const nm=it[0];out.push({kind:k,name:nm,lv:+e[1]||0,fam:ENH.find(f=>f.re.test(nm.toLowerCase()))})}return out}
+    const nm=it[0];out.push({kind:k,name:nm,lv:+e[1]||0,fam:famFor(nm.toLowerCase(),k)})}return out}
 function lvLabel(lv){return !lv?"Base":lv<=15?"+"+lv:ELV[lv-16]}
+/* one level of a family: "1,420 Cron Stones per attempt · base chance … · Agris" */
+function enhLine(f,i,P){const c=f.cron[i];
+  return `${c?`<b>${fmt(c)}</b> ${P?"Cron Stones por tentativa":"Cron Stones per attempt"}`:c===0?(P?"sem Cron Stones nesse nível":"no Cron Stones at this level"):(P?"não dá pra usar Cron Stones nesse nível":"Cron Stones can't be used at this level")}`+
+    (f.stack?` · ${f.chance?`${P?"chance base":"base chance"} ${f.chance[i]}% · `:""}${f.stack[i]} ${P?"de stack":"stacks"} → ${f.rate[i]}% · ${f.agris[i]} Agris`:"")}
 function aEnhMine(e,P,to){const f=e.fam,acc=["Ring","Earring","Necklace","Belt"].includes(e.kind);
   const head=`${P?"Seu":"Your"} <b>${esc(e.name)}</b> ${P?"está em":"is at"} <b>${lvLabel(e.lv)}</b>`;
   if(!f)return `<p>${head}. ${P?"Ainda não tenho a tabela de crons dessa peça.":"I don't have the cron table for this piece yet."}</p>`;
   let i=to!=null?to:e.lv>=16?e.lv-15:(acc||e.lv===15)?0:-1;
   if(i<0)return `<p>${head}. ${P?"Cron Stones só contam a partir do PRI (depois do +15).":"Cron Stones only apply from PRI on (after +15)."}</p>`;
-  if(i>=ELV.length)return `<p>${head} — ${P?"já está no máximo.":"already maxed."}</p>`;
-  return `<p>${head} → <b>${ELV[i]}</b>: ${f.cron[i]?`<b>${fmt(f.cron[i])}</b> ${P?"Cron Stones por tentativa":"Cron Stones per attempt"}`:(P?"sem Cron Stones nesse nível":"no Cron Stones at this level")} · ${f.chance?`${P?"chance base":"base chance"} ${f.chance[i]}% · `:""}${f.stack[i]} ${P?"de stack":"stacks"} → ${f.rate[i]}% · ${f.agris[i]} Agris.</p>`}
-function aEnh(q,P){const t=aiFix(q).toLowerCase(),w=t.split(/[^a-z0-9+]+/);
-  const fam=ENH.find(f=>f.re.test(t)),kind=w.map(x=>ACC[x]||(fam&&fam.names&&fam.names[x])).find(Boolean);
+  if(i>=ELV.length||(f.cron.slice(i).every(x=>x==null)&&!f.stack))return `<p>${head} — ${P?"já está no máximo.":"already maxed."}</p>`;
+  return `<p>${head} → <b>${ELV[i]}</b>: ${enhLine(f,i,P)}.</p>`}
+function aEnh(q,P){const t=aiFix(q).toLowerCase(),w=t.split(/[^a-z0-9+'-]+/);
+  let kind=w.map(x=>ACC[x]).find(Boolean);const ed=ENH[1];if(!kind)kind=w.map(x=>ed.names[x]).find(Boolean);
+  const fam=famFor(t,kind)||(!kind&&famFor(t));
   const lv=w.map(x=>ELV.indexOf(x.toUpperCase())).filter(i=>i>=0);
   const lvTo=lv.length>=2?lv[lv.length-1]:lv.length===1&&/\b(to|pra|para|pro)\b/.test(t)?lv[0]:null;
   if(!fam){ // no gear family named: use the gear saved on the profile
     const all=/\b(gear|equipamento|equipamentos|set)\b/.test(t)&&!kind,eq=myEq(kind?[kind]:all?Object.keys(ESLOT):[]);
     if(eq.length)return eq.map(e=>aEnhMine(e,P,lvTo)).join("");
-    if(all&&!(MYGEAR&&MYGEAR.eq))return `<p>${P?"Salve seu gear no perfil (Profile → Gear → Save gear) que eu leio de lá.":"Save your gear on your profile (Profile → Gear → Save gear) and I'll read it from there."}</p>`}
-  if(!fam){const f=kind&&ENH.find(f=>f.kinds.includes(kind));if(!f)return null; // a weapon… we have no table yet → "not unlocked"
-    const ex=`${f.n} ${kind} ${f.n==="Ekleta"?"PEN":"TET"} ${P?"pra":"to"} ${f.n==="Ekleta"?"HEX":"PEN"}`;
-    return `<p>${P?`Por enquanto sei as crons de: ${ENH.map(f=>`<b>${f.n}</b> (${f.kinds.join(", ")})`).join(" e ")}. Me diga qual e o nível, por exemplo: <i>${ex}</i>.`:`For now I know the crons for: ${ENH.map(f=>`<b>${f.n}</b> (${f.kinds.join(", ")})`).join(" and ")}. Tell me which one and the level, e.g. <i>${ex}</i>.`}</p>`}
-  const name=`${fam.n}${kind?" "+kind:(P?" (todas as peças)":"")}`;
+    if(!kind&&!all)return null;
+    return `<p>${P?"Me diga qual peça e o nível, por exemplo: <i>Deboreka Ring TRI pra TET</i> ou <i>Blackstar TET pra PEN</i>. Se você salvar seu gear no perfil (Profile → Gear → Save gear), eu leio de lá — aí é só perguntar \"quantas crons pro meu anel\".":"Tell me which piece and the level, e.g. <i>Deboreka Ring TRI to TET</i> or <i>Blackstar TET to PEN</i>. If you save your gear on your profile (Profile → Gear → Save gear) I'll read it from there — then just ask \"how many crons for my ring\"."}</p>`}
+  const name=`${fam.n}${kind&&fam.kinds.length>1?" "+(kind==="Weapon"?(P?"(arma)":"weapon"):kind):""}`;
   // the level being attempted: "pen to hex" → HEX; "to hex" → HEX; "pen" + next/próximo → HEX; a single level otherwise → that level
   let to=null;if(lv.length>=2)to=lv[lv.length-1];else if(lv.length===1)to=/\b(next|proximo|proxima|from|de)\b/.test(t)&&!/\b(to|pra|para|pro)\b/.test(t)?lv[0]+1:lv[0];
-  const C=!!fam.chance,row=i=>`<tr><td>${i?ELV[i-1]:"—"} → <b>${ELV[i]}</b></td><td><b>${fmt(fam.cron[i])}</b></td>${C?`<td>${fam.chance[i]}%</td>`:""}<td>${fam.stack[i]} → ${fam.rate[i]}%</td><td>${fam.agris[i]}</td></tr>`;
-  const head=`<tr><th>${P?"Nível":"Level"}</th><th>Crons</th>${C?`<th>${P?"Chance base":"Base chance"}</th>`:""}<th>${P?"Stack → chance":"Stack → chance"}</th><th>Agris</th></tr>`;
-  if(to!=null&&to>=0&&to<ELV.length){const i=to;
-    return `<p><b>${esc(name)}</b> ${i?ELV[i-1]+" → ":""}<b>${ELV[i]}</b>: ${fam.cron[i]?`<b>${fmt(fam.cron[i])}</b> ${P?"Cron Stones por tentativa":"Cron Stones per attempt"}`:(P?"sem Cron Stones (não dá pra usar cron nesse nível)":"no Cron Stones (they can't be used at this level)")}.</p>
-      <p>${C?`${P?"Chance base":"Base chance"} <b>${fam.chance[i]}%</b> · `:""}${P?"com":"with"} <b>${fam.stack[i]}</b> ${P?"de stack":"stacks"}: <b>${fam.rate[i]}%</b> · <b>${fam.agris[i]}</b> Agris Essence.</p>`}
-  return `<p><b>${esc(name)}</b> — ${P?"Cron Stones por tentativa, nível a nível:":"Cron Stones per attempt, level by level:"}</p><div class="tscroll"><table class="aitab">${head}${ELV.map((_,i)=>row(i)).join("")}</table></div>`}
+  if(to!=null&&to>=0&&to<ELV.length){const i=to,C=fam.chance&&fam.stack;
+    return `<p><b>${esc(name)}</b> ${i?ELV[i-1]+" → ":""}<b>${ELV[i]}</b>: ${enhLine(Object.assign({},fam,{stack:null}),i,P)}.</p>`+(fam.stack?`
+      <p>${C?`${P?"Chance base":"Base chance"} <b>${fam.chance[i]}%</b> · `:""}${P?"com":"with"} <b>${fam.stack[i]}</b> ${P?"de stack":"stacks"}: <b>${fam.rate[i]}%</b> · <b>${fam.agris[i]}</b> Agris Essence.</p>`:"")}
+  const C=!!fam.chance,S=!!fam.stack,rows=ELV.map((_,i)=>i).filter(i=>S||fam.cron[i]!=null);
+  const row=i=>`<tr><td>${i?ELV[i-1]:"—"} → <b>${ELV[i]}</b></td><td><b>${fam.cron[i]==null?"—":fmt(fam.cron[i])}</b></td>${C?`<td>${fam.chance[i]}%</td>`:""}${S?`<td>${fam.stack[i]} → ${fam.rate[i]}%</td><td>${fam.agris[i]}</td>`:""}</tr>`;
+  const head=`<tr><th>${P?"Nível":"Level"}</th><th>Crons</th>${C?`<th>${P?"Chance base":"Base chance"}</th>`:""}${S?`<th>Stack → chance</th><th>Agris</th>`:""}</tr>`;
+  return `<p><b>${esc(name)}</b> — ${P?"Cron Stones por tentativa, nível a nível:":"Cron Stones per attempt, level by level:"}</p><div class="tscroll"><table class="aitab">${head}${rows.map(row).join("")}</table></div>`}
 
 /* question → answer HTML (null = not understood); AILAST says what it answered about (tests/ai.mjs checks it) */
 let AILAST=null;
 function aiLast(){return AILAST}
 function aiLang(q){return aiPT(q)?"pt":"en"} // for tests/ai.mjs
 function aiAnswer(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q),R=(kind,ent,h)=>{if(h!=null)AILAST={kind,ent};return h};
-  if(it==="enhance"){const h=aEnh(q,P);const f=ENH.find(f=>f.re.test(aiFix(q).toLowerCase()));return R("enhance",f?f.n:null,h)} // crons per level (Ekleta so far); other gear → "not unlocked"
+  if(it==="enhance"){const h=aEnh(q,P);const f=famFor(aiFix(q).toLowerCase());return R("enhance",f?f.n:null,h)} // crons per level (Ekleta so far); other gear → "not unlocked"
   if(it==="hello")return R("hello",null,`<p>${P?"Olá, aventureiro!":"Hello, adventurer!"}</p>${aHelp(P)}`);
   if(it==="thanks")return R("thanks",null,`<p>${P?"Disponha!":"Anytime!"}</p>`);
   if(it==="help")return R("help",null,aHelp(P));
