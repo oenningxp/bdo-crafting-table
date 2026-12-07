@@ -152,7 +152,7 @@ for q in ["what is the best class for pvp?", "who is the best player?", "when is
 for q, lang, ent in [("how much cron i need to ekleta ring pen to hex", "en", "Ekleta"), ("crons ekleta earring tet to pen", "en", "Ekleta"),
     ("quantas crons pro ekleta belt hex", "pt", "Ekleta"), ("ekleta necklace crons", "en", "Ekleta"), ("crons do colar ekleta do pen pro hex", "pt", "Ekleta"),
     ("edana helmet crons tet to pen", "en", "Edana"), ("deboreka ring crons tri to tet", "en", "Deboreka"), ("blackstar crons tet to pen", "en", "Blackstar"),
-    ("quantas crons pro kharazad necklace hex", "pt", "Kharazad"), ("crons sovereign", "en", "Sovereign"), ("tungrad earring crons", "en", "Tungrad"), ("how much cron i need to upgrade my cooking clothes?", "en", None), ("crons manos clothes", "en", "Manos clothes"), ("quantas crons pro heavensmite hex", "pt", "Edana"), ("crons edana armor", "en", "Edana"),
+    ("quantas crons pro kharazad necklace hex", "pt", "Kharazad"), ("crons sovereign", "en", "Sovereign"), ("tungrad earring crons", "en", "Tungrad"), ("how much cron i need to upgrade my cooking clothes?", "en", None), ("crons manos clothes", "en", "Manos clothes"), ("preonne ring crons", "en", "Preonne"), ("quantas crons pro preonne belt pen pra hex", "pt", "Preonne"), ("geranoa earring crons", "en", "Geranoa"), ("quantas crons pro heavensmite hex", "pt", "Edana"), ("crons edana armor", "en", "Edana"),
     ("how much crons i need to level up my helmet?", "en", None), ("quantas crons pra upar meu capacete", "pt", None),
     ("how much crons i need to my next earing?", "en", None), ("quantas crons pro meu próximo brinco?", "pt", None), ("how many cron stones to enhance my ring to pen", "en", None)]:
     add(q, lang, "enhance", ent)
