@@ -203,6 +203,9 @@ function render(){const id=location.hash.slice(1),pg=PAGES.find(x=>x[0](id));
   renderTabs();renderList();$("#aside").classList.remove("show");if(pg&&pg[2])scrollTo(0,0)}
 /* the user picks a tab (top tabs or the phone menu) */
 function setTab(t){setTabVar(t);$("#q").value="";renderTabs();renderList();if(!inTab(location.hash.slice(1),tab))renderItem(null)}
+/* a tab clicked by the user always opens that tab's page (the item that was open stays in the history for Back).
+   Clearing the address also means a reload shows this tab, not the item seen before. */
+function openTab(t){setTab(t);if(location.hash.length>1)location.hash="";else renderItem(null);scrollTo(0,0)}
 
 /* ---- "How to find": rank worker nodes for an item ----
    cost to unlock = the node's CP + its connection node's CP; workers walk from the nearest town,

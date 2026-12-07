@@ -239,7 +239,7 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
       else if(kind==="spot"){const sp=GG.spots.find(s=>String(s.id)===v);if(sp)openMap([],sp.n,grindPts([sp]))}
       else if(kind==="boss")openBossMap(v);return}
     const g=e.target.closest("[data-aigo]");if(g){location.hash=g.dataset.aigo;return}
-    const t=e.target.closest("[data-aitab]");if(t){e.preventDefault();location.hash="";setTab(t.dataset.aitab)}})}
+    const t=e.target.closest("[data-aitab]");if(t){e.preventDefault();openTab(t.dataset.aitab)}})}
 let aiBusy=false;
 async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);

@@ -17,7 +17,7 @@ $("#view").addEventListener("click",e=>{const r=e.target.closest(".sres [data-go
   $("#q").value="";$(".bar").classList.remove("qopen");$("#q").blur();renderList();if("#"+k===location.hash)route();else location.hash=k;scrollTo(0,0)});
 $("#fGr").value=LS.get("bdoct-fgr","");$("#fGr").addEventListener("change",e=>LS.set("bdoct-fgr",e.target.value));
 ["#fMode","#fLvl","#fGr","#fEd"].forEach(s=>$(s).addEventListener("change",renderList));
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)openTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g&&!e.target.closest("a")){location.hash=g.dataset.go}});
 $("#q").addEventListener("keydown",e=>{if(qT&&/^(Enter|ArrowUp|ArrowDown)$/.test(e.key)){clearTimeout(qT);qT=0;renderList()}const rows=[...document.querySelectorAll("#list .row")];if(!rows.length)return;
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();kbIndex=Math.max(0,Math.min(rows.length-1,kbIndex+(e.key==="ArrowDown"?1:-1)));rows.forEach((r,i)=>r.classList.toggle("kb",i===kbIndex));rows[kbIndex].scrollIntoView({block:"nearest"})}
@@ -34,8 +34,7 @@ function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(inn.parentElem
   inn.hidden=true; // the item list still feeds the search results page, it just isn't shown in the drawer
   box.innerHTML=TABS.map(t=>`<button class="mc${t===tab?" on":""}" data-mc="${esc(t)}">${esc(t)}</button>`).join("")+`<a class="mc mdon" href="#donate">♥ Support the site</a>`}
 $("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;
-  $("#aside").classList.remove("show");setTab(b.dataset.mc);
-  if(location.hash.length>1)location.hash="";else renderItem(null);renderMCats();scrollTo(0,0)});
+  $("#aside").classList.remove("show");openTab(b.dataset.mc);renderMCats()});
 /* every map popup gets a close button */
 new MutationObserver(()=>{const p=$("#mapPop");if(!p.hidden&&p.firstElementChild&&!p.querySelector(":scope>.mpx")){const b=document.createElement("button");b.className="mpx";b.type="button";b.setAttribute("aria-label","Close");b.textContent="✕";b.onclick=e=>{e.stopPropagation();p.hidden=true};p.prepend(b);p.scrollTop=0}}).observe($("#mapPop"),{childList:true,attributes:true,attributeFilter:["hidden"]});
 $("#mapLayBtn").addEventListener("click",e=>{e.stopPropagation();const o=$("#mapLay").classList.toggle("open");$("#mapLayBtn").classList.toggle("on",o)});
@@ -45,7 +44,7 @@ $("#mnav").addEventListener("click",e=>{const b=e.target.closest("[data-mn]");if
   if(k==="cats"){$("#aside").classList.toggle("show");return}
   $("#aside").classList.remove("show");
   if(k==="map")$("#mapBtn").click();else if(k==="sug")$("#sugBtn").click();else if(k==="me")$("#authBtn").click();
-  else if(k==="fav"){setTab(MYR);if(location.hash.length>1)location.hash="";else renderItem(null);renderMCats();scrollTo(0,0)}}); // the star opens My Recipes
+  else if(k==="fav"){openTab(MYR);renderMCats()}}); // the star opens My Recipes
 addEventListener("resize",()=>renderMCats());
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
