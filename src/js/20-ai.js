@@ -199,9 +199,27 @@ const ENH=[{n:"Ekleta",kinds:["Ring","Earring","Necklace","Belt"],re:/\bekleta\b
 const ACC={ring:"Ring",rings:"Ring",anel:"Ring",earring:"Earring",earing:"Earring",earrings:"Earring",brinco:"Earring",necklace:"Necklace",colar:"Necklace",belt:"Belt",cinto:"Belt",
   helmet:"Helmet",helm:"Helmet",capacete:"Helmet",elmo:"Helmet",armor:"Armor",armour:"Armor",chest:"Armor",armadura:"Armor",peitoral:"Armor",gloves:"Gloves",glove:"Gloves",luva:"Gloves",luvas:"Gloves",
   shoes:"Shoes",boots:"Shoes",bota:"Shoes",botas:"Shoes",sapato:"Shoes",sapatos:"Shoes"};
+/* the player's saved gear (profile → Gear): slots hold [item id, level]; 16–25 = PRI…DEC */
+const ESLOT={Helmet:["helmet"],Armor:["armor"],Gloves:["gloves"],Shoes:["shoes"],Ring:["ring1","ring2"],Earring:["ear1","ear2"],Necklace:["neck"],Belt:["belt"]};
+function myEq(kinds){const E=(MYGEAR&&MYGEAR.eq)||{},seen=new Set(),out=[];if(!GDB)return out;
+  for(const k of kinds)for(const s of ESLOT[k]){const e=E[s],it=e&&GDB.it[e[0]];if(!it)continue;const key=e[0]+":"+e[1];if(seen.has(key))continue;seen.add(key);
+    const nm=it[0];out.push({kind:k,name:nm,lv:+e[1]||0,fam:ENH.find(f=>f.re.test(nm.toLowerCase()))})}return out}
+function lvLabel(lv){return !lv?"Base":lv<=15?"+"+lv:ELV[lv-16]}
+function aEnhMine(e,P,to){const f=e.fam,acc=["Ring","Earring","Necklace","Belt"].includes(e.kind);
+  const head=`${P?"Seu":"Your"} <b>${esc(e.name)}</b> ${P?"está em":"is at"} <b>${lvLabel(e.lv)}</b>`;
+  if(!f)return `<p>${head}. ${P?"Ainda não tenho a tabela de crons dessa peça.":"I don't have the cron table for this piece yet."}</p>`;
+  let i=to!=null?to:e.lv>=16?e.lv-15:(acc||e.lv===15)?0:-1;
+  if(i<0)return `<p>${head}. ${P?"Cron Stones só contam a partir do PRI (depois do +15).":"Cron Stones only apply from PRI on (after +15)."}</p>`;
+  if(i>=ELV.length)return `<p>${head} — ${P?"já está no máximo.":"already maxed."}</p>`;
+  return `<p>${head} → <b>${ELV[i]}</b>: ${f.cron[i]?`<b>${fmt(f.cron[i])}</b> ${P?"Cron Stones por tentativa":"Cron Stones per attempt"}`:(P?"sem Cron Stones nesse nível":"no Cron Stones at this level")} · ${f.chance?`${P?"chance base":"base chance"} ${f.chance[i]}% · `:""}${f.stack[i]} ${P?"de stack":"stacks"} → ${f.rate[i]}% · ${f.agris[i]} Agris.</p>`}
 function aEnh(q,P){const t=aiFix(q).toLowerCase(),w=t.split(/[^a-z0-9+]+/);
   const fam=ENH.find(f=>f.re.test(t)),kind=w.map(x=>ACC[x]||(fam&&fam.names&&fam.names[x])).find(Boolean);
   const lv=w.map(x=>ELV.indexOf(x.toUpperCase())).filter(i=>i>=0);
+  const lvTo=lv.length>=2?lv[lv.length-1]:lv.length===1&&/\b(to|pra|para|pro)\b/.test(t)?lv[0]:null;
+  if(!fam){ // no gear family named: use the gear saved on the profile
+    const all=/\b(gear|equipamento|equipamentos|set)\b/.test(t)&&!kind,eq=myEq(kind?[kind]:all?Object.keys(ESLOT):[]);
+    if(eq.length)return eq.map(e=>aEnhMine(e,P,lvTo)).join("");
+    if(all&&!(MYGEAR&&MYGEAR.eq))return `<p>${P?"Salve seu gear no perfil (Profile → Gear → Save gear) que eu leio de lá.":"Save your gear on your profile (Profile → Gear → Save gear) and I'll read it from there."}</p>`}
   if(!fam){const f=kind&&ENH.find(f=>f.kinds.includes(kind));if(!f)return null; // a weapon… we have no table yet → "not unlocked"
     const ex=`${f.n} ${kind} ${f.n==="Ekleta"?"PEN":"TET"} ${P?"pra":"to"} ${f.n==="Ekleta"?"HEX":"PEN"}`;
     return `<p>${P?`Por enquanto sei as crons de: ${ENH.map(f=>`<b>${f.n}</b> (${f.kinds.join(", ")})`).join(" e ")}. Me diga qual e o nível, por exemplo: <i>${ex}</i>.`:`For now I know the crons for: ${ENH.map(f=>`<b>${f.n}</b> (${f.kinds.join(", ")})`).join(" and ")}. Tell me which one and the level, e.g. <i>${ex}</i>.`}</p>`}
@@ -273,7 +291,7 @@ let aiBusy=false;
 async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
   await new Promise(r=>setTimeout(r,3000)); // 3 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
-  let html=null;try{html=aiAnswer(q)}catch(e){html=null}
+  let html=null;if(MYGEAR&&MYGEAR.eq&&!GDB&&aiIntent(q)==="enhance")await loadGear();try{html=aiAnswer(q)}catch(e){html=null}
   if(typeof bsState==="function")bsState(html?"happy":"sad");
   if(html){w.className="aim ai";w.innerHTML=html}
   else{w.className="aim kn";w.innerHTML=`<div class="knh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6M8 11h6"/></svg><b>${L.none}</b></div><small>${L.noneSub}</small><button data-ailog="${esc(JSON.stringify({q,lang:P?"pt":"en",intent:aiIntent(q)||""}))}">${L.log}</button>`}
@@ -281,3 +299,4 @@ async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;
 async function aiLog(b){let d={};try{d=JSON.parse(b.dataset.ailog)}catch{}b.disabled=true;
   try{await api("ai-log",{q:d.q,lang:d.lang,tools:[{name:d.intent||"none",args:{}}],why:"unknown",ver:AIAPP.version,model:"rules"});b.outerHTML=`<small class="ok">${(d.lang==="pt"?AIT.pt:AIT.en).logged}</small>`}catch(e){b.disabled=false;b.title=e.message}}
 if(AIAPP){aiInit();setTimeout(()=>{try{loadLife()}catch{}},3000)} // the life skill EXP tables, for level questions
+function aiTestGear(eq){MYGEAR=Object.assign({},MYGEAR,{eq});return loadGear().then(()=>1)} // for tests/ai.mjs
