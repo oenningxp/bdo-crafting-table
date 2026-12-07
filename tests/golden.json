@@ -353,15 +353,15 @@
    "kids": 4
   },
   "citron-cider": {
-   "cost": 6491,
-   "buy": true,
+   "cost": 1204,
+   "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
    "exp": "{\"Cooking\":33600}",
    "kids": 4
   },
   "coconut-cocktail": {
-   "cost": 2600,
+   "cost": 959,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -369,7 +369,7 @@
    "kids": 5
   },
   "cold-draft-beer": {
-   "cost": 5444,
+   "cost": 2443,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -425,7 +425,7 @@
    "kids": 3
   },
   "crispy-honeycomb-cookie": {
-   "cost": 53105,
+   "cost": 52721,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -1137,11 +1137,11 @@
    "kids": 4
   },
   "gurus-cooking-box": {
-   "cost": 826950,
+   "cost": 698689,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Cooking\":2479200}",
+   "exp": "{\"Cooking\":3269200}",
    "kids": 1
   },
   "han-dawn-crystal-black-spirits-rage": {
@@ -1385,7 +1385,7 @@
    "kids": 5
   },
   "kamasylvia-meal": {
-   "cost": 33907,
+   "cost": 31770,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -1425,8 +1425,8 @@
    "kids": 6
   },
   "king-of-jungle-hamburg": {
-   "cost": 134351,
-   "buy": true,
+   "cost": 33736,
+   "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
    "exp": "{\"Cooking\":86400}",
@@ -1681,7 +1681,7 @@
    "kids": 4
   },
   "margoria-seafood-meal": {
-   "cost": 56543,
+   "cost": 54523,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -2569,7 +2569,7 @@
    "kids": 4
   },
   "stir-fried-chanterelle-and-meat": {
-   "cost": 95266,
+   "cost": 40028,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -2617,8 +2617,8 @@
    "kids": 2
   },
   "sweet-and-sour-pickled-vegetable": {
-   "cost": 11743,
-   "buy": true,
+   "cost": 3609,
+   "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
    "exp": "{\"Cooking\":24000}",
@@ -2993,7 +2993,7 @@
    "kids": 3
   },
   "well-aged-steamed-bird": {
-   "cost": 21618,
+   "cost": 14744,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -3758,13 +3758,13 @@
   ]
  },
  "views": {
-  "#chowder": "d0b81ded7fee",
+  "#chowder": "75c610a50415",
   "#beer": "b4f3d277b8f8",
   "#black-stone-weapon": "dccaac8af1fe",
   "#essence-of-dawn-black-spirits-rage": "d6a25f558289",
   "#shining-powder": "0838082edb4a",
   "#melody-of-the-stars": "5f3cfc202a18",
-  "#steaming-hot-grilled-bird-meat": "dcf508b265bf",
+  "#steaming-hot-grilled-bird-meat": "d2f471f079ba",
   "#grind-37": "8bd54cbcac49",
   "#boss-quint": "66f98a476410",
   "#download": "a6f590a816be",
