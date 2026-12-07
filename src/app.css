@@ -744,3 +744,5 @@ aside{background:#15181e}
 #mnav button.on .mi{background:#e3c27a}
 #mnav button.on{border-color:var(--gold)!important;box-shadow:0 0 0 1px #d2ad5e55,0 0 12px #d2ad5e33,inset 0 0 8px #000!important}
 #mnMe.on{border-color:var(--frame)!important;box-shadow:inset 0 0 8px rgb(0 0 0/.9),0 0 0 1px #000!important}
+
+.aim .aitab{border-collapse:collapse;font-size:12.5px;width:100%}.aim .aitab th,.aim .aitab td{border:1px solid var(--line,#313743);padding:3px 6px;text-align:left;white-space:nowrap}.aim .aitab th{color:var(--mute);font-weight:500}

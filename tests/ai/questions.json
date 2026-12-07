@@ -3348,12 +3348,6 @@
 "ent": null
 },
 {
-"q": "quantas crons pro meu próximo brinco?",
-"lang": "pt",
-"kind": "none",
-"ent": null
-},
-{
 "q": "o que eu devo upar agora no gear?",
 "lang": "pt",
 "kind": "none",
@@ -3367,12 +3361,6 @@
 },
 {
 "q": "me conta uma piada",
-"lang": "pt",
-"kind": "none",
-"ent": null
-},
-{
-"q": "quantas crons pra upar meu capacete",
 "lang": "pt",
 "kind": "none",
 "ent": null
@@ -3402,19 +3390,7 @@
 "ent": null
 },
 {
-"q": "how much crons i need to my next earing?",
-"lang": "en",
-"kind": "none",
-"ent": null
-},
-{
 "q": "what gear i up next?",
-"lang": "en",
-"kind": "none",
-"ent": null
-},
-{
-"q": "how much cron i need to ekleta ring pen to hex",
 "lang": "en",
 "kind": "none",
 "ent": null
@@ -3438,21 +3414,87 @@
 "ent": null
 },
 {
-"q": "how much crons i need to level up my helmet?",
+"q": "how to recover my boat?",
 "lang": "en",
 "kind": "none",
+"ent": null
+},
+{
+"q": "how much cron i need to ekleta ring pen to hex",
+"lang": "en",
+"kind": "enhance",
+"ent": "Ekleta"
+},
+{
+"q": "crons ekleta earring tet to pen",
+"lang": "en",
+"kind": "enhance",
+"ent": "Ekleta"
+},
+{
+"q": "quantas crons pro ekleta belt hex",
+"lang": "pt",
+"kind": "enhance",
+"ent": "Ekleta"
+},
+{
+"q": "ekleta necklace crons",
+"lang": "en",
+"kind": "enhance",
+"ent": "Ekleta"
+},
+{
+"q": "crons do colar ekleta do pen pro hex",
+"lang": "pt",
+"kind": "enhance",
+"ent": "Ekleta"
+},
+{
+"q": "edana helmet crons tet to pen",
+"lang": "en",
+"kind": "enhance",
+"ent": "Edana"
+},
+{
+"q": "quantas crons pro heavensmite hex",
+"lang": "pt",
+"kind": "enhance",
+"ent": "Edana"
+},
+{
+"q": "crons edana armor",
+"lang": "en",
+"kind": "enhance",
+"ent": "Edana"
+},
+{
+"q": "how much crons i need to level up my helmet?",
+"lang": "en",
+"kind": "enhance",
+"ent": null
+},
+{
+"q": "quantas crons pra upar meu capacete",
+"lang": "pt",
+"kind": "enhance",
+"ent": null
+},
+{
+"q": "how much crons i need to my next earing?",
+"lang": "en",
+"kind": "enhance",
+"ent": null
+},
+{
+"q": "quantas crons pro meu próximo brinco?",
+"lang": "pt",
+"kind": "enhance",
 "ent": null
 },
 {
 "q": "how many cron stones to enhance my ring to pen",
 "lang": "en",
-"kind": "none",
-"ent": null
-},
-{
-"q": "how to recover my boat?",
-"lang": "en",
-"kind": "none",
+"kind": "enhance",
 "ent": null
 }
 ]

@@ -144,9 +144,17 @@ for q, lang, kind, ent in [
 
 # ---- not in the app's knowledge (must say "not unlocked")
 for q in ["qual a melhor classe pra pvp?", "quem é o melhor jogador?", "quando sai a próxima classe?", "como faço pra upar rápido de 1 a 60?", "qual guild é a melhor?",
-          "quantas crons pro meu próximo brinco?", "o que eu devo upar agora no gear?", "kkkkkkk", "me conta uma piada", "quantas crons pra upar meu capacete", "preciso alimentar meu cavalo"]: add(q, "pt", "none")
-for q in ["what is the best class for pvp?", "who is the best player?", "when is the next class release?", "how much crons i need to my next earing?",
-          "what gear i up next?", "how much cron i need to ekleta ring pen to hex", "tell me a joke", "qwerty", "asdf", "how much crons i need to level up my helmet?", "how many cron stones to enhance my ring to pen", "how to recover my boat?"]: add(q, "en", "none")
+          "o que eu devo upar agora no gear?", "kkkkkkk", "me conta uma piada", "preciso alimentar meu cavalo"]: add(q, "pt", "none")
+for q in ["what is the best class for pvp?", "who is the best player?", "when is the next class release?", 
+          "what gear i up next?", "tell me a joke", "qwerty", "asdf", "how to recover my boat?"]: add(q, "en", "none")
+
+# ---- enhancement (crons per level; only Ekleta accessories so far)
+for q, lang, ent in [("how much cron i need to ekleta ring pen to hex", "en", "Ekleta"), ("crons ekleta earring tet to pen", "en", "Ekleta"),
+    ("quantas crons pro ekleta belt hex", "pt", "Ekleta"), ("ekleta necklace crons", "en", "Ekleta"), ("crons do colar ekleta do pen pro hex", "pt", "Ekleta"),
+    ("edana helmet crons tet to pen", "en", "Edana"), ("quantas crons pro heavensmite hex", "pt", "Edana"), ("crons edana armor", "en", "Edana"),
+    ("how much crons i need to level up my helmet?", "en", None), ("quantas crons pra upar meu capacete", "pt", None),
+    ("how much crons i need to my next earing?", "en", None), ("quantas crons pro meu próximo brinco?", "pt", None), ("how many cron stones to enhance my ring to pen", "en", None)]:
+    add(q, lang, "enhance", ent)
 
 OUT.write_text(json.dumps(Q, ensure_ascii=False, indent=0))
 from collections import Counter

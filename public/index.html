@@ -758,6 +758,8 @@ aside{background:#15181e}
 #mnav button.on .mi{background:#e3c27a}
 #mnav button.on{border-color:var(--gold)!important;box-shadow:0 0 0 1px #d2ad5e55,0 0 12px #d2ad5e33,inset 0 0 8px #000!important}
 #mnMe.on{border-color:var(--frame)!important;box-shadow:inset 0 0 8px rgb(0 0 0/.9),0 0 0 1px #000!important}
+
+.aim .aitab{border-collapse:collapse;font-size:12.5px;width:100%}.aim .aitab th,.aim .aitab td{border:1px solid var(--line,#313743);padding:3px 6px;text-align:left;white-space:nowrap}.aim .aitab th{color:var(--mute);font-weight:500}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
@@ -3425,7 +3427,7 @@ const AIINT=[
   ["recipe",/\b(receitas?|recipes?|ingredientes?|ingredients?|materia(is|l)|como (faz|fazer|faco|crafto|cozinho|fabrico|produzo|asso|frito|preparo|preparar|cozinhar|assar|fritar)|how (to|do i) (make|craft|cook|brew|process)|craft)\b/],
   ["price",/\b(preco|precos|price|prices|custa|cost|quanto (custa|vale|esta|ta)|how much|valor|vende por|sells? for|mercado|market)\b/]];
 function aiIntent(q){const t=aiFix(q).replace(/[?!.,;:]+/g," ").trim();
-  if(((/\bcrons?\b|\bcron stones?\b/.test(t)&&/\b(enhance|enhancing|level up|upar|subir|aprimorar|next|proximo|my|meu|minha|pen|hex|tet|tri|duo|pri)\b|\+\d/.test(t))||/\b(enhance|enhancing|aprimorar|encantar)\b/.test(t)||/\b(pri|duo|tri|tet|pen|hex)\b.*\b(to|pro|pra|para)\b.*\b(duo|tri|tet|pen|hex|sep)\b/.test(t))&&!/\bcron (meal|spice)\b/.test(t))return "enhance"; // gear enhancement: not in the app yet
+  if(((/\bcrons?\b|\bcron stones?\b/.test(t)&&/\b(enhance|enhancing|level up|upar|subir|aprimorar|next|proximo|my|meu|minha|pen|hex|tet|tri|duo|pri|sep|oct|nov|dec|ekleta|edana|heavensmite|abyssveil|oathgrip|furystride)\b|\+\d/.test(t))||/\b(enhance|enhancing|aprimorar|encantar)\b/.test(t)||/\b(pri|duo|tri|tet|pen|hex)\b.*\b(to|pro|pra|para)\b.*\b(duo|tri|tet|pen|hex|sep)\b/.test(t))&&!/\bcron (meal|spice)\b/.test(t))return "enhance"; // gear enhancement (crons per level)
   if(/\b(need|preciso|precisa|precisam)\b.*\b(make|craft|cook|brew|fazer|cozinhar|craftar|produzir)\b/.test(t))return "recipe"; // "what do I need to make X"
   if(/\b(drops?|loot|dropa|cai)\b/.test(t)&&aiSpotIn(q)&&!/\b(onde|where|how to get|como conseguir)\b/.test(t))return "spot"; // "Gavinya Coastal Cliff drops"
   for(const [k,re] of AIINT)if(re.test(t))return k;return null}
@@ -3513,12 +3515,41 @@ function aTax(P){const n=settings.vp?84.5:65;
 const AIHELP=P=>(P?["Como faço Cron Meal?","O que dá mais lucro cozinhar?","Onde dropa Branch of Abundance?","Melhor grind pra 2000 AP","Bosses de hoje","Tem cupom?"]:["How to make Cron Meal?","Most profitable alchemy","Where to get Black Stone?","Best grindspot in Valencia","When is Kzarka?","Any coupon codes?"]);
 const aHelp=P=>`<p>${P?"Posso responder sobre:":"I can answer about:"}</p><div class="aichips">${AIHELP(P).map(x=>`<button data-aiask="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
 
+/* ---- enhancement: cron stones, chances and Agris per level, gear family by gear family (only what we have) ---- */
+const ELV=["PRI","DUO","TRI","TET","PEN","HEX","SEP","OCT","NOV","DEC"];
+const ENH=[{n:"Ekleta",kinds:["Ring","Earring","Necklace","Belt"],re:/\bekleta\b/,
+  chance:[1.83,1.57,1.33,1.11,.91,.73,.58,.44,.31,.20],stack:[140,155,175,195,205,220,230,265,305,310],
+  rate:[27.45,25.905,24.605,22.755,19.565,16.79,13.92,12.1,9.765,6.4],agris:[7,7,8,9,10,12,14,16,20,30],
+  cron:[0,290,590,960,1150,1420,1590,1780,2790,3130]},
+ {n:"Edana",kinds:["Helmet","Armor","Gloves","Shoes"],re:/\bedana\b|heavensmite|abyssveil|oathgrip|furystride/,
+  names:{heavensmite:"Helmet",abyssveil:"Armor",oathgrip:"Gloves",furystride:"Shoes"},chance:null,
+  stack:[120,150,180,210,240,270,300,310,320,350],rate:[68.9,47.2,31.35,24.2,14.87,6.66,5.89,4.99,2.32,1.74],
+  agris:[2,3,5,8,11,22,25,30,65,85],cron:[0,890,910,940,970,1320,1760,2250,2760,3280]}];
+const ACC={ring:"Ring",rings:"Ring",anel:"Ring",earring:"Earring",earing:"Earring",earrings:"Earring",brinco:"Earring",necklace:"Necklace",colar:"Necklace",belt:"Belt",cinto:"Belt",
+  helmet:"Helmet",helm:"Helmet",capacete:"Helmet",elmo:"Helmet",armor:"Armor",armour:"Armor",chest:"Armor",armadura:"Armor",peitoral:"Armor",gloves:"Gloves",glove:"Gloves",luva:"Gloves",luvas:"Gloves",
+  shoes:"Shoes",boots:"Shoes",bota:"Shoes",botas:"Shoes",sapato:"Shoes",sapatos:"Shoes"};
+function aEnh(q,P){const t=aiFix(q).toLowerCase(),w=t.split(/[^a-z0-9+]+/);
+  const fam=ENH.find(f=>f.re.test(t)),kind=w.map(x=>ACC[x]||(fam&&fam.names&&fam.names[x])).find(Boolean);
+  const lv=w.map(x=>ELV.indexOf(x.toUpperCase())).filter(i=>i>=0);
+  if(!fam){const f=kind&&ENH.find(f=>f.kinds.includes(kind));if(!f)return null; // a weapon… we have no table yet → "not unlocked"
+    const ex=`${f.n} ${kind} ${f.n==="Ekleta"?"PEN":"TET"} ${P?"pra":"to"} ${f.n==="Ekleta"?"HEX":"PEN"}`;
+    return `<p>${P?`Por enquanto sei as crons de: ${ENH.map(f=>`<b>${f.n}</b> (${f.kinds.join(", ")})`).join(" e ")}. Me diga qual e o nível, por exemplo: <i>${ex}</i>.`:`For now I know the crons for: ${ENH.map(f=>`<b>${f.n}</b> (${f.kinds.join(", ")})`).join(" and ")}. Tell me which one and the level, e.g. <i>${ex}</i>.`}</p>`}
+  const name=`${fam.n}${kind?" "+kind:(P?" (todas as peças)":"")}`;
+  // the level being attempted: "pen to hex" → HEX; "to hex" → HEX; "pen" + next/próximo → HEX; a single level otherwise → that level
+  let to=null;if(lv.length>=2)to=lv[lv.length-1];else if(lv.length===1)to=/\b(next|proximo|proxima|from|de)\b/.test(t)&&!/\b(to|pra|para|pro)\b/.test(t)?lv[0]+1:lv[0];
+  const C=!!fam.chance,row=i=>`<tr><td>${i?ELV[i-1]:"—"} → <b>${ELV[i]}</b></td><td><b>${fmt(fam.cron[i])}</b></td>${C?`<td>${fam.chance[i]}%</td>`:""}<td>${fam.stack[i]} → ${fam.rate[i]}%</td><td>${fam.agris[i]}</td></tr>`;
+  const head=`<tr><th>${P?"Nível":"Level"}</th><th>Crons</th>${C?`<th>${P?"Chance base":"Base chance"}</th>`:""}<th>${P?"Stack → chance":"Stack → chance"}</th><th>Agris</th></tr>`;
+  if(to!=null&&to>=0&&to<ELV.length){const i=to;
+    return `<p><b>${esc(name)}</b> ${i?ELV[i-1]+" → ":""}<b>${ELV[i]}</b>: ${fam.cron[i]?`<b>${fmt(fam.cron[i])}</b> ${P?"Cron Stones por tentativa":"Cron Stones per attempt"}`:(P?"sem Cron Stones (não dá pra usar cron nesse nível)":"no Cron Stones (they can't be used at this level)")}.</p>
+      <p>${C?`${P?"Chance base":"Base chance"} <b>${fam.chance[i]}%</b> · `:""}${P?"com":"with"} <b>${fam.stack[i]}</b> ${P?"de stack":"stacks"}: <b>${fam.rate[i]}%</b> · <b>${fam.agris[i]}</b> Agris Essence.</p>`}
+  return `<p><b>${esc(name)}</b> — ${P?"Cron Stones por tentativa, nível a nível:":"Cron Stones per attempt, level by level:"}</p><div class="tscroll"><table class="aitab">${head}${ELV.map((_,i)=>row(i)).join("")}</table></div>`}
+
 /* question → answer HTML (null = not understood); AILAST says what it answered about (tests/ai.mjs checks it) */
 let AILAST=null;
 function aiLast(){return AILAST}
 function aiLang(q){return aiPT(q)?"pt":"en"} // for tests/ai.mjs
 function aiAnswer(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q),R=(kind,ent,h)=>{if(h!=null)AILAST={kind,ent};return h};
-  if(it==="enhance")return null; // crons / enhancement levels: the app has no enhancement data yet → "not unlocked" + Send log
+  if(it==="enhance"){const h=aEnh(q,P);const f=ENH.find(f=>f.re.test(aiFix(q).toLowerCase()));return R("enhance",f?f.n:null,h)} // crons per level (Ekleta so far); other gear → "not unlocked"
   if(it==="hello")return R("hello",null,`<p>${P?"Olá, aventureiro!":"Hello, adventurer!"}</p>${aHelp(P)}`);
   if(it==="thanks")return R("thanks",null,`<p>${P?"Disponha!":"Anytime!"}</p>`);
   if(it==="help")return R("help",null,aHelp(P));
