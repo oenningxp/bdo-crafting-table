@@ -40,6 +40,8 @@ if (!gotLock && !relaunched) { log("second copy, exiting"); app.exit(0); }
 // ---- administrator: Black Desert runs elevated, and Windows doesn't pass key presses made in an
 // elevated window to a normal app's global shortcuts. Running the app elevated too fixes that.
 const { execFileSync, execFile, spawn } = require("child_process");
+// Windows shows (and lists under Settings › Notifications) only the notifications of an app with an id that matches its Start menu shortcut
+if (process.platform === "win32") app.setAppUserModelId("com.bdocraftingtable.app");
 let elevated = false;
 const WIN = process.platform === "win32";
 if (WIN) try { execFileSync("net", ["session"], { stdio: "ignore", windowsHide: true }); elevated = true; } catch { /* not admin */ }

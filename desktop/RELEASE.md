@@ -1,2 +1,2 @@
-- New setting (gear button): "Don't show boss notifications while Black Desert is open" — the game shows its own. Coupon notifications still come.
-- Cooking and alchemy: every interchangeable ingredient (vegetables, meat, grains, blood groups…) now has the swap button.
+- Windows notifications (bosses, coupons) now show up: the app registers itself with Windows, so it also appears in Settings › System › Notifications.
+- Setting (gear button): "Don't show boss notifications while Black Desert is open". Coupon notifications still come.
