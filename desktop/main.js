@@ -4,7 +4,7 @@
 // through the private app:// scheme, so it opens instantly and works offline.
 // Live things — accounts, suggestions, Central Market prices — go to the server through
 // the main process, which keeps the login cookie itself.
-const { app, BrowserWindow, protocol, ipcMain, shell, Menu, Tray, globalShortcut, screen, nativeImage, safeStorage } = require("electron");
+const { app, BrowserWindow, protocol, ipcMain, shell, Menu, Tray, globalShortcut, screen, nativeImage, safeStorage, Notification } = require("electron");
 const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs");
@@ -365,6 +365,17 @@ ipcMain.handle("set-settings", (_e, s) => {
   settings = { ...settings, ...next };
   try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ }
   return { settings, ok: registerShortcuts() };
+});
+// native notifications from the main process (the page's own Notification is unreliable on Windows); a click brings the window back
+ipcMain.handle("notify", (e, title, body, tab) => {
+  if (!Notification.isSupported()) return { ok: false, why: "unsupported" };
+  try {
+    const n = new Notification({ title: String(title || "").slice(0, 120), body: String(body || "").slice(0, 400), icon: path.join(__dirname, "build", WIN ? "icon.ico" : "icon.png") });
+    n.on("click", () => { const w = BrowserWindow.fromWebContents(e.sender); if (w) { if (w.isMinimized()) w.restore(); w.show(); w.focus(); if (tab) e.sender.send("open-tab", tab); } });
+    n.on("failed", (_ev, err) => console.error("notification failed", err));
+    n.show();
+    return { ok: true };
+  } catch (err) { return { ok: false, why: String(err && err.message || err) }; }
 });
 // is Black Desert running? (the notifications can stay quiet while you play) — checked at most every 20 s
 let gameAt = 0, gameOn = false;

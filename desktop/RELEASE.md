@@ -1,2 +1,3 @@
-- Windows notifications (bosses, coupons) now show up: the app registers itself with Windows, so it also appears in Settings › System › Notifications.
-- Setting (gear button): "Don't show boss notifications while Black Desert is open". Coupon notifications still come.
+- Notifications now use Windows' own notification system (more reliable), and clicking one opens the Boss Timer / Coupons tab.
+- New button in Settings (gear): "Test notifications".
+- Setting: "Don't show boss notifications while Black Desert is open". Coupon notifications still come.

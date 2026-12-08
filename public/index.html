@@ -884,6 +884,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
   <label>Show the app window<input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
   <p class="note" id="scMsg"></p>
   <h3>Window</h3>
+  <p><button id="setNotiTest" type="button">🔔 Test notifications</button> <span id="setNotiMsg" class="note"></span></p>
   <label class="chk" hidden><input type="checkbox" id="setMute"> Don't show boss notifications while Black Desert is open — the game has its own (coupon notices still come)</label>
   <label class="chk"><input type="checkbox" id="setTray"> The ✕ button hides the app to the system tray (Alt+F4 always quits)</label>
   <label class="chk"><input type="checkbox" id="setAdmin"> <span>Run as administrator — needed for the shortcuts to work while Black Desert (which runs as administrator) is in front. Windows asks for permission each time the app starts.</span></label>
@@ -2306,7 +2307,8 @@ let BBELL=new Set(LS.get("bdoct-bossbell",[])),BFIRED=new Set(LS.get("bdoct-boss
 const bellBtn=(b,wide)=>`<button class="bell${BBELL.has(b.id)?" on":""}${wide?" wide":""}" data-bell="${b.id}" data-wide="${wide?1:""}" title="${BBELL.has(b.id)?"Notifications on — click to turn off":"Notify me 15 min before and when it spawns"}" aria-label="Notify ${esc(b.n)}">${BBELL.has(b.id)?"🔔":"🔕"}${wide?(BBELL.has(b.id)?" Notifications on":" Notify me"):""}</button>`;
 /* app setting: boss notices stay quiet while Black Desert is open (the game shows its own); coupons always notify */
 async function inGameMute(){try{const A=window.BDOCT_APP;if(!A||!A.gameRunning)return false;const st=await A.getSettings();return !!st.muteInGame&&await A.gameRunning()}catch(e){return false}}
-async function bNotify(title,body,tag){try{if(!("Notification" in window)||Notification.permission!=="granted")return;if(await inGameMute())return;
+async function bNotify(title,body,tag){try{const A=window.BDOCT_APP;if(A&&A.notify){if(!await inGameMute())A.notify(title,body,"Boss Timer");return}
+  if(!("Notification" in window)||Notification.permission!=="granted")return;if(await inGameMute())return;
   const reg="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
   if(reg)reg.showNotification(title,{body,tag,icon:"icon-192.png",badge:"icon-192.png"});else new Notification(title,{body,tag,icon:"icon-192.png"})}catch(e){}}
 async function toggleBell(id){const b=BBY[id];if(!b)return;
@@ -2395,6 +2397,7 @@ const cpnOn=()=>LS.get("bdoct-cpn-notify",0)===1&&"Notification"in window&&Notif
 function cpnNotify(j){const codes=(j.coupons||[]).filter(c=>!c.exp||c.exp>Date.now()).map(c=>c.code),seen=LS.get("bdoct-cpn-seen",null);
   LS.set("bdoct-cpn-seen",[...new Set([...(seen||[]),...codes])].slice(-200));
   const fresh=seen?codes.filter(c=>!seen.includes(c)):[];if(!fresh.length||!cpnOn())return;
+  const A=window.BDOCT_APP,ttl=fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon";if(A&&A.notify){A.notify(ttl,fresh.join(" · "),CPN);return}
   try{const n=new Notification(fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon",{body:fresh.join(" · "),icon:"icon-192.png",tag:"bdoct-cpn"});
     n.onclick=()=>{window.focus();openTab(CPN);n.close()}}catch(e){}}
 async function cpnToggle(){if(!("Notification"in window))return;
@@ -3341,6 +3344,14 @@ if(APP){document.body.classList.add("inapp");
     $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
     $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));
     $("#setMute").addEventListener("change",e=>APP.setSettings({muteInGame:e.target.checked}));
+    $("#setNotiTest").addEventListener("click",async()=>{const m=$("#setNotiMsg");m.textContent="Sending…";
+      if(APP.notify){const r=await APP.notify("BDO Crafting Table","Test notification — boss and coupon notices will look like this.");
+        m.textContent=r&&r.ok?"Sent. Nothing showed up? Check Windows Settings › System › Notifications (and Do Not Disturb / Focus).":"Windows refused it ("+(r&&r.why||"unknown")+").";return}
+      if(!("Notification"in window)){m.textContent="This app version can't show notifications — update the app.";return}
+      if(Notification.permission==="default")await Notification.requestPermission();
+      if(Notification.permission!=="granted"){m.textContent="Notifications are blocked.";return}
+      new Notification("BDO Crafting Table",{body:"Test notification",icon:"icon-192.png"});m.textContent="Sent (update the app for native Windows notifications)."});
+    if(APP.onOpenTab)APP.onOpenTab(t=>{if(TABS.includes(t))openTab(t)});
     $("#setAdmin").addEventListener("change",async e=>{const on=e.target.checked;await APP.setSettings({admin:on});
       if(!on){APP.win("admin-off");$("#setAdminMsg").textContent="Turned off. Takes effect next time the app starts.";return}
       const st=await APP.getSettings();if(st.elevated){$("#setAdminMsg").textContent="The app is running as administrator.";return}

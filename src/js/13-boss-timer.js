@@ -34,7 +34,8 @@ let BBELL=new Set(LS.get("bdoct-bossbell",[])),BFIRED=new Set(LS.get("bdoct-boss
 const bellBtn=(b,wide)=>`<button class="bell${BBELL.has(b.id)?" on":""}${wide?" wide":""}" data-bell="${b.id}" data-wide="${wide?1:""}" title="${BBELL.has(b.id)?"Notifications on — click to turn off":"Notify me 15 min before and when it spawns"}" aria-label="Notify ${esc(b.n)}">${BBELL.has(b.id)?"🔔":"🔕"}${wide?(BBELL.has(b.id)?" Notifications on":" Notify me"):""}</button>`;
 /* app setting: boss notices stay quiet while Black Desert is open (the game shows its own); coupons always notify */
 async function inGameMute(){try{const A=window.BDOCT_APP;if(!A||!A.gameRunning)return false;const st=await A.getSettings();return !!st.muteInGame&&await A.gameRunning()}catch(e){return false}}
-async function bNotify(title,body,tag){try{if(!("Notification" in window)||Notification.permission!=="granted")return;if(await inGameMute())return;
+async function bNotify(title,body,tag){try{const A=window.BDOCT_APP;if(A&&A.notify){if(!await inGameMute())A.notify(title,body,"Boss Timer");return}
+  if(!("Notification" in window)||Notification.permission!=="granted")return;if(await inGameMute())return;
   const reg="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
   if(reg)reg.showNotification(title,{body,tag,icon:"icon-192.png",badge:"icon-192.png"});else new Notification(title,{body,tag,icon:"icon-192.png"})}catch(e){}}
 async function toggleBell(id){const b=BBY[id];if(!b)return;

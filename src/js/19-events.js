@@ -149,6 +149,14 @@ if(APP){document.body.classList.add("inapp");
     $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
     $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));
     $("#setMute").addEventListener("change",e=>APP.setSettings({muteInGame:e.target.checked}));
+    $("#setNotiTest").addEventListener("click",async()=>{const m=$("#setNotiMsg");m.textContent="Sending…";
+      if(APP.notify){const r=await APP.notify("BDO Crafting Table","Test notification — boss and coupon notices will look like this.");
+        m.textContent=r&&r.ok?"Sent. Nothing showed up? Check Windows Settings › System › Notifications (and Do Not Disturb / Focus).":"Windows refused it ("+(r&&r.why||"unknown")+").";return}
+      if(!("Notification"in window)){m.textContent="This app version can't show notifications — update the app.";return}
+      if(Notification.permission==="default")await Notification.requestPermission();
+      if(Notification.permission!=="granted"){m.textContent="Notifications are blocked.";return}
+      new Notification("BDO Crafting Table",{body:"Test notification",icon:"icon-192.png"});m.textContent="Sent (update the app for native Windows notifications)."});
+    if(APP.onOpenTab)APP.onOpenTab(t=>{if(TABS.includes(t))openTab(t)});
     $("#setAdmin").addEventListener("change",async e=>{const on=e.target.checked;await APP.setSettings({admin:on});
       if(!on){APP.win("admin-off");$("#setAdminMsg").textContent="Turned off. Takes effect next time the app starts.";return}
       const st=await APP.getSettings();if(st.elevated){$("#setAdminMsg").textContent="The app is running as administrator.";return}

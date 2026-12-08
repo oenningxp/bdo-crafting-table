@@ -16,6 +16,7 @@ const cpnOn=()=>LS.get("bdoct-cpn-notify",0)===1&&"Notification"in window&&Notif
 function cpnNotify(j){const codes=(j.coupons||[]).filter(c=>!c.exp||c.exp>Date.now()).map(c=>c.code),seen=LS.get("bdoct-cpn-seen",null);
   LS.set("bdoct-cpn-seen",[...new Set([...(seen||[]),...codes])].slice(-200));
   const fresh=seen?codes.filter(c=>!seen.includes(c)):[];if(!fresh.length||!cpnOn())return;
+  const A=window.BDOCT_APP,ttl=fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon";if(A&&A.notify){A.notify(ttl,fresh.join(" · "),CPN);return}
   try{const n=new Notification(fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon",{body:fresh.join(" · "),icon:"icon-192.png",tag:"bdoct-cpn"});
     n.onclick=()=>{window.focus();openTab(CPN);n.close()}}catch(e){}}
 async function cpnToggle(){if(!("Notification"in window))return;

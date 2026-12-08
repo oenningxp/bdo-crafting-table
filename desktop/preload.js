@@ -16,6 +16,8 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
   overlay: info.overlay || location.search.includes("overlay=1"),
   getSettings: () => ipcRenderer.invoke("get-settings"),
   gameRunning: () => ipcRenderer.invoke("game-running"), // → true while Black Desert is open
+  notify: (title, body, tab) => ipcRenderer.invoke("notify", title, body, tab), // native notification → {ok, why}
+  onOpenTab: (fn) => ipcRenderer.on("open-tab", (_e, t) => fn(t)),
   setSettings: (s) => ipcRenderer.invoke("set-settings", s), // → {settings, ok:{overlay:true,...}}
   onSiteUpdate: (fn) => ipcRenderer.on("site-update", (_e, t) => fn(t)),
   applySite: () => ipcRenderer.invoke("site-apply"), // downloads the newer site (if any) and reloads
