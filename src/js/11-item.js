@@ -1,5 +1,5 @@
 /* the region of the world map behind each tab's title */
-const HERO={"Nodes":"calpheon","Fishing":"balenos","Alchemy":"serendia","Cooking":"mediah","Processing":"kamasylvia","Craft House":"valencia","Gathering":"drieghan","Vendors":"o-dyllita","Barter":"ulukita","Grind":"outer-edania","Boss Timer":"mountain-of-eternal-winter","Coupons":"land-of-the-morning-light","Patch & Events":"inner-edania","My Recipes":"calpheon"};
+const HERO={"Home":"valencia","Nodes":"calpheon","Fishing":"balenos","Alchemy":"serendia","Cooking":"mediah","Processing":"kamasylvia","Craft House":"valencia","Gathering":"drieghan","Vendors":"o-dyllita","Barter":"ulukita","Grind":"outer-edania","Boss Timer":"mountain-of-eternal-winter","Coupons":"land-of-the-morning-light","Patch & Events":"inner-edania","My Recipes":"calpheon"};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -14,6 +14,7 @@ const GRN=["White","Green","Blue","Yellow","Red"];
 function renderItem(id){const it=DB[id],v=$("#view");
   if(!it&&tab==="Grind"){renderGrind(null);return}
   if(!it&&tab==="Boss Timer"){renderBosses(null);return}
+  if(!it&&tab===HOME){renderHome();return}
   if(!it&&tab===CPN){renderCoupons(null);return}
   if(!it&&tab===PEV){renderPev(null);return}
   if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>tab===MYR||r.sk===tab));

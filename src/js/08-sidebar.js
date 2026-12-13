@@ -2,7 +2,7 @@
 /* "My Recipes" holds what you starred (★) on item pages */
 const MYR="My Recipes",inTab=(k,t)=>t===MYR?!!DB[k]&&fav.includes(k):!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
 const tabCount=t=>t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:t===CPN?activeCoupons().length:t===PEV?activeEvents().length:t===MYR?fav.filter(k=>DB[k]).length:TABN[t]||0;
-function renderTabs(){setTimeout(renderMCats);$("#tabs").innerHTML=TABS.map(t=>{const n=tabCount(t);return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("");fitTabs()}
+function renderTabs(){setTimeout(renderMCats);$("#tabs").innerHTML=TABS.map(t=>{const n=tabCount(t);return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)}${t===HOME?"":` <small>${n}</small>`}</button>`}).join("");fitTabs()}
 /* every tab in one row, all the same width; when they don't fit, the counts go, then long names wrap, then the text gets smaller */
 function fitTabs(){const T=$("#tabs");if(!T||!T.offsetWidth)return;T.style.setProperty("--tn",T.children.length);
   // the text + count must fit inside the button's padding (scrollWidth misses text running into the padding)
@@ -26,11 +26,12 @@ function renderList(){
   if(key===LISTK&&!q&&tab!=="Grind"&&tab!=="Boss Timer"&&tab!==CPN&&tab!==PEV){const fr=$("#favRec"),rows=[...L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`)];
     if(!DB[cur]||!inTab(cur,tab)||rows.some(r=>!fr||!fr.contains(r))){if(fr)fr.innerHTML=favRecent(true);L.querySelectorAll(".row.on").forEach(r=>r.classList.remove("on"));L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`).forEach(r=>r.classList.add("on"));return}}
   LISTK=key}
-  {const f=$("#asideIn .flt");if(f)f.hidden=!q&&(tab==="Boss Timer"||tab==="Grind"||tab===CPN||tab===PEV)}kbIndex=-1;
+  {const f=$("#asideIn .flt");if(f)f.hidden=!q&&(tab==="Boss Timer"||tab==="Grind"||tab===CPN||tab===PEV||tab===HOME)}kbIndex=-1;
   if(q){setTimeout(searchView);const res=search(q).filter(x=>passFilters(x[0]));
     L.innerHTML=res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
   if(tab==="Grind"){L.innerHTML=grindList();return}
   if(tab==="Boss Timer"){L.innerHTML=bossList();return}
+  if(tab===HOME){const F=fav.filter(k=>DB[k]),R=recent.filter(k=>DB[k]);L.innerHTML=(F.length?`<div class="hint">★ My recipes</div>`+F.slice(0,15).map(k=>rowHTML(k)).join(""):"")+(R.length?`<div class="hint">Recently opened</div>`+R.slice(0,15).map(k=>rowHTML(k)).join(""):"")||`<div class="hint">Your saved and recently opened items show up here.</div>`;return}
   if(tab===CPN){L.innerHTML=couponList();return}
   if(tab===PEV){L.innerHTML=pevList();return}
   if(tab===MYR){const f=fav.filter(k=>DB[k]&&passFilters(k));L.innerHTML=f.length?f.map(k=>rowHTML(k)).join(""):`<div class="hint">Nothing here yet — open an item and tap ☆ to add it.</div>`;return}

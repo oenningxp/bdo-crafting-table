@@ -772,6 +772,34 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 /* header logo: the mark on its own, as tall as the bar allows */
 .bar h1 img.logo{width:46px;height:46px;margin:-8px -2px -8px -6px;background:none;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 1px 2px rgb(0 0 0/.6))}
 @media(max-width:800px){.bar h1 img.logo{width:38px;height:38px;margin:-6px -2px}}
+
+/* ---- Home ---- */
+.hhome h2{margin-bottom:4px}
+.hgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px;align-items:stretch}.hgrid>.hcard{display:flex;flex-direction:column}.hgrid>.hcard .acts{margin-top:auto;padding-top:10px}
+.hcard{background:linear-gradient(180deg,#1f232c,#191c23);border:1px solid var(--frame,#353b48);border-radius:4px;padding:12px 14px;min-width:0}
+.hcard h3{margin:0 0 8px;font-size:15px}.hcard h3 a{color:inherit;text-decoration:none}.hcard h3 a:hover{color:var(--gold,#d2ad5e)}.hcard h3 small{color:var(--mute);font-weight:400;font-size:12px}
+.hcard.hwide{column-span:all}.hcard .acts{margin-top:10px}
+.hlist{display:flex;flex-direction:column;gap:2px}
+.hrow{display:flex;align-items:center;gap:10px;padding:6px 6px;border-radius:3px;color:inherit;text-decoration:none;min-width:0}
+.hrow:hover{background:rgba(255,255,255,.05)}
+.hrow .hn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.hrow .hn small,.hrow>small{color:var(--mute);font-size:12px}
+.hrow>small{white-space:nowrap}.hrow small.soon{color:#e8a25a}
+.hrow code{font-size:13px;color:var(--gold,#d2ad5e);word-break:break-all}
+.hrow .bcd{white-space:nowrap;font-size:13px}
+button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
+.hmeh{display:flex;align-items:center;gap:12px}.hmeh>div:not(.hst){flex:1;min-width:0;display:flex;flex-direction:column}.hmeh small{color:var(--mute)}
+.hcls{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid var(--frame2,#5a657b);border-radius:50%;overflow:hidden;background:#111}
+.hcls img{width:100%;height:100%;object-fit:cover}
+.hst{display:flex;gap:14px}.hst span{display:flex;flex-direction:column;align-items:center}.hst small{color:var(--mute);font-size:11px}.hst b{font-size:18px}
+.hgear{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.hgi{position:relative;width:36px;height:36px;border:1px solid var(--line,#313743);border-radius:3px;background:#111}.hgi img{width:100%;height:100%}
+.hgi b{position:absolute;right:1px;bottom:0;font-size:10px;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.hgi.g2{border-color:#5fae4f}.hgi.g3{border-color:#4f8fe0}.hgi.g4{border-color:#d2ad5e}.hgi.g5{border-color:#e0703c}
+.hchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.hchip{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border:1px solid var(--line,#313743);border-radius:3px;color:inherit;text-decoration:none;font-size:13px}
+.hchip:hover{border-color:var(--frame2,#5a657b)}
+@media(max-width:1100px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:800px){.hgrid{grid-template-columns:1fr}}
+.hcpn{flex-wrap:wrap}.hcpn .hn{flex-basis:100%;order:3}.hmeh{flex-wrap:wrap}.hmeh .hst{flex-basis:100%;justify-content:space-around;margin-top:4px}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
@@ -1812,10 +1840,10 @@ addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"||!t.datas
 const nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){const p=img.parentNode;img.remove();if(p)p.classList.remove("hasimg");return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
 
 /* ================= STATE ================= */
-const TABS=["Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Vendors","Barter","Grind","Boss Timer","Coupons","Patch & Events","My Recipes"];
+const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Craft House","Gathering","Vendors","Barter","Grind","Boss Timer","Coupons","Patch & Events","My Recipes"];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),have=LS.get("bdoct-have",{}),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
-let tab=LS.get("bdoct-tab","Alchemy");
+let tab=location.hash.length>1?LS.get("bdoct-tab","Alchemy"):"Home"; // the app opens on Home; a link to a page keeps its tab
 let DB={};
 let USED={},TABN={};
 const rebuild=()=>{DB=Object.assign({},BASE);
@@ -1847,7 +1875,7 @@ function search(qRaw){const q=norm(qRaw);if(!q)return[];const mode=$("#fMode").v
 /* "My Recipes" holds what you starred (★) on item pages */
 const MYR="My Recipes",inTab=(k,t)=>t===MYR?!!DB[k]&&fav.includes(k):!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
 const tabCount=t=>t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:t===CPN?activeCoupons().length:t===PEV?activeEvents().length:t===MYR?fav.filter(k=>DB[k]).length:TABN[t]||0;
-function renderTabs(){setTimeout(renderMCats);$("#tabs").innerHTML=TABS.map(t=>{const n=tabCount(t);return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)} <small>${n}</small></button>`}).join("");fitTabs()}
+function renderTabs(){setTimeout(renderMCats);$("#tabs").innerHTML=TABS.map(t=>{const n=tabCount(t);return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)}${t===HOME?"":` <small>${n}</small>`}</button>`}).join("");fitTabs()}
 /* every tab in one row, all the same width; when they don't fit, the counts go, then long names wrap, then the text gets smaller */
 function fitTabs(){const T=$("#tabs");if(!T||!T.offsetWidth)return;T.style.setProperty("--tn",T.children.length);
   // the text + count must fit inside the button's padding (scrollWidth misses text running into the padding)
@@ -1871,11 +1899,12 @@ function renderList(){
   if(key===LISTK&&!q&&tab!=="Grind"&&tab!=="Boss Timer"&&tab!==CPN&&tab!==PEV){const fr=$("#favRec"),rows=[...L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`)];
     if(!DB[cur]||!inTab(cur,tab)||rows.some(r=>!fr||!fr.contains(r))){if(fr)fr.innerHTML=favRecent(true);L.querySelectorAll(".row.on").forEach(r=>r.classList.remove("on"));L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`).forEach(r=>r.classList.add("on"));return}}
   LISTK=key}
-  {const f=$("#asideIn .flt");if(f)f.hidden=!q&&(tab==="Boss Timer"||tab==="Grind"||tab===CPN||tab===PEV)}kbIndex=-1;
+  {const f=$("#asideIn .flt");if(f)f.hidden=!q&&(tab==="Boss Timer"||tab==="Grind"||tab===CPN||tab===PEV||tab===HOME)}kbIndex=-1;
   if(q){setTimeout(searchView);const res=search(q).filter(x=>passFilters(x[0]));
     L.innerHTML=res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
   if(tab==="Grind"){L.innerHTML=grindList();return}
   if(tab==="Boss Timer"){L.innerHTML=bossList();return}
+  if(tab===HOME){const F=fav.filter(k=>DB[k]),R=recent.filter(k=>DB[k]);L.innerHTML=(F.length?`<div class="hint">★ My recipes</div>`+F.slice(0,15).map(k=>rowHTML(k)).join(""):"")+(R.length?`<div class="hint">Recently opened</div>`+R.slice(0,15).map(k=>rowHTML(k)).join(""):"")||`<div class="hint">Your saved and recently opened items show up here.</div>`;return}
   if(tab===CPN){L.innerHTML=couponList();return}
   if(tab===PEV){L.innerHTML=pevList();return}
   if(tab===MYR){const f=fav.filter(k=>DB[k]&&passFilters(k));L.innerHTML=f.length?f.map(k=>rowHTML(k)).join(""):`<div class="hint">Nothing here yet — open an item and tap ☆ to add it.</div>`;return}
@@ -2132,7 +2161,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
 /* the region of the world map behind each tab's title */
-const HERO={"Nodes":"calpheon","Fishing":"balenos","Alchemy":"serendia","Cooking":"mediah","Processing":"kamasylvia","Craft House":"valencia","Gathering":"drieghan","Vendors":"o-dyllita","Barter":"ulukita","Grind":"outer-edania","Boss Timer":"mountain-of-eternal-winter","Coupons":"land-of-the-morning-light","Patch & Events":"inner-edania","My Recipes":"calpheon"};
+const HERO={"Home":"valencia","Nodes":"calpheon","Fishing":"balenos","Alchemy":"serendia","Cooking":"mediah","Processing":"kamasylvia","Craft House":"valencia","Gathering":"drieghan","Vendors":"o-dyllita","Barter":"ulukita","Grind":"outer-edania","Boss Timer":"mountain-of-eternal-winter","Coupons":"land-of-the-morning-light","Patch & Events":"inner-edania","My Recipes":"calpheon"};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -2147,6 +2176,7 @@ const GRN=["White","Green","Blue","Yellow","Red"];
 function renderItem(id){const it=DB[id],v=$("#view");
   if(!it&&tab==="Grind"){renderGrind(null);return}
   if(!it&&tab==="Boss Timer"){renderBosses(null);return}
+  if(!it&&tab===HOME){renderHome();return}
   if(!it&&tab===CPN){renderCoupons(null);return}
   if(!it&&tab===PEV){renderPev(null);return}
   if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>tab===MYR||r.sk===tab));
@@ -2468,6 +2498,42 @@ function renderPev(id){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsW
     <h3>Weekly event posts</h3>
     <div class="pnl">${(NEWS.events||[]).map(p=>`<a class="pn" href="#ev-${esc(p.id)}"><div><b>${esc(evTitle(p.title))}</b><small>${dDate(p.date)} · ${p.sections.length} event${p.sections.length===1?"":"s"}</small></div><span class="btn">Open</span></a>`).join("")}</div></div>`;
   if(pn){const el=document.getElementById("pn-"+pn[1]);if(el)el.scrollIntoView({block:"center"})}}
+/* ================= HOME =================
+   The app opens here: your character and gear, the next bosses, the newest coupons, events going on and the latest patch notes. */
+const HOME="Home";
+/* a link to a page that lives in another tab: switch tab, then open it */
+function hgo(t,id){setTab(t);if(location.hash.slice(1)!==id)location.hash=id||"";else render();scrollTo(0,0)}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-hgo]");if(!a||e.target.closest("[data-copy]"))return;e.preventDefault();const [t,id]=a.dataset.hgo.split("|");hgo(t,id||"")});
+function homeMe(){
+  if(!ME)return `<div class="hcard hme"><div class="hmeh"><span class="hcls">👤</span><div><b>Your character</b><small>Log in to keep your gear, life skills and saved recipes on every device.</small></div></div>
+    <div class="acts"><button class="pri" data-hlogin="1">Log in or sign up</button></div></div>`;
+  const c=ME.cls||"",E=(MYGEAR&&MYGEAR.eq)||{},T=GDB&&Object.keys(E).length?gearCalc(MYGEAR):null;
+  const sv=T?((T.sp&&T.sp[GVIEW])||[Math.round(T.ap),Math.round(T.aap)]):null,ap=sv?sv[0]:MYGEAR.ap||0,dp=T?Math.round(T.dp):MYGEAR.dp||0;
+  const ic=GSLOTS.filter(([k])=>E[k]).map(([k,lab])=>{const e=E[k],it=GDB&&GDB.it[e[0]];return `<span class="hgi${it?" g"+(it[2]||0):""}" title="${esc(it?it[0]+(e[1]?" "+lvTxt(e[1]):""):lab)}"><img src="icons/${e[0]}.webp" alt="" data-oe="rm">${e[1]?`<b>${lvTxt(e[1])}</b>`:""}</span>`}).join("");
+  return `<div class="hcard hme"><div class="hmeh"><span class="hcls">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:"👤"}</span>
+      <div><b>${esc(ME.nick||"Adventurer")}</b><small>${c?esc(CLASSES.find(x=>x.toLowerCase()===c)||c):"Pick your class in Profile → Life skills"}</small></div>
+      ${ap||dp?`<div class="hst"><span><small>AP</small><b>${ap}</b></span>${sv?`<span><small>AAP</small><b>${sv[1]}</b></span>`:""}<span><small>DP</small><b>${dp}</b></span></div>`:""}</div>
+    ${ic?`<div class="hgear">${ic}</div>`:`<p class="note">No gear saved yet.</p>`}
+    <div class="acts"><button data-hgear="1">${ic?"Edit gear":"Set up your gear"}</button></div></div>`}
+function homeBoss(){const L=bossSpawns().slice(0,5);
+  return `<div class="hcard"><h3><a href="#" data-hgo="Boss Timer|">Next bosses</a></h3>${L.length?`<div class="hlist">${L.map(({b,t})=>`<a class="hrow" href="#" data-hgo="Boss Timer|${esc(b.id)}">${bBadge(b)}<span class="hn">${esc(b.n)}<small>${new Date(t).toLocaleTimeString([],{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false})}</small></span>${cdEl(t)}</a>`).join("")}</div>`:`<p class="note">No spawns found.</p>`}</div>`}
+function homeCpn(){if(!NEWS)return `<div class="hcard"><h3>Coupons</h3><p class="note">Loading…</p></div>`;
+  const a=activeCoupons().slice(0,5),n=Date.now();
+  return `<div class="hcard"><h3><a href="#" data-hgo="${CPN}|">Coupons</a>${activeCoupons().length>5?` <small>newest 5 of ${activeCoupons().length}</small>`:""}</h3>${a.length?`<div class="hlist">${a.map(c=>`<a class="hrow hcpn" href="#" data-hgo="${CPN}|cpn-${esc(c.code)}"><code>${esc(c.code)}</code><span class="hn"><small>${c.exp?`ends in ${dur(c.exp-n)}`:"no end date"}</small></span><button class="pri sm" data-copy="${esc(c.code)}">Copy</button></a>`).join("")}</div>`:`<p class="note">No active codes right now.</p>`}</div>`}
+function homeEv(){if(!NEWS)return `<div class="hcard"><h3>Events</h3><p class="note">Loading…</p></div>`;const ev=activeEvents().slice(0,5),n=Date.now();
+  return `<div class="hcard"><h3><a href="#" data-hgo="${PEV}|">Events now</a></h3>${ev.length?`<div class="hlist">${ev.map(({p,s,i})=>`<a class="hrow" href="#" data-hgo="${PEV}|ev-${p.id}-${i}"><span class="hn">${esc(s.title)}</span><small class="${s.end-n<2*864e5?"soon":""}">ends in ${dur(s.end-n)}</small></a>`).join("")}</div>`:`<p class="note">No events running right now.</p>`}</div>`}
+function homePn(){if(!NEWS)return "";const P=(NEWS.patches||[]).slice(0,3);if(!P.length)return "";
+  return `<div class="hcard"><h3><a href="#" data-hgo="${PEV}|">Patch notes</a></h3><div class="hlist">${P.map(x=>`<a class="hrow" href="#" data-hgo="${PEV}|pn-${esc(String(x.no))}"><span class="hn">${esc(x.title.replace(/^Patch Notes\s*-\s*/i,""))}</span>${x.date?`<small>${dShort(x.date)}</small>`:""}</a>`).join("")}</div></div>`}
+function homeMine(){const F=fav.filter(k=>DB[k]).slice(0,8),R=recent.filter(k=>DB[k]&&!F.includes(k)).slice(0,8);if(!F.length&&!R.length)return "";
+  const chip=k=>`<a class="hchip" href="#${esc(k)}">${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(DB[k].n)}</span></a>`;
+  return `<div class="hcard hwide">${F.length?`<h3><a href="#" data-hgo="${MYR}|">★ My recipes</a></h3><div class="hchips">${F.map(chip).join("")}</div>`:""}${R.length?`<h3>Recently opened</h3><div class="hchips">${R.map(chip).join("")}</div>`:""}</div>`}
+function renderHome(){const v=$("#view");loadNews();
+  if(ME&&MYGEAR&&MYGEAR.eq&&!GDB&&!renderHome.gl){renderHome.gl=1;loadGear().then(()=>{if(tab===HOME&&location.hash.length<2)render()}).catch(()=>{})}
+  v.innerHTML=`<div class="home hhome"><h2>${ME&&ME.nick?`Welcome back, ${esc(ME.nick)}`:"BDO Crafting Table"}</h2>
+    <p class="note">Recipes, prices and timers for Black Desert. Search any item above, or pick a tab.</p>
+    <div class="hgrid">${homeMe()}${homeBoss()}${homeCpn()}${homeEv()}${homePn()||`<div class="hcard"><h3>Patch notes</h3><p class="note">Loading…</p></div>`}</div></div>`}
+document.addEventListener("click",e=>{if(e.target.closest("[data-hlogin]"))openAuth();
+  if(e.target.closest("[data-hgear]")){openAuth();const b=document.querySelector('button[data-pt="gear"]');if(b)b.click()}});
 /* ================= ADS & DONATIONS =================
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
