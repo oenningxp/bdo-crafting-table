@@ -786,3 +786,5 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .hchip:hover{border-color:var(--frame2,#5a657b)}
 @media(max-width:1100px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:800px){.hgrid{grid-template-columns:1fr}}
 .hcpn{flex-wrap:wrap}.hcpn .hn{flex-basis:100%;order:3}.hmeh{flex-wrap:wrap}.hmeh .hst{flex-basis:100%;justify-content:space-around;margin-top:4px}
+.hboard{margin:8px auto 0;max-width:250px}.hboard .gslot{cursor:default}.hboard .gslot b{font-size:clamp(8px,4.6cqw,17px)}
+.hhome{padding-top:clamp(0px,9vh,110px)}.hhome .hgrid{margin-top:clamp(14px,6vh,70px)}
