@@ -1,22 +1,92 @@
 {
-"6500": {
-"n": "Stone of Malice",
-"g": 1,
-"c": "Etc"
-},
-"37379": {
-"n": "Cotton",
-"g": 4,
-"c": "SpecialGoods"
-},
-"40424": {
-"n": "Sticky Blood",
-"g": 2,
-"c": "Etc"
-},
-"45104": {
-"n": "Vitality Tonic",
-"g": 0,
-"c": ""
-}
+ "6500": {
+  "n": "Stone of Malice",
+  "g": 1,
+  "c": "Etc"
+ },
+ "37379": {
+  "n": "Cotton",
+  "g": 4,
+  "c": "SpecialGoods"
+ },
+ "40424": {
+  "n": "Sticky Blood",
+  "g": 2,
+  "c": "Etc"
+ },
+ "45104": {
+  "n": "Vitality Tonic",
+  "g": 0,
+  "c": ""
+ },
+ "821136": {
+  "n": "Bountiful Feast",
+  "g": 4,
+  "c": "Cook",
+  "mc": "Consumables",
+  "ms": "Unique Food"
+ },
+ "821137": {
+  "n": "Refined Feast",
+  "g": 3,
+  "c": "Cook",
+  "mc": "Consumables",
+  "ms": "Unique Food"
+ },
+ "821138": {
+  "n": "Traditional Tea & Snacks",
+  "g": 4,
+  "c": "Cook",
+  "mc": "Consumables",
+  "ms": "Unique Food"
+ },
+ "821139": {
+  "n": "Assorted Tteok",
+  "g": 3,
+  "c": "Cook",
+  "mc": "Consumables",
+  "ms": "Unique Food"
+ },
+ "821140": {
+  "n": "Assorted Kimchi",
+  "g": 4,
+  "c": "Cook",
+  "mc": "Consumables",
+  "ms": "Unique Food"
+ },
+ "821141": {
+  "n": "Tricolor Namul",
+  "g": 3,
+  "c": "Cook",
+  "mc": "Consumables",
+  "ms": "Unique Food"
+ },
+ "821142": {
+  "n": "Yeolgujatang",
+  "g": 4,
+  "c": "Cook",
+  "mc": "Consumables",
+  "ms": "Unique Food"
+ },
+ "821143": {
+  "n": "Gujeolpan",
+  "g": 3,
+  "c": "Cook",
+  "mc": "Consumables",
+  "ms": "Unique Food"
+ },
+ "821144": {
+  "n": "Mystical Herbal Medicine",
+  "g": 4,
+  "c": "Cook",
+  "mc": "Consumables",
+  "ms": "Unique Food"
+ },
+ "821145": {
+  "n": "Mellow Herbal Medicine",
+  "g": 3,
+  "c": "Cook",
+  "mc": "Consumables",
+  "ms": "Unique Food"
+ }
 }
