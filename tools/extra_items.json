@@ -88,5 +88,33 @@
   "c": "Cook",
   "mc": "Consumables",
   "ms": "Unique Food"
+ },
+ "821475": {
+  "n": "Crystal of Flavor",
+  "g": 3,
+  "c": "Etc",
+  "mc": "Material",
+  "ms": "Misc."
+ },
+ "821477": {
+  "n": "Trace of Blessing",
+  "g": 3,
+  "c": "Etc",
+  "mc": "Material",
+  "ms": "Misc."
+ },
+ "980250": {
+  "n": "Shining Starlit Jade Powder",
+  "g": 0,
+  "c": "Etc",
+  "mc": "Material",
+  "ms": "Misc."
+ },
+ "980251": {
+  "n": "Bronze Fragment of Deep Delusion",
+  "g": 0,
+  "c": "Etc",
+  "mc": "Material",
+  "ms": "Misc."
  }
 }
