@@ -1,7 +1,8 @@
 """Runs the data steps in the right order and checks the result.
     python3 tools/build_data.py            # every step after prep_game (game.json must exist)
     python3 tools/build_data.py --check    # only check public/game.json
-prep_game.py (needs the extractor pack) writes public/game.json from scratch; every step below adds to it,
+With a new extraction: from_extraction.py, make_quests.py, then prep_game.py (needs the extractor pack), then this.
+prep_game.py writes public/game.json from scratch; every step below adds to it,
 and each can be run again safely. Then run build.py for the site.
 """
 import json, os, subprocess, sys

@@ -5,3 +5,4 @@ tests/.worker.mjs
 tests/load/.worker.mjs
 tests/load/.worker-old-src.js
 tests/load/.load.sqlite*
+__pycache__/

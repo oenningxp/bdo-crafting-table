@@ -11,6 +11,8 @@ function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB
 function heroFor(t){const v=document.getElementById("view");if(v)v.style.setProperty("--hero",`url(/regions/${HERO[t]||"calpheon"}.webp)`)}
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Red"];
+/* the "How to Obtain" lines of the in-game description, for items no table gives a source for */
+function howOf(d){const L=(d||"").split("\n"),o=[];for(let i=0;i<L.length;i++){const m=L[i].match(/^\W*(?:How|Where) to (?:Obtain|Acquire|Get|Find)\b[^:]*:\s*(.*)$/i);if(!m)continue;let t=m[1];const more=[];while(i+1<L.length&&L[i+1]&&!/^-\s/.test(L[i+1]))more.push(L[++i]);if(more.length)t+=(t?" ":"")+more.join(", ");if(t&&!/^n\/?a\.?$/i.test(t)&&!o.includes(t))o.push(t)}return o}
 function renderItem(id){const it=DB[id],v=$("#view");
   if(!it&&tab==="Grind"){renderGrind(null);return}
   if(!it&&tab==="Boss Timer"){renderBosses(null);return}
@@ -24,6 +26,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
     <div class="msum"><p><b>${fmt(ids.length)}</b> items, <b>${fmt(withR.length)}</b> with a recipe</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
     ${tab===MYR?(fav.some(k=>DB[k])?sec("★ My recipes",fav.filter(k=>DB[k])):`<p class="note">No recipes saved yet. Open any item and tap ☆ to keep it here.</p>`):`<h3>Categories</h3>${filterBar()}${catTiles(tab)}`}</div>`;syncFilterBar();return}
   recent=[id,...recent.filter(x=>x!==id)].slice(0,80);LS.set("bdoct-recent",recent);
+  const longD=!!it.d&&it.d.length>420,howD=(it.ob||[]).length||(it.r||[]).length?[]:howOf(it.d);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
   const mat=x=>{let [c,q,alts]=x;const G=x.grp&&window.GMEM&&GMEM[x.grp];const auto=G&&!GROUP_PICK[x.grp];if(auto){COST={};c=pickAlt(x,new Set())}return `<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${x.en?`+${x.en} `:""}${esc(nm(c))}</span><small>${G?`${esc(G.label)} · ${auto?"cheapest":"your pick"}`:DB[c]&&DB[c].r?"craftable":"base material"}</small>${G?"":alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span>${G?`<button class="swap" data-swap="${esc(x.grp)}" title="Swap for another ${esc(G.label.replace(/^any /,""))}" aria-label="Swap ingredient">⇄</button>`:""}</div>`};
   const rlab0=x=>(x.self?"Upgrade · ":"")+(x.pt||x.sk)+(x.o>1?" ×"+x.o:"");
@@ -33,13 +36,13 @@ function renderItem(id){const it=DB[id],v=$("#view");
   const isFav=fav.includes(id);
   v.innerHTML=crumbHTML(id)+`<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
    <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${skillChip(r)}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<span class="chip" title="Item ID in the game">#${it.gid}</span>`:""}${mkt(id)?`<span class="chip mkt" title="Central Market EU · ${fmt(mkt(id)[2])} sold in total">Market EU ${fmt(mkt(id)[0])} · stock ${fmt(mkt(id)[1])}</span>`:""}${it.gm&&it.gm.sv?`<span class="chip npc" title="What a vendor (NPC) pays you for one — trash loot from grindspots is sold this way">Sell to NPC ${fmt(it.gm.sv)} each</span>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span></div>
-   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?`<p class="fx">${esc(it.d.replace(/<PA[^>]*>/g,""))}</p>`:needText(it)}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
+   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?(longD?"":`<p class="fx">${esc(it.d.replace(/\s*\n\s*/g," "))}</p>`):needText(it)}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
    <button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} My recipes" title="${isFav?"In My recipes — tap to remove":"Add to My recipes (top of the list, on every device you log in on)"}">${isFav?"★":"☆"}</button></div>
   <div class="cols"><div class="colA">
   ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · ${r.sk==="Exchange"?`gives ${esc(r.o||1)} per exchange`:r.fx?`always makes ${esc(r.o)} per craft`:`makes ${esc(r.o||1)} per craft (base, before mastery)`}</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
      ${r.by&&r.by.length?`<p class="note">Possible byproduct: ${r.by.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}`:""}
-  ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map((o,i)=>`<li>${esc(o)}${QPIN[id]&&QPIN[id][o]?` <button class="qpin" data-qpin="${i}" title="Show ${esc(QPIN[id][o][2])} on the map">📍 Map</button>`:""}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}${vendorsHtml(it)}${gatherHtml(it)}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
-  ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
+  ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map((o,i)=>`<li>${esc(o)}${QPIN[id]&&QPIN[id][o]?` <button class="qpin" data-qpin="${i}" title="Show ${esc(QPIN[id][o][2])} on the map">📍 Map</button>`:""}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}${vendorsHtml(it)}${gatherHtml(it)}`:(!r?`<h3>How to obtain</h3>${howD.length?`<ul class="plain">${howD.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:`<p class="note">The game files don't say how to get this item.</p>`}`:"")}
+  ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making${it.byL?" (by the skill level each recipe needs)":""}:${it.byL?"</p>":" "}${(it.byL||[["",it.byOf]]).map(([l,L])=>(l?`<p class="note byl"><b>${esc(l)}</b> `:"")+L.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")+"</p>").join("")}`:""}
   ${!(it.fish&&it.fish.length)&&fishBase(id)?fishFrom(fishBase(id)):!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
   ${barterHtml(it)}
   ${ozHtml(it)}
@@ -54,6 +57,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${it.nodes&&it.nodes.length?nodeAdvice(id,it):""}
   ${ui.length?`<h3>Used in (${ui.length})</h3><div class="slots">${ui.map(u=>`<a href="#${esc(u)}" title="${esc(nm(u))}">${slot(u,44)}</a>`).join("")}</div>`:""}
   ${r?`<div id="baseOut"></div>`:""}
+  ${longD?`<h3>In-game description</h3><p class="note gdesc">${esc(it.d)}</p>`:""}
   </div><div class="colB">
   ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
@@ -62,6 +66,6 @@ function renderItem(id){const it=DB[id],v=$("#view");
       <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
       <div id="calcOut"></div></div>`:""}
   </div></div>
-  <footer>Data: read from the game client (NA, 28 Nov 2026). Market tax 35%, Value Pack returns 30% of it.</footer>`;
+  <footer>Data: read from the game client (Dec 17, 2026 patch). Market tax 35%, Value Pack returns 30% of it.</footer>`;
   renderCalc(id);
 }

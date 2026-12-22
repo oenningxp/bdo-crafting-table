@@ -12,6 +12,8 @@ Writes:
 import json, os, re, shutil, sys
 from collections import defaultdict
 from itertools import groupby
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from desc import clean
 
 src = sys.argv[1]
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,8 +53,9 @@ def merge(recs):
 
 groups = defaultdict(list)
 byprod = defaultdict(set)  # item -> items it can come out of as a byproduct
+SHINING = 9733  # Shining Powder is what perfumes leave behind, but two perfume pages list it the other way round
 for r in d["recipes"]:
-    if r.get("bp"):
+    if r.get("bp") and r["bp"] != SHINING:
         byprod[r["o"]].add(r["bp"])
         continue
     groups[(r["o"], r["t"], r.get("s", ""))].append([tuple(x) for x in r["i"]])
@@ -72,13 +75,26 @@ recipes.sort(key=lambda r: (r[0], r[1]))
 
 # ---------------------------------------------------------------- items
 out_items = {}
+# The pack also carries every gear piece (for gear.json): here only what a recipe, a worker, a fishing spot,
+# a grind spot or extra_items.json refers to.
+xp = os.path.join(root, "tools", "extra_items.json")
+extra = json.load(open(xp, encoding="utf-8")) if os.path.exists(xp) else {}
+used = {int(k) for k in extra}
+used |= {int(l) for l in open(os.path.join(root, "tools", "bdoct-pack", "extra-items.txt")) if l.strip().isdigit()}
+for r in d["recipes"]:
+    used.add(r["o"])
+    used |= {x[0] & 0xFFFFFF for x in r["i"]} | {x[0] for x in r["i"]}
+for n in d.get("nodes") or []:
+    used |= set(n.get("p") or [])
 for i in d["items"]:
+    if i["id"] not in used and i.get("c") != "Fish":
+        continue
     e = {"n": i["n"]}
     for k_in, k_out in (("g", "g"), ("c", "c"), ("mc", "mc"), ("ms", "ms"), ("gf", "gf"), ("gn", "gn"), ("v", "v"), ("bp", "bp")):
         if i.get(k_in) not in (None, "", [], 0):
             e[k_out] = i[k_in]
-    if i.get("d") and "{TextBind" not in i["d"]:
-        e["d"] = " ".join(re.sub(r"<PA[^>]*>", "", i["d"]).split())
+    if clean(i.get("d")):
+        e["d"] = clean(i["d"])
     if i["id"] in byprod:
         e["by"] = sorted(byprod[i["id"]])
     out_items[i["id"]] = e
@@ -101,10 +117,8 @@ for n in d.get("nodes") or []:
     nodes.append([n["k"], n["n"], n.get("kind") or 0, 1 if n.get("main") else 0, round(n["x"]), round(n["z"]), n.get("l") or [], n.get("cp") or 0])
 
 # items the site needs that the pack skipped (exist in the game but are in no recipe)
-xp = os.path.join(root, "tools", "extra_items.json")
-if os.path.exists(xp):
-    for gid, x in json.load(open(xp, encoding="utf-8")).items():
-        out_items.setdefault(int(gid), {"n": x["n"], "g": x.get("g") or 0, "c": x.get("c") or ""})
+for gid, x in extra.items():
+    out_items[int(gid)] = {**x, **out_items.get(int(gid), {})}
 
 # fishing spots (waypoints by flockenberger/bdo-fish-waypoints, from the game's fishing bitmap)
 fp = os.path.join(root, "tools", "fishing.json")

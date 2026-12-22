@@ -50,6 +50,7 @@ function mergeGame(g){
     it.r=[...nr,...old.filter(r=>!sks.has(r.sk)&&!have.has(sig(r)))];sortR(it)}
   /* byproducts, vendors, gathering, nodes */
   for(const gid of gids){const id=G2ID[gid],it=BASE[id],x=g.items[gid],ob=[];
+    if(x.byl)it.byL=x.byl.map(([l,L])=>[l,L.map(b=>G2ID[b]).filter(Boolean)]);
     if(x.by){it.byOf=x.by.map(b=>G2ID[b]).filter(Boolean);it.byOf.forEach(src=>(BASE[src].r||[]).forEach(r=>{if(r.g&&r.sk!=="Craft House"){r.by=r.by||[];if(!r.by.includes(id))r.by.push(id)}}))}
     if(x.gf&&x.gf.length)ob.push("Gathered from: "+x.gf.slice(0,14).join(", ")+(x.gf.length>14?` and ${x.gf.length-14} more`:""));
     if(x.xs)x.xs.forEach(t=>ob.push(t));

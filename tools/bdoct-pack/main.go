@@ -39,6 +39,7 @@ var (
 	extractFlag          = flag.String("extract", "", "copy every game file whose path contains one of these comma-separated fragments, as is")
 	zonesFlag            = flag.Bool("grindzones", false, "export the world map monster-zone pictures (and the list of every UI texture)")
 	modelFlag            = flag.Bool("model", false, "copy the game files (3D models, textures, animations) whose path contains one of --terms")
+	allFlag              = flag.Bool("tudo", false, "one run for everything: data, raw tables, every item icon and pictures")
 	termsFlag            = flag.String("terms", "darkspirit,blackspirit,black_spirit,dark_spirit", "comma-separated path fragments for --model")
 	reuseIcons, reuseMap bool
 )
@@ -63,6 +64,10 @@ func main() {
 	data := abs(exeDir, *dataFlag)
 	out := abs(exeDir, *outFlag)
 
+	if *allFlag {
+		exportAll(extractor, data, out)
+		return
+	}
 	if *modelFlag {
 		exportModels(extractor, data, out)
 		return
@@ -308,7 +313,7 @@ func logf(format string, a ...any) {
 }
 
 // tryStep runs an optional step; on failure it warns and carries on.
-func tryStep(title, exe string, args ...string) {
+func tryStep(title, exe string, args ...string) bool {
 	fmt.Println("\n>>", title)
 	cmd := exec.Command(exe, args...)
 	logf("\n>> %s\n", title)
@@ -317,7 +322,9 @@ func tryStep(title, exe string, args ...string) {
 		msg := fmt.Sprintf("WARNING: this step failed (%v) — continuing without it (the log goes in the zip).\n", err)
 		fmt.Print(msg)
 		logf("%s", msg)
+		return false
 	}
+	return true
 }
 
 // ---------------------------------------------------------------- packing
@@ -417,7 +424,18 @@ type packNode struct {
 	CP       float64 `json:"cp,omitempty"`
 }
 
-func pack(data, out string) {
+// siteInfo is site-data.json plus what the zips need to know about its items.
+type siteInfo struct {
+	json    []byte
+	items   []packItem
+	enhBase map[int]bool // items that recipes use as enhanced gear (+N)
+	extra   map[int]bool
+	gear    map[int]bool // every weapon, armor piece, accessory, artifact and alchemy stone, for the profile gear board
+	mapMeta any
+	mapRoot string
+}
+
+func siteDataset(data string) siteInfo {
 	var items []map[string]any
 	var recipes []map[string]any
 	readJSON(filepath.Join(data, "items.json"), &items)
@@ -433,7 +451,7 @@ func pack(data, out string) {
 			want[id], extra[id] = true, true
 		}
 	}
-	enhBase := map[int]bool{} // items that recipes use as enhanced gear (+N)
+	enhBase := map[int]bool{}
 	var outRecipes []packRecipe
 	for _, r := range recipes {
 		o, ok := itemID(r["output"])
@@ -487,7 +505,7 @@ func pack(data, out string) {
 	}
 
 	iconDir := filepath.Join(data, "icons")
-	gear := map[int]bool{} // every weapon, armor piece, accessory, artifact and alchemy stone, for the profile gear board
+	gear := map[int]bool{}
 	var outItems []packItem
 	for _, it := range items {
 		id := int(num(it["id"]))
@@ -499,7 +517,7 @@ func pack(data, out string) {
 			continue
 		}
 		pi := packItem{fish: isFish, ID: id, Name: str(it["name"]), Grade: it["grade"], Cat: str(it["category"]), Market: str(it["marketCategory"]), MarketS: str(it["marketSubCategory"]), BuyPrice: num(it["buyPrice"])}
-		if d := str(it["description"]); len(d) < 400 {
+		if d := str(it["description"]); len(d) < 6000 {
 			pi.Desc = d
 		}
 		if gf, ok := it["gatheredFrom"].([]any); ok {
@@ -539,6 +557,12 @@ func pack(data, out string) {
 
 	site := map[string]any{"version": 1, "items": outItems, "recipes": outRecipes, "nodes": outNodes, "worldmap": wm, "mapMeta": mapMeta}
 	siteJSON, _ := json.Marshal(site)
+	return siteInfo{siteJSON, outItems, enhBase, extra, gear, mapMeta, mapRoot}
+}
+
+func pack(data, out string) {
+	si := siteDataset(data)
+	siteJSON, outItems, enhBase, extra, gear, mapMeta, mapRoot := si.json, si.items, si.enhBase, si.extra, si.gear, si.mapMeta, si.mapRoot
 
 	// files to zip: name inside zip -> source path (or bytes)
 	var files []zipEntry
@@ -671,6 +695,9 @@ func writeZipsNamed(out, prefix string, files []zipEntry, max int64) {
 		used += s
 	}
 	closeZ()
+	if *allFlag {
+		return // --tudo prints its own summary
+	}
 	entries, _ := os.ReadDir(out)
 	for _, e := range entries {
 		fi, _ := e.Info()
@@ -733,7 +760,11 @@ func fail(f string, a ...any) {
 	os.Exit(1)
 }
 func pause() {
-	fmt.Print("\nPress Enter to close…")
+	if *allFlag {
+		fmt.Print("\nAperta Enter pra fechar… ")
+	} else {
+		fmt.Print("\nPress Enter to close…")
+	}
 	bufio.NewReader(os.Stdin).ReadString('\n')
 }
 

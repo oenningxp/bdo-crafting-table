@@ -59,6 +59,8 @@ aside{border-right:1px solid var(--frame);background:#131417;display:flex;flex-d
 .list{overflow:auto;padding:6px 6px 16px;flex:1}
 .grp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:7px 8px;color:var(--gold);font-size:13px;font-weight:600;border-bottom:1px solid #24211b}
 .grp>summary::-webkit-details-marker{display:none}
+.gdesc{white-space:pre-line}
+.byl{margin:4px 0}
 .grp>summary::before{content:"▸";margin-right:6px;color:var(--frame2)}.grp[open]>summary::before{content:"▾"}
 .grp>summary span:first-child{margin-right:auto}
 .grp>summary small{color:var(--mute);font-weight:400}
@@ -1753,6 +1755,7 @@ function mergeGame(g){
     it.r=[...nr,...old.filter(r=>!sks.has(r.sk)&&!have.has(sig(r)))];sortR(it)}
   /* byproducts, vendors, gathering, nodes */
   for(const gid of gids){const id=G2ID[gid],it=BASE[id],x=g.items[gid],ob=[];
+    if(x.byl)it.byL=x.byl.map(([l,L])=>[l,L.map(b=>G2ID[b]).filter(Boolean)]);
     if(x.by){it.byOf=x.by.map(b=>G2ID[b]).filter(Boolean);it.byOf.forEach(src=>(BASE[src].r||[]).forEach(r=>{if(r.g&&r.sk!=="Craft House"){r.by=r.by||[];if(!r.by.includes(id))r.by.push(id)}}))}
     if(x.gf&&x.gf.length)ob.push("Gathered from: "+x.gf.slice(0,14).join(", ")+(x.gf.length>14?` and ${x.gf.length-14} more`:""));
     if(x.xs)x.xs.forEach(t=>ob.push(t));
@@ -2176,6 +2179,8 @@ function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB
 function heroFor(t){const v=document.getElementById("view");if(v)v.style.setProperty("--hero",`url(/regions/${HERO[t]||"calpheon"}.webp)`)}
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Red"];
+/* the "How to Obtain" lines of the in-game description, for items no table gives a source for */
+function howOf(d){const L=(d||"").split("\n"),o=[];for(let i=0;i<L.length;i++){const m=L[i].match(/^\W*(?:How|Where) to (?:Obtain|Acquire|Get|Find)\b[^:]*:\s*(.*)$/i);if(!m)continue;let t=m[1];const more=[];while(i+1<L.length&&L[i+1]&&!/^-\s/.test(L[i+1]))more.push(L[++i]);if(more.length)t+=(t?" ":"")+more.join(", ");if(t&&!/^n\/?a\.?$/i.test(t)&&!o.includes(t))o.push(t)}return o}
 function renderItem(id){const it=DB[id],v=$("#view");
   if(!it&&tab==="Grind"){renderGrind(null);return}
   if(!it&&tab==="Boss Timer"){renderBosses(null);return}
@@ -2189,6 +2194,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
     <div class="msum"><p><b>${fmt(ids.length)}</b> items, <b>${fmt(withR.length)}</b> with a recipe</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
     ${tab===MYR?(fav.some(k=>DB[k])?sec("★ My recipes",fav.filter(k=>DB[k])):`<p class="note">No recipes saved yet. Open any item and tap ☆ to keep it here.</p>`):`<h3>Categories</h3>${filterBar()}${catTiles(tab)}`}</div>`;syncFilterBar();return}
   recent=[id,...recent.filter(x=>x!==id)].slice(0,80);LS.set("bdoct-recent",recent);
+  const longD=!!it.d&&it.d.length>420,howD=(it.ob||[]).length||(it.r||[]).length?[]:howOf(it.d);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
   const mat=x=>{let [c,q,alts]=x;const G=x.grp&&window.GMEM&&GMEM[x.grp];const auto=G&&!GROUP_PICK[x.grp];if(auto){COST={};c=pickAlt(x,new Set())}return `<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${x.en?`+${x.en} `:""}${esc(nm(c))}</span><small>${G?`${esc(G.label)} · ${auto?"cheapest":"your pick"}`:DB[c]&&DB[c].r?"craftable":"base material"}</small>${G?"":alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span>${G?`<button class="swap" data-swap="${esc(x.grp)}" title="Swap for another ${esc(G.label.replace(/^any /,""))}" aria-label="Swap ingredient">⇄</button>`:""}</div>`};
   const rlab0=x=>(x.self?"Upgrade · ":"")+(x.pt||x.sk)+(x.o>1?" ×"+x.o:"");
@@ -2198,13 +2204,13 @@ function renderItem(id){const it=DB[id],v=$("#view");
   const isFav=fav.includes(id);
   v.innerHTML=crumbHTML(id)+`<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
    <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${skillChip(r)}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<span class="chip" title="Item ID in the game">#${it.gid}</span>`:""}${mkt(id)?`<span class="chip mkt" title="Central Market EU · ${fmt(mkt(id)[2])} sold in total">Market EU ${fmt(mkt(id)[0])} · stock ${fmt(mkt(id)[1])}</span>`:""}${it.gm&&it.gm.sv?`<span class="chip npc" title="What a vendor (NPC) pays you for one — trash loot from grindspots is sold this way">Sell to NPC ${fmt(it.gm.sv)} each</span>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span></div>
-   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?`<p class="fx">${esc(it.d.replace(/<PA[^>]*>/g,""))}</p>`:needText(it)}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
+   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?(longD?"":`<p class="fx">${esc(it.d.replace(/\s*\n\s*/g," "))}</p>`):needText(it)}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}</div>
    <button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} My recipes" title="${isFav?"In My recipes — tap to remove":"Add to My recipes (top of the list, on every device you log in on)"}">${isFav?"★":"☆"}</button></div>
   <div class="cols"><div class="colA">
   ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · ${r.sk==="Exchange"?`gives ${esc(r.o||1)} per exchange`:r.fx?`always makes ${esc(r.o)} per craft`:`makes ${esc(r.o||1)} per craft (base, before mastery)`}</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
      ${r.by&&r.by.length?`<p class="note">Possible byproduct: ${r.by.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}`:""}
-  ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map((o,i)=>`<li>${esc(o)}${QPIN[id]&&QPIN[id][o]?` <button class="qpin" data-qpin="${i}" title="Show ${esc(QPIN[id][o][2])} on the map">📍 Map</button>`:""}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}${vendorsHtml(it)}${gatherHtml(it)}`:(!r?`<h3>How to obtain</h3><p class="note">The game files don't say how to get this item.</p>`:"")}
-  ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making: ${it.byOf.slice(0,12).map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}
+  ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map((o,i)=>`<li>${esc(o)}${QPIN[id]&&QPIN[id][o]?` <button class="qpin" data-qpin="${i}" title="Show ${esc(QPIN[id][o][2])} on the map">📍 Map</button>`:""}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}${vendorsHtml(it)}${gatherHtml(it)}`:(!r?`<h3>How to obtain</h3>${howD.length?`<ul class="plain">${howD.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:`<p class="note">The game files don't say how to get this item.</p>`}`:"")}
+  ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making${it.byL?" (by the skill level each recipe needs)":""}:${it.byL?"</p>":" "}${(it.byL||[["",it.byOf]]).map(([l,L])=>(l?`<p class="note byl"><b>${esc(l)}</b> `:"")+L.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")+"</p>").join("")}`:""}
   ${!(it.fish&&it.fish.length)&&fishBase(id)?fishFrom(fishBase(id)):!(it.fish&&it.fish.length)&&inTab(id,"Fishing")?`<h3>Where to fish</h3><div class="acts"><button class="pri" data-fzone="${esc(id)}">🗺 Fishing zones</button></div>`:""}
   ${barterHtml(it)}
   ${ozHtml(it)}
@@ -2219,6 +2225,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${it.nodes&&it.nodes.length?nodeAdvice(id,it):""}
   ${ui.length?`<h3>Used in (${ui.length})</h3><div class="slots">${ui.map(u=>`<a href="#${esc(u)}" title="${esc(nm(u))}">${slot(u,44)}</a>`).join("")}</div>`:""}
   ${r?`<div id="baseOut"></div>`:""}
+  ${longD?`<h3>In-game description</h3><p class="note gdesc">${esc(it.d)}</p>`:""}
   </div><div class="colB">
   ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
@@ -2227,7 +2234,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
       <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
       <div id="calcOut"></div></div>`:""}
   </div></div>
-  <footer>Data: read from the game client (NA, 28 Nov 2026). Market tax 35%, Value Pack returns 30% of it.</footer>`;
+  <footer>Data: read from the game client (Dec 17, 2026 patch). Market tax 35%, Value Pack returns 30% of it.</footer>`;
   renderCalc(id);
 }
 /* ================= GRIND ================= */
@@ -2607,7 +2614,7 @@ $("#delGo").addEventListener("click",async()=>{const m=$("#delMsg");if(!confirm(
    Slots hold [game item id, enhancement level]. Level 0 = base, 1–15 = +1…+15, 16–25 = I…X (PRI, DUO, TRI, TET, PEN, HEX, SEP, OCT, NOV, DEC). */
 /* gear data: public/gear.json (garmoth.com gear planner data) — item id → [name, slot type, grade, classes, [[ap,dp] per level]] */
 let GDB=null,GEARP=null;
-const loadGear=()=>GEARP||(GEARP=lazyJson("gear-41b8b553.json").then(d=>{GDB=d;return d}).catch(()=>{GEARP=null;return null}));
+const loadGear=()=>GEARP||(GEARP=lazyJson("gear-d4d947e1.json").then(d=>{GDB=d;return d}).catch(()=>{GEARP=null;return null}));
 const GSLOTS=[["helmet","Helmet",[1]],["armor","Armor",[2]],["gloves","Gloves",[3]],["shoes","Shoes",[4]],["main","Main weapon",[5]],["awak","Awak. weapon",[6]],["sub","Sub-weapon",[7]],
   ["neck","Necklace",[9]],["ear1","Earring",[11]],["ear2","Earring",[11]],["ring1","Ring",[8]],["ring2","Ring",[8]],["belt","Belt",[10]],["art1","Artifact",[17]],["art2","Artifact",[17]],["alch","Alchemy stone",[12]],["book","Tome / insignia",[13]]];
 /* adventure logs and quests that add permanent AP/DP  */
@@ -2786,7 +2793,7 @@ $("#gSet").addEventListener("change",e=>{const le=e.target.closest("[data-le]");
   const g=e.target.closest("[data-gp]");if(g){GP[g.dataset.gp]=+g.value;if(!GP[g.dataset.gp])delete GP[g.dataset.gp];gDirty();return}
   const f=e.target.closest("[data-gf]");if(f){GF=f.checked?+f.dataset.gf:0;gDirty()}});
 $("#gSet").addEventListener("input",e=>{if(e.target.id!=="gSetQ")return;if(isLifeDlg()){if(LDB)$("#gSetL").innerHTML=lifeList();return}if(GDB)$("#gSetL").innerHTML=gSetList()});
-$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const D=draftGear(),T=gearCalc(D);const d=await api("gear",{gear:Object.assign({},MYGEAR,D,{ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T),gv:"gear-41b8b553.json"})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear,{_u:ME.key});try{lsPut("bdoct-gear",MYGEAR)}catch(e){}m.textContent="Saved.";(listDirty(),render())}catch(e){m.textContent=e.message}});
+$("#gEqSave").addEventListener("click",async()=>{const m=$("#gEqMsg");try{await loadGear();const D=draftGear(),T=gearCalc(D);const d=await api("gear",{gear:Object.assign({},MYGEAR,D,{ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T),gv:"gear-d4d947e1.json"})});ME.gear=d.gear;MYGEAR=Object.assign({ap:0,dp:0},d.gear,{_u:ME.key});try{lsPut("bdoct-gear",MYGEAR)}catch(e){}m.textContent="Saved.";(listDirty(),render())}catch(e){m.textContent=e.message}});
 document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.pt;document.querySelectorAll("button[data-pt]").forEach(x=>x.classList.toggle("on",x.dataset.pt===t));document.querySelectorAll("section.ptab").forEach(x=>x.hidden=x.dataset.pt!==t);if(t==="lgear")paintLife();if(t==="gear"){EQ=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.eq)||{}));JR=[...((MYGEAR&&MYGEAR.jr)||[])];const MG=MYGEAR||{};SPEC=MG.spec==="succ"?"succ":"awak";CRSV=Object.assign({},MG.crs||{});GCR=JSON.parse(JSON.stringify(MG.gcr||{}));GP=Object.assign({},MG.gp||{});GF=+MG.gf||0;PAS=Object.assign({},MG.pas||{});CONS=[...(MG.cons||[])];COF=!!MG.cof;LSS=JSON.parse(JSON.stringify((MYGEAR&&MYGEAR.ls)||{art1:[0,0],art2:[0,0]}));LSS.art1=LSS.art1||[0,0];LSS.art2=LSS.art2||[0,0];LVL=+(MYGEAR&&MYGEAR.lv)||0;$("#gEqMsg").textContent="";paintBoard();loadGear().then(paintBoard)}}));
 function labelTables(root){for(const t of (root||document).querySelectorAll("table.gtab")){const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent.trim());for(const tr of t.querySelectorAll("tbody tr"))[...tr.children].forEach((td,i)=>{if(h[i]&&!td.dataset.l)td.dataset.l=h[i]})}}
 new MutationObserver(()=>labelTables($("#view"))).observe(document.getElementById("view")||document.body,{childList:true,subtree:true});
@@ -3122,8 +3129,8 @@ setTimeout(()=>{try{lifeLoad()}catch(e){}},0);
 function setGear(g){MYGEAR=Object.assign({ap:0,dp:0},g||{});if(ME)MYGEAR._u=ME.key;try{lifeLoad()}catch(e){}try{lsPut("bdoct-gear",MYGEAR)}catch(e){}syncGearAP().then(ch=>{if(!ch)(listDirty(),render())})}
 /* AP/DP always come from the saved gear (displayed AP = higher of AP and AAP); fixes old manual totals */
 /* gear.json is big (2.6 MB): only recount when the gear data changed since the totals were saved */
-async function syncGearAP(){const eq=MYGEAR&&MYGEAR.eq;if(!ME||!eq||!Object.keys(eq).length||MYGEAR.gv==="gear-41b8b553.json")return false;await loadGear();const T=gearCalc(MYGEAR);
-  const ap=Math.round(Math.max(T.ap,T.aap)),dp=Math.round(T.dp),sap=gSap(T);if(ap===MYGEAR.ap&&dp===MYGEAR.dp&&JSON.stringify(sap)===JSON.stringify(MYGEAR.sap)){MYGEAR.gv="gear-41b8b553.json";try{lsPut("bdoct-gear",MYGEAR)}catch(e){}return false}MYGEAR=Object.assign({},MYGEAR,{ap,dp,sap,gv:"gear-41b8b553.json"});try{lsPut("bdoct-gear",MYGEAR)}catch(e){}(listDirty(),render());
+async function syncGearAP(){const eq=MYGEAR&&MYGEAR.eq;if(!ME||!eq||!Object.keys(eq).length||MYGEAR.gv==="gear-d4d947e1.json")return false;await loadGear();const T=gearCalc(MYGEAR);
+  const ap=Math.round(Math.max(T.ap,T.aap)),dp=Math.round(T.dp),sap=gSap(T);if(ap===MYGEAR.ap&&dp===MYGEAR.dp&&JSON.stringify(sap)===JSON.stringify(MYGEAR.sap)){MYGEAR.gv="gear-d4d947e1.json";try{lsPut("bdoct-gear",MYGEAR)}catch(e){}return false}MYGEAR=Object.assign({},MYGEAR,{ap,dp,sap,gv:"gear-d4d947e1.json"});try{lsPut("bdoct-gear",MYGEAR)}catch(e){}(listDirty(),render());
   if(ME)api("gear",{gear:MYGEAR}).then(d=>{ME.gear=d.gear}).catch(()=>{});return true}
 let SKILLS={};try{SKILLS=JSON.parse(localStorage.getItem("bdoct-skills")||"{}")||{}}catch(e){}
 function setSkills(o){SKILLS=o||{};try{lsPut("bdoct-skills",SKILLS)}catch(e){}const id=location.hash.slice(1);if(DB[id])renderItem(id)}

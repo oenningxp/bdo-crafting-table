@@ -12,7 +12,7 @@ for k, v in g["items"].items():
     d = v.pop("d", None)
     if d:
         text[k] = d
-        m = re.search(r"byproduct of successful (alchemy|cooking)", d, re.I)
+        m = re.search(r"byproduct of successful (alchemy|cooking)", " ".join(d.split()), re.I)
         if m: v["byp"] = m.group(1).capitalize()
 if text:
     old = json.load(open(tp, encoding="utf8")) if os.path.exists(tp) else {}

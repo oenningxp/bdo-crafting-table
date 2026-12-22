@@ -42,6 +42,13 @@ for k, v in src["items"].items():
     else:  # items garmoth doesn't have (tomes/insignias we added by hand): AP/DP pairs only
         it[k] = [name, typ, rar, cls or 0, [({"ap": a} if a else {}) | ({"dp": d} if d else {}) for a, d in enh] if enh else 0, 0, 0]
 
+# Weapons garmoth hasn't listed yet: the game gives a new class weapon exactly the enhancement curve of the
+# same-tier weapon of another class (checked against the extracted tables).
+# tools/gear-clones.json: {itemId: [name, class, id of the twin]}
+for k, (name, c, twin) in json.load(open(T("tools/gear-clones.json"), encoding="utf-8")).items():
+    if k not in it and str(twin) in it:
+        t = it[str(twin)]
+        it[k] = [name, t[1], t[2], [c]] + t[4:]
 cap = {}
 for lv, cats in g["caphras"].items():
     cap[lv] = {c: [keep(s) for s in v["stats"]] for c, v in cats.items()}

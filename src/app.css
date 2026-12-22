@@ -45,6 +45,8 @@ aside{border-right:1px solid var(--frame);background:#131417;display:flex;flex-d
 .list{overflow:auto;padding:6px 6px 16px;flex:1}
 .grp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:7px 8px;color:var(--gold);font-size:13px;font-weight:600;border-bottom:1px solid #24211b}
 .grp>summary::-webkit-details-marker{display:none}
+.gdesc{white-space:pre-line}
+.byl{margin:4px 0}
 .grp>summary::before{content:"▸";margin-right:6px;color:var(--frame2)}.grp[open]>summary::before{content:"▾"}
 .grp>summary span:first-child{margin-right:auto}
 .grp>summary small{color:var(--mute);font-weight:400}
