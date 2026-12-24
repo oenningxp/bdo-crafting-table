@@ -159,7 +159,7 @@ function aCoupons(P){if(!NEWS){loadNews();return `<p>${P?"Carregando os cupons �
   return `<p>${P?"Cupons ativos (NA/EU) — clique para copiar:":"Active coupons (NA/EU) — click to copy:"}</p><ul>${A.map(c=>`<li><button class="aicode" data-copy="${esc(c.code)}">${esc(c.code)}</button> <small>${c.items.map(x=>esc(x[1]+"× "+x[2])).join(", ")}${c.exp?` · ${P?"vence em":"ends in"} ${dur(c.exp-Date.now())}`:""}</small></li>`).join("")}</ul>`}
 function aEvents(P){if(!NEWS){loadNews();return `<p>${P?"Carregando os eventos — tente de novo em um instante.":"Loading the events — try again in a moment."}</p>`}
   const E=activeEvents();if(!E.length)return `<p>${P?"Nenhum evento ativo encontrado.":"No active events found."}</p>`;
-  return `<p>${P?"Eventos acontecendo agora:":"Events going on now:"}</p><ul>${E.map(({p,s,i})=>`<li><a href="#ev-${esc(p.id)}-${i}">${esc(s.title)}</a> — ${P?"acaba em":"ends in"} ${dur(s.end-Date.now())}</li>`).join("")}</ul>`}
+  return `<p>${P?"Eventos acontecendo agora:":"Events going on now:"}</p><ul>${E.map(({p,s,i})=>`<li><a href="#ev-${esc(p.id)}-${i}">${esc(s.title)}</a> ${s.end?` — ${P?"acaba em":"ends in"} ${evLeft(s)}`:""}</li>`).join("")}</ul>`}
 function aPatch(P){if(!NEWS){loadNews();return `<p>${P?"Carregando — tente de novo em um instante.":"Loading — try again in a moment."}</p>`}
   const L=(NEWS.patches||[]).slice(0,3);if(!L.length)return `<p>${P?"Sem patch notes no app.":"No patch notes in the app."}</p>`;
   return `<p>${P?"Últimos patch notes:":"Latest patch notes:"}</p><ul>${L.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a><br><small>${esc(x.line)}</small></li>`).join("")}</ul>`}

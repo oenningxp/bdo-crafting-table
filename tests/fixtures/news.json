@@ -106,5 +106,111 @@
     }
    ]
   }
- ]
+ ],
+ "official": {
+  "patch": {
+   "no": 11022,
+   "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=11022",
+   "title": "Patch Notes - December 24, 2026",
+   "desc": "Agris Fever Improvements and More",
+   "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/11022.jpg"
+  },
+  "shop": {
+   "no": 11004,
+   "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=11004",
+   "title": "Pearl Shop Update - December 24, 2026",
+   "desc": "",
+   "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/11004.jpg"
+  },
+  "events": [
+   {
+    "no": 11021,
+    "title": "Arena of Solare: Party Rumble Returns",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=11021",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/11021.jpg",
+    "days": 29,
+    "tag": "NEW"
+   },
+   {
+    "no": 11020,
+    "title": "Combat Course Gifts: Kharazad Edition",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=11020",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/11020.jpg",
+    "days": 56,
+    "tag": "NEW"
+   },
+   {
+    "no": 11016,
+    "title": "Triple Rewards from Vell and Garmoth",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=11016",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/11016.jpg",
+    "days": 14,
+    "tag": "NEW"
+   },
+   {
+    "no": 11015,
+    "title": "Grim Reaper’s Loot Week 1",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=11015",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/11015.jpg",
+    "days": 17,
+    "tag": "NEW"
+   },
+   {
+    "no": 11014,
+    "title": "Take Flight with Duskwing",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=11014",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/11014.jpg",
+    "days": 29,
+    "tag": "NEW"
+   },
+   {
+    "no": 11013,
+    "title": "Lara’s Winter Festival Surprise",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=11013",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/11013.jpg",
+    "days": 15,
+    "tag": "NEW"
+   },
+   {
+    "no": 10986,
+    "title": "Holiday Spirit in Velia!",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=10986",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/10986.jpg",
+    "days": 8,
+    "tag": "HOT"
+   },
+   {
+    "no": 10981,
+    "title": "BOOST UP! Calpheon Ball Hot Time",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=10981",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/10981.jpg",
+    "days": 8,
+    "tag": "HOT"
+   },
+   {
+    "no": 10984,
+    "title": "[Calpheon Ball Gift] Twilight of the End",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=10984",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/10984.jpg",
+    "days": 212,
+    "tag": "HOT"
+   },
+   {
+    "no": 10941,
+    "title": "[Global Lab] Agent Awakening Pre-Play",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=10941",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/10941.jpg",
+    "days": null,
+    "tag": "HOT"
+   },
+   {
+    "no": 10862,
+    "title": "December Daily Login Rewards",
+    "url": "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=10862",
+    "img": "https://static.pearlcdn.com/files/portal/bdo_naeu/thumbnail/2026/x/10862.jpg",
+    "days": 2,
+    "tag": "HOT"
+   }
+  ]
+ }
 }

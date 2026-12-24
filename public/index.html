@@ -805,6 +805,64 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .hboard{margin:8px auto 0;max-width:250px}.hboard .gslot{cursor:default}.hboard .gslot b{font-size:clamp(8px,4.6cqw,17px)}
 .hhome{padding-top:clamp(0px,9vh,110px)}.hhome .hgrid{margin-top:clamp(14px,6vh,70px)}
 .hcard .soon{padding:0;border:0;text-align:right}
+
+/* game clock in the title bar (desktop app only, see js/13d-game-clock.js) */
+.bar button.gclk{display:flex;align-items:center;gap:9px;flex:none;margin:0 auto;min-height:40px;padding:3px 12px 3px 6px;background:#12141a;border:1px solid var(--frame);border-radius:6px;white-space:nowrap;text-align:left}
+.bar:has(#gclk) h1{margin-right:0}
+.gcico{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:4px;background:#0b0c10;box-shadow:inset 0 0 0 1px #d7b67333}
+.gcico svg{width:19px;height:19px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.night>.gcico svg,.night .gchead .gcico svg{stroke:#9db4ff}
+.gct{display:flex;flex-direction:column;line-height:1.2}
+.gct b{font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.gct small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.gclk>.gct b{font-size:16px;color:var(--gold)}
+.gcboss{display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--frame)}
+.gcbd{display:flex;gap:3px;flex:none}.gcbd .bbad{width:28px;height:28px;font-size:11px}.gcbd .bbad img{width:100%;height:100%}
+@media(max-width:1500px){.gcboss .gct b{display:none}.gcboss .gct small{font-size:13px;color:var(--ink)}}
+@media(max-width:1180px){.gcboss{display:none}}
+@media(max-width:980px){.gclk .gct small{display:none}}
+.gcpop{position:fixed;z-index:60;width:340px;padding:14px;background:linear-gradient(#1d2129,#14161b);border:1px solid var(--frame2);border-radius:8px;box-shadow:0 18px 50px #000b}
+.gcpop[hidden]{display:none}
+.gchead{display:flex;align-items:center;gap:12px}
+.gchead .gcico{width:46px;height:46px}.gchead .gcico svg{width:28px;height:28px}
+.gchead b{display:block;font-size:30px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.gchead small{font-size:12px;color:var(--mute)}
+.gcbar{position:relative;height:8px;margin-top:14px;border-radius:4px;background:linear-gradient(90deg,#d7b673,#c98a45 83.33%,#5c6fb8 83.33%,#7f93dc)}
+.gcbar i{position:absolute;top:-4px;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px #000a}
+.gcscale{position:relative;display:flex;justify-content:space-between;margin-top:5px;font-size:11px;color:var(--mute)}
+.gcscale span:nth-child(2){position:absolute;transform:translateX(-50%)}
+.gctiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.gctile{padding:7px 8px;border:1px solid var(--frame);border-radius:5px;background:#0f1012}
+.gctile small{display:block;font-size:11px;color:var(--mute);white-space:nowrap}
+.gctile b{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gcpop button.gcnext{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:8px;text-align:left}
+.gcnext em{margin-left:auto;font-style:normal;font-size:13px;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gcnext .gct b{font-size:13px}
+
+/* Patch & Events: picture cards */
+.evcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px 16px}
+.evcard,.latest .news{border:1px solid var(--frame);border-radius:8px;background:linear-gradient(#1d2129,#161920);overflow:hidden;color:var(--ink);transition:border-color .15s,transform .15s}
+.evcard{display:flex;flex-direction:column}
+.evcard:hover,.latest .news:hover{border-color:var(--gold);color:var(--ink);transform:translateY(-2px)}
+.evcard.hl,.latest .news.hl{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.evpic{position:relative;display:block;aspect-ratio:16/9;background:radial-gradient(circle at 50% 40%,#2a2f3a,#12141a)}
+.evpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.evtag{position:absolute;top:8px;left:8px;padding:2px 10px;border-radius:3px;font:700 11px/1.6 "Noto Sans",system-ui,sans-serif;letter-spacing:.08em;color:#14161b;background:var(--acc)}
+.evtag.hot{background:var(--gold)}
+.evcard>b{padding:10px 12px 0;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.evcard>small{margin-top:auto;padding:6px 12px 12px;font-size:13px;color:var(--mute)}
+.evcard>small em{font-style:normal;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.evcard>small.soon em{color:var(--g4)}
+.latest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:16px}
+.latest .news{display:grid;grid-template-columns:minmax(140px,42%) minmax(0,1fr);align-items:center}
+.latest .nwt{display:flex;flex-direction:column;gap:4px;padding:12px 16px;min-width:0}
+.latest .nwt small{font-size:12px;font-weight:700;color:var(--gold)}.latest .nwt small.shop{color:#9db4ff}
+.latest .nwt b{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.latest .nwt span{font-size:13px;color:var(--mute)}
+.older{margin:16px 0 0;text-align:center}
+@media(prefers-reduced-motion:reduce){.evcard,.latest .news{transition:none}.evcard:hover,.latest .news:hover{transform:none}}
+.evcard>b:last-child{padding-bottom:12px}
+.evcards{grid-auto-rows:max-content}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
@@ -2448,10 +2506,19 @@ const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%86
 const dDate=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
 const dShort=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short"});
 const activeCoupons=()=>((NEWS&&NEWS.coupons)||[]).filter(c=>!c.exp||c.exp>Date.now());
-/* events going on now, one per title (the same event shows up in several weekly posts), ending soonest first */
-function activeEvents(){const out=[],seen=new Set(),n=Date.now();
+/* events going on now. The official site's list (with pictures) when the server could read it; it only gives whole days
+   left, so the exact end is taken from the Steam post of the same name when there is one. Else the Steam posts alone */
+const offEvents=()=>(NEWS&&NEWS.official&&NEWS.official.events)||[];
+function steamEvents(){const out=[],seen=new Set(),n=Date.now();
   for(const p of (NEWS&&NEWS.events)||[])p.sections.forEach((s,i)=>{if(!s.end||s.end<n||!s.title||seen.has(s.title))return;seen.add(s.title);out.push({p,s,i})});
-  return out.sort((a,b)=>a.s.end-b.s.end)}
+  return out}
+function activeEvents(){const n=Date.now(),st=steamEvents(),low=t=>String(t).toLowerCase().replace(/\[[^\]]*\]/g,"").replace(/[^a-z0-9]+/g,"");
+  const off=offEvents().map(e=>{const m=st.find(x=>low(x.s.title)===low(e.title));
+    const end=m?m.s.end:e.days!=null?(NEWS.at||n)+e.days*864e5:0;
+    return {p:{id:"o"},i:e.no,s:{title:e.title,end,approx:!m,url:e.url,img:e.img,tag:e.tag}}}).filter(x=>!x.s.end||x.s.end>n);
+  return (off.length?off:st).sort((a,b)=>(a.s.end||9e15)-(b.s.end||9e15))}
+/* "29 days" when only whole days are known, else "7d 9h" */
+const evLeft=s=>{if(!s.end)return "";if(!s.approx)return dur(s.end-Date.now());const d=Math.max(1,Math.round((s.end-Date.now())/864e5));return d===1?"1 day":`${d} days`};
 /* an item from a coupon: our page when we have it, the game icon otherwise */
 let GIDM=null,GIDN=-1;
 function gidKey(g){const n=Object.keys(DB).length;if(n!==GIDN){GIDM={};GIDN=n;for(const k in DB)if(DB[k].gid)GIDM[DB[k].gid]=k}return GIDM[g]}
@@ -2486,12 +2553,16 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if
 
 /* ---- Patch & Events ---- */
 const evTitle=t=>t.replace(/^\[[^\]]+\]\s*/,"");
-function pevList(){if(!NEWS)return `<div class="hint">Loading…</div>`;const cur=location.hash.slice(1),n=Date.now();
+const OLDER="https://www.naeu.playblackdesert.com/en-us/News/Notice?boardType=2";
+/* the newest patch notes and Pearl Shop update, nothing older */
+function latestNews(){const O=(NEWS&&NEWS.official)||{},g=((NEWS&&NEWS.patches)||[])[0];
+  const patch=O.patch||(g?{no:g.no,title:g.title,desc:g.line,url:g.url,img:""}:null);
+  return [patch&&{kind:"Updates",...patch},O.shop&&{kind:"Pearl Shop",...O.shop}].filter(Boolean)}
+function pevList(){if(!NEWS)return `<div class="hint">Loading…</div>`;const cur=location.hash.slice(1);
   const row=(go,name,sub)=>`<div class="row ${go===cur?"on":""}" data-go="${esc(go)}"><span class="nm">${esc(name)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`;
   const ev=activeEvents();
-  return (ev.length?`<div class="hint">Events now · ends in</div>`+ev.map(({p,s,i})=>row(`ev-${p.id}-${i}`,s.title,dur(s.end-n))).join(""):"")+
-    `<div class="hint">Weekly event posts</div>`+(NEWS.events||[]).map(p=>row(`ev-${p.id}`,evTitle(p.title),dShort(p.date))).join("")+
-    `<div class="hint">Patch notes</div>`+(NEWS.patches||[]).map(x=>row(`pn-${x.no}`,x.title.replace(/^Patch Notes\s*-\s*/i,""),"")).join("")}
+  return (ev.length?`<div class="hint">Events now · ends in</div>`+ev.map(({p,s,i})=>row(`ev-${p.id}-${i}`,s.title,evLeft(s))).join(""):"")+
+    `<div class="hint">Latest updates</div>`+latestNews().map(x=>row(`pn-${x.no}`,x.title,"")).join("")}
 function renderPev(id){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsWait("Patch &amp; Events");return}
   const n=Date.now(),m=/^ev-(\d+)(?:-(\d+))?$/.exec(id||""),post=m&&(NEWS.events||[]).find(p=>p.id===m[1]);
   const when=s=>s.end?(s.end<n?`Ended ${dDate(s.end)}`:`${s.start>n?`Starts ${dDate(s.start)} · `:""}<b class="${s.end-n<2*864e5?"soon":""}">Ends in ${dur(s.end-n)}</b> · ${dDate(s.end)}`):"";
@@ -2499,15 +2570,23 @@ function renderPev(id){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsW
       <div class="acts"><a class="btn" href="${esc(post.url)}" target="_blank" rel="noopener">Official page ↗</a></div>
       ${post.sections.map((s,i)=>`<section class="evs${m[2]==i?" hl":""}" id="evs-${i}"><h3>${esc(s.title)}</h3>${when(s)?`<p class="evw">${when(s)}</p>`:""}<div class="evbody">${s.html}</div></section>`).join("")}</div>`;
     if(m[2]!=null){const el=document.getElementById("evs-"+m[2]);if(el)el.scrollIntoView({block:"start"})}else scrollTo(0,0);return}
-  const pn=/^pn-(\d+)$/.exec(id||""),ev=activeEvents();
-  v.innerHTML=`<div class="home"><h2>Patch &amp; Events</h2><p class="note">NA/EU events going on now and the latest patch notes, checked every hour.</p>
-    <h3>Events now (${ev.length})</h3>
-    ${ev.length?`<div class="evgrid">${ev.map(({p,s,i})=>`<a class="evc" href="#ev-${esc(p.id)}-${i}"><b>${esc(s.title)}</b><small>${when(s)}</small></a>`).join("")}</div>`:`<p class="note">Nothing found right now — see the weekly posts below.</p>`}
+  const pn=/^pn-(\d+)$/.exec(id||""),off=/^ev-o-(\d+)$/.exec(id||""),ev=activeEvents();
+  /* the page shows the official site's order (newest first) */
+  const order=offEvents().map(e=>e.no),shown=ev.some(x=>x.p.id==="o")?[...ev].sort((a,b)=>order.indexOf(a.i)-order.indexOf(b.i)):ev;
+  const card=({p,s,i})=>{const out=p.id==="o",soon=s.end&&s.end-n<3*864e5;
+    const pic=s.img||((s.html||"").match(/<img src="([^"]+)"/)||[])[1]||"",tag=(s.tag||"").toUpperCase();
+    return `<a class="evcard${off&&+off[1]===i?" hl":""}" id="ev-${esc(p.id)}-${i}" ${out?`href="${esc(s.url)}" target="_blank" rel="noopener"`:`href="#ev-${esc(p.id)}-${i}"`}>
+      <span class="evpic">${pic?`<img src="${out?esc(pic):pic}" alt="" loading="lazy" data-oe="rm">`:""}${tag==="NEW"||tag==="HOT"?`<i class="evtag ${tag.toLowerCase()}">${tag}</i>`:""}</span>
+      <b>${esc(s.title)}</b>${s.end?`<small class="${soon?"soon":""}"><em>${evLeft(s)}</em> left</small>`:""}</a>`};
+  v.innerHTML=`<div class="home pevp"><h2>Patch &amp; Events</h2><p class="note">NA/EU events going on now and the latest updates, checked every 4 hours.</p>
+    <h3>Events now (${shown.length})</h3>
+    ${shown.length?`<div class="evcards">${shown.map(card).join("")}</div>`:`<p class="note">Nothing found right now — see the official site.</p>`}
     <h3>Patch notes</h3>
-    <div class="pnl">${(NEWS.patches||[]).map(x=>`<div class="pn${pn&&+pn[1]===x.no?" hl":""}" id="pn-${x.no}"><div><b>${esc(x.title)}</b><small>${esc(x.line)}</small></div><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Read ↗</a></div>`).join("")}</div>
-    <h3>Weekly event posts</h3>
-    <div class="pnl">${(NEWS.events||[]).map(p=>`<a class="pn" href="#ev-${esc(p.id)}"><div><b>${esc(evTitle(p.title))}</b><small>${dDate(p.date)} · ${p.sections.length} event${p.sections.length===1?"":"s"}</small></div><span class="btn">Open</span></a>`).join("")}</div></div>`;
-  if(pn){const el=document.getElementById("pn-"+pn[1]);if(el)el.scrollIntoView({block:"center"})}}
+    <div class="latest">${latestNews().map(x=>`<a class="news${pn&&+pn[1]===x.no?" hl":""}" id="pn-${x.no}" href="${esc(x.url)}" target="_blank" rel="noopener">
+      <span class="evpic">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" data-oe="rm">`:""}</span>
+      <span class="nwt"><small class="${x.kind==="Pearl Shop"?"shop":""}">${x.kind}</small><b>${esc(x.title)}</b>${x.desc?`<span>${esc(x.desc)}</span>`:""}</span></a>`).join("")}</div>
+    <p class="older"><a class="btn" href="${OLDER}" target="_blank" rel="noopener">Older patch notes and updates on the official site ↗</a></p></div>`;
+  const el=pn?document.getElementById("pn-"+pn[1]):off?document.getElementById("ev-o-"+off[1]):null;if(el)el.scrollIntoView({block:"center"})}
 /* ================= HOME =================
    The app opens here: your character and gear, the next bosses, the newest coupons, events going on and the latest patch notes. */
 const HOME="Home";
@@ -2534,9 +2613,9 @@ function homeCpn(){if(!NEWS)return `<div class="hcard"><h3>Coupons</h3><p class=
   const a=activeCoupons().slice(0,5),n=Date.now();
   return `<div class="hcard"><h3><a href="#" data-hgo="${CPN}|">Coupons</a>${activeCoupons().length>5?` <small>newest 5 of ${activeCoupons().length}</small>`:""}</h3>${a.length?`<div class="hlist">${a.map(c=>`<a class="hrow hcpn" href="#" data-hgo="${CPN}|cpn-${esc(c.code)}"><code>${esc(c.code)}</code><span class="hn"><small>${c.exp?`ends in ${dur(c.exp-n)}`:"no end date"}</small></span><button class="pri sm" data-copy="${esc(c.code)}">Copy</button></a>`).join("")}</div>`:`<p class="note">No active codes right now.</p>`}</div>`}
 function homeEv(){if(!NEWS)return `<div class="hcard"><h3>Events</h3><p class="note">Loading…</p></div>`;const ev=activeEvents().slice(0,5),n=Date.now();
-  return `<div class="hcard"><h3><a href="#" data-hgo="${PEV}|">Events now</a></h3>${ev.length?`<div class="hlist">${ev.map(({p,s,i})=>`<a class="hrow" href="#" data-hgo="${PEV}|ev-${p.id}-${i}"><span class="hn">${esc(s.title)}</span><small class="${s.end-n<2*864e5?"soon":""}">ends in ${dur(s.end-n)}</small></a>`).join("")}</div>`:`<p class="note">No events running right now.</p>`}</div>`}
+  return `<div class="hcard"><h3><a href="#" data-hgo="${PEV}|">Events now</a></h3>${ev.length?`<div class="hlist">${ev.map(({p,s,i})=>`<a class="hrow" href="#" data-hgo="${PEV}|ev-${p.id}-${i}"><span class="hn">${esc(s.title)}</span>${s.end?`<small class="${s.end&&s.end-n<2*864e5?"soon":""}">ends in ${evLeft(s)}</small>`:""}</a>`).join("")}</div>`:`<p class="note">No events running right now.</p>`}</div>`}
 function homePn(){if(!NEWS)return "";const P=(NEWS.patches||[]).slice(0,3);if(!P.length)return "";
-  return `<div class="hcard"><h3><a href="#" data-hgo="${PEV}|">Patch notes</a></h3><div class="hlist">${P.map(x=>`<a class="hrow" href="#" data-hgo="${PEV}|pn-${esc(String(x.no))}"><span class="hn">${esc(x.title.replace(/^Patch Notes\s*-\s*/i,""))}</span>${x.date?`<small>${dShort(x.date)}</small>`:""}</a>`).join("")}</div></div>`}
+  return `<div class="hcard"><h3><a href="#" data-hgo="${PEV}|">Patch notes</a></h3><div class="hlist">${P.map(x=>`<a class="hrow" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="hn">${esc(x.title.replace(/^Patch Notes\s*-\s*/i,""))}</span>${x.date?`<small>${dShort(x.date)}</small>`:""}</a>`).join("")}</div></div>`}
 function homeMine(){const F=fav.filter(k=>DB[k]).slice(0,8),R=recent.filter(k=>DB[k]&&!F.includes(k)).slice(0,8);if(!F.length&&!R.length)return "";
   const chip=k=>`<a class="hchip" href="#${esc(k)}">${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(DB[k].n)}</span></a>`;
   return `<div class="hcard hwide">${F.length?`<h3><a href="#" data-hgo="${MYR}|">★ My recipes</a></h3><div class="hchips">${F.map(chip).join("")}</div>`:""}${R.length?`<h3>Recently opened</h3><div class="hchips">${R.map(chip).join("")}</div>`:""}</div>`}
@@ -2547,6 +2626,49 @@ function renderHome(){const v=$("#view");loadNews();
     <div class="hgrid">${homeMe()}${homeBoss()}${homeCpn()}${homeEv()}${homePn()||`<div class="hcard"><h3>Patch notes</h3><p class="note">Loading…</p></div>`}</div></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-hlogin]"))openAuth();
   if(e.target.closest("[data-hgear]")){openAuth();const b=document.querySelector('button[data-pt="gear"]');if(b)b.click()}});
+/* ================= GAME CLOCK (desktop app only) =================
+   A BDO day lasts 4 real hours, locked to UTC: day 07:00–22:00 takes 200 min (from 00:20 UTC, every 4 h),
+   night 22:00–07:00 takes 40 min. Resets are at 00:00 UTC: daily, Thursday (weekly), Sunday (Black Shrine). */
+function gameTime(now){const p=(((now/60000-20)%240)+240)%240,day=p<200;
+  const m=Math.floor(day?420+p*4.5:1320+(p-200)*13.5)%1440;
+  return {p,day,txt:String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"),left:(day?200:240)-p}}
+const gcDur=min=>{const m=Math.max(1,Math.ceil(min)),D=Math.floor(m/1440),H=Math.floor(m%1440/60),M=m%60;
+  return D?`${D}d ${H}h`:H?`${H}h ${String(M).padStart(2,"0")}m`:`${M}m`};
+/* minutes until the next 00:00 UTC, on a given weekday (0 = Sunday) when asked */
+function gcReset(now,wd){const d=new Date(now);let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1);
+  if(wd!=null)while(new Date(t).getUTCDay()!==wd)t+=864e5;return (t-now)/60000}
+(function(){const A=window.BDOCT_APP;if(!A||A.engine!=="electron"||A.overlay||location.search.includes("overlay=1"))return;
+  const bar=document.querySelector(".bar"),srch=bar&&bar.querySelector(".srch");if(!srch)return;
+  const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>';
+  const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>';
+  srch.insertAdjacentHTML("beforebegin",`<button id="gclk" class="gclk" type="button" aria-haspopup="dialog" aria-expanded="false" title="Game time"></button>`);
+  document.body.insertAdjacentHTML("beforeend",`<div id="gcpop" class="gcpop" role="dialog" aria-label="Game time" hidden></div>`);
+  const btn=$("#gclk"),pop=$("#gcpop"),last={};
+  const put=(el,k,html)=>{if(last[k]!==html){last[k]=html;el.innerHTML=html}};
+  const nextBoss=now=>{const L=bossSpawns().filter(x=>x.t>now);return L.length?{t:L[0].t,list:L.filter(x=>x.t===L[0].t).map(x=>x.b)}:null};
+  function draw(){const now=Date.now(),g=gameTime(now),B=nextBoss(now),ico=g.day?SUN:MOON,next=`${g.day?"Night":"Day"} in ${gcDur(g.left)}`;
+    btn.classList.toggle("night",!g.day);pop.classList.toggle("night",!g.day);
+    const badges=B?B.list.map(b=>bBadge(b)).join(""):"",names=B?B.list.map(b=>esc(b.n)).join(" + "):"",in_=B?gcDur((B.t-now)/60000):"";
+    put(btn,"b",`<span class="gcico">${ico}</span><span class="gct"><b>${g.txt}</b><small>${next}</small></span>${B?`<span class="gcboss"><span class="gcbd">${badges}</span><span class="gct"><b>${names}</b><small>in ${in_}</small></span></span>`:""}`);
+    if(pop.hidden)return;
+    const tile=(n,m)=>`<div class="gctile"><small>${n}</small><b>${gcDur(m)}</b></div>`;
+    put(pop,"p",`<div class="gchead"><span class="gcico">${ico}</span><div><b>${g.txt}</b><small>${g.day?"Day":"Night"} · ${next.toLowerCase()}</small></div></div>
+      <div class="gcbar"><i style="left:${(g.p/240*100).toFixed(1)}%"></i></div>
+      <div class="gcscale"><span>07:00</span><span style="left:83.33%">22:00</span><span>07:00</span></div>
+      <div class="gctiles">${tile("Daily reset",gcReset(now))}${tile("Weekly reset",gcReset(now,4))}${tile("Black Shrine",gcReset(now,0))}</div>
+      ${B?`<button type="button" class="gcnext" data-gcboss><span class="gcbd">${badges}</span><span class="gct"><b>${names}</b><small>at ${lTime(B.t)}</small></span><em>in ${in_}</em></button>`:""}`)}
+  const open=o=>{pop.hidden=!o;btn.setAttribute("aria-expanded",o);if(!o)return;last.p="";draw();
+    const r=btn.getBoundingClientRect(),w=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";pop.style.top=r.bottom+8+"px"};
+  btn.addEventListener("click",e=>{e.stopPropagation();open(pop.hidden)});
+  pop.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest("[data-gcboss]")){open(false);openTab("Boss Timer")}});
+  document.addEventListener("click",()=>{if(!pop.hidden)open(false)});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){open(false);btn.focus()}});
+  addEventListener("resize",()=>{if(!pop.hidden)open(false)});
+  /* in a narrower window the clock takes room from the search box: a shorter hint, so it is not cut */
+  const q=srch.querySelector("input"),long=q&&q.placeholder,hint=()=>{if(q)q.placeholder=innerWidth<=1500?"Search…":long};
+  addEventListener("resize",hint);hint();
+  draw();setInterval(draw,1000);
+})();
 /* ================= ADS & DONATIONS =================
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
@@ -3626,7 +3748,7 @@ function aCoupons(P){if(!NEWS){loadNews();return `<p>${P?"Carregando os cupons �
   return `<p>${P?"Cupons ativos (NA/EU) — clique para copiar:":"Active coupons (NA/EU) — click to copy:"}</p><ul>${A.map(c=>`<li><button class="aicode" data-copy="${esc(c.code)}">${esc(c.code)}</button> <small>${c.items.map(x=>esc(x[1]+"× "+x[2])).join(", ")}${c.exp?` · ${P?"vence em":"ends in"} ${dur(c.exp-Date.now())}`:""}</small></li>`).join("")}</ul>`}
 function aEvents(P){if(!NEWS){loadNews();return `<p>${P?"Carregando os eventos — tente de novo em um instante.":"Loading the events — try again in a moment."}</p>`}
   const E=activeEvents();if(!E.length)return `<p>${P?"Nenhum evento ativo encontrado.":"No active events found."}</p>`;
-  return `<p>${P?"Eventos acontecendo agora:":"Events going on now:"}</p><ul>${E.map(({p,s,i})=>`<li><a href="#ev-${esc(p.id)}-${i}">${esc(s.title)}</a> — ${P?"acaba em":"ends in"} ${dur(s.end-Date.now())}</li>`).join("")}</ul>`}
+  return `<p>${P?"Eventos acontecendo agora:":"Events going on now:"}</p><ul>${E.map(({p,s,i})=>`<li><a href="#ev-${esc(p.id)}-${i}">${esc(s.title)}</a> ${s.end?` — ${P?"acaba em":"ends in"} ${evLeft(s)}`:""}</li>`).join("")}</ul>`}
 function aPatch(P){if(!NEWS){loadNews();return `<p>${P?"Carregando — tente de novo em um instante.":"Loading — try again in a moment."}</p>`}
   const L=(NEWS.patches||[]).slice(0,3);if(!L.length)return `<p>${P?"Sem patch notes no app.":"No patch notes in the app."}</p>`;
   return `<p>${P?"Últimos patch notes:":"Latest patch notes:"}</p><ul>${L.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a><br><small>${esc(x.line)}</small></li>`).join("")}</ul>`}

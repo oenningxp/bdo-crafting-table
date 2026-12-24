@@ -27,10 +27,19 @@ const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%86
 const dDate=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
 const dShort=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short"});
 const activeCoupons=()=>((NEWS&&NEWS.coupons)||[]).filter(c=>!c.exp||c.exp>Date.now());
-/* events going on now, one per title (the same event shows up in several weekly posts), ending soonest first */
-function activeEvents(){const out=[],seen=new Set(),n=Date.now();
+/* events going on now. The official site's list (with pictures) when the server could read it; it only gives whole days
+   left, so the exact end is taken from the Steam post of the same name when there is one. Else the Steam posts alone */
+const offEvents=()=>(NEWS&&NEWS.official&&NEWS.official.events)||[];
+function steamEvents(){const out=[],seen=new Set(),n=Date.now();
   for(const p of (NEWS&&NEWS.events)||[])p.sections.forEach((s,i)=>{if(!s.end||s.end<n||!s.title||seen.has(s.title))return;seen.add(s.title);out.push({p,s,i})});
-  return out.sort((a,b)=>a.s.end-b.s.end)}
+  return out}
+function activeEvents(){const n=Date.now(),st=steamEvents(),low=t=>String(t).toLowerCase().replace(/\[[^\]]*\]/g,"").replace(/[^a-z0-9]+/g,"");
+  const off=offEvents().map(e=>{const m=st.find(x=>low(x.s.title)===low(e.title));
+    const end=m?m.s.end:e.days!=null?(NEWS.at||n)+e.days*864e5:0;
+    return {p:{id:"o"},i:e.no,s:{title:e.title,end,approx:!m,url:e.url,img:e.img,tag:e.tag}}}).filter(x=>!x.s.end||x.s.end>n);
+  return (off.length?off:st).sort((a,b)=>(a.s.end||9e15)-(b.s.end||9e15))}
+/* "29 days" when only whole days are known, else "7d 9h" */
+const evLeft=s=>{if(!s.end)return "";if(!s.approx)return dur(s.end-Date.now());const d=Math.max(1,Math.round((s.end-Date.now())/864e5));return d===1?"1 day":`${d} days`};
 /* an item from a coupon: our page when we have it, the game icon otherwise */
 let GIDM=null,GIDN=-1;
 function gidKey(g){const n=Object.keys(DB).length;if(n!==GIDN){GIDM={};GIDN=n;for(const k in DB)if(DB[k].gid)GIDM[DB[k].gid]=k}return GIDM[g]}
@@ -65,12 +74,16 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if
 
 /* ---- Patch & Events ---- */
 const evTitle=t=>t.replace(/^\[[^\]]+\]\s*/,"");
-function pevList(){if(!NEWS)return `<div class="hint">Loading…</div>`;const cur=location.hash.slice(1),n=Date.now();
+const OLDER="https://www.naeu.playblackdesert.com/en-us/News/Notice?boardType=2";
+/* the newest patch notes and Pearl Shop update, nothing older */
+function latestNews(){const O=(NEWS&&NEWS.official)||{},g=((NEWS&&NEWS.patches)||[])[0];
+  const patch=O.patch||(g?{no:g.no,title:g.title,desc:g.line,url:g.url,img:""}:null);
+  return [patch&&{kind:"Updates",...patch},O.shop&&{kind:"Pearl Shop",...O.shop}].filter(Boolean)}
+function pevList(){if(!NEWS)return `<div class="hint">Loading…</div>`;const cur=location.hash.slice(1);
   const row=(go,name,sub)=>`<div class="row ${go===cur?"on":""}" data-go="${esc(go)}"><span class="nm">${esc(name)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`;
   const ev=activeEvents();
-  return (ev.length?`<div class="hint">Events now · ends in</div>`+ev.map(({p,s,i})=>row(`ev-${p.id}-${i}`,s.title,dur(s.end-n))).join(""):"")+
-    `<div class="hint">Weekly event posts</div>`+(NEWS.events||[]).map(p=>row(`ev-${p.id}`,evTitle(p.title),dShort(p.date))).join("")+
-    `<div class="hint">Patch notes</div>`+(NEWS.patches||[]).map(x=>row(`pn-${x.no}`,x.title.replace(/^Patch Notes\s*-\s*/i,""),"")).join("")}
+  return (ev.length?`<div class="hint">Events now · ends in</div>`+ev.map(({p,s,i})=>row(`ev-${p.id}-${i}`,s.title,evLeft(s))).join(""):"")+
+    `<div class="hint">Latest updates</div>`+latestNews().map(x=>row(`pn-${x.no}`,x.title,"")).join("")}
 function renderPev(id){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsWait("Patch &amp; Events");return}
   const n=Date.now(),m=/^ev-(\d+)(?:-(\d+))?$/.exec(id||""),post=m&&(NEWS.events||[]).find(p=>p.id===m[1]);
   const when=s=>s.end?(s.end<n?`Ended ${dDate(s.end)}`:`${s.start>n?`Starts ${dDate(s.start)} · `:""}<b class="${s.end-n<2*864e5?"soon":""}">Ends in ${dur(s.end-n)}</b> · ${dDate(s.end)}`):"";
@@ -78,12 +91,20 @@ function renderPev(id){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsW
       <div class="acts"><a class="btn" href="${esc(post.url)}" target="_blank" rel="noopener">Official page ↗</a></div>
       ${post.sections.map((s,i)=>`<section class="evs${m[2]==i?" hl":""}" id="evs-${i}"><h3>${esc(s.title)}</h3>${when(s)?`<p class="evw">${when(s)}</p>`:""}<div class="evbody">${s.html}</div></section>`).join("")}</div>`;
     if(m[2]!=null){const el=document.getElementById("evs-"+m[2]);if(el)el.scrollIntoView({block:"start"})}else scrollTo(0,0);return}
-  const pn=/^pn-(\d+)$/.exec(id||""),ev=activeEvents();
-  v.innerHTML=`<div class="home"><h2>Patch &amp; Events</h2><p class="note">NA/EU events going on now and the latest patch notes, checked every hour.</p>
-    <h3>Events now (${ev.length})</h3>
-    ${ev.length?`<div class="evgrid">${ev.map(({p,s,i})=>`<a class="evc" href="#ev-${esc(p.id)}-${i}"><b>${esc(s.title)}</b><small>${when(s)}</small></a>`).join("")}</div>`:`<p class="note">Nothing found right now — see the weekly posts below.</p>`}
+  const pn=/^pn-(\d+)$/.exec(id||""),off=/^ev-o-(\d+)$/.exec(id||""),ev=activeEvents();
+  /* the page shows the official site's order (newest first) */
+  const order=offEvents().map(e=>e.no),shown=ev.some(x=>x.p.id==="o")?[...ev].sort((a,b)=>order.indexOf(a.i)-order.indexOf(b.i)):ev;
+  const card=({p,s,i})=>{const out=p.id==="o",soon=s.end&&s.end-n<3*864e5;
+    const pic=s.img||((s.html||"").match(/<img src="([^"]+)"/)||[])[1]||"",tag=(s.tag||"").toUpperCase();
+    return `<a class="evcard${off&&+off[1]===i?" hl":""}" id="ev-${esc(p.id)}-${i}" ${out?`href="${esc(s.url)}" target="_blank" rel="noopener"`:`href="#ev-${esc(p.id)}-${i}"`}>
+      <span class="evpic">${pic?`<img src="${out?esc(pic):pic}" alt="" loading="lazy" data-oe="rm">`:""}${tag==="NEW"||tag==="HOT"?`<i class="evtag ${tag.toLowerCase()}">${tag}</i>`:""}</span>
+      <b>${esc(s.title)}</b>${s.end?`<small class="${soon?"soon":""}"><em>${evLeft(s)}</em> left</small>`:""}</a>`};
+  v.innerHTML=`<div class="home pevp"><h2>Patch &amp; Events</h2><p class="note">NA/EU events going on now and the latest updates, checked every 4 hours.</p>
+    <h3>Events now (${shown.length})</h3>
+    ${shown.length?`<div class="evcards">${shown.map(card).join("")}</div>`:`<p class="note">Nothing found right now — see the official site.</p>`}
     <h3>Patch notes</h3>
-    <div class="pnl">${(NEWS.patches||[]).map(x=>`<div class="pn${pn&&+pn[1]===x.no?" hl":""}" id="pn-${x.no}"><div><b>${esc(x.title)}</b><small>${esc(x.line)}</small></div><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Read ↗</a></div>`).join("")}</div>
-    <h3>Weekly event posts</h3>
-    <div class="pnl">${(NEWS.events||[]).map(p=>`<a class="pn" href="#ev-${esc(p.id)}"><div><b>${esc(evTitle(p.title))}</b><small>${dDate(p.date)} · ${p.sections.length} event${p.sections.length===1?"":"s"}</small></div><span class="btn">Open</span></a>`).join("")}</div></div>`;
-  if(pn){const el=document.getElementById("pn-"+pn[1]);if(el)el.scrollIntoView({block:"center"})}}
+    <div class="latest">${latestNews().map(x=>`<a class="news${pn&&+pn[1]===x.no?" hl":""}" id="pn-${x.no}" href="${esc(x.url)}" target="_blank" rel="noopener">
+      <span class="evpic">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" data-oe="rm">`:""}</span>
+      <span class="nwt"><small class="${x.kind==="Pearl Shop"?"shop":""}">${x.kind}</small><b>${esc(x.title)}</b>${x.desc?`<span>${esc(x.desc)}</span>`:""}</span></a>`).join("")}</div>
+    <p class="older"><a class="btn" href="${OLDER}" target="_blank" rel="noopener">Older patch notes and updates on the official site ↗</a></p></div>`;
+  const el=pn?document.getElementById("pn-"+pn[1]):off?document.getElementById("ev-o-"+off[1]):null;if(el)el.scrollIntoView({block:"center"})}
