@@ -2,8 +2,8 @@
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
 const ADS={client:"ca-pub-6137772746593463",slot:""};
-let adsDone=true; /* the AdSense script is already in <head> */
-function paintAds(){const bar=$("#adBar");const on=!!(ADS.client&&ADS.slot)&&!window.BDOCT_APP&&!(ME&&ME.donor)&&location.hostname!=="localhost";
+let adsDone=false; /* the AdSense script loads only when an ad is shown (never on menus, login or empty screens: AdSense policy) */
+function paintAds(){const bar=$("#adBar");const on=!!(ADS.client&&ADS.slot)&&!!DB[location.hash.slice(1)]&&!window.BDOCT_APP&&!(ME&&ME.donor)&&location.hostname!=="localhost";
   bar.hidden=!on;if(!on){bar.innerHTML="";return}
   if(!bar.firstChild){bar.innerHTML=`<small>Ad · <a href="#donate">remove ads</a></small><ins class="adsbygoogle" style="display:block;width:100%;height:90px" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(ADS.slot)}" data-full-width-responsive="false"></ins>`;
     if(!adsDone){adsDone=true;const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(ADS.client);document.head.appendChild(sc)}

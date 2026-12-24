@@ -60,13 +60,12 @@ for d in ("icons", "bosses", "buffs", "classes", "ui", "gather", "map/icons", "m
 (root / "public/assets.json").write_text(_json.dumps(man, separators=(",", ":")))
 (root / "public/index.html").write_text(t.replace("%%DATA%%", data).replace("%%COOKING%%", cooking).replace("%%PROCESSING%%", processing).replace("%%CRAFT%%", craft).replace("%%QR%%", qr).replace("%%FZV%%", fzv).replace("%%PRIVACY%%", (root / "src/privacy.html").read_text().strip()))
 # the same policy as a stand-alone page at /privacy (AdSense and Stripe want a real URL)
-priv = (root / "src/privacy.html").read_text().strip()
-(root / "public/privacy.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy Policy — BDO Crafting Table</title><link rel="icon" href="/favicon.ico"><link rel="canonical" href="https://bdocraft.com/privacy">
-<style>body{{margin:0;background:#141518;color:#ddd6c5;font:16px/1.7 system-ui,sans-serif}}main{{max-width:820px;margin:0 auto;padding:28px 20px 60px}}h2,h3{{color:#e2c178}}a{{color:#e2c178}}.note{{color:#9a9488}}ul{{padding-left:22px}}header a{{text-decoration:none;font-weight:700}}</style></head>
-<body><main><header><a href="/">← BDO Crafting Table</a></header>{priv}</main></body></html>
-""")
 print("public/index.html built")
+# pages for search engines: recipes, guides, about, contact, sitemap (tools/make_pages.py)
+import sys
+sys.path.insert(0, str(root / "tools"))
+import make_pages
+make_pages.main()
 
 # version stamp the desktop app checks to pull site-only updates (Ctrl+R in the app)
 import json, time, hashlib

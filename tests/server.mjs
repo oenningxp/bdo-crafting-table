@@ -10,7 +10,7 @@ const MAILS = []; Accounts.prototype.sendMail = async function (to, subject, tex
 const db = new DatabaseSync(":memory:");
 const sql = { exec: (q, ...a) => { const st = db.prepare(q); if (/^\s*SELECT/i.test(q)) return { toArray: () => st.all(...a) }; st.run(...a); return { toArray: () => [] }; } };
 const A = new Accounts({ storage: { sql, setAlarm: (t) => setTimeout(() => A.alarm(), Math.max(0, t - Date.now())) } }, {});
-const types = { ".html": "text/html", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".js": "text/javascript", ".ico": "image/x-icon" };
+const types = { ".html": "text/html", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".js": "text/javascript", ".css": "text/css", ".xml": "application/xml", ".txt": "text/plain", ".ico": "image/x-icon" };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://localhost:8766");
   if (u.pathname === "/test/mail") { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(MAILS.at(-1) || {})); return; }
@@ -21,7 +21,7 @@ http.createServer(async (req, res) => {
     const r = await A.fetch(new Request(u, { method: req.method, headers: req.headers, body: req.method === "POST" ? body : undefined }));
     const h = {}; r.headers.forEach((v, k) => (h[k] = v)); res.writeHead(r.status, h); res.end(await r.text()); return;
   }
-  let f = path.join(root, decodeURIComponent(u.pathname)); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, "index.html");
+  let f = path.join(root, decodeURIComponent(u.pathname)); if (!path.extname(f) && fs.existsSync(f + ".html")) f += ".html"; if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, "index.html");
   const h = { "content-type": types[path.extname(f)] || "application/octet-stream" };
   if (f.endsWith(".html")) { // same security policy as the live site (public/_headers)
     const csp = (fs.readFileSync(path.join(root, "_headers"), "utf8").match(/Content-Security-Policy: (.*)/) || [])[1];
