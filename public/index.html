@@ -867,6 +867,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .evcards{grid-auto-rows:max-content}
 @media(min-width:1500px){.evcards{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
+<meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
 </head>
 <body>
@@ -897,7 +898,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
       <div class="list" id="list"></div></div>
     </aside>
     <div id="mshade"></div>
-    <div class="vcol"><main id="view"></main><div id="adBar" hidden></div><div class="gfoot">BDO Crafting Table is a free, fan-made tool. Not affiliated with or endorsed by Pearl Abyss; Black Desert and its content belong to Pearl Abyss. · <a href="#privacy">Privacy</a> · <a href="#donate">Support the site</a></div></div>
+    <div class="vcol"><main id="view"></main><div id="adBar" hidden></div><div class="gfoot">BDO Crafting Table is a free, fan-made tool. Not affiliated with or endorsed by Pearl Abyss; Black Desert and its content belong to Pearl Abyss. · <a href="/recipes" target="_blank" rel="noopener">Recipe pages</a> · <a href="/guides" target="_blank" rel="noopener">Guides</a> · <a href="/about" target="_blank" rel="noopener">About</a> · <a href="/contact" target="_blank" rel="noopener">Contact</a> · <a href="#privacy">Privacy</a> · <a href="#donate">Support the site</a></div></div>
   </div>
 </div>
 <nav id="mnav" aria-label="Menu">
@@ -2680,8 +2681,8 @@ function gcReset(now,wd){const d=new Date(now);let t=Date.UTC(d.getUTCFullYear()
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
 const ADS={client:"ca-pub-6137772746593463",slot:""};
-let adsDone=true; /* the AdSense script is already in <head> */
-function paintAds(){const bar=$("#adBar");const on=!!(ADS.client&&ADS.slot)&&!window.BDOCT_APP&&!(ME&&ME.donor)&&location.hostname!=="localhost";
+let adsDone=false; /* the AdSense script loads only when an ad is shown (never on menus, login or empty screens: AdSense policy) */
+function paintAds(){const bar=$("#adBar");const on=!!(ADS.client&&ADS.slot)&&!!DB[location.hash.slice(1)]&&!window.BDOCT_APP&&!(ME&&ME.donor)&&location.hostname!=="localhost";
   bar.hidden=!on;if(!on){bar.innerHTML="";return}
   if(!bar.firstChild){bar.innerHTML=`<small>Ad · <a href="#donate">remove ads</a></small><ins class="adsbygoogle" style="display:block;width:100%;height:90px" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(ADS.slot)}" data-full-width-responsive="false"></ins>`;
     if(!adsDone){adsDone=true;const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(ADS.client);document.head.appendChild(sc)}
@@ -2927,10 +2928,10 @@ document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("clic
 function labelTables(root){for(const t of (root||document).querySelectorAll("table.gtab")){const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent.trim());for(const tr of t.querySelectorAll("tbody tr"))[...tr.children].forEach((td,i)=>{if(h[i]&&!td.dataset.l)td.dataset.l=h[i]})}}
 new MutationObserver(()=>labelTables($("#view"))).observe(document.getElementById("view")||document.body,{childList:true,subtree:true});
 /* route(): a navigation (counts a page view); render(): redraw what is on screen */
-function route(){trackHit();render()}
+function route(){trackHit();render();paintAds()}
 const setTabVar=t=>{tab=t;LS.set("bdoct-tab",t);heroFor(t)};
 /* pages that aren't items: [test, renderer, scroll to top] */
-const PAGES=[[id=>id==="stats",()=>renderStats()],[id=>id==="download",()=>renderDownload(),1],[id=>id==="privacy",()=>renderPrivacy(),1],
+const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeout(()=>$("#sugBtn").click(),0);renderItem("")}],[id=>id==="stats",()=>renderStats()],[id=>id==="download",()=>renderDownload(),1],[id=>id==="privacy",()=>renderPrivacy(),1],
   [id=>id==="donate"||id==="donate-thanks",id=>renderDonate(id==="donate-thanks"),1],
   [id=>/^boss-/.test(id)&&BBY[id.slice(5)],id=>{setTabVar("Boss Timer");renderBosses(id.slice(5))}],
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
@@ -3581,7 +3582,7 @@ if(APP){document.body.classList.add("inapp");
     if(e.target.id==="upGo"){e.preventDefault();APP.open(APP.update.url)}
     if(e.target.id==="upNow"){e.preventDefault();APP.win("restart-update")}},true)}
 /* tests (tests/*.mjs) reach the app's functions through this hook — only on a local dev server */
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){return DB},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){return DB},usedIn,nearTown,get VNPC(){return VNPC},get NODES(){return NODES},get GMEM(){return window.GMEM},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
 /* boss week on phones: swipe left/right on the day list to change the day */
 {let sx=0,sy=0;document.addEventListener("touchstart",e=>{if(!e.target.closest("[data-bswipe]"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  document.addEventListener("touchend",e=>{if(!sx||!e.target.closest("[data-bswipe]")){sx=0;return}const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;

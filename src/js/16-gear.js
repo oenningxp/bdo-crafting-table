@@ -186,10 +186,10 @@ document.querySelectorAll("button[data-pt]").forEach(b=>b.addEventListener("clic
 function labelTables(root){for(const t of (root||document).querySelectorAll("table.gtab")){const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent.trim());for(const tr of t.querySelectorAll("tbody tr"))[...tr.children].forEach((td,i)=>{if(h[i]&&!td.dataset.l)td.dataset.l=h[i]})}}
 new MutationObserver(()=>labelTables($("#view"))).observe(document.getElementById("view")||document.body,{childList:true,subtree:true});
 /* route(): a navigation (counts a page view); render(): redraw what is on screen */
-function route(){trackHit();render()}
+function route(){trackHit();render();paintAds()}
 const setTabVar=t=>{tab=t;LS.set("bdoct-tab",t);heroFor(t)};
 /* pages that aren't items: [test, renderer, scroll to top] */
-const PAGES=[[id=>id==="stats",()=>renderStats()],[id=>id==="download",()=>renderDownload(),1],[id=>id==="privacy",()=>renderPrivacy(),1],
+const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeout(()=>$("#sugBtn").click(),0);renderItem("")}],[id=>id==="stats",()=>renderStats()],[id=>id==="download",()=>renderDownload(),1],[id=>id==="privacy",()=>renderPrivacy(),1],
   [id=>id==="donate"||id==="donate-thanks",id=>renderDonate(id==="donate-thanks"),1],
   [id=>/^boss-/.test(id)&&BBY[id.slice(5)],id=>{setTabVar("Boss Timer");renderBosses(id.slice(5))}],
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
