@@ -66,6 +66,6 @@ function renderItem(id){const it=DB[id],v=$("#view");
       <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
       <div id="calcOut"></div></div>`:""}
   </div></div>
-  <footer>Data: read from the game client (Dec 17, 2026 patch). Market tax 35%, Value Pack returns 30% of it.</footer>`;
+  <footer>Data: read from the game client (Dec 24, 2026 patch). Market tax 35%, Value Pack returns 30% of it.</footer>`;
   renderCalc(id);
 }
