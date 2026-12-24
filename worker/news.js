@@ -3,6 +3,8 @@
 //   coupons  — garmoth.com/coupons (the page's own data block), NA/EU and global codes
 //   patches  — garmoth.com/patch-notes (date, title, first class change); the full notes are on the official site
 //   events   — the weekly "events" posts Pearl Abyss puts on Steam (Black Desert, app 582660)
+//   official — the public news lists of the NA/EU site: current events with their pictures, the latest
+//              patch notes and Pearl Shop update. If the site refuses, the two sources above are shown
 // Every source is optional: one failing leaves the others in place.
 
 const UA = { "user-agent": "bdo-crafting-table (+https://bdocraft.com)" };
@@ -14,13 +16,14 @@ const nextSlot = (t) => Math.floor((t - OFF) / SLOT) * SLOT + OFF + SLOT;
 
 export async function news() {
   const cache = caches.default;
-  const key = new Request("https://cache.bdoct/news-v4");
+  const key = new Request("https://cache.bdoct/news-v5");
   const hit = await cache.match(key);
   const head = { "content-type": "application/json", "cache-control": "public, max-age=600" };
   if (hit) return new Response(await hit.text(), { headers: head });
-  const [coupons, patches, events] = await Promise.all([getCoupons().catch(() => null), getPatches().catch(() => null), getEvents().catch(() => null)]);
+  const [coupons, patches, events, official] = await Promise.all([getCoupons().catch(() => null), getPatches().catch(() => null), getEvents().catch(() => null),
+    getOfficial().catch((e) => ({ error: String(e.message || e) }))]);
   const ok = !!(coupons || patches || events);
-  const body = JSON.stringify({ at: Date.now(), coupons: coupons || [], patches: patches || [], events: events || [] });
+  const body = JSON.stringify({ at: Date.now(), coupons: coupons || [], patches: patches || [], events: events || [], official });
   await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${coupons && events ? Math.max(60, Math.round((nextSlot(Date.now()) - Date.now()) / 1000) + 60) : 600}` } }));
   return new Response(body, { headers: head, status: ok ? 200 : 502 });
 }
@@ -113,6 +116,47 @@ async function getEvents() {
   return out;
 }
 
+// ---- official news lists (server-rendered HTML)
+const LIST = "https://www.naeu.playblackdesert.com/en-US/News/Notice?boardType=";
+async function getList(type) {
+  const r = await fetch(LIST + type, { headers: { ...UA, accept: "text/html" } });
+  if (!r.ok) throw new Error("http " + r.status);
+  return r.text();
+}
+const unent = (s) => String(s).replace(/&#x([0-9a-f]+);/gi, (_m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(+n))
+  .replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const text = (s) => unent(String(s || "").replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+const LINK = /href="(https:\/\/www\.naeu\.playblackdesert\.com\/[^"\s]*groupContentNo=(\d+)[^"\s]*)"/;
+const PIC = /<img[^>]*src="(https:\/\/[a-z0-9-]+\.pearlcdn\.com\/[^"\s]+\.(?:jpg|jpeg|png|webp|gif))"/i;
+function parseEvents(html, now = Date.now()) {
+  const out = [], seen = new Set();
+  for (const li of html.split(/<li[\s>]/i).slice(1)) {
+    const block = li.split(/<\/li>/i)[0];
+    const a = block.match(LINK), img = block.match(PIC), t = block.match(/<strong class="title">[\s\S]*?<em>([\s\S]*?)<\/em>/i);
+    if (!a || !img || !t || seen.has(a[2])) continue;
+    seen.add(a[2]);
+    const left = text(block).match(/(\d+)\s*days? left/i);
+    out.push({ no: +a[2], title: text(t[1]).replace(/\s*\(Last Updated[^)]*\)/i, ""), url: unent(a[1]), img: img[1], days: left ? +left[1] : null,
+      tag: text((block.match(/<i class="event_tag[^"]*">([\s\S]*?)<\/i>/i) || [])[1]).slice(0, 8) });
+  }
+  return out;
+}
+function parseUpdates(html) {
+  const items = html.split(/<div class="news_item">/i).slice(1).map((block) => {
+    const a = block.match(LINK), t = block.match(/<span class="title[^"]*">([\s\S]*?)<\/span>/i);
+    if (!a || !t) return null;
+    return { no: +a[2], url: unent(a[1]), title: text(t[1]), desc: text((block.match(/<span class="desc[^"]*">([\s\S]*?)<\/span>/i) || [])[1]).slice(0, 200), img: (block.match(PIC) || [])[1] || "" };
+  }).filter(Boolean);
+  const newest = (re) => items.filter((x) => re.test(x.title)).sort((a, b) => b.no - a.no)[0] || null;
+  return { patch: newest(/^Patch Notes/i), shop: newest(/^Pearl Shop Update/i) };
+}
+async function getOfficial() {
+  const [up, ev] = await Promise.all([getList(2), getList(3)]);
+  const out = { ...parseUpdates(up), events: parseEvents(ev) };
+  if (!out.patch && !out.events.length) throw new Error("page not readable (" + up.length + "/" + ev.length + ")");
+  return out;
+}
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const plain = (s) => String(s).replace(/\[\/?[a-z0-9*]+(=[^\]]*)?[^\]]*\]/gi, " ").replace(/\{[^}]*\}/g, "").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
 // "Dec 4, 2026 (Fri) 00:00 (UTC) - Dec 17, 2026 (Thu) 23:59 (UTC)" → [start, end] in ms (0 when not found)
@@ -139,4 +183,4 @@ function bb(s) {
   return h.replace(/<table>/g, '<div class="evt"><table>').replace(/<\/table>/g, "</table></div>");
 }
 
-export const _test = { bb, period, plain };
+export const _test = { bb, period, plain, parseEvents, parseUpdates };
