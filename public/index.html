@@ -853,7 +853,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .evcard>small{margin-top:auto;padding:6px 12px 12px;font-size:13px;color:var(--mute)}
 .evcard>small em{font-style:normal;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
 .evcard>small.ending em{color:var(--g4)}
-.latest{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(500px,100%),1fr));gap:16px}
+.latest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px}
 .latest .news{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:center}
 .latest .evpic{align-self:stretch;min-height:124px;aspect-ratio:auto}
 @media(max-width:560px){.latest .news{grid-template-columns:42% minmax(0,1fr)}.latest .nwt{padding:10px 12px}.latest .nwt b{font-size:15px}}
@@ -2567,8 +2567,8 @@ function latestNews(){const O=(NEWS&&NEWS.official)||{},g=((NEWS&&NEWS.patches)|
 function pevList(){if(!NEWS)return `<div class="hint">Loading…</div>`;const cur=location.hash.slice(1);
   const row=(go,name,sub)=>`<div class="row ${go===cur?"on":""}" data-go="${esc(go)}"><span class="nm">${esc(name)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</div>`;
   const ev=activeEvents();
-  return (ev.length?`<div class="hint">Events now · ends in</div>`+ev.map(({p,s,i})=>row(`ev-${p.id}-${i}`,s.title,evLeft(s))).join(""):"")+
-    `<div class="hint">Latest updates</div>`+latestNews().map(x=>row(`pn-${x.no}`,x.title,"")).join("")}
+  return `<div class="hint">Latest updates</div>`+latestNews().map(x=>row(`pn-${x.no}`,x.title,"")).join("")+
+    (ev.length?`<div class="hint">Events now · ends in</div>`+ev.map(({p,s,i})=>row(`ev-${p.id}-${i}`,s.title,evLeft(s))).join(""):"")}
 function renderPev(id){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsWait("Patch &amp; Events");return}
   const n=Date.now(),m=/^ev-(\d+)(?:-(\d+))?$/.exec(id||""),post=m&&(NEWS.events||[]).find(p=>p.id===m[1]);
   const when=s=>s.end?(s.end<n?`Ended ${dDate(s.end)}`:`${s.start>n?`Starts ${dDate(s.start)} · `:""}<b class="${s.end-n<2*864e5?"soon":""}">Ends in ${dur(s.end-n)}</b> · ${dDate(s.end)}`):"";
@@ -2585,12 +2585,12 @@ function renderPev(id){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsW
       <span class="evpic">${pic?`<img src="${out?esc(pic):pic}" alt="" loading="lazy" data-oe="rm">`:""}${tag==="NEW"||tag==="HOT"?`<i class="evtag ${tag.toLowerCase()}">${tag}</i>`:""}</span>
       <b>${esc(s.title)}</b>${s.end?`<small class="${soon?"ending":""}"><em>${evLeft(s)}</em> left</small>`:""}</a>`};
   v.innerHTML=`<div class="home pevp"><h2>Patch &amp; Events</h2><p class="note">NA/EU events going on now and the latest updates, checked every 4 hours.</p>
-    <h3>Events now (${shown.length})</h3>
-    ${shown.length?`<div class="evcards">${shown.map(card).join("")}</div>`:`<p class="note">Nothing found right now — see the official site.</p>`}
     <h3>Patch notes</h3>
     <div class="latest">${latestNews().map(x=>`<a class="news${pn&&+pn[1]===x.no?" hl":""}" id="pn-${x.no}" href="${esc(x.url)}" target="_blank" rel="noopener">
       <span class="evpic">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" data-oe="rm">`:""}</span>
       <span class="nwt"><small class="${x.kind==="Pearl Shop"?"shop":""}">${x.kind}</small><b>${esc(x.title)}</b>${x.desc?`<span>${esc(x.desc)}</span>`:""}</span></a>`).join("")}</div>
+    <h3>Events now (${shown.length})</h3>
+    ${shown.length?`<div class="evcards">${shown.map(card).join("")}</div>`:`<p class="note">Nothing found right now — see the official site.</p>`}
     <p class="older"><a class="btn" href="${OLDER}" target="_blank" rel="noopener">Older patch notes and updates on the official site ↗</a></p></div>`;
   const el=pn?document.getElementById("pn-"+pn[1]):off?document.getElementById("ev-o-"+off[1]):null;if(el)el.scrollIntoView({block:"center"})}
 /* ================= HOME =================

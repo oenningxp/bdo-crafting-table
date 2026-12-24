@@ -839,7 +839,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .evcard>small{margin-top:auto;padding:6px 12px 12px;font-size:13px;color:var(--mute)}
 .evcard>small em{font-style:normal;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
 .evcard>small.ending em{color:var(--g4)}
-.latest{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(500px,100%),1fr));gap:16px}
+.latest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px}
 .latest .news{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:center}
 .latest .evpic{align-self:stretch;min-height:124px;aspect-ratio:auto}
 @media(max-width:560px){.latest .news{grid-template-columns:42% minmax(0,1fr)}.latest .nwt{padding:10px 12px}.latest .nwt b{font-size:15px}}
