@@ -5,9 +5,11 @@ const CPN="Coupons",PEV="Patch & Events";
 let NEWS=LS.get("bdoct-news",null),newsAt=NEWS?LS.get("bdoct-news-at",0):0,newsBusy=null;
 /* the server refreshes at Brasília 0h/4h/8h/12h/16h/20h (UTC-3); fetch again once a new slot started (+3 min for the server's own fetch) */
 const NSLOT=4*36e5,NOFF=3*36e5,slotStart=t=>Math.floor((t-NOFF)/NSLOT)*NSLOT+NOFF;
-const newsStale=()=>!NEWS||newsAt<slotStart(Date.now()-3*6e4)+3*6e4;
+/* a saved copy without the official site's list (older version, or the site did not answer) is fetched again, at most every 10 min */
+let newsTry=0;
+const newsStale=()=>!NEWS||newsAt<slotStart(Date.now()-3*6e4)+3*6e4||(!offEvents().length&&Date.now()-newsTry>6e5);
 function loadNews(){if(newsBusy)return newsBusy;if(!newsStale())return Promise.resolve(NEWS);
-  newsBusy=fetch("/api/news?s="+slotStart(Date.now()-3*6e4)).then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.coupons||j.events)){cpnNotify(j);NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
+  newsTry=Date.now();newsBusy=fetch("/api/news?v=2&s="+slotStart(Date.now()-3*6e4)).then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.coupons||j.events)){cpnNotify(j);NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
     renderTabs();if(tab===CPN||tab===PEV){listDirty();render()}}return NEWS}).catch(()=>NEWS).finally(()=>{newsBusy=null});return newsBusy}
 setTimeout(loadNews,2500);
 (function newsTimer(){const n=Date.now(),t=slotStart(n)+NSLOT+3*6e4+Math.random()*12e4;setTimeout(()=>{loadNews();newsTimer()},Math.min(t-n,2**31-1))})();
@@ -98,7 +100,7 @@ function renderPev(id){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsW
     const pic=s.img||((s.html||"").match(/<img src="([^"]+)"/)||[])[1]||"",tag=(s.tag||"").toUpperCase();
     return `<a class="evcard${off&&+off[1]===i?" hl":""}" id="ev-${esc(p.id)}-${i}" ${out?`href="${esc(s.url)}" target="_blank" rel="noopener"`:`href="#ev-${esc(p.id)}-${i}"`}>
       <span class="evpic">${pic?`<img src="${out?esc(pic):pic}" alt="" loading="lazy" data-oe="rm">`:""}${tag==="NEW"||tag==="HOT"?`<i class="evtag ${tag.toLowerCase()}">${tag}</i>`:""}</span>
-      <b>${esc(s.title)}</b>${s.end?`<small class="${soon?"soon":""}"><em>${evLeft(s)}</em> left</small>`:""}</a>`};
+      <b>${esc(s.title)}</b>${s.end?`<small class="${soon?"ending":""}"><em>${evLeft(s)}</em> left</small>`:""}</a>`};
   v.innerHTML=`<div class="home pevp"><h2>Patch &amp; Events</h2><p class="note">NA/EU events going on now and the latest updates, checked every 4 hours.</p>
     <h3>Events now (${shown.length})</h3>
     ${shown.length?`<div class="evcards">${shown.map(card).join("")}</div>`:`<p class="note">Nothing found right now — see the official site.</p>`}

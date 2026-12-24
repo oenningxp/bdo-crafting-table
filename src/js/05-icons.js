@@ -30,6 +30,8 @@ function short(q){const n=typeof q==="number"?q:+String(q).replace(/,/g,"");if(!
 function iconSrcs(it){const out=[];if(it.ic&&/^(https?:\/\/|icons\/|data:)/.test(it.ic))out.push(it.ic);
   if(it.gid&&!it.noic)out.push(`icons/${it.gid}.webp`);
   return out}
+/* event pictures: a tiny icon blown up to a card looks broken, so the card stays plain */
+addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.naturalWidth<200&&t.closest(".evpic"))t.remove()},true);
 /* broken pictures: one listener instead of inline onerror="" handlers (the page's security policy forbids inline code) */
 addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"||!t.dataset.oe)return;const k=t.dataset.oe;
   if(k==="rm")t.remove();else if(k==="hide")t.style.visibility="hidden";else if(k==="none")t.style.display="none";else if(k==="user")t.replaceWith("👤");else if(k==="next")nextIcon(t)},true);

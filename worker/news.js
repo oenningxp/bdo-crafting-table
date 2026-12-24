@@ -24,7 +24,7 @@ export async function news() {
     getOfficial().catch((e) => ({ error: String(e.message || e) }))]);
   const ok = !!(coupons || patches || events);
   const body = JSON.stringify({ at: Date.now(), coupons: coupons || [], patches: patches || [], events: events || [], official });
-  await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${coupons && events ? Math.max(60, Math.round((nextSlot(Date.now()) - Date.now()) / 1000) + 60) : 600}` } }));
+  await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${coupons && events && official && !official.error ? Math.max(60, Math.round((nextSlot(Date.now()) - Date.now()) / 1000) + 60) : 600}` } }));
   return new Response(body, { headers: head, status: ok ? 200 : 502 });
 }
 
