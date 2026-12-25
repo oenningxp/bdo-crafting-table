@@ -1,3 +1,3 @@
-- Notifications now use Windows' own notification system (more reliable), and clicking one opens the Boss Timer / Coupons tab.
-- New button in Settings (gear): "Test notifications".
-- Setting: "Don't show boss notifications while Black Desert is open". Coupon notifications still come.
+- New app icon: a forged gold frame with the item grades set around the orange stone. It stays readable at taskbar size.
+- The installer and the "Updating…" window use the new icon too.
+- Windows refreshes its saved copy of the icon the first time this version opens.
