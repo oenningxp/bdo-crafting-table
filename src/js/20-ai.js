@@ -37,7 +37,7 @@ function aiItemIn(q,strict){const W=aiWords(q),st=x=>AISTOP.has(x)||/^\d+$/.test
 function aiSpotIn(q){if(!GG)return null;const t=" "+norm(q)+" ";let best=null,bs=0;
   for(const sp of GG.spots){const w=norm(sp.n).replace(/^\[[^\]]*\]\s*/,"").split(" ").filter(x=>x.length>2);if(!w.length)continue;const hit=w.filter(x=>t.includes(" "+x)).length,s=hit/w.length;if(hit&&s>bs&&(s>=.6||hit>=2)){bs=s;best=sp}}
   return best}
-const aiBossIn=q=>{const t=norm(q);return BOSS.find(b=>t.includes(norm(b.n)))||null};
+const aiBossIn=q=>{const t=norm(q);return BOSS.find(b=>t.includes(norm(b.n)))||(/\bboss\b|nasce|spawn|caixa/.test(t)&&BOSS.find(b=>b.alias&&b.alias.test(t)))||null};
 const aiRegionIn=q=>{const t=norm(q);return GREG.filter(Boolean).find(r=>t.includes(norm(r)))||null};
 const aiAP=q=>{const m=norm(q).match(/(\d{3,4})\s*(de\s*)?ap\b|\bap\s*(de\s*)?(\d{3,4})/);return m?+(m[1]||m[4]):0};
 /* life skill levels: "how many Beer to go from Master 14 to Guru 1" (EXP per craft from the recipe, the user's EXP bonus) */
