@@ -697,8 +697,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--steel);outline:0;box-
 @media(min-width:801px){main#view{padding:0 28px 28px}.gfoot{margin-left:28px}}
 /* tab hero: an official picture behind the title; each tab and each Grind region has its own */
 .home{position:relative;isolation:isolate}
-.home:before{content:"";position:absolute;left:-28px;right:-28px;top:0;height:340px;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,#12141a00 30%,#12141acc 78%,#12141a),linear-gradient(90deg,#12141ae0 0,#12141a99 28%,#12141a1a 62%,#12141a33),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}
+.home:before{content:"";position:absolute;left:-28px;right:-28px;top:0;height:var(--heroH,240px);z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#12141a00 55%,#12141a),linear-gradient(90deg,#12141ae0 0,#12141a99 28%,#12141a1a 62%,#12141a33),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}
 .home>h2{font-size:clamp(34px,4vw,56px);font-weight:600;letter-spacing:-.02em;color:#fff;padding-top:clamp(28px,4vw,56px);text-shadow:0 2px 18px #000a}
 .home>.note{color:#c3cad6}.msum b{color:#fff}
 /* section titles: ◇ + hairline */
@@ -732,7 +732,7 @@ aside{background:#15181e}
 .gfoot{color:#7d8697}
 /* phones */
 @media(max-width:800px){
-  .home:before{left:-12px;right:-12px;height:230px}
+  .home:before{left:-12px;right:-12px}
   body:not(.electron) #mnav{background:linear-gradient(#1d2129,#14171d);border-top:0;box-shadow:0 -1px 0 var(--frame)}
   body:not(.electron) #mnav:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#d2ad5e,transparent)}
   body:not(.electron) aside{background:#171a21}
@@ -787,7 +787,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 @media(max-width:1100px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:800px){.hgrid{grid-template-columns:1fr}}
 .hcpn{flex-wrap:wrap}.hcpn .hn{flex-basis:100%;order:3}.hmeh{flex-wrap:wrap}.hmeh .hst{flex-basis:100%;justify-content:space-around;margin-top:4px}
 .hboard{margin:8px auto 0;max-width:250px}.hboard .gslot{cursor:default}.hboard .gslot b{font-size:clamp(8px,4.6cqw,17px)}
-.hhome{padding-top:clamp(0px,9vh,110px)}.hhome .hgrid{margin-top:clamp(14px,6vh,70px)}
+.hhome .hgrid{margin-top:14px}
 .hcard .soon{padding:0;border:0;text-align:right}
 
 /* game clock in the title bar (desktop app only, see js/13d-game-clock.js) */
@@ -913,5 +913,8 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* a Grind region's page: the crumb over the picture, the title where the tabs have it */
 .rpage .crumb{position:absolute;top:12px;margin:0;text-shadow:0 1px 6px #000}
 /* wide screens: a tab's picture keeps to the right and fades out under the title, so the scene isn't cut to a thin strip */
-@media(min-width:1000px){.home:not(.rpage):before{background:linear-gradient(180deg,#12141a00 45%,#12141acc 84%,#12141a),linear-gradient(90deg,#12141a 36%,#12141a99 50%,#12141a00 68%),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/65% auto no-repeat}}
-@media(max-width:800px){.home:before{background:linear-gradient(180deg,#12141a33 20%,#12141acc 78%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}}
+@media(min-width:1000px){.home:not(.rpage):before{background:linear-gradient(180deg,#12141a00 55%,#12141a),linear-gradient(90deg,#12141a 36%,#12141a99 50%,#12141a00 68%),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/65% auto no-repeat}}
+@media(max-width:800px){.home:before{background:linear-gradient(180deg,#12141a33 40%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}}
+/* grindspot cards: all the same size, on every region */
+.gtiles{grid-auto-rows:1fr}.gtile{min-height:132px}.gtile b{line-height:1.2}
+@media(max-width:800px){.gtile{min-height:112px;gap:8px}.gtile img,.gtile .gico.big{width:40px;height:40px}.gtile .gico.big{height:auto}}

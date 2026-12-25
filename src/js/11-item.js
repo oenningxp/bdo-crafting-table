@@ -1,5 +1,5 @@
 /* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
-const HERO={"Home":45,"Nodes":48,"Fishing":45,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5};
+const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -9,6 +9,14 @@ function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB
   return `<h3>Where to fish</h3><p class="note">Dried from ${a}${f.length?` — fish it at its ${f.length} spot${f.length>1?"s":""}. Nearby: ${esc([...new Set(f.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}`:" — its exact spots aren't known yet; the zones show where it lives"}.</p>
   <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
 function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%")}
+/* the title picture has one height on every page and the first cards start right under it, never over it */
+const HERO_FIRST=".hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
+function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(":scope>.home");if(!h||!h.offsetParent||h.dataset.fit===innerWidth+"")return;
+  const f=[...h.children].find(e=>e.matches(HERO_FIRST)),H=innerWidth>800?240:206;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",H+"px");return}
+  f.style.marginTop="";const top=f.getBoundingClientRect().top-h.getBoundingClientRect().top,want=Math.max(H,Math.ceil(top)-2);
+  h.style.setProperty("--heroH",want+"px");
+  for(let k=0;k<2;k++){const d=want+12-(f.getBoundingClientRect().top-h.getBoundingClientRect().top);if(Math.abs(d)>.5)f.style.marginTop=(parseFloat(getComputedStyle(f).marginTop)||0)+d+"px"}}   /* twice: margins of neighbours collapse */
+{const v=document.getElementById("view");if(v)new MutationObserver(heroFit).observe(v,{childList:true});addEventListener("resize",heroFit)}
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Red"];
 /* the "How to Obtain" lines of the in-game description, for items no table gives a source for */

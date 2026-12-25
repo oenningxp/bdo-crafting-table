@@ -711,8 +711,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--steel);outline:0;box-
 @media(min-width:801px){main#view{padding:0 28px 28px}.gfoot{margin-left:28px}}
 /* tab hero: an official picture behind the title; each tab and each Grind region has its own */
 .home{position:relative;isolation:isolate}
-.home:before{content:"";position:absolute;left:-28px;right:-28px;top:0;height:340px;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,#12141a00 30%,#12141acc 78%,#12141a),linear-gradient(90deg,#12141ae0 0,#12141a99 28%,#12141a1a 62%,#12141a33),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}
+.home:before{content:"";position:absolute;left:-28px;right:-28px;top:0;height:var(--heroH,240px);z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#12141a00 55%,#12141a),linear-gradient(90deg,#12141ae0 0,#12141a99 28%,#12141a1a 62%,#12141a33),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}
 .home>h2{font-size:clamp(34px,4vw,56px);font-weight:600;letter-spacing:-.02em;color:#fff;padding-top:clamp(28px,4vw,56px);text-shadow:0 2px 18px #000a}
 .home>.note{color:#c3cad6}.msum b{color:#fff}
 /* section titles: ◇ + hairline */
@@ -746,7 +746,7 @@ aside{background:#15181e}
 .gfoot{color:#7d8697}
 /* phones */
 @media(max-width:800px){
-  .home:before{left:-12px;right:-12px;height:230px}
+  .home:before{left:-12px;right:-12px}
   body:not(.electron) #mnav{background:linear-gradient(#1d2129,#14171d);border-top:0;box-shadow:0 -1px 0 var(--frame)}
   body:not(.electron) #mnav:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#d2ad5e,transparent)}
   body:not(.electron) aside{background:#171a21}
@@ -801,7 +801,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 @media(max-width:1100px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:800px){.hgrid{grid-template-columns:1fr}}
 .hcpn{flex-wrap:wrap}.hcpn .hn{flex-basis:100%;order:3}.hmeh{flex-wrap:wrap}.hmeh .hst{flex-basis:100%;justify-content:space-around;margin-top:4px}
 .hboard{margin:8px auto 0;max-width:250px}.hboard .gslot{cursor:default}.hboard .gslot b{font-size:clamp(8px,4.6cqw,17px)}
-.hhome{padding-top:clamp(0px,9vh,110px)}.hhome .hgrid{margin-top:clamp(14px,6vh,70px)}
+.hhome .hgrid{margin-top:14px}
 .hcard .soon{padding:0;border:0;text-align:right}
 
 /* game clock in the title bar (desktop app only, see js/13d-game-clock.js) */
@@ -927,8 +927,11 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* a Grind region's page: the crumb over the picture, the title where the tabs have it */
 .rpage .crumb{position:absolute;top:12px;margin:0;text-shadow:0 1px 6px #000}
 /* wide screens: a tab's picture keeps to the right and fades out under the title, so the scene isn't cut to a thin strip */
-@media(min-width:1000px){.home:not(.rpage):before{background:linear-gradient(180deg,#12141a00 45%,#12141acc 84%,#12141a),linear-gradient(90deg,#12141a 36%,#12141a99 50%,#12141a00 68%),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/65% auto no-repeat}}
-@media(max-width:800px){.home:before{background:linear-gradient(180deg,#12141a33 20%,#12141acc 78%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}}
+@media(min-width:1000px){.home:not(.rpage):before{background:linear-gradient(180deg,#12141a00 55%,#12141a),linear-gradient(90deg,#12141a 36%,#12141a99 50%,#12141a00 68%),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/65% auto no-repeat}}
+@media(max-width:800px){.home:before{background:linear-gradient(180deg,#12141a33 40%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}}
+/* grindspot cards: all the same size, on every region */
+.gtiles{grid-auto-rows:1fr}.gtile{min-height:132px}.gtile b{line-height:1.2}
+@media(max-width:800px){.gtile{min-height:112px;gap:8px}.gtile img,.gtile .gico.big{width:40px;height:40px}.gtile .gico.big{height:auto}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
@@ -2317,7 +2320,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
 /* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
-const HERO={"Home":45,"Nodes":48,"Fishing":45,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5};
+const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -2327,6 +2330,14 @@ function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB
   return `<h3>Where to fish</h3><p class="note">Dried from ${a}${f.length?` — fish it at its ${f.length} spot${f.length>1?"s":""}. Nearby: ${esc([...new Set(f.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}`:" — its exact spots aren't known yet; the zones show where it lives"}.</p>
   <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
 function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%")}
+/* the title picture has one height on every page and the first cards start right under it, never over it */
+const HERO_FIRST=".hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
+function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(":scope>.home");if(!h||!h.offsetParent||h.dataset.fit===innerWidth+"")return;
+  const f=[...h.children].find(e=>e.matches(HERO_FIRST)),H=innerWidth>800?240:206;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",H+"px");return}
+  f.style.marginTop="";const top=f.getBoundingClientRect().top-h.getBoundingClientRect().top,want=Math.max(H,Math.ceil(top)-2);
+  h.style.setProperty("--heroH",want+"px");
+  for(let k=0;k<2;k++){const d=want+12-(f.getBoundingClientRect().top-h.getBoundingClientRect().top);if(Math.abs(d)>.5)f.style.marginTop=(parseFloat(getComputedStyle(f).marginTop)||0)+d+"px"}}   /* twice: margins of neighbours collapse */
+{const v=document.getElementById("view");if(v)new MutationObserver(heroFit).observe(v,{childList:true});addEventListener("resize",heroFit)}
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Red"];
 /* the "How to Obtain" lines of the in-game description, for items no table gives a source for */
@@ -2458,7 +2469,7 @@ function gTiles(rows){return `<div class="rtiles">${gByRegion(rows).map(([r,L])=
 function renderGrindRegion(slug){const v=$("#view");if(!GG){renderGrind(null);return}
   const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]),hit=gByRegion(rows).find(([r])=>regSlug(r)===slug);
   if(!hit){renderGrind(null);return}const [r,L]=hit;
-  v.innerHTML=`<div class="home rpage" style="--hero:url(/hero/r-${regSlug(r)}.webp);--heroY:45%"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p>${apLegend()}
+  v.innerHTML=`<div class="home rpage" style="--hero:url(/hero/r-${regSlug(r)}.webp);--heroY:${r==="Outer Edania"?18:45}%"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p>${apLegend()}
     <div class="ctiles gtiles">${L.map(([sp,s])=>{const bs=gBs(sp);
     return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+"/h":"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div></div>`}
 /* ================= BOSS TIMER =================
