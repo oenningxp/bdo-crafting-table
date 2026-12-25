@@ -894,12 +894,17 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .hnews span{position:relative;display:flex;flex-direction:column;gap:1px;width:100%;padding:34px 12px 10px;background:linear-gradient(transparent,#0b0d12d9 45%,#0b0d12f2);line-height:1.3}
 .hnews small{font-size:12px;font-weight:700;color:var(--gold)}.hnews small.shop{color:#9db4ff}.hnews b{font-size:16px}.hnews em{font-style:normal;font-size:13px;color:#c9cfda}
 .hgrid .hme{padding:14px}.hgrid .hme .hmeh b{font-size:17px}
-.hgrid .hme .hst{gap:0;margin-top:10px;border:1px solid #2a303b;border-radius:5px;background:#12141a}.hgrid .hme .hst span{flex:1;padding:6px 4px 7px}.hgrid .hme .hst span+span{border-left:1px solid #2a303b}.hgrid .hme .hst b{font-size:19px;font-variant-numeric:tabular-nums}
-.hgrid .hboard{max-width:280px;margin:12px auto 4px}
 .hgrid .hme .acts button{width:100%}
 .hgrid .hcard>h3{position:relative;padding-left:32px}.hgrid .hcard>h3::before{position:absolute;left:14px;top:50%;margin:0;transform:translateY(-50%) rotate(45deg)}
 .hgrid .hrow{max-height:112px}.hnews{padding-top:12px}
 @media(min-width:801px) and (max-width:1500px){.hgrid .hcard>h3{font-size:14px;gap:6px}.hgrid .hcard>h3 .hall{font-size:12px}.hgrid .hev .evpic{width:60px}.hgrid .hrow{gap:10px;padding:7px 12px}}
+/* gear card: just the gear, as large as the card allows */
+.hgrid .hgc{padding:0}.hgrid .hcard.hgc>h3::before{display:none!important}.hgrid .hcard.hgc>h3{padding-left:12px}
+.hgc .hcls{width:22px;height:22px;font-size:13px;margin:-3px 0}
+.hglink{flex:1;display:flex;align-items:center;padding:10px 8px;color:inherit;text-decoration:none}
+.hgrid .hboard{width:100%;max-width:400px;margin:0 auto}.hgrid .hboard .gslot{width:13%;cursor:pointer}.hgrid .hboard .gslot b{font-size:clamp(10px,5.4cqw,20px)}
+.hgrid .hgc .acts{padding:0 14px 14px}
+@media(min-width:801px) and (max-width:1500px){.hgrid .hrow code{font-size:12px;letter-spacing:0}.hgrid .hrow button.sm{min-width:48px}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
@@ -2638,17 +2643,14 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-hgo]");if(
 function homeMe(){
   if(!ME)return `<div class="hcard hme"><div class="hmeh"><span class="hcls">👤</span><div><b>Your character</b><small>Log in to keep your gear, life skills and saved recipes on every device.</small></div></div>
     <div class="acts"><button class="pri" data-hlogin="1">Log in or sign up</button></div></div>`;
-  const c=ME.cls||"",E=(MYGEAR&&MYGEAR.eq)||{},T=GDB&&Object.keys(E).length?gearCalc(MYGEAR):null;
-  const sv=T?((T.sp&&T.sp[GVIEW])||[Math.round(T.ap),Math.round(T.aap)]):null,ap=sv?sv[0]:MYGEAR.ap||0,dp=T?Math.round(T.dp):MYGEAR.dp||0;
+  const c=ME.cls||"",E=(MYGEAR&&MYGEAR.eq)||{};
   // the same ring of slots as Profile → Gear, read-only
   const has=GSLOTS.some(([k])=>E[k]);
   const ic=has?`<div class="gboard hboard"><div class="gring"></div>`+[[41.9,31.5],[57.7,31.5],[31.2,44.1],[68.4,44.1]].map(([x,y])=>`<i class="gbox" style="left:${x}%;top:${y}%"></i>`).join("")+`<i class="gslot gout" style="left:88.6%;top:92.5%"></i>`+
     GSLOTS.map(([k,lab])=>{const e=E[k],it=e&&GDB&&GDB.it[e[0]],ps=GPOS[k];return `<span class="gslot${k==="alch"?" galch":""}${e?" on g"+((it&&it[2])||0):""}" style="left:${ps[0]}%;top:${ps[1]}%" title="${esc(it?it[0]+(e[1]?" "+lvTxt(e[1]):""):lab)}">${e?`<img src="icons/${e[0]}.webp" alt="" data-oe="rm">`:""}${e&&e[1]?`<b>${lvTxt(e[1])}</b>`:""}</span>`}).join("")+`</div>`:"";
-  return `<div class="hcard hme"><div class="hmeh"><span class="hcls">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:"👤"}</span>
-      <div><b>${esc(ME.nick||"Adventurer")}</b><small>${c?esc(CLASSES.find(x=>x.toLowerCase()===c)||c):"Pick your class in Profile → Life skills"}</small></div>
-      ${ap||dp?`<div class="hst"><span><small>AP</small><b>${ap}</b></span>${sv?`<span><small>AAP</small><b>${sv[1]}</b></span>`:""}<span><small>DP</small><b>${dp}</b></span></div>`:""}</div>
-    ${ic||`<p class="note">No gear saved yet.</p>`}
-    <div class="acts"><button data-hgear="1">${ic?"Edit gear":"Set up your gear"}</button></div></div>`}
+  /* only the gear, under a title like the other cards (the class picture takes the place of the diamond); a click opens the gear page */
+  return `<div class="hcard hme hgc"><h3><span class="hcls">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:"👤"}</span>${esc(ME.nick||"Adventurer")}</h3>
+    ${ic?`<a class="hglink" href="#" data-hgear="1" title="Open your gear" aria-label="Open your gear">${ic}</a>`:`<p class="note">No gear saved yet.</p><div class="acts"><button data-hgear="1">Set up your gear</button></div>`}</div>`}
 /* card title: the name, and a link to the full tab on the right */
 const hHead=(t,go,more)=>`<h3><a href="#" data-hgo="${go}|">${t}</a><a class="hall" href="#" data-hgo="${go}|">${more||"See all"}</a></h3>`;
 /* bosses that appear together share one line */
@@ -2671,7 +2673,7 @@ function renderHome(){const v=$("#view");loadNews();
     <p class="note">Recipes, prices and timers for Black Desert. Search any item above, or pick a tab.</p>
     <div class="hgrid">${homeMe()}${homeBoss()}${homeCpn()}${homeEv()}${homePn()||`<div class="hcard"><h3>Patch notes</h3><p class="note">Loading…</p></div>`}</div></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-hlogin]"))openAuth();
-  if(e.target.closest("[data-hgear]")){openAuth();const b=document.querySelector('button[data-pt="gear"]');if(b)b.click()}});
+  if(e.target.closest("[data-hgear]")){e.preventDefault();openAuth();const b=document.querySelector('button[data-pt="gear"]');if(b)b.click()}});
 /* ================= GAME CLOCK (desktop app only) =================
    A BDO day lasts 4 real hours, locked to UTC: day 07:00–22:00 takes 200 min (from 00:20 UTC, every 4 h),
    night 22:00–07:00 takes 40 min. Resets are at 00:00 UTC: daily, Thursday (weekly), Sunday (Black Shrine). */

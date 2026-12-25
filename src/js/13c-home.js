@@ -7,17 +7,14 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-hgo]");if(
 function homeMe(){
   if(!ME)return `<div class="hcard hme"><div class="hmeh"><span class="hcls">👤</span><div><b>Your character</b><small>Log in to keep your gear, life skills and saved recipes on every device.</small></div></div>
     <div class="acts"><button class="pri" data-hlogin="1">Log in or sign up</button></div></div>`;
-  const c=ME.cls||"",E=(MYGEAR&&MYGEAR.eq)||{},T=GDB&&Object.keys(E).length?gearCalc(MYGEAR):null;
-  const sv=T?((T.sp&&T.sp[GVIEW])||[Math.round(T.ap),Math.round(T.aap)]):null,ap=sv?sv[0]:MYGEAR.ap||0,dp=T?Math.round(T.dp):MYGEAR.dp||0;
+  const c=ME.cls||"",E=(MYGEAR&&MYGEAR.eq)||{};
   // the same ring of slots as Profile → Gear, read-only
   const has=GSLOTS.some(([k])=>E[k]);
   const ic=has?`<div class="gboard hboard"><div class="gring"></div>`+[[41.9,31.5],[57.7,31.5],[31.2,44.1],[68.4,44.1]].map(([x,y])=>`<i class="gbox" style="left:${x}%;top:${y}%"></i>`).join("")+`<i class="gslot gout" style="left:88.6%;top:92.5%"></i>`+
     GSLOTS.map(([k,lab])=>{const e=E[k],it=e&&GDB&&GDB.it[e[0]],ps=GPOS[k];return `<span class="gslot${k==="alch"?" galch":""}${e?" on g"+((it&&it[2])||0):""}" style="left:${ps[0]}%;top:${ps[1]}%" title="${esc(it?it[0]+(e[1]?" "+lvTxt(e[1]):""):lab)}">${e?`<img src="icons/${e[0]}.webp" alt="" data-oe="rm">`:""}${e&&e[1]?`<b>${lvTxt(e[1])}</b>`:""}</span>`}).join("")+`</div>`:"";
-  return `<div class="hcard hme"><div class="hmeh"><span class="hcls">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:"👤"}</span>
-      <div><b>${esc(ME.nick||"Adventurer")}</b><small>${c?esc(CLASSES.find(x=>x.toLowerCase()===c)||c):"Pick your class in Profile → Life skills"}</small></div>
-      ${ap||dp?`<div class="hst"><span><small>AP</small><b>${ap}</b></span>${sv?`<span><small>AAP</small><b>${sv[1]}</b></span>`:""}<span><small>DP</small><b>${dp}</b></span></div>`:""}</div>
-    ${ic||`<p class="note">No gear saved yet.</p>`}
-    <div class="acts"><button data-hgear="1">${ic?"Edit gear":"Set up your gear"}</button></div></div>`}
+  /* only the gear, under a title like the other cards (the class picture takes the place of the diamond); a click opens the gear page */
+  return `<div class="hcard hme hgc"><h3><span class="hcls">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:"👤"}</span>${esc(ME.nick||"Adventurer")}</h3>
+    ${ic?`<a class="hglink" href="#" data-hgear="1" title="Open your gear" aria-label="Open your gear">${ic}</a>`:`<p class="note">No gear saved yet.</p><div class="acts"><button data-hgear="1">Set up your gear</button></div>`}</div>`}
 /* card title: the name, and a link to the full tab on the right */
 const hHead=(t,go,more)=>`<h3><a href="#" data-hgo="${go}|">${t}</a><a class="hall" href="#" data-hgo="${go}|">${more||"See all"}</a></h3>`;
 /* bosses that appear together share one line */
@@ -40,4 +37,4 @@ function renderHome(){const v=$("#view");loadNews();
     <p class="note">Recipes, prices and timers for Black Desert. Search any item above, or pick a tab.</p>
     <div class="hgrid">${homeMe()}${homeBoss()}${homeCpn()}${homeEv()}${homePn()||`<div class="hcard"><h3>Patch notes</h3><p class="note">Loading…</p></div>`}</div></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-hlogin]"))openAuth();
-  if(e.target.closest("[data-hgear]")){openAuth();const b=document.querySelector('button[data-pt="gear"]');if(b)b.click()}});
+  if(e.target.closest("[data-hgear]")){e.preventDefault();openAuth();const b=document.querySelector('button[data-pt="gear"]');if(b)b.click()}});
