@@ -918,3 +918,6 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* grindspot cards: all the same size, on every region */
 .gtiles{grid-auto-rows:1fr}.gtile{min-height:132px}.gtile b{line-height:1.2}
 @media(max-width:800px){.gtile{min-height:112px;gap:8px}.gtile img,.gtile .gico.big{width:40px;height:40px}.gtile .gico.big{height:auto}}
+/* map: nothing on it can be selected (a selection used to swallow the next drag); clouds over the corner without land */
+#mapWrap,#mapWrap *{user-select:none;-webkit-user-select:none}#mapWrap .mappop,#mapWrap .mappop *{user-select:text;-webkit-user-select:text}
+#mapSky i,#mapSky img{position:absolute;pointer-events:none;max-width:none}#mapSky i{background:#1b3133}

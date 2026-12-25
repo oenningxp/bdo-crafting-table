@@ -106,7 +106,7 @@ function renderBosses(id){const v=$("#view"),b=BBY[id],now=Date.now();
 function openBossMap(id){const b=BBY[id];MAP.boss=true;LS.set("bdoct-mapboss",true);openMap([],b?b.n:"");
   const go=()=>{if($("#mapWrap").hidden)return;if(!MAP.meta)return setTimeout(go,100);const el=mapEl();$("#mapTitle").textContent=b?b.n+" — spawn":"World bosses";$("#mapInfo").textContent=b?b.at:BOSS.length+" bosses";
     if(b){MAP.cx=b.x;MAP.cz=b.z;MAP.k=Math.max(kMin(),Math.min(kMax()/8,el.clientWidth/250000));bossPop(b.id)}
-    else{const xs=BOSS.map(b=>b.x),zs=BOSS.map(b=>b.z),a=Math.min(...xs),c=Math.max(...xs),d=Math.min(...zs),f=Math.max(...zs);MAP.cx=(a+c)/2;MAP.cz=(d+f)/2;MAP.k=Math.max(kMin(),Math.min(el.clientWidth/((c-a)*1.15+80000),el.clientHeight/((f-d)*1.15+80000)))}
+    else{const xs=BOSS.map(b=>b.x),zs=BOSS.map(b=>b.z),a=Math.min(...xs),c=Math.max(...xs),d=Math.min(...zs),f=Math.max(...zs);MAP.k=Math.max(kMin(),Math.min(el.clientWidth/((c-a)*1.15+80000),el.clientHeight/((f-d)*1.15+80000)));centreOn(xs,zs)}
     redraw()};go()}
 function bossPop(id){const b=BBY[id],nx=b&&bNext(b);if(!b)return;
   $("#mapPop").innerHTML=`<b style="color:${b.c}">☠ ${esc(b.n)}</b><p class="note">${esc(b.at)}${nx?`<br>${nx.t<=Date.now()?"Up now":"Next"}: ${esc(lWhen(nx.t))} · ${cdEl(nx.t)}`:""}</p><div class="acts">${bellBtn(b,1)}<a class="pri" href="#boss-${b.id}" data-close>Open timer</a></div>`;$("#mapPop").hidden=false}
