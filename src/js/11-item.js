@@ -12,10 +12,11 @@ function heroFor(t){const v=document.getElementById("view");if(!v)return;const k
 /* the title picture has one height on every page and the first cards start right under it, never over it */
 const HERO_FIRST=".hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
 function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(":scope>.home");if(!h||!h.offsetParent||h.dataset.fit===innerWidth+"")return;
-  const f=[...h.children].find(e=>e.matches(HERO_FIRST)),H=innerWidth>800?240:206;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",H+"px");return}
-  f.style.marginTop="";const top=f.getBoundingClientRect().top-h.getBoundingClientRect().top,want=Math.max(H,Math.ceil(top)-2);
-  h.style.setProperty("--heroH",want+"px");
-  for(let k=0;k<2;k++){const d=want+12-(f.getBoundingClientRect().top-h.getBoundingClientRect().top);if(Math.abs(d)>.5)f.style.marginTop=(parseFloat(getComputedStyle(f).marginTop)||0)+d+"px"}}   /* twice: margins of neighbours collapse */
+  /* the line where the cards start; a section title, when there is one, sits just above it */
+  const f=[...h.children].find(e=>e.matches(HERO_FIRST)),L=innerWidth>800?292:255;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",L-12+"px");return}
+  const c=f.tagName==="H3"&&f.nextElementSibling||f,y=()=>c.getBoundingClientRect().top-h.getBoundingClientRect().top;
+  f.style.marginTop="";const want=Math.max(L,Math.ceil(y()));h.style.setProperty("--heroH",want-12+"px");
+  for(let k=0;k<2;k++){const d=want-y();if(Math.abs(d)>.5)f.style.marginTop=(parseFloat(getComputedStyle(f).marginTop)||0)+d+"px"}}   /* twice: margins of neighbours collapse */
 {const v=document.getElementById("view");if(v)new MutationObserver(heroFit).observe(v,{childList:true});addEventListener("resize",heroFit)}
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Red"];

@@ -697,7 +697,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--steel);outline:0;box-
 @media(min-width:801px){main#view{padding:0 28px 28px}.gfoot{margin-left:28px}}
 /* tab hero: an official picture behind the title; each tab and each Grind region has its own */
 .home{position:relative;isolation:isolate}
-.home:before{content:"";position:absolute;left:-28px;right:-28px;top:0;height:var(--heroH,240px);z-index:-1;pointer-events:none;
+.home:before{content:"";position:absolute;left:-28px;right:-28px;top:0;height:var(--heroH,280px);z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,#12141a00 55%,#12141a),linear-gradient(90deg,#12141ae0 0,#12141a99 28%,#12141a1a 62%,#12141a33),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}
 .home>h2{font-size:clamp(34px,4vw,56px);font-weight:600;letter-spacing:-.02em;color:#fff;padding-top:clamp(28px,4vw,56px);text-shadow:0 2px 18px #000a}
 .home>.note{color:#c3cad6}.msum b{color:#fff}
