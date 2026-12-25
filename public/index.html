@@ -2646,8 +2646,7 @@ function homeMe(){
   const c=ME.cls||"",E=(MYGEAR&&MYGEAR.eq)||{};
   // the same ring of slots as Profile → Gear, read-only
   const has=GSLOTS.some(([k])=>E[k]);
-  const ic=has?`<div class="gboard hboard"><div class="gring"></div>`+[[41.9,31.5],[57.7,31.5],[31.2,44.1],[68.4,44.1]].map(([x,y])=>`<i class="gbox" style="left:${x}%;top:${y}%"></i>`).join("")+`<i class="gslot gout" style="left:88.6%;top:92.5%"></i>`+
-    GSLOTS.map(([k,lab])=>{const e=E[k],it=e&&GDB&&GDB.it[e[0]],ps=GPOS[k];return `<span class="gslot${k==="alch"?" galch":""}${e?" on g"+((it&&it[2])||0):""}" style="left:${ps[0]}%;top:${ps[1]}%" title="${esc(it?it[0]+(e[1]?" "+lvTxt(e[1]):""):lab)}">${e?`<img src="icons/${e[0]}.webp" alt="" data-oe="rm">`:""}${e&&e[1]?`<b>${lvTxt(e[1])}</b>`:""}</span>`}).join("")+`</div>`:"";
+  const ic=has?`<div class="gboard hboard"><div class="gring"></div>`+GSLOTS.map(([k,lab])=>{const e=E[k],it=e&&GDB&&GDB.it[e[0]],ps=GPOS[k];return `<span class="gslot${k==="alch"?" galch":""}${e?" on g"+((it&&it[2])||0):""}" style="left:${ps[0]}%;top:${ps[1]}%" title="${esc(it?it[0]+(e[1]?" "+lvTxt(e[1]):""):lab)}">${e?`<img src="icons/${e[0]}.webp" alt="" data-oe="rm">`:""}${e&&e[1]?`<b>${lvTxt(e[1])}</b>`:""}</span>`}).join("")+`</div>`:"";
   /* only the gear, under a title like the other cards (the class picture takes the place of the diamond); a click opens the gear page */
   return `<div class="hcard hme hgc"><h3><span class="hcls">${c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:"👤"}</span>${esc(ME.nick||"Adventurer")}</h3>
     ${ic?`<a class="hglink" href="#" data-hgear="1" title="Open your gear" aria-label="Open your gear">${ic}</a>`:`<p class="note">No gear saved yet.</p><div class="acts"><button data-hgear="1">Set up your gear</button></div>`}</div>`}
