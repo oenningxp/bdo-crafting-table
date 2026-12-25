@@ -9,7 +9,8 @@
     "run_worker_first": ["/api/*", "/mcp"]
   },
   "durable_objects": {
-    "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }]
+    "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }, { "name": "BRAIN", "class_name": "Brain" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Accounts"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Accounts"] }, { "tag": "v2", "new_sqlite_classes": ["Brain"] }],
+  "ai": { "binding": "AI" }
 }

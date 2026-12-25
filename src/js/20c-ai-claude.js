@@ -25,7 +25,7 @@ function clDraw(){const C=$("#aiC");clMode=!CLK?"web":clKey?"chat":clMode==="web
   C.innerHTML=clMode==="chat"?clChatHtml():clMode==="key"?clKeyHtml():(CLK?`<p class="note clnote"><a href="#" data-clmode="key">← Talk inside the app, with an API key</a></p>`:"")+clWeb();
   const s=$("#aiPanel .aih small");if(AIWHO==="cl")s.textContent=clMode==="web"?"Claude with our data · on your own account":"Claude with our data · with your own key"}
 function aiWho(w){AIWHO=w;LS.set("bdoct-ai",w);const P=$("#aiPanel"),cl=w==="cl";P.classList.toggle("cl",cl);P.querySelectorAll("[data-aiwho]").forEach(b=>{b.classList.toggle("on",b.dataset.aiwho===w);b.setAttribute("aria-selected",b.dataset.aiwho===w)});
-  $("#aiB").hidden=cl;$("#aiC").hidden=!cl;P.querySelector(".aih b").textContent=cl?"Claudinho":AI_NAME;if(!cl)P.querySelector(".aih small").textContent="Answers from the app's data · Português / English";
+  $("#aiB").hidden=cl;$("#aiC").hidden=!cl;P.querySelector(".aih b").textContent=cl?"Claudinho":AI_NAME;if(!cl)P.querySelector(".aih small").textContent="The app's data + a free AI · Português / English";
   if(cl&&!(clMode==="chat"&&clKey))clDraw();else if(cl)P.querySelector(".aih small").textContent="Claude with our data · with your own key";
   $("#aiQ").placeholder=cl?"Ask Claudinho":AIT.en.ph;$("#aiQ").maxLength=cl?4000:300}
 /* Claude's markdown → safe HTML (everything is escaped first; only http(s) links, and ours open in the app) */

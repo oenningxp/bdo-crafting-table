@@ -9,7 +9,7 @@ const AIPTW=new Set("o a os as um uma de do da dos das no na nos nas em com sem 
 const AIENW=new Set("the a an of to in on for with what which how where when why is are do does can could should my your i you it this that best most more less profit drop farm need want get make worth today now still also next coupon coupons event events recipe price uses me tell joke thanks lot please where much many".split(" "));
 const aiPT=s=>{if(/[ãõçâêôà]|[áéíóú]|\bk{3,}\b/i.test(s))return true;let p=0,e=0;String(s).toLowerCase().split(/[^a-zà-ú]+/).forEach(w=>{if(AIPTW.has(w))p++;if(AIENW.has(w))e++});return p>e||(p>0&&p===e)}; // a tie goes to Portuguese (English item names inside Portuguese questions)
 const AIT={en:{think:"Cooking",none:"I haven't unlocked this Knowledge yet.",noneSub:"I didn't understand that one — send it to us and I'll learn it.",log:"Send log",logged:"Log sent — thanks! It helps the next update.",
-    hello:"Greetings, adventurer. Ask me about recipes, profit, prices, drops, grindspots, bosses, coupons or events — I answer with what this app knows.",ph:"Ask anything · Pergunte qualquer coisa"},
+    hello:"Greetings, adventurer. Ask me about recipes, profit, prices, drops, grindspots, bosses, coupons or events. What I don't know by heart, a free AI looks up in this app's data.",ph:"Ask anything · Pergunte qualquer coisa"},
   pt:{think:"Matutando",none:"Ainda não desbloqueei esse Conhecimento.",noneSub:"Não entendi essa — mande pra gente que eu aprendo.",log:"Enviar log",logged:"Log enviado — obrigado! Ajuda na próxima atualização."}};
 
 /* ---------- reading the question ---------- */
@@ -343,7 +343,7 @@ function aiBubble(who,html){const B=$("#aiB");B.insertAdjacentHTML("beforeend",`
 function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
   document.body.insertAdjacentHTML("beforeend",`<button id="aiFab" class="aifab" title="${AI_NAME}" aria-label="${AI_NAME}"><img src="icon-192.png" alt=""></button>
   <div id="aiPanel" class="aipanel" hidden role="dialog" aria-label="${AI_NAME}">
-    <div class="aih"><img src="icon-192.png" alt=""><div><b>${AI_NAME}</b><small>Answers from the app's data · Português / English</small></div><button class="x" id="aiX" aria-label="Close">✕</button></div>
+    <div class="aih"><img src="icon-192.png" alt=""><div><b>${AI_NAME}</b><small>The app's data + a free AI · Português / English</small></div><button class="x" id="aiX" aria-label="Close">✕</button></div>
     <div class="aitabs" role="tablist"><button role="tab" data-aiwho="aa">${AI_NAME}</button><button role="tab" data-aiwho="cl">Claudinho</button></div>
     <div class="aib" id="aiB"></div><div class="aib" id="aiC" hidden></div>
     <form class="aii" id="aiF"><textarea id="aiQ" rows="1" maxlength="300" placeholder="${AIT.en.ph}"></textarea><button class="pri" aria-label="Send">➤</button></form>
@@ -368,9 +368,10 @@ async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(AIWHO==="cl"){if(c
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
   await new Promise(r=>setTimeout(r,3000)); // 3 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
   let html=null;await aiNeedText();if(aiIntent(q)==="enhance"){if(MYGEAR&&MYGEAR.eq&&!GDB)await loadGear();if(MYGEAR&&MYGEAR.life&&!LDB)await loadLife()}try{html=aiAnswer(q)}catch(e){html=null}
+  let why="";if(!html){const r=await aiFree(q);if(r.html)html=r.html;else why=r.why}else aiTalk.push({role:"user",content:q},{role:"assistant",content:aiPlain(html)});
   if(typeof bsState==="function")bsState(html?"happy":"sad");
   if(html){w.className="aim ai";w.innerHTML=html}
-  else{w.className="aim kn";w.innerHTML=`<div class="knh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6M8 11h6"/></svg><b>${L.none}</b></div><small>${L.noneSub}</small>${aiHints(q,P)}<button data-ailog="${esc(JSON.stringify({q,lang:P?"pt":"en",intent:aiIntent(q)||""}))}">${L.log}</button>`}
+  else{w.className="aim kn";w.innerHTML=`<div class="knh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6M8 11h6"/></svg><b>${L.none}</b></div>${why?`<small>${(P?AIWHYP:AIWHY)[why]}</small>`:""}<small>${L.noneSub}</small>${aiHints(q,P)}<button data-ailog="${esc(JSON.stringify({q,lang:P?"pt":"en",intent:aiIntent(q)||""}))}">${L.log}</button>`}
   aiBusy=false;$("#aiB").scrollTop=$("#aiB").scrollHeight}
 async function aiLog(b){let d={};try{d=JSON.parse(b.dataset.ailog)}catch{}b.disabled=true;
   try{await api("ai-log",{q:d.q,lang:d.lang,tools:[{name:d.intent||"none",args:{}}],why:"unknown",ver:AIAPP.version,model:"rules"});b.outerHTML=`<small class="ok">${(d.lang==="pt"?AIT.pt:AIT.en).logged}</small>`}catch(e){b.disabled=false;b.title=e.message}}

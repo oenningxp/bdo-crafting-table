@@ -10,7 +10,7 @@ Silver figures: selling on the Central Market keeps 84.5% of the price with a Va
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const S = (d, x = {}) => ({ type: "string", description: d, ...x }), I = (d, a, b) => ({ type: "integer", description: d, minimum: a, maximum: b });
 const tool = (name, title, description, properties, required = []) => ({ name, title, description, inputSchema: { type: "object", properties, required, additionalProperties: false }, annotations: { title, ...RO } });
-const TOOLS = [
+export const TOOLS = [
   tool("search_items", "Search items", "Finds Black Desert Online items by (part of) their English name; tolerates small typos. Returns exact names with category, whether they can be crafted, and the EU market price.", { query: S("Item name or part of it, in English"), limit: I("How many results (default 10)", 1, 30) }, ["query"]),
   tool("get_item", "Item details", "Everything known about one item: recipes with materials and prices, market price and stock, NPC vendors, effects and duration (food, elixirs), where it drops and how often, worker nodes, fishing spots, what it is used in.", { item: S("Exact or approximate English item name") }, ["item"]),
   tool("craft_plan", "Materials, cost and profit", "For a quantity of one craftable item: materials needed, number of crafts, cost at current EU prices and net profit. Works out one crafting step; materials marked craftable can be planned with another call.", { item: S("English item name"), quantity: I("How many to make (default 1)", 1, 10000000), value_pack: { type: "boolean", description: "Whether the player has a Value Pack (default true)" } }, ["item"]),
@@ -152,6 +152,12 @@ function check(t, a) { // the arguments against the tool's schema (only what the
     if (p.type === "integer" && (!Number.isInteger(v) || v < p.minimum || v > p.maximum)) return `${k} must be a whole number from ${p.minimum} to ${p.maximum}`; if (p.enum && !p.enum.includes(v)) return `${k} must be one of: ${p.enum.join(", ")}`; }
   return null;
 }
+/* also used by chat.js → {text, isError} */
+export async function runTool(C, name, args) {
+  const t = TOOLS.find((x) => x.name === name); if (!t) return { text: "unknown tool", isError: true };
+  const bad = check(t, args); if (bad) return { text: bad, isError: true };
+  try { return { text: JSON.stringify(await RUN[name](C, args || {})) }; } catch (e) { return { text: e instanceof Miss ? e.message : "The data could not be read right now. Try again in a moment.", isError: true }; }
+}
 export async function mcp(request, C) {
   const o = request.headers.get("origin"), ac = o && originOk(o) ? { "access-control-allow-origin": o, vary: "Origin", ...CORS } : {};
   const send = (status, body) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { ...(body == null ? {} : HEAD), ...ac } });
@@ -183,8 +189,7 @@ export async function mcp(request, C) {
     case "tools/call": {
       const t = TOOLS.find((x) => x.name === p.name); if (!t) return fail(modern ? 400 : 200, -32602, "Unknown tool: " + String(p.name).slice(0, 60));
       const say = (text, isError) => ok({ content: [{ type: "text", text }], ...(isError ? { isError: true } : {}) });
-      const bad = check(t, p.arguments); if (bad) return say(bad, true);
-      try { return say(JSON.stringify(await RUN[t.name](C, p.arguments || {}))); } catch (e) { return say(e instanceof Miss ? e.message : "The data could not be read right now. Try again in a moment.", true); }
+      const r = await runTool(C, t.name, p.arguments); return say(r.text, r.isError);
     }
   }
   return fail(modern ? 404 : 200, -32601, "Method not found");

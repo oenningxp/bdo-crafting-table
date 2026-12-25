@@ -5,11 +5,13 @@ import { DurableObject } from "cloudflare:workers";
 import { SCHEMA } from "./schema.js"; // generated from shared/schema.json by build.py
 import { news } from "./news.js";
 import { mcp } from "./mcp.js"; // the connector for Claude (https://bdocraft.com/mcp)
+import { chat, quotaErr, MODELS } from "./chat.js"; // the free AI of Ancient Adventurer
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/mcp") return mcp(request, { env, url, news, prices: () => prices(request, env, new URL("/api/prices", url)) });
+    if (url.pathname === "/api/ai-chat" && request.method === "POST") return secure(await env.BRAIN.get(env.BRAIN.idFromName("main")).fetch(request));
     if (url.pathname === "/api/prices") return prices(request, env, url);
     if (url.pathname === "/api/grind-rates") return grindRates();
     if (url.pathname === "/api/news") return news();
@@ -802,5 +804,43 @@ export class Accounts extends DurableObject {
       return json({ ok: true });
     }
     return json({ error: "Not found." }, 404);
+  }
+}
+
+// ---------------------------------------------------------------- the free AI (chat.js)
+// its own object: the look-ups need more CPU time than a free Worker gets, and it keeps the day's count of what was used
+const AI_DAY = 8500, AI_IP_DAY = 40, AI_IP_MIN = 6; // neurons a day (Cloudflare gives 10,000 for the whole account), questions per address a day and a minute
+export class Brain extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env); this.sql = ctx.storage.sql; this.last = new Map();
+    this.sql.exec("CREATE TABLE IF NOT EXISTS used(day TEXT, k TEXT, n REAL, PRIMARY KEY(day,k))");
+  }
+  used(k) { const r = this.sql.exec("SELECT n FROM used WHERE day=? AND k=?", this.day, k).toArray()[0]; return r ? r.n : 0; }
+  add(k, n) { this.sql.exec("INSERT INTO used(day,k,n) VALUES(?,?,?) ON CONFLICT(day,k) DO UPDATE SET n=n+excluded.n", this.day, k, n); }
+  async fetch(request) {
+    const day = new Date().toISOString().slice(0, 10), now = Date.now(); // the quota starts again at 00:00 UTC
+    if (this.day !== day) { this.day = day; this.sql.exec("DELETE FROM used WHERE day<>?", day); this.last.clear(); }
+    if (!(request.headers.get("content-type") || "").includes("application/json")) return json({ error: "Expected JSON." }, 415);
+    const raw = await request.text(); if (raw.length > 20000) return json({ error: "Too big." }, 413);
+    let b; try { b = JSON.parse(raw); } catch { return json({ error: "Bad JSON." }, 400); }
+    const M = (Array.isArray(b.messages) ? b.messages : []).slice(-7).filter((m) => m && typeof m.content === "string" && m.content.trim()).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content.trim().slice(0, 600) }));
+    while (M.length && M[0].role !== "user") M.shift();
+    if (!M.length || M[M.length - 1].role !== "user") return json({ error: "Empty question." }, 400);
+    let tz = "Europe/Berlin"; try { if (typeof b.tz === "string" && b.tz.length < 50) { new Intl.DateTimeFormat("en", { timeZone: b.tz }); tz = b.tz; } } catch { /* unknown zone */ }
+    const who = "ip:" + (await sha256("bdoct:" + day + (request.headers.get("CF-Connecting-IP") || "?"))).slice(0, 16);
+    const t = (this.last.get(who) || []).filter((x) => now - x < 60000);
+    if (t.length >= AI_IP_MIN) return json({ error: "slow", why: "slow" }, 429);
+    if (this.used(who) >= AI_IP_DAY) return json({ error: "limit", why: "you" }, 429);
+    if (this.used("neurons") >= AI_DAY) return json({ error: "limit", why: "day" }, 429);
+    this.last.set(who, [...t, now]); this.add(who, 1);
+    const url = new URL(request.url), env = this.env;
+    try {
+      const r = await chat({ env, url, news, prices: () => prices(new Request(new URL("/api/prices", url)), env, new URL("/api/prices", url)) }, M, tz, MODELS[b.model] ? b.model : null);
+      this.add("neurons", r.neurons); this.add("answers", 1);
+      return json({ text: r.text, tools: r.tools.map((x) => x.name), model: r.model, neurons: Math.round(r.neurons), left: Math.max(0, AI_IP_DAY - this.used(who)) });
+    } catch (e) {
+      this.add("neurons", quotaErr(e) ? AI_DAY : e.neurons || 0);
+      return json({ error: "ai", why: quotaErr(e) ? "day" : "ai" }, quotaErr(e) ? 429 : 502);
+    }
   }
 }
