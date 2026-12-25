@@ -5,7 +5,7 @@
    Anything it doesn't recognise gets "I haven't unlocked this Knowledge yet" and a "Send log" button. */
 const AIAPP=window.BDOCT_APP&&window.BDOCT_APP.engine==="electron"&&!window.BDOCT_APP.overlay?window.BDOCT_APP:null;
 const AI_NAME="Ancient Adventurer";
-const AIPTW=new Set("o a os as um uma de do da dos das no na nos nas em com sem por para pra que qual quais quanto quantos quanta como onde quando porque é são tem têm dá dão faz fazer eu você vc meu minha seu sua isso isto esse essa algo melhor pior mais menos muito não sim oi olá obrigado valeu preciso quero posso pode lucro dropa farmar upar vale compensa hoje agora ainda já também serve próximo proximo cupom cupons evento eventos receita preço preco taxa taxas imposto mercado quantos pra pro preciso hoje cerveja nivel ola opa eai ai salve bom boa dia tarde noite oii obrigada vlw brigado ajuda comandos ultimo minhas meus ingredientes qnt qto cade fica precisa custa ta tá vale dropa nasce quando".split(" "));
+const AIPTW=new Set("o a os as um uma de do da dos das no na nos nas em com sem por para pra que qual quais quanto quantos quanta como onde quando porque é são tem têm dá dão faz fazer eu você vc meu minha seu sua isso isto esse essa algo melhor pior mais menos muito não sim oi olá obrigado valeu preciso quero posso pode lucro dropa farmar upar vale compensa hoje agora ainda já também serve próximo proximo cupom cupons evento eventos receita preço preco taxa taxas imposto mercado quantos pra pro preciso hoje cerveja nivel ola opa eai ai salve bom boa dia tarde noite oii obrigada vlw brigado ajuda comandos ultimo minhas meus ingredientes quem codigo novo nova criou reseta noite horas quantas peixe peixes comida comidas efeito buff trocar pesco pescar vende compro nivel semana quinta sexta sabado domingo segunda terca acaba fico recebo vendendo criador preciso adianta gastar gasto sobra entre qnt qto cade fica precisa custa ta tá vale dropa nasce quando".split(" "));
 const AIENW=new Set("the a an of to in on for with what which how where when why is are do does can could should my your i you it this that best most more less profit drop farm need want get make worth today now still also next coupon coupons event events recipe price uses me tell joke thanks lot please where much many".split(" "));
 const aiPT=s=>{if(/[ãõçâêôà]|[áéíóú]|\bk{3,}\b/i.test(s))return true;let p=0,e=0;String(s).toLowerCase().split(/[^a-zà-ú]+/).forEach(w=>{if(AIPTW.has(w))p++;if(AIENW.has(w))e++});return p>e||(p>0&&p===e)}; // a tie goes to Portuguese (English item names inside Portuguese questions)
 const AIT={en:{think:"Cooking",none:"I haven't unlocked this Knowledge yet.",noneSub:"I didn't understand that one — send it to us and I'll learn it.",log:"Send log",logged:"Log sent — thanks! It helps the next update.",
@@ -18,13 +18,15 @@ const AISTOP=new Set(("o a os as um uma de do da dos das no na nos nas em com se
 const AIFIX={fasso:"faco",faso:"faco",facu:"faco",recita:"receita",reseita:"receita",receta:"receita",prco:"preco",presso:"preco",preso:"preco",mak:"make",maek:"make",mkae:"make",wher:"where",whre:"where",wehre:"where",bos:"boss",bosss:"boss",blackstone:"black stone",qnd:"quando",qdo:"quando",qndo:"quando",cupon:"cupom",cupons:"cupom",
   pq:"porque",vc:"voce",tbm:"tambem",oq:"o que",oque:"o que",qual:"qual",lucrativo:"lucrativo",prof:"profit",recipie:"recipe",recipy:"recipe",ingridients:"ingredients",locate:"where"};
 const aiFix=q=>norm(q).split(/(\s+)/).map(w=>AIFIX[w]??w).join("");
+/* single words that are never short for an item here ("app" is not Apple, "top" is not Topaz) */
+const AINO=new Set("app top best food foods cooking cook alchemy processing process imperial energy gear farm fish fishing peixe comida elixir potion accuracy speed level exp reset market tax event events boss patch update life skill mastery class node nodes barter level worker workers day night time game jogo dia noite code shop pearl quest weapon armor ring earring belt necklace buff buffs stock trade".split(" "));
 const aiWords=q=>aiFix(q).replace(/[^a-z0-9' -]/g," ").split(/\s+/).filter(Boolean);
 /* the item named in the question: the longest run of words that matches an item well */
 /* the item named in the question: the longest run of words (not starting or ending with a filler word) that
    matches an item; strict = the whole question minus filler words must be the item (when no intent word was found) */
 function aiItemIn(q,strict){const W=aiWords(q),st=x=>AISTOP.has(x)||/^\d+$/.test(x);
   const ok=(s,ws)=>{if(!s.length)return false;const sc=s[0][1],core=ws.filter(x=>!st(x));
-    if(core.length<=1){const w=ws.join(""),n=norm(nm(s[0][0])).replace(/ /g,"");return sc>=100||(sc>=85&&(w.length>=n.length*.5||(w.length>=6&&norm(nm(s[0][0])).startsWith(w))))} // one word: the name, most of it, or its first word
+    if(core.length<=1){if(AINO.has(core[0]))return false;const w=ws.join(""),n=norm(nm(s[0][0])).replace(/ /g,"");return sc>=100||(sc>=85&&(w.length>=n.length*.5||(w.length>=6&&norm(nm(s[0][0])).startsWith(w))))} // one word: the name, most of it, or its first word
     return sc>=40}; // every word found in the name
   const pick=ws=>{const s=search(ws.join(" "));return ok(s,ws)?s[0][0]:null};
   if(strict){let a=0,b=W.length;while(a<b&&st(W[a]))a++;while(b>a&&st(W[b-1]))b--;if(a>=b)return null;const inner=W.slice(a,b);
@@ -37,7 +39,7 @@ function aiItemIn(q,strict){const W=aiWords(q),st=x=>AISTOP.has(x)||/^\d+$/.test
 function aiSpotIn(q){if(!GG)return null;const t=" "+norm(q)+" ";let best=null,bs=0;
   for(const sp of GG.spots){const w=norm(sp.n).replace(/^\[[^\]]*\]\s*/,"").split(" ").filter(x=>x.length>2);if(!w.length)continue;const hit=w.filter(x=>t.includes(" "+x)).length,s=hit/w.length;if(hit&&s>bs&&(s>=.6||hit>=2)){bs=s;best=sp}}
   return best}
-const aiBossIn=q=>{const t=norm(q);return BOSS.find(b=>t.includes(norm(b.n)))||(/\bboss\b|nasce|spawn|caixa/.test(t)&&BOSS.find(b=>b.alias&&b.alias.test(t)))||null};
+const aiBossIn=q=>{const t=norm(q);return BOSS.find(b=>(" "+t+" ").includes(" "+norm(b.n)+" "))||(/\bboss\b|nasce|spawn|caixa/.test(t)&&BOSS.find(b=>b.alias&&b.alias.test(t)))||null};
 const aiRegionIn=q=>{const t=norm(q);return GREG.filter(Boolean).find(r=>t.includes(norm(r)))||null};
 const aiAP=q=>{const m=norm(q).match(/(\d{3,4})\s*(de\s*)?ap\b|\bap\s*(de\s*)?(\d{3,4})/);return m?+(m[1]||m[4]):0};
 /* life skill levels: "how many Beer to go from Master 14 to Guru 1" (EXP per craft from the recipe, the user's EXP bonus) */
@@ -72,7 +74,7 @@ function aPlace(pl,P){
     return `<p><b>${esc(pl.name)}</b> — ${P?"região do mapa":"a region of the world map"}${names.length>1?` (${names.map(esc).join(" + ")})`:""}.</p>
       ${L.length?`<p>${L.length} grindspot${L.length>1?"s":""}${aps.length?` · AP ${Math.min(...aps)}${Math.max(...aps)>Math.min(...aps)?"–"+Math.max(...aps):""}`:""}: ${L.slice(0,6).map(aiSpotA).join(", ")}${L.length>6?" …":""}</p>`:""}
       <div class="aichips">${L.length?`<button data-aimap="region:${esc(pl.name)}">🗺 ${P?"Mostrar no mapa":"Show on the map"}</button>`:""}${names.map(n=>GG&&GG.spots.some(s=>s.r===n)?`<button data-aigo="grindr/${regSlug(n)}">${P?"Grindspots de":"Grindspots in"} ${esc(n)}</button>`:"").join("")}</div>`}
-  if(pl.kind==="node")return `<p><b>${esc(pl.node.n)}</b> — ${P?"lugar do mapa (node)":"a place on the world map (node)"}.</p><div class="aichips"><button data-aimap="node:${esc(pl.node.k)}">🗺 ${P?"Mostrar no mapa":"Show on the map"}</button></div>`;
+  if(pl.kind==="node")return aNodeInfo(pl.node,P);
   if(pl.kind==="spot")return aSpot(pl.sp,P)+`<div class="aichips"><button data-aimap="spot:${pl.sp.id}">🗺 ${P?"Mostrar no mapa":"Show on the map"}</button></div>`;
   if(pl.kind==="boss")return `<p><b style="color:${pl.b.c}">${esc(pl.b.n)}</b> — ${esc(pl.b.at||"")}</p><div class="aichips"><button data-aimap="boss:${esc(pl.b.id)}">🗺 ${P?"Mostrar no mapa":"Show on the map"}</button></div>`;
   return null}
@@ -82,23 +84,24 @@ const AIINT=[
   ["thanks",/\b(obrigad\w*|valeu|vlw|brigad\w*|thanks|thank you|thx|ty)\b/],
   ["help",/\b(ajuda|help|o que (voce|vc) (sabe|faz)|what can you|como (voce|vc) funciona|comandos)\b/],
   ["coupons",/\b(cupo[mn]s?|cupons|coupons?|codigos?|codes?)\b/],
-  ["patch",/\b(patch|patches|notas? de atualizacao|update notes?)\b/],
+  ["patch",/\b(patch|patches|pearl shop|atualizacao|atualizacoes|notas? de atualizacao|update notes?)\b/],
   ["events",/\b(eventos?|events?)\b/],
   ["boss",/\b(boss|bosses|chefes?|world ?boss|nasce|spawn|spawns)\b/],
   ["level",/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*\d{1,3}\b/],
   ["tax",/\b(taxa|taxas|imposto|tax|taxes)\b/],
   ["top",/\b(mais lucrativ\w*|mais lucro|da mais lucro|melhor lucro|most profitable|best profit|more profit|best (thing|things|item|items|recipe|recipes)? ?to (cook|craft|make|brew|process)|melhor(es)? (coisa|coisas|receita|receitas|item|itens)? ?(pra|para) (cozinhar|craftar|fazer|processar|alquimia))\b/],
-  ["place",/^(where is|where's|wheres|where are|onde (fica|e|eh|esta|ta|estao|ficam)(?! usad)|cade|mostra(r)? no mapa|show (me )?on (the )?map|show me where)\b|\bfica onde\b|\bno mapa\b|\bon (the )?map\b/],
+  ["place",/^(where is|where's|wheres|where are|onde (fica|e|eh|esta|ta|estao|ficam)(?! usad)|cade|mostra(r)? no mapa|show (me )?on (the )?map|show me where)\b|\bfica onde\b|\bonde fica\b|\bno mapa\b|\bon (the )?map\b/],
   ["spot",/\b(o que|oque|what)\b.*\b(dropa|drops?|cai|loot)\b.*\b(em|no|na|at|in)\b|\b(drops?|loot) (of|de|do|da|em|no|na|at|in)\b/],
   ["grind",/\b(grind|grinds|grindspots?|spots?|farmar prata|farm silver|silver ?\/?h|prata ?\/?h|melhor lugar)\b/],
-  ["me",/\b(meu|minha|meus|minhas|my)\s+(current\s+|atual\s+)?(ap|dp|aap|gear|nivel|niveis|level|levels|life|lifeskills?|life skills?|mastery|perfil|profile)\b|\b(ap|dp)\b.*\b(i have|do i have|eu tenho|tenho|atual)\b|\b(quanto|how much)( de)? (ap|dp)\b/],
+  ["me",/\b(meu|minha|meus|minhas|my)\s+(current\s+|atual\s+)?(ap|dp|aap|gear|nivel|niveis|level|levels|life|lifeskills?|life skills?|mastery|perfil|profile|maestria|masteries)\b|\b(ap|dp)\b.*\b(i have|do i have|eu tenho|tenho|atual)\b|\b(quanto|how much)( de)? (ap|dp)\b/],
   ["profit",/\b(lucro|lucra|lucrativo|rentavel|compensa|vale a pena|profit|profitable|worth it|margem)\b/],
   ["usedin",/\b(serve|usad[oa]s?|used (in|for)|what uses|uses of)\b/],
   ["where",/\b(i need|i want|preciso( de)?|onde|where|como (consigo|conseguir|pego|obter|acho)|how (to|do i|can i) (get|obtain|find)|dropa|drops?|obtain|conseguir)\b/],
   ["recipe",/\b(receitas?|recipes?|ingredientes?|ingredients?|materia(is|l)|como (faz|fazer|faco|crafto|cozinho|fabrico|produzo|asso|frito|preparo|preparar|cozinhar|assar|fritar)|how (to|do i) (make|craft|cook|brew|process)|craft)\b/],
-  ["price",/\b(preco|precos|price|prices|custa|cost|quanto (custa|vale|esta|ta)|how much|valor|vende por|sells? for|mercado|market)\b/]];
+  ["price",/\b(preco|precos|price|prices|custa|cost|quanto (custa|vale|esta|ta)|how much|valor|custam|quanto (sai|tao|estao)|vende por|sells? for|mercado|market)\b/]];
 function aiIntent(q){const t=aiFix(q).replace(/[?!.,;:]+/g," ").trim();
   if(((/\bcrons?\b|\bcron stones?\b/.test(t)&&(/\b(enhance|enhancing|level up|upar|subir|aprimorar|next|proximo|my|meu|minha|pen|hex|tet|tri|duo|pri|sep|oct|nov|dec|clothes|roupa|roupas|ring|earring|necklace|belt|helmet|armor|armour|gloves|shoes|weapon|anel|brinco|colar|cinto|capacete|luva|luvas|arma|gear|heavensmite|abyssveil|oathgrip|furystride)\b|\+\d/.test(t)||ENHW.test(t)))||/\b(enhance|enhancing|aprimorar|encantar)\b/.test(t)||/\b(pri|duo|tri|tet|pen|hex)\b.*\b(to|pro|pra|para)\b.*\b(duo|tri|tet|pen|hex|sep)\b/.test(t))&&!/\bcron (meal|spice)\b/.test(t))return "enhance"; // gear enhancement (crons per level)
+  if(/\b(chances?|fail ?stacks?|stacks?|fs|agris)\b/.test(t)&&/\b(pri|duo|tri|tet|pen|hex|sep|oct|nov|dec)\b/.test(t))return "enhance";
   if(/\b(need|preciso|precisa|precisam)\b.*\b(make|craft|cook|brew|fazer|cozinhar|craftar|produzir)\b/.test(t))return "recipe"; // "what do I need to make X"
   if(/\b(drops?|loot|dropa|cai)\b/.test(t)&&aiSpotIn(q)&&!/\b(onde|where|how to get|como conseguir)\b/.test(t))return "spot"; // "Gavinya Coastal Cliff drops"
   for(const [k,re] of AIINT)if(re.test(t))return k;return null}
@@ -107,7 +110,7 @@ function aiIntent(q){const t=aiFix(q).replace(/[?!.,;:]+/g," ").trim();
 let AICTX={item:null};
 const aiI=k=>`<a class="aiit" href="#${esc(k)}">${slot(k,28)}<b class="n${DB[k].gr||0}">${esc(nm(k))}</b></a>`;
 const aiS=n=>fmt(Math.round(n));
-const aiLinks=(L,max)=>L.slice(0,max).map(k=>`<a href="#${esc(k)}">${esc(nm(k))}</a>`).join(", ")+(L.length>max?" …":"");
+const aiLinks=(L0,max,L=L0.filter((k,i)=>L0.findIndex(x=>nm(x)===nm(k))===i))=>L.slice(0,max).map(k=>`<a href="#${esc(k)}">${esc(nm(k))}</a>`).join(", ")+(L.length>max?" …":"");
 function aRecipe(k,P){const r=recipe(k);if(!r){const u=usedIn(k);
     return `${aiI(k)}<p>${P?"Não tem receita própria no app — veja como conseguir:":"It has no recipe of its own in the app — here is how to get it:"}</p>${aWhere(k,P,1)}${u.length?`<p>${P?"Receitas que usam":"Recipes that use"} ${esc(nm(k))}: ${aiLinks(u.sort((a,b)=>nm(a).localeCompare(nm(b))),12)}</p>`:""}`}
   const mats=r.i.map(x=>`<li>${x[1]}× ${aiI(x[0])}${x[2]&&x[2].length?` <small>${P?"ou":"or"} ${aiLinks(x[2],3)}</small>`:""}</li>`).join("");
@@ -125,7 +128,8 @@ function aPrice(k,P,noHead,qty){const it=DB[k],m=mkt(k),L=[];
   if(qty>1&&(m||prices[k]))L.push(`${qty.toLocaleString(P?"pt-BR":"en-US")}× = <b>${aiS(qty*(prices[k]||m[0]))}</b>`);
   if(m)L.push(`${P?"Mercado (EU)":"Market (EU)"}: <b>${aiS(m[0])}</b> · ${P?"estoque":"stock"} ${aiS(m[1])}`);
   if(prices[k])L.push(`${P?"Seu preço salvo":"Your saved price"}: <b>${aiS(prices[k])}</b>`);
-  const vp=vendorPrice(k);if(vp)L.push(`${P?"O NPC vende por":"An NPC sells it for"} <b>${aiS(vp)}</b>`);
+  const vp=vendorPrice(k);if(it.fish&&it.fish.length&&!m&&it.gm&&it.gm.bp)L.push(`${P?"Preço base do peixe (varia com frescor e distância)":"Base price of the fish (freshness and distance change it)"}: <b>${aiS(it.gm.bp)}</b>`);
+  if(vp)L.push(`${P?"O NPC vende por":"An NPC sells it for"} <b>${aiS(vp)}</b>`);
   if(it.gm&&it.gm.sv)L.push(`${P?"O NPC paga":"An NPC pays"} <b>${aiS(it.gm.sv)}</b> ${P?"por unidade":"each"}`);
   return `${noHead?"":aiI(k)}${L.length?`<ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p>${P?"Sem preço no app para esse item.":"No price for this item in the app."}</p>`}`}
 function aWhere(k,P,noHead){const it=DB[k],L=[];(it.ob||[]).slice(0,5).forEach(x=>L.push(esc(x.length>170?x.slice(0,x.lastIndexOf(",",165))+" …":x)));
@@ -148,7 +152,7 @@ function aGrind(q,P){if(!GG)return `<p>${P?"Os grindspots ainda estão carregand
 function aSpot(sp,P){const D=sp.d.slice().sort((x,y)=>gRate(sp,y[1],y[2])*gPrice(y)-gRate(sp,x[1],x[2])*gPrice(x)).slice(0,8),b=gBs(sp);
   return `<p><b>${aiSpotA(sp)}</b> — ${esc(sp.r||"")}${b?` · AP ${b.ap}`:""} · <b>${short(Math.round(gSilver(sp)))}/h</b></p><ul>${D.map(d=>`<li>${esc(gName(d))}: ${num(gRate(sp,d[1],d[2]))}/h × ${short(Math.round(gPrice(d)))}</li>`).join("")}</ul><p><a href="#grind-${sp.id}">${P?"Abrir o grindspot ›":"Open the grindspot ›"}</a></p>`}
 function aBoss(q,P){const want=aiBossIn(q),now=Date.now(),L=bossSpawns();
-  const row=({b,t})=>`<li><b style="color:${b.c}">${esc(b.n)}</b> — ${esc(lWhen(t))} (${t<=now?(P?"nasceu agora!":"up now!"):(P?"em ":"in ")+dur(t-now)})</li>`;
+  const row=({b,t})=>`<li><b style="color:${b.c}">${esc(b.n)}</b> — ${esc(aiWhen(t,P))} (${t<=now?(P?"nasceu agora!":"up now!"):(P?"em ":"in ")+dur(t-now)})</li>`;
   if(want){const M=L.filter(x=>x.b.id===want.id).slice(0,3);return M.length?`<p>${P?"Próximos":"Next"} <b>${esc(want.n)}</b> (EU, ${P?"seu fuso":"your time zone"}):</p><ul>${M.map(row).join("")}</ul>`:`<p>${P?"Sem horário de":"No schedule for"} ${esc(want.n)}.</p>`}
   if(/\b(hoje|today|tonight|hj)\b/.test(norm(q))){const end=new Date();end.setHours(23,59,59,999);const T=L.filter(x=>x.t<=end.getTime());
     return T.length?`<p>${P?"Bosses de hoje que ainda vão nascer (EU, seu fuso):":"Today's bosses still to come (EU, your time zone):"}</p><ul>${T.map(row).join("")}</ul>`:`<p>${P?"Não nasce mais nenhum boss hoje.":"No more bosses today."}</p>`}
@@ -159,10 +163,11 @@ function aCoupons(P){if(!NEWS){loadNews();return `<p>${P?"Carregando os cupons �
   return `<p>${P?"Cupons ativos (NA/EU) — clique para copiar:":"Active coupons (NA/EU) — click to copy:"}</p><ul>${A.map(c=>`<li><button class="aicode" data-copy="${esc(c.code)}">${esc(c.code)}</button> <small>${c.items.map(x=>esc(x[1]+"× "+x[2])).join(", ")}${c.exp?` · ${P?"vence em":"ends in"} ${dur(c.exp-Date.now())}`:""}</small></li>`).join("")}</ul>`}
 function aEvents(P){if(!NEWS){loadNews();return `<p>${P?"Carregando os eventos — tente de novo em um instante.":"Loading the events — try again in a moment."}</p>`}
   const E=activeEvents();if(!E.length)return `<p>${P?"Nenhum evento ativo encontrado.":"No active events found."}</p>`;
-  return `<p>${P?"Eventos acontecendo agora:":"Events going on now:"}</p><ul>${E.map(({p,s,i})=>`<li><a href="#ev-${esc(p.id)}-${i}">${esc(s.title)}</a> ${s.end?` — ${P?"acaba em":"ends in"} ${evLeft(s)}`:""}</li>`).join("")}</ul>`}
+  return `<p>${P?"Eventos acontecendo agora:":"Events going on now:"}</p><ul>${E.map(({p,s,i})=>`<li><a href="#ev-${esc(p.id)}-${i}">${esc(s.title)}</a> ${s.end?` — ${P?"acaba em":"ends in"} ${P?evLeft(s).replace("days","dias").replace("day","dia"):evLeft(s)}`:""}</li>`).join("")}</ul>`}
 function aPatch(P){if(!NEWS){loadNews();return `<p>${P?"Carregando — tente de novo em um instante.":"Loading — try again in a moment."}</p>`}
-  const L=(NEWS.patches||[]).slice(0,3);if(!L.length)return `<p>${P?"Sem patch notes no app.":"No patch notes in the app."}</p>`;
-  return `<p>${P?"Últimos patch notes:":"Latest patch notes:"}</p><ul>${L.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a><br><small>${esc(x.line)}</small></li>`).join("")}</ul>`}
+  const L=latestNews(),row=x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>${x.desc||x.line?`<br><small>${esc(x.desc||x.line)}</small>`:""}</li>`;
+  const G=L.length?L:(NEWS.patches||[]).slice(0,3);if(!G.length)return `<p>${P?"Sem patch notes no app.":"No patch notes in the app."}</p>`;
+  return `<p>${P?"Últimas atualizações:":"Latest updates:"}</p><ul>${G.map(row).join("")}</ul><p><a href="#" data-aitab="Patch & Events">${P?"Abrir Patch & Events ›":"Open Patch & Events ›"}</a></p>`}
 function aMe(P){const S=Object.entries(SKILLS||{}).filter(([,v])=>v),L=[];
   if(MYGEAR.ap)L.push(`AP <b>${MYGEAR.ap}</b>${MYGEAR.aap?` · AAP <b>${MYGEAR.aap}</b>`:""}${MYGEAR.dp?` · DP <b>${MYGEAR.dp}</b>`:""}`);
   if(S.length)L.push(S.map(([k,v])=>`${esc(LSKN[k]||k)} ${esc(typeof v==="number"?nToLv(v):v)}`).join(" · "));
@@ -181,9 +186,9 @@ function aTop(q,P){const t=norm(q),sk=(AISKILL.find(([,re])=>re.test(t))||[])[0]
     <ol>${best.map(([k,pr,c,sell])=>`<li>${aiI(k)} — <b class="aiok">+${aiS(pr)}</b> <small>(${P?"custo":"cost"} ${short(Math.round(c))} → ${P?"venda":"sells"} ${short(Math.round(sell))})</small></li>`).join("")}</ol>
     <p><small>${P?"Só conta itens com preço no mercado. Volume de venda não entra — confira o estoque antes de produzir muito.":"Only items with a market price. Sales volume isn't counted — check the stock before making a lot."}</small></p>`}
 function aTax(P){const n=settings.vp?84.5:65;
-  return `<p>${P?"Taxa do Central Market: <b>35%</b> do preço. Com Value Pack você recebe de volta 30% da taxa, então fica com <b>84,5%</b> do valor; sem, <b>65%</b>.":"Central Market tax: <b>35%</b> of the price. With a Value Pack you get 30% of it back, so you keep <b>84.5%</b>; without one, <b>65%</b>."}</p>
+  return `<p>${P?"Taxa do Central Market: <b>35%</b> do preço. Com Value Pack você ganha +30% em cima do que sobra, então fica com <b>84,5%</b> do valor; sem, <b>65%</b>.":"Central Market tax: <b>35%</b> of the price. A Value Pack adds 30% on top of what is left, so you keep <b>84.5%</b>; without one, <b>65%</b>."}</p>
     <p>${P?"No app você está":"In the app you're set to"} <b>${settings.vp?(P?"com Value Pack":"with Value Pack"):(P?"sem Value Pack":"without Value Pack")}</b> (${n}%) — ${P?"dá pra trocar no ⚙ / perfil.":"change it in ⚙ / profile."}</p>`}
-const AIHELP=P=>(P?["Como faço Cron Meal?","O que dá mais lucro cozinhar?","Onde dropa Branch of Abundance?","Melhor grind pra 2000 AP","Bosses de hoje","Tem cupom?"]:["How to make Cron Meal?","Most profitable alchemy","Where to get Black Stone?","Best grindspot in Valencia","When is Kzarka?","Any coupon codes?"]);
+const AIHELP=P=>(P?["Materiais pra 1000 Simple Cron Meal","Qual comida dá mais AP?","Melhor spot pra farmar Caphras","Dá pra ir em Orbita Castle com 1800 AP?","O que dá mais lucro cozinhar?","Bosses de amanhã","Quanto recebo vendendo 1b?","Tem cupom?"]:["Materials for 1000 Simple Cron Meal","Which food gives the most AP?","Best spot to farm Caphras","Can I grind Orbita Castle with 1800 AP?","Most profitable alchemy","Bosses tomorrow","How much do I get if I sell for 1b?","Any coupon codes?"]);
 const aHelp=P=>`<p>${P?"Posso responder sobre:":"I can answer about:"}</p><div class="aichips">${AIHELP(P).map(x=>`<button data-aiask="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
 
 /* ---- enhancement: cron stones, chances and Agris per level, gear family by gear family (only what we have) ---- */
@@ -285,9 +290,9 @@ function aEnh(q,P){const t=aiFix(q).toLowerCase(),w=t.split(/[^a-z0-9+'-]+/);
     return `<p>${P?"Me diga qual peça e o nível, por exemplo: <i>Deboreka Ring TRI pra TET</i> ou <i>Blackstar TET pra PEN</i>. Se você salvar seu gear no perfil (Profile → Gear → Save gear), eu leio de lá — aí é só perguntar \"quantas crons pro meu anel\".":"Tell me which piece and the level, e.g. <i>Deboreka Ring TRI to TET</i> or <i>Blackstar TET to PEN</i>. If you save your gear on your profile (Profile → Gear → Save gear) I'll read it from there — then just ask \"how many crons for my ring\"."}</p>`}
   const name=`${fam.n}${kind&&kind!=="Clothes"&&fam.kinds.length>1?" "+(kind==="Weapon"?(P?"(arma)":"weapon"):kind):""}`;
   // the level being attempted: "pen to hex" → HEX; "to hex" → HEX; "pen" + next/próximo → HEX; a single level otherwise → that level
-  let to=null;if(lv.length>=2)to=lv[lv.length-1];else if(lv.length===1)to=/\b(next|proximo|proxima|from|de)\b/.test(t)&&!/\b(to|pra|para|pro)\b/.test(t)?lv[0]+1:lv[0];
+  let to=null;if(lv.length>=2)to=lv[lv.length-1];else if(lv.length===1)to=/\b(next|proximo|proxima|from|de)\b/.test(t)&&!/\b(to|pra|para|pro|chances?)\b/.test(t)?lv[0]+1:lv[0];
   if(to!=null&&to>=0&&to<ELV.length){const i=to,C=fam.chance&&fam.stack;
-    return `<p><b>${esc(name)}</b> ${i?ELV[i-1]+" → ":""}<b>${ELV[i]}</b>: ${enhLine(Object.assign({},fam,{stack:null}),i,P)}.</p>`+(fam.stack?`
+    return `<p><b>${esc(name)}</b> ${i?ELV[i-1]+" → ":""}<b>${ELV[i]}</b>: ${enhLine(Object.assign({},fam,{stack:null}),i,P)}.${/\b(chances?|fail ?stacks?|stacks?)\b/.test(t)&&!fam.stack&&!fam.fixed?` ${P?"A chance dessa peça eu ainda não tenho.":"I don't have this piece's success chance yet."}`:""}</p>`+(fam.stack?`
       <p>${C?`${P?"Chance base":"Base chance"} <b>${fam.chance[i]}%</b> · `:""}${P?"com":"with"} <b>${fam.stack[i]}</b> ${P?"de stack":"stacks"}: <b>${fam.rate[i]}%</b> · <b>${fam.agris[i]}</b> Agris Essence.</p>`:"")}
   const C=!!fam.chance,S=!!fam.stack,X=!!fam.fixed,rows=ELV.map((_,i)=>i).filter(i=>S||fam.cron[i]!=null||(X&&fam.fixed[i]!=null));
   const row=i=>`<tr><td>${i?ELV[i-1]:"—"} → <b>${ELV[i]}</b></td><td><b>${fam.cron[i]==null?"—":fmt(fam.cron[i])}</b></td>${C?`<td>${fam.chance[i]}%</td>`:""}${S?`<td>${fam.stack[i]} → ${fam.rate[i]}%</td><td>${fam.agris[i]}</td>`:""}${X?`<td>${fam.fixed[i]}%</td><td>${fam.gems[i]}× ${fam.gem}</td>${fam.agris?`<td>${fam.agris[i]}</td>`:""}`:""}</tr>`;
@@ -299,7 +304,9 @@ let AILAST=null;
 function aiLast(){return AILAST}
 function aiLang(q){return aiPT(q)?"pt":"en"} // for tests/ai.mjs
 function aiAnswer(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q),R=(kind,ent,h)=>{if(h!=null)AILAST={kind,ent};return h};
-  if(it==="enhance"){aEnh.ent=null;const h=aEnh(q,P);return R("enhance",aEnh.ent,h)} // crons per level (Ekleta so far); other gear → "not unlocked"
+  if(it==="enhance"){aEnh.ent=null;const h=aEnh(q,P);if(h!=null)return R("enhance",aEnh.ent,h)} // crons per level (Ekleta so far); other gear → "not unlocked"
+  {const m=it==="hello"||it==="thanks"?null:aiMore(q,P);if(m&&m.h!=null){if(m.ent){const n=m.ent,k=Object.keys(DB).find(x=>DB[x].n===n);if(k)AICTX.item=k}return R(m.kind,m.ent,m.h)}}
+  if(it==="enhance")return null;
   if(it==="hello")return R("hello",null,`<p>${P?"Olá, aventureiro!":"Hello, adventurer!"}</p>${aHelp(P)}`);
   if(it==="thanks")return R("thanks",null,`<p>${P?"Disponha!":"Anytime!"}</p>`);
   if(it==="help")return R("help",null,aHelp(P));
@@ -315,12 +322,12 @@ function aiAnswer(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q
   const sp=aiSpotIn(q);
   if(it==="spot"&&sp)return R("spot",sp.n,aSpot(sp,P));
   if(it==="grind")return sp&&!aiAP(q)&&!aiRegionIn(q)?R("spot",sp.n,aSpot(sp,P)):R("grind",null,aGrind(q,P));
-  let k=aiItemIn(q,!it);
+  let k=aiItemIn(q,!it)||(it?aiPickItem(aiFix(q)):null);
   if(!k&&it&&it!=="place"&&AICTX.item&&!aiWords(q).filter(x=>!AISTOP.has(x)&&!/^(e|and|o|a|isso|it|that)$/.test(x)).length)k=AICTX.item; // "e o lucro?" → the item asked about last
   if(!k){if(sp&&!it)return R("spot",sp.n,aSpot(sp,P));const pl=!it||it==="where"?aiPlaceIn(q):null;return pl?R("place",pl.name||(pl.node&&pl.node.n)||(pl.b&&pl.b.n)||(pl.sp&&pl.sp.n),aPlace(pl,P)):null}
   AICTX.item=k;const e=nm(k);
   if(it==="profit"){const parts=norm(q).split(/\s(?:ou|or|vs|versus|x)\s/);if(parts.length===2){const a=aiItemIn(parts[0]),b=aiItemIn(parts[1]);if(a&&b&&a!==b)return R("profit",nm(a),aProfit(a,P)+"<hr>"+aProfit(b,P))}return R("profit",e,aProfit(k,P))}
-  if(it==="price"){const n=norm(q).match(/\b(\d[\d.,]*)\s*(k|x|un|units?|unidades?)?\b/);let qty=0;if(n){qty=+n[1].replace(/[.,]/g,"")*(n[2]==="k"?1000:1)}return R("price",e,aPrice(k,P,0,qty))}
+  if(it==="price"){const n=norm(q).match(/\b(\d[\d.,]*)\s*(k|x|un|units?|unidades?)?\b/);let qty=0;if(n){qty=+n[1].replace(/[.,]/g,"")*(n[2]==="k"?1000:1)}const lvl=/\b(pri|duo|tri|tet|pen|hex|sep|oct|nov|dec)\b/.exec(norm(q));return R("price",e,aPrice(k,P,0,qty)+(lvl?`<p>${P?`Esse preço é da peça <b>sem aprimorar</b>. O app não tem o preço do ${lvl[1].toUpperCase()}.`:`That is the price of the <b>unenhanced</b> piece. The app doesn't have the ${lvl[1].toUpperCase()} price.`}</p>`:""))}
   if(it==="usedin")return R("usedin",e,aUsed(k,P));
   if(it==="where"||it==="spot"||it==="place")return R("where",e,aWhere(k,P));
   if(it==="recipe")return R("recipe",e,aRecipe(k,P));
@@ -345,6 +352,8 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
       if(kind==="region"){const names=v==="Edania"?["Inner Edania","Outer Edania"]:[v];openMap([],v,grindPts(GG.spots.filter(s=>names.includes(s.r))))}
       else if(kind==="node")openMap([+v||v],NODES[v]?NODES[v].n:v);
       else if(kind==="spot"){const sp=GG.spots.find(s=>String(s.id)===v);if(sp)openMap([],sp.n,grindPts([sp]))}
+      else if(kind==="nodes")openMap((DB[v]||{}).nodes||[],nm(v));
+      else if(kind==="fish")openMap([],nm(v),DB[v].fish||[]);
       else if(kind==="boss")openBossMap(v);return}
     const g=e.target.closest("[data-aigo]");if(g){location.hash=g.dataset.aigo;return}
     const t=e.target.closest("[data-aitab]");if(t){e.preventDefault();openTab(t.dataset.aitab)}})}
@@ -352,12 +361,12 @@ let aiBusy=false;
 async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
   await new Promise(r=>setTimeout(r,3000)); // 3 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
-  let html=null;if(aiIntent(q)==="enhance"){if(MYGEAR&&MYGEAR.eq&&!GDB)await loadGear();if(MYGEAR&&MYGEAR.life&&!LDB)await loadLife()}try{html=aiAnswer(q)}catch(e){html=null}
+  let html=null;await aiNeedText();if(aiIntent(q)==="enhance"){if(MYGEAR&&MYGEAR.eq&&!GDB)await loadGear();if(MYGEAR&&MYGEAR.life&&!LDB)await loadLife()}try{html=aiAnswer(q)}catch(e){html=null}
   if(typeof bsState==="function")bsState(html?"happy":"sad");
   if(html){w.className="aim ai";w.innerHTML=html}
-  else{w.className="aim kn";w.innerHTML=`<div class="knh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6M8 11h6"/></svg><b>${L.none}</b></div><small>${L.noneSub}</small><button data-ailog="${esc(JSON.stringify({q,lang:P?"pt":"en",intent:aiIntent(q)||""}))}">${L.log}</button>`}
+  else{w.className="aim kn";w.innerHTML=`<div class="knh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6M8 11h6"/></svg><b>${L.none}</b></div><small>${L.noneSub}</small>${aiHints(q,P)}<button data-ailog="${esc(JSON.stringify({q,lang:P?"pt":"en",intent:aiIntent(q)||""}))}">${L.log}</button>`}
   aiBusy=false;$("#aiB").scrollTop=$("#aiB").scrollHeight}
 async function aiLog(b){let d={};try{d=JSON.parse(b.dataset.ailog)}catch{}b.disabled=true;
   try{await api("ai-log",{q:d.q,lang:d.lang,tools:[{name:d.intent||"none",args:{}}],why:"unknown",ver:AIAPP.version,model:"rules"});b.outerHTML=`<small class="ok">${(d.lang==="pt"?AIT.pt:AIT.en).logged}</small>`}catch(e){b.disabled=false;b.title=e.message}}
 if(AIAPP){aiInit();setTimeout(()=>{try{loadLife()}catch{}},3000)} // the life skill EXP tables, for level questions
-function aiTestGear(eq,life){MYGEAR=Object.assign({},MYGEAR,{eq},life?{life}:{});return Promise.all([loadGear(),loadLife()]).then(()=>1)} // for tests/ai.mjs
+function aiTestGear(eq,life){MYGEAR=Object.assign({},MYGEAR,{eq},life?{life}:{});return Promise.all([loadGear(),loadLife(),aiNeedText()]).then(()=>1)} // for tests/ai.mjs

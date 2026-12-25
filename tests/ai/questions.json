@@ -3354,18 +3354,6 @@
 "ent": null
 },
 {
-"q": "kkkkkkk",
-"lang": "pt",
-"kind": "none",
-"ent": null
-},
-{
-"q": "me conta uma piada",
-"lang": "pt",
-"kind": "none",
-"ent": null
-},
-{
 "q": "preciso alimentar meu cavalo",
 "lang": "pt",
 "kind": "none",
@@ -3391,12 +3379,6 @@
 },
 {
 "q": "what gear i up next?",
-"lang": "en",
-"kind": "none",
-"ent": null
-},
-{
-"q": "tell me a joke",
 "lang": "en",
 "kind": "none",
 "ent": null
@@ -3555,6 +3537,432 @@
 "q": "how many cron stones to enhance my ring to pen",
 "lang": "en",
 "kind": "enhance",
+"ent": null
+},
+{
+"q": "quanto wheat preciso pra 500 beer",
+"lang": "pt",
+"kind": "mats",
+"ent": "Beer"
+},
+{
+"q": "quantas beer eu faço com 1000 wheat",
+"lang": "pt",
+"kind": "mats",
+"ent": "Beer"
+},
+{
+"q": "materiais pra 1000 simple cron meal",
+"lang": "pt",
+"kind": "mats",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "how many simple cron meal can I make with 300 serendia meal",
+"lang": "en",
+"kind": "mats",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "2k beer",
+"lang": "en",
+"kind": "mats",
+"ent": "Beer"
+},
+{
+"q": "500 cheese gratin",
+"lang": "en",
+"kind": "mats",
+"ent": "Cheese Gratin"
+},
+{
+"q": "make 250 iron ingots",
+"lang": "en",
+"kind": "mats",
+"ent": "Iron Ingot"
+},
+{
+"q": "quantos iron ore pra 100 iron ingot",
+"lang": "pt",
+"kind": "mats",
+"ent": "Iron Ingot"
+},
+{
+"q": "how much does it cost to make 1000 beer",
+"lang": "en",
+"kind": "profit",
+"ent": "Beer"
+},
+{
+"q": "lucro de 500 serendia meal",
+"lang": "pt",
+"kind": "profit",
+"ent": "Serendia Meal"
+},
+{
+"q": "quanto ganho vendendo 200 Simple Cron Meal",
+"lang": "pt",
+"kind": "price",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "qual a mais lucrativa: beer ou simple cron meal",
+"lang": "pt",
+"kind": "profit",
+"ent": "Beer"
+},
+{
+"q": "quanto recebo vendendo 1b",
+"lang": "pt",
+"kind": "calc",
+"ent": null
+},
+{
+"q": "if I sell for 1.2b how much after tax",
+"lang": "en",
+"kind": "calc",
+"ent": null
+},
+{
+"q": "quanto é 25% de 3b",
+"lang": "pt",
+"kind": "calc",
+"ent": null
+},
+{
+"q": "2.5b * 0.845",
+"lang": "en",
+"kind": "calc",
+"ent": null
+},
+{
+"q": "qual o AP recomendado de Aresion Temple",
+"lang": "pt",
+"kind": "apcheck",
+"ent": "Aresion Temple"
+},
+{
+"q": "quanto ap precisa pra gavinya",
+"lang": "pt",
+"kind": "apcheck",
+"ent": "Gavinya Coastal Cliff"
+},
+{
+"q": "da pra eu ir em orbita castle com 1800 ap?",
+"lang": "pt",
+"kind": "apcheck",
+"ent": "Orbita Castle"
+},
+{
+"q": "can I grind Hystria with 1500 AP",
+"lang": "en",
+"kind": "apcheck",
+"ent": "Hystria Ruins"
+},
+{
+"q": "aresion temple vs event horizon",
+"lang": "en",
+"kind": "compare",
+"ent": null
+},
+{
+"q": "qual melhor entre magaia temple e hermesia",
+"lang": "pt",
+"kind": "compare",
+"ent": null
+},
+{
+"q": "qual spot dropa mais caphras",
+"lang": "pt",
+"kind": "dropspots",
+"ent": "Caphras Stone"
+},
+{
+"q": "where can I farm caphras",
+"lang": "en",
+"kind": "dropspots",
+"ent": "Caphras Stone"
+},
+{
+"q": "how long to get a tungrad ring at protty",
+"lang": "en",
+"kind": "dropspots",
+"ent": "Tungrad Ring"
+},
+{
+"q": "o que dropa em gavinya",
+"lang": "pt",
+"kind": "spot",
+"ent": "Gavinya Coastal Cliff"
+},
+{
+"q": "gavinya",
+"lang": "en",
+"kind": "spot",
+"ent": "Gavinya Coastal Cliff"
+},
+{
+"q": "quais bosses nascem amanhã",
+"lang": "pt",
+"kind": "bossday",
+"ent": null
+},
+{
+"q": "bosses quinta a noite",
+"lang": "pt",
+"kind": "bossday",
+"ent": null
+},
+{
+"q": "what bosses spawn on sunday",
+"lang": "en",
+"kind": "bossday",
+"ent": null
+},
+{
+"q": "vell domingo",
+"lang": "pt",
+"kind": "bossday",
+"ent": "Vell"
+},
+{
+"q": "qual boss nasce depois do garmoth",
+"lang": "pt",
+"kind": "bossday",
+"ent": "Garmoth"
+},
+{
+"q": "quando nasce a caixa de natal",
+"lang": "pt",
+"kind": "boss",
+"ent": "Holiday Gift Box"
+},
+{
+"q": "que horas são no jogo",
+"lang": "pt",
+"kind": "time",
+"ent": null
+},
+{
+"q": "quando fica de noite",
+"lang": "pt",
+"kind": "time",
+"ent": null
+},
+{
+"q": "daily reset time",
+"lang": "en",
+"kind": "time",
+"ent": null
+},
+{
+"q": "que horas reseta a semana",
+"lang": "pt",
+"kind": "time",
+"ent": null
+},
+{
+"q": "o que simple cron meal faz",
+"lang": "pt",
+"kind": "effect",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "efeito do elixir of frenzy",
+"lang": "pt",
+"kind": "effect",
+"ent": "Elixir of Frenzy"
+},
+{
+"q": "what does verdure draught do",
+"lang": "en",
+"kind": "effect",
+"ent": "Verdure Draught"
+},
+{
+"q": "elixir of wings duration",
+"lang": "en",
+"kind": "effect",
+"ent": "Elixir of Wings"
+},
+{
+"q": "qual comida pra AP",
+"lang": "pt",
+"kind": "buff",
+"ent": null
+},
+{
+"q": "best food for grinding",
+"lang": "en",
+"kind": "buff",
+"ent": null
+},
+{
+"q": "buff pra coleta",
+"lang": "pt",
+"kind": "buff",
+"ent": null
+},
+{
+"q": "recipe for the food that gives accuracy",
+"lang": "en",
+"kind": "buff",
+"ent": null
+},
+{
+"q": "seafood cron meal vs simple cron meal",
+"lang": "en",
+"kind": "versus",
+"ent": "Seafood Cron Meal"
+},
+{
+"q": "which node gives potatoes",
+"lang": "en",
+"kind": "node",
+"ent": "Potato"
+},
+{
+"q": "which workers bring iron ore",
+"lang": "en",
+"kind": "node",
+"ent": "Iron Ore"
+},
+{
+"q": "quantos cp custa finto farm",
+"lang": "pt",
+"kind": "node",
+"ent": "Finto Farm"
+},
+{
+"q": "qual npc vende leavening agent",
+"lang": "pt",
+"kind": "where",
+"ent": "Leavening Agent"
+},
+{
+"q": "who sells mineral water",
+"lang": "en",
+"kind": "where",
+"ent": "Mineral Water"
+},
+{
+"q": "substituto de wheat",
+"lang": "pt",
+"kind": "subs",
+"ent": "Wheat"
+},
+{
+"q": "what can I use instead of barley",
+"lang": "en",
+"kind": "subs",
+"ent": "Barley"
+},
+{
+"q": "quanto xp dá beer",
+"lang": "pt",
+"kind": "exp",
+"ent": "Beer"
+},
+{
+"q": "best alchemy exp",
+"lang": "en",
+"kind": "exp",
+"ent": null
+},
+{
+"q": "qual peixe vale mais",
+"lang": "pt",
+"kind": "fish",
+"ent": null
+},
+{
+"q": "onde pesco mudskipper",
+"lang": "pt",
+"kind": "where",
+"ent": "Mudskipper"
+},
+{
+"q": "level 2 barter items",
+"lang": "en",
+"kind": "barter",
+"ent": null
+},
+{
+"q": "o que processar pra lucrar",
+"lang": "pt",
+"kind": "top",
+"ent": null
+},
+{
+"q": "top processing profit",
+"lang": "en",
+"kind": "top",
+"ent": null
+},
+{
+"q": "como salvar receita",
+"lang": "pt",
+"kind": "howto",
+"ent": null
+},
+{
+"q": "how do I use this app",
+"lang": "en",
+"kind": "howto",
+"ent": null
+},
+{
+"q": "como ativo notificação de boss",
+"lang": "pt",
+"kind": "howto",
+"ent": null
+},
+{
+"q": "quem te criou",
+"lang": "pt",
+"kind": "chat",
+"ent": null
+},
+{
+"q": "kkkkkkk",
+"lang": "pt",
+"kind": "chat",
+"ent": null
+},
+{
+"q": "me conta uma piada",
+"lang": "pt",
+"kind": "chat",
+"ent": null
+},
+{
+"q": "tell me a joke",
+"lang": "en",
+"kind": "chat",
+"ent": null
+},
+{
+"q": "onde fica hakinza",
+"lang": "pt",
+"kind": "place",
+"ent": "Hakinza Sanctuary"
+},
+{
+"q": "garmoth onde fica",
+"lang": "pt",
+"kind": "place",
+"ent": "Garmoth"
+},
+{
+"q": "chance de tet deboreka",
+"lang": "pt",
+"kind": "enhance",
+"ent": "Deboreka"
+},
+{
+"q": "o que mudou no patch",
+"lang": "pt",
+"kind": "patch",
 "ent": null
 }
 ]

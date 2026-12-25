@@ -89,9 +89,10 @@ function openFishZones(id){const it=DB[id];openMap([],"","");setZones(true);$("#
       const el=mapEl();MAP.cx=(a+b)/2;MAP.cz=(c+d)/2;MAP.k=Math.max(kMin(),Math.min(el.clientWidth/((b-a)*1.3+40000),el.clientHeight/((d-c)*1.3+40000),kMax()/8));redraw()}})}
 function closeMap(){$("#mapWrap").hidden=true;document.body.style.overflow=""}
 /* the world the map shows (game units): the view never goes past it, neither by dragging nor by zooming out */
-const WORLD={x0:-1620000,x1:1400000,z0:-815000,z1:1740000};
+const WORLD0={x0:-1620000,x1:1490000,z0:-815000,z1:1740000},WORLDZ={x0:-2047000,x1:1433400,z0:-950000,z1:2047000}; // with the fishing zones on: as far as the zones go
+const WORLD=new Proxy({},{get:(_,k)=>(FZ.on?WORLDZ:WORLD0)[k]});
 /* clouds over the corner without land (tools/make_map_clouds.py) and stray tile pieces and seams painted as sea */
-const CLOUD={x0:-150400,x1:1129600,z0:-953600,z1:-153600},MSEA=[[-1435000,1628000,-1366000,1597000],[1304000,-253000,1334000,-284000],[-283500,-766000,-266500,-782500],[-722000,-620000,-712000,-820000],[1324000,-380000,1336000,-820000]];
+const CLOUD={x0:-150400,x1:1129600,z0:-953600,z1:-153600},MSEA=[[-1435000,1628000,-1366000,1597000],[1304000,-253000,1334000,-284000],[-283500,-766000,-266500,-782500],[-722000,-620000,-712000,-820000],[1324000,-380000,1336000,-820000],[1420000,72000,1436000,48000],[1420000,-218000,1436000,-244000]];
 const kMax=()=>1024*2**MAP.meta.maxZoom/MAP.meta.worldZ0,kMin=()=>Math.max(mapEl().clientWidth/(WORLD.x1-WORLD.x0),mapEl().clientHeight/(WORLD.z1-WORLD.z0));
 function clampMap(){const el=mapEl(),k=MAP.k=Math.max(kMin(),Math.min(kMax(),MAP.k)),w=el.clientWidth/2/k,h=el.clientHeight/2/k;
   MAP.cx=Math.max(WORLD.x0+w,Math.min(WORLD.x1-w,MAP.cx));MAP.cz=Math.max(WORLD.z0+h,Math.min(WORLD.z1-h,MAP.cz))}

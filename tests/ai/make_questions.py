@@ -144,9 +144,9 @@ for q, lang, kind, ent in [
 
 # ---- not in the app's knowledge (must say "not unlocked")
 for q in ["qual a melhor classe pra pvp?", "quem é o melhor jogador?", "quando sai a próxima classe?", "como faço pra upar rápido de 1 a 60?", "qual guild é a melhor?",
-          "o que eu devo upar agora no gear?", "kkkkkkk", "me conta uma piada", "preciso alimentar meu cavalo"]: add(q, "pt", "none")
+          "o que eu devo upar agora no gear?", "preciso alimentar meu cavalo"]: add(q, "pt", "none")
 for q in ["what is the best class for pvp?", "who is the best player?", "when is the next class release?", 
-          "what gear i up next?", "tell me a joke", "qwerty", "asdf", "how to recover my boat?"]: add(q, "en", "none")
+          "what gear i up next?", "qwerty", "asdf", "how to recover my boat?"]: add(q, "en", "none")
 
 # ---- enhancement (crons per level; only Ekleta accessories so far)
 for q, lang, ent in [("how much cron i need to ekleta ring pen to hex", "en", "Ekleta"), ("crons ekleta earring tet to pen", "en", "Ekleta"),
@@ -156,6 +156,81 @@ for q, lang, ent in [("how much cron i need to ekleta ring pen to hex", "en", "E
     ("how much crons i need to level up my helmet?", "en", None), ("quantas crons pra upar meu capacete", "pt", None),
     ("how much crons i need to my next earing?", "en", None), ("quantas crons pro meu próximo brinco?", "pt", None), ("how many cron stones to enhance my ring to pen", "en", None)]:
     add(q, lang, "enhance", ent)
+
+# ---- second book (src/js/20b-ai-more.js): quantities, sums, AP check, drops, bosses by day, time, effects, nodes, vendors...
+MORE = """pt|mats|Beer|quanto wheat preciso pra 500 beer
+pt|mats|Beer|quantas beer eu faço com 1000 wheat
+pt|mats|Simple Cron Meal|materiais pra 1000 simple cron meal
+en|mats|Simple Cron Meal|how many simple cron meal can I make with 300 serendia meal
+en|mats|Beer|2k beer
+en|mats|Cheese Gratin|500 cheese gratin
+en|mats|Iron Ingot|make 250 iron ingots
+pt|mats|Iron Ingot|quantos iron ore pra 100 iron ingot
+en|profit|Beer|how much does it cost to make 1000 beer
+pt|profit|Serendia Meal|lucro de 500 serendia meal
+pt|price|Simple Cron Meal|quanto ganho vendendo 200 Simple Cron Meal
+pt|profit|Beer|qual a mais lucrativa: beer ou simple cron meal
+pt|calc||quanto recebo vendendo 1b
+en|calc||if I sell for 1.2b how much after tax
+pt|calc||quanto é 25% de 3b
+en|calc||2.5b * 0.845
+pt|apcheck|Aresion Temple|qual o AP recomendado de Aresion Temple
+pt|apcheck|Gavinya Coastal Cliff|quanto ap precisa pra gavinya
+pt|apcheck|Orbita Castle|da pra eu ir em orbita castle com 1800 ap?
+en|apcheck|Hystria Ruins|can I grind Hystria with 1500 AP
+en|compare||aresion temple vs event horizon
+pt|compare||qual melhor entre magaia temple e hermesia
+pt|dropspots|Caphras Stone|qual spot dropa mais caphras
+en|dropspots|Caphras Stone|where can I farm caphras
+en|dropspots|Tungrad Ring|how long to get a tungrad ring at protty
+pt|spot|Gavinya Coastal Cliff|o que dropa em gavinya
+en|spot|Gavinya Coastal Cliff|gavinya
+pt|bossday||quais bosses nascem amanhã
+pt|bossday||bosses quinta a noite
+en|bossday||what bosses spawn on sunday
+pt|bossday|Vell|vell domingo
+pt|bossday|Garmoth|qual boss nasce depois do garmoth
+pt|boss|Holiday Gift Box|quando nasce a caixa de natal
+pt|time||que horas são no jogo
+pt|time||quando fica de noite
+en|time||daily reset time
+pt|time||que horas reseta a semana
+pt|effect|Simple Cron Meal|o que simple cron meal faz
+pt|effect|Elixir of Frenzy|efeito do elixir of frenzy
+en|effect|Verdure Draught|what does verdure draught do
+en|effect|Elixir of Wings|elixir of wings duration
+pt|buff||qual comida pra AP
+en|buff||best food for grinding
+pt|buff||buff pra coleta
+en|buff||recipe for the food that gives accuracy
+en|versus|Seafood Cron Meal|seafood cron meal vs simple cron meal
+en|node|Potato|which node gives potatoes
+en|node|Iron Ore|which workers bring iron ore
+pt|node|Finto Farm|quantos cp custa finto farm
+pt|where|Leavening Agent|qual npc vende leavening agent
+en|where|Mineral Water|who sells mineral water
+pt|subs|Wheat|substituto de wheat
+en|subs|Barley|what can I use instead of barley
+pt|exp|Beer|quanto xp dá beer
+en|exp||best alchemy exp
+pt|fish||qual peixe vale mais
+pt|where|Mudskipper|onde pesco mudskipper
+en|barter||level 2 barter items
+pt|top||o que processar pra lucrar
+en|top||top processing profit
+pt|howto||como salvar receita
+en|howto||how do I use this app
+pt|howto||como ativo notificação de boss
+pt|chat||quem te criou
+pt|chat||kkkkkkk
+pt|chat||me conta uma piada
+en|chat||tell me a joke
+pt|place|Hakinza Sanctuary|onde fica hakinza
+pt|place|Garmoth|garmoth onde fica
+pt|enhance|Deboreka|chance de tet deboreka
+pt|patch||o que mudou no patch"""
+for l in MORE.split("\n"):
+    lang, kind, ent, q = l.split("|"); add(q, lang, kind, ent or None)
 
 OUT.write_text(json.dumps(Q, ensure_ascii=False, indent=0))
 from collections import Counter

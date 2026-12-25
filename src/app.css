@@ -921,3 +921,4 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* map: nothing on it can be selected (a selection used to swallow the next drag); clouds over the corner without land */
 #mapWrap,#mapWrap *{user-select:none;-webkit-user-select:none}#mapWrap .mappop,#mapWrap .mappop *{user-select:text;-webkit-user-select:text}
 #mapSky i,#mapSky img{position:absolute;pointer-events:none;max-width:none}#mapSky i{background:#1b3133}
+#mapSky img{z-index:1}#mapMarks{z-index:2}

@@ -9,6 +9,7 @@ const p = await b.newPage();
 await p.addInitScript(() => { window.BDOCT_APP = { version: "test", platform: "linux", engine: "electron", server: "", open() {}, win: async () => false, onState() {}, onUpdate() {}, onUpdateInfo() {}, onProgress() {}, checkUpdate: async () => ({}), getSettings: async () => ({ shortcuts: {} }), setSettings: async () => ({}), onSiteUpdate() {}, applySite: async () => ({}), onNotice() {} }; });
 await p.goto("http://localhost:8766/");
 await p.waitForTimeout(6000);
+await p.evaluate(() => aiNeedText()); // item texts (effects)
 await p.evaluate(() => setTab("Grind"));
 await p.waitForTimeout(1500);
 const res = await p.evaluate((Q) => { const norm = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); return Q.map((x) => { let h = null; let err = null; try { h = aiAnswer(x.q) } catch (e) { h = null; err = String(e.message) }
