@@ -41,10 +41,12 @@ const homeTools=()=>`<div class="htools">${HTOOLS.map(([t,d,u,h,y])=>`<a href="$
 /* measured after heroFit (11-item.js) has set where the cards start */
 function fitTools(){const T=document.querySelector(".htools");if(!T)return;T.style.height="";if(innerWidth<=1100)return;const m=$("#view");T.style.height="52px";
   const free=m.getBoundingClientRect().bottom-(T.getBoundingClientRect().top+m.scrollTop)-16;T.style.height=Math.max(52,Math.min(240,free))+"px";const h=T.offsetHeight,o=m.scrollHeight-m.clientHeight;if(o>0&&h>52)T.style.height=Math.max(52,h-o)+"px";T.classList.toggle("low",T.offsetHeight<96)}
+/* the overlay only exists in the desktop app, so the site says where to get it */
+const HABOUT=`BDO Crafting Table is an all-in-one tool made by players, for players, to make your time in Black Desert Online better. ${window.BDOCT_APP?"Its in-game overlay":"The desktop app's in-game overlay"} lets you look up items, recipes and much more without leaving the game. You also get quick access to useful links, like claiming Twitch drops or using the Central Market without opening the game, plus coupons, news and much more.`;
 function renderHome(){const v=$("#view");loadNews();
   if(ME&&MYGEAR&&MYGEAR.eq&&!GDB&&!renderHome.gl){renderHome.gl=1;loadGear().then(()=>{if(tab===HOME&&location.hash.length<2)render()}).catch(()=>{})}
   v.innerHTML=`<div class="home hhome"><h2>${ME&&ME.nick?`Welcome back, ${esc(ME.nick)}`:"BDO Crafting Table"}</h2>
-    <p class="note">Recipes, prices and timers for Black Desert. Search any item above, or pick a tab.</p>
+    <p class="note habout">${HABOUT}</p>
     <div class="hgrid">${homeMe()}${homeBoss()}${homeCpn()}${homeEv()}${homePn()||`<div class="hcard"><h3>Patch notes</h3><p class="note">Loading…</p></div>`}</div>${homeTools()}</div>`;requestAnimationFrame(fitTools);if(!renderHome.ro){renderHome.ro=new ResizeObserver(fitTools)}renderHome.ro.disconnect();renderHome.ro.observe(v);renderHome.ro.observe(v.querySelector(".hgrid"))}
 document.addEventListener("click",e=>{if(e.target.closest("[data-hlogin]"))openAuth();
   if(e.target.closest("[data-hgear]")){e.preventDefault();openAuth();const b=document.querySelector('button[data-pt="gear"]');if(b)b.click()}});
