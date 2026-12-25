@@ -1,3 +1,2 @@
-- New app icon: a forged gold frame with the item grades set around the orange stone. It stays readable at taskbar size.
-- The installer and the "Updating…" window use the new icon too.
-- Windows refreshes its saved copy of the icon the first time this version opens.
+- The new icon now also reaches the taskbar, desktop and Start menu shortcuts. This runs once after every update.
+- Fixed: the app could keep showing the old logo at the top after an update.

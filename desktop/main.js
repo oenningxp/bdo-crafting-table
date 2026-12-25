@@ -279,14 +279,6 @@ ipcMain.handle("check-update", async () => {
   } catch (e) { return { state: "error", msg: String(e && e.message || e).slice(0, 120) }; }
 });
 // ---- app settings: shortcuts, close-to-tray
-// Windows keeps a copy of old app icons (taskbar, desktop): after the icon changes, ask it once to read them again
-const ICON_REV = "forged-1";
-function freshIcon() {
-  if (process.platform !== "win32") return;
-  const mark = path.join(app.getPath("userData"), "icon-rev");
-  try { if (fs.existsSync(mark) && fs.readFileSync(mark, "utf8") === ICON_REV) return; fs.writeFileSync(mark, ICON_REV); } catch { return; }
-  execFile(path.join(process.env.SystemRoot || "C:\\Windows", "System32", "ie4uinit.exe"), ["-show"], { windowsHide: true, timeout: 20000 }, (e) => log("icon cache refreshed", e ? e.message : "ok"));
-}
 const settingsFile = () => path.join(app.getPath("userData"), "settings.json");
 // Linux desktops often hide tray icons (GNOME), so the close button quits there unless the user turns it on
 const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "" }, closeToTray: process.platform === "win32", admin: false, muteInGame: false };
@@ -484,7 +476,7 @@ app.whenReady().then(async () => {
   for (let i = 0; !gotLock && i < 40; i++) { await new Promise((r) => setTimeout(r, 250)); gotLock = app.requestSingleInstanceLock(); }
   if (!gotLock) { log("no lock after waiting, exiting"); app.exit(0); return; }
   log("ready, elevated:", elevated);
-  freshIcon();
+  require("./icon-refresh.js")({ app, shell, log });
   Menu.setApplicationMenu(null);
   protocol.handle("app", (request) => {
     const url = new URL(request.url);

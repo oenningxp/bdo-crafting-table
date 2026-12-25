@@ -57,6 +57,8 @@ for d in ("icons", "bosses", "buffs", "classes", "ui", "gather", "map/icons", "m
         for f in sorted(base.rglob("*")):
             if f.is_file() and f.suffix in (".webp", ".png"):
                 man[str(f.relative_to(root / "public"))] = hashlib.sha1(f.read_bytes()).hexdigest()[:10]
+for f in sorted((root / "public").glob("*.png")):   # the logo and the site icons
+    man[f.name] = hashlib.sha1(f.read_bytes()).hexdigest()[:10]
 (root / "public/assets.json").write_text(_json.dumps(man, separators=(",", ":")))
 (root / "public/index.html").write_text(t.replace("%%DATA%%", data).replace("%%COOKING%%", cooking).replace("%%PROCESSING%%", processing).replace("%%CRAFT%%", craft).replace("%%QR%%", qr).replace("%%FZV%%", fzv).replace("%%PRIVACY%%", (root / "src/privacy.html").read_text().strip()))
 # the same policy as a stand-alone page at /privacy (AdSense and Stripe want a real URL)
@@ -72,8 +74,10 @@ import json, time, hashlib
 h = hashlib.sha1((root / "public/index.html").read_bytes() + (root / "public/game.json").read_bytes()).hexdigest()[:12]
 vf = root / "public/site-version.json"
 old = json.loads(vf.read_text()) if vf.exists() else {}
-if old.get("h") != h:
-    vf.write_text(json.dumps({"t": int(time.time()), "h": h}))
+# "a": the pictures. A changed picture alone is also an update for the app
+a = hashlib.sha1((root / "public/assets.json").read_bytes()).hexdigest()[:12]
+if old.get("h") != h or old.get("a") != a:
+    vf.write_text(json.dumps({"t": int(time.time()), "h": h, "a": a}))
 # app-version.json follows desktop/package.json, so it never falls behind a release
 _ver = _json.loads((root / "desktop/package.json").read_text())["version"]
 _rel = "https://github.com/oenningxp/bdo-crafting-table/releases/latest/download/"
