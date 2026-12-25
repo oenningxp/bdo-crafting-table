@@ -30,7 +30,8 @@ const slug = (n) => n.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g
 const shard = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h % 200; };
 async function file(C, name, text) {
   if (MEM.has(name)) return MEM.get(name);
-  const r = await C.env.ASSETS.fetch(new Request(new URL("/mcp-data/" + name, C.url)));
+  const get = () => C.env.ASSETS.fetch(new Request(new URL("/mcp-data/" + name, C.url)));
+  let r = await get().catch(() => null); if (!r || !r.ok) { await new Promise((z) => setTimeout(z, 150)); r = await get(); } // a read can fail once, e.g. right after a deploy
   if (!r.ok) throw new Error("data file missing: " + name);
   const d = text ? await r.text() : await r.json();
   if (MEM.size > 60) MEM.delete([...MEM.keys()].find((k) => k[0] === "i" && k !== "index.txt"));
