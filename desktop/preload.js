@@ -26,7 +26,7 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
   reader: { // official pages in a floating window over the app (reader.js)
     open: (url, rect) => ipcRenderer.invoke("reader-open", url, rect), // → false when the address isn't an official page
     place: (rect) => ipcRenderer.invoke("reader-place", rect),
-    do: (cmd) => ipcRenderer.invoke("reader-do", cmd), // back | reload | browser | close
+    do: (cmd) => ipcRenderer.invoke("reader-do", cmd), // back | reload | forget | browser | close
     on: (fn) => ipcRenderer.on("reader", (_e, m) => fn(m)),
   },
   onNotice: (fn) => ipcRenderer.on("app-notice", (_e, kind, msg) => fn(kind, msg)),

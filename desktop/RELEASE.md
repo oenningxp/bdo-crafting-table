@@ -1,1 +1,2 @@
-- Events and patch notes from the official site now open in a floating window inside the app, not in your browser. Close it with Esc, the X or a click outside; "Open in browser" is still there.
+- Five new cards on Home open the official site inside the app: Central Market (EU), Redeem Coupon Code, Family Information, Twitch Drops and Update History.
+- You log in on Pearl Abyss's own page, in a separate space the app doesn't read. "Forget login" deletes that login from your computer.

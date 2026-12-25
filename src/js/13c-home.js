@@ -30,10 +30,21 @@ function homePn(){if(!NEWS)return "";const P=latestNews();if(!P.length)return ""
 function homeMine(){const F=fav.filter(k=>DB[k]).slice(0,8),R=recent.filter(k=>DB[k]&&!F.includes(k)).slice(0,8);if(!F.length&&!R.length)return "";
   const chip=k=>`<a class="hchip" href="#${esc(k)}">${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(DB[k].n)}</span></a>`;
   return `<div class="hcard hwide">${F.length?`<h3><a href="#" data-hgo="${MYR}|">★ My recipes</a></h3><div class="hchips">${F.map(chip).join("")}</div>`:""}${R.length?`<h3>Recently opened</h3><div class="hchips">${R.map(chip).join("")}</div>`:""}</div>`}
+/* the official site's own tools, under the cards: in the app they open in the floating reader, on the site in a new tab */
+const HTOOLS=[["Central Market","Buy, sell and collect your silver","https://eu-trade.naeu.playblackdesert.com/","vendors",40],
+  ["Redeem Coupon Code","Enter a code on your account","https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/","coupons",45],
+  ["Family Information","Your family and characters","https://www.naeu.playblackdesert.com/Adventure/Profile","r-calpheon",45],
+  ["Bring Twitch Drops","Move your drops to the game","https://www.naeu.playblackdesert.com/en-us/MyPage/WebItemStorage","patch-events",40],
+  ["Update History","Everything the game has added","https://www.naeu.playblackdesert.com/en-us/Adventure/History","r-valencia",45]];
+const homeTools=()=>`<div class="htools">${HTOOLS.map(([t,d,u,h,y])=>`<a href="${u}" target="_blank" rel="noopener" style="background-image:url(/hero/${h}.webp);background-position:center ${y}%"><span><b>${t}</b><em>${d}</em></span></a>`).join("")}</div>`;
+/* they take the empty space between the cards and the footer, no more */
+/* measured after heroFit (11-item.js) has set where the cards start */
+function fitTools(){const T=document.querySelector(".htools");if(!T)return;T.style.height="";if(innerWidth<=1100)return;const m=$("#view");T.style.height="52px";
+  const free=m.getBoundingClientRect().bottom-(T.getBoundingClientRect().top+m.scrollTop)-16;T.style.height=Math.max(52,Math.min(240,free))+"px";const h=T.offsetHeight,o=m.scrollHeight-m.clientHeight;if(o>0&&h>52)T.style.height=Math.max(52,h-o)+"px";T.classList.toggle("low",T.offsetHeight<96)}
 function renderHome(){const v=$("#view");loadNews();
   if(ME&&MYGEAR&&MYGEAR.eq&&!GDB&&!renderHome.gl){renderHome.gl=1;loadGear().then(()=>{if(tab===HOME&&location.hash.length<2)render()}).catch(()=>{})}
   v.innerHTML=`<div class="home hhome"><h2>${ME&&ME.nick?`Welcome back, ${esc(ME.nick)}`:"BDO Crafting Table"}</h2>
     <p class="note">Recipes, prices and timers for Black Desert. Search any item above, or pick a tab.</p>
-    <div class="hgrid">${homeMe()}${homeBoss()}${homeCpn()}${homeEv()}${homePn()||`<div class="hcard"><h3>Patch notes</h3><p class="note">Loading…</p></div>`}</div></div>`}
+    <div class="hgrid">${homeMe()}${homeBoss()}${homeCpn()}${homeEv()}${homePn()||`<div class="hcard"><h3>Patch notes</h3><p class="note">Loading…</p></div>`}</div>${homeTools()}</div>`;requestAnimationFrame(fitTools);if(!renderHome.ro){renderHome.ro=new ResizeObserver(fitTools)}renderHome.ro.disconnect();renderHome.ro.observe(v);renderHome.ro.observe(v.querySelector(".hgrid"))}
 document.addEventListener("click",e=>{if(e.target.closest("[data-hlogin]"))openAuth();
   if(e.target.closest("[data-hgear]")){e.preventDefault();openAuth();const b=document.querySelector('button[data-pt="gear"]');if(b)b.click()}});

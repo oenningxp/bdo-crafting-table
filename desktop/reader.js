@@ -1,7 +1,12 @@
-// The floating reader: the official Black Desert pages (events, patch notes) open inside the app window.
+// The floating reader: the official Black Desert pages (events, patch notes, Central Market, coupons, profile) open inside the app window.
 // The page draws the frame (src/js/13e-reader.js) and says where the content goes; the site itself runs here in its own view,
-// with its own cookies, no access to the app and no permissions. Links that leave the official site open in the normal browser.
-const OK = (u) => { try { const x = new URL(u); return x.protocol === "https:" && /(^|\.)playblackdesert\.com$/.test(x.hostname) && !/login|signin|account/i.test(x.hostname + x.pathname); } catch { return false; } };
+// with its own cookies, no access to the app and no permissions. The app never reads what is typed there; the frame shows the
+// real address. Links that leave the official site and its login open in the normal browser.
+const host = (u) => { try { const x = new URL(u); return x.protocol === "https:" ? x : null; } catch { return null; } };
+const START = (u) => { const x = host(u); return !!x && /(^|\.)playblackdesert\.com$/.test(x.hostname); };
+// the Pearl Abyss login and the accounts it accepts
+const LOGIN = (u) => { const x = host(u); return !!x && (x.hostname === "account.pearlabyss.com" || (x.hostname === "steamcommunity.com" && /^\/(openid|login)/.test(x.pathname)) || ["login.steampowered.com", "accounts.google.com", "login.live.com", "login.microsoftonline.com", "my.account.sony.com", "ca.account.sony.com"].includes(x.hostname)); };
+const OK = (u) => START(u) || LOGIN(u);
 
 module.exports = function reader({ ipcMain, WebContentsView, shell, session, getWin, log }) {
   let view = null, rect = null;
@@ -21,11 +26,11 @@ module.exports = function reader({ ipcMain, WebContentsView, shell, session, get
   const mine = (e) => { const w = getWin(); return w && e.sender === w.webContents; };
 
   ipcMain.handle("reader-open", (e, url, r) => {
-    if (!mine(e) || !OK(url)) return false;
+    if (!mine(e) || !START(url)) return false;
     close(); rect = r;
     view = new WebContentsView({ webPreferences: { session: getSes(), sandbox: true, contextIsolation: true, nodeIntegration: false } });
     const v = view, c = v.webContents;
-    v.setBackgroundColor("#141517"); v.setVisible(false); getWin().contentView.addChildView(v); place();
+    v.setBackgroundColor("#ffffff"); v.setVisible(false); getWin().contentView.addChildView(v); place();
     c.setWindowOpenHandler(({ url: u }) => { if (OK(u)) c.loadURL(u); else outside(u); return { action: "deny" }; });
     const guard = (ev, u) => { if (!OK(u)) { ev.preventDefault(); outside(u); } };
     c.on("will-navigate", guard); c.on("will-redirect", (ev, u, _in, main) => { if (main) guard(ev, u); });
@@ -37,9 +42,9 @@ module.exports = function reader({ ipcMain, WebContentsView, shell, session, get
     return true;
   });
   ipcMain.handle("reader-place", (e, r) => { if (mine(e)) { rect = r; place(); } });
-  ipcMain.handle("reader-do", (e, cmd) => {
+  ipcMain.handle("reader-do", async (e, cmd) => {
     if (!mine(e)) return; if (cmd === "close") return close(); if (!view) return; const c = view.webContents;
-    if (cmd === "back" && c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); else if (cmd === "reload") c.reload(); else if (cmd === "browser") { outside(c.getURL()); }
+    if (cmd === "back" && c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); else if (cmd === "reload") c.reload(); else if (cmd === "forget") { await getSes().clearStorageData(); if (view && view.webContents === c) c.reload(); } else if (cmd === "browser") { outside(c.getURL()); }
   });
   return { close };
 };

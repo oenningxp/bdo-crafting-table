@@ -943,6 +943,18 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .rd{width:80vw;height:min(80vh,calc(100% - 24px));display:flex;flex-direction:column;background:#1a1b1e;border:1px solid #6d5d43;border-radius:4px;box-shadow:0 18px 60px #000c;overflow:hidden}
 .rdh{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #2a2620}.rdh b{flex:1;min-width:0;color:var(--gold);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}.rdh button{flex:none;min-width:34px;min-height:34px;padding:0 10px}
 .rdh button:disabled{opacity:.35}.rdwrap.busy .rdh{box-shadow:inset 0 -2px #6d5d43}.rdv{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);background:#141517;text-align:center;padding:12px}
+.rdu{flex:none;color:var(--mute);font-size:12.5px;white-space:nowrap}
+/* official tools under the Home cards */
+.htools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
+.htools a{position:relative;min-height:52px;display:flex;align-items:flex-end;border:1px solid var(--frame,#353b48);border-radius:4px;overflow:hidden;background:#191c23 center/cover no-repeat;color:#fff;text-decoration:none}
+.htools a:hover,.htools a:focus-visible{border-color:var(--gold)}.htools a:hover b{color:var(--gold)}
+.htools span{width:100%;display:flex;flex-direction:column;gap:1px;padding:34px 14px 11px;background:linear-gradient(transparent,#0b0d12d9 50%,#0b0d12f2);line-height:1.3}
+.htools b{font-size:16px}.htools em{font-style:normal;font-size:13px;color:#c9cfda}
+.htools.low em{display:none}.htools.low a{align-items:stretch}.htools.low span{padding:0 14px;justify-content:center;background:#0b0d12b3}
+@media(max-width:1500px){.htools b{font-size:14.5px}.htools em{font-size:12.5px}}
+@media(max-width:1100px){.htools{grid-template-columns:repeat(2,minmax(0,1fr))}.htools em{display:none}.htools a{min-height:72px}.htools a:last-child{grid-column:1/-1}.htools span{padding:26px 12px 9px}}
+@media(min-width:1101px) and (max-height:900px){.hhome .hgrid .hrow{min-height:52px}}
+main:has(>.hhome){padding-bottom:14px}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2741,11 +2753,22 @@ function homePn(){if(!NEWS)return "";const P=latestNews();if(!P.length)return ""
 function homeMine(){const F=fav.filter(k=>DB[k]).slice(0,8),R=recent.filter(k=>DB[k]&&!F.includes(k)).slice(0,8);if(!F.length&&!R.length)return "";
   const chip=k=>`<a class="hchip" href="#${esc(k)}">${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(DB[k].n)}</span></a>`;
   return `<div class="hcard hwide">${F.length?`<h3><a href="#" data-hgo="${MYR}|">★ My recipes</a></h3><div class="hchips">${F.map(chip).join("")}</div>`:""}${R.length?`<h3>Recently opened</h3><div class="hchips">${R.map(chip).join("")}</div>`:""}</div>`}
+/* the official site's own tools, under the cards: in the app they open in the floating reader, on the site in a new tab */
+const HTOOLS=[["Central Market","Buy, sell and collect your silver","https://eu-trade.naeu.playblackdesert.com/","vendors",40],
+  ["Redeem Coupon Code","Enter a code on your account","https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/","coupons",45],
+  ["Family Information","Your family and characters","https://www.naeu.playblackdesert.com/Adventure/Profile","r-calpheon",45],
+  ["Bring Twitch Drops","Move your drops to the game","https://www.naeu.playblackdesert.com/en-us/MyPage/WebItemStorage","patch-events",40],
+  ["Update History","Everything the game has added","https://www.naeu.playblackdesert.com/en-us/Adventure/History","r-valencia",45]];
+const homeTools=()=>`<div class="htools">${HTOOLS.map(([t,d,u,h,y])=>`<a href="${u}" target="_blank" rel="noopener" style="background-image:url(/hero/${h}.webp);background-position:center ${y}%"><span><b>${t}</b><em>${d}</em></span></a>`).join("")}</div>`;
+/* they take the empty space between the cards and the footer, no more */
+/* measured after heroFit (11-item.js) has set where the cards start */
+function fitTools(){const T=document.querySelector(".htools");if(!T)return;T.style.height="";if(innerWidth<=1100)return;const m=$("#view");T.style.height="52px";
+  const free=m.getBoundingClientRect().bottom-(T.getBoundingClientRect().top+m.scrollTop)-16;T.style.height=Math.max(52,Math.min(240,free))+"px";const h=T.offsetHeight,o=m.scrollHeight-m.clientHeight;if(o>0&&h>52)T.style.height=Math.max(52,h-o)+"px";T.classList.toggle("low",T.offsetHeight<96)}
 function renderHome(){const v=$("#view");loadNews();
   if(ME&&MYGEAR&&MYGEAR.eq&&!GDB&&!renderHome.gl){renderHome.gl=1;loadGear().then(()=>{if(tab===HOME&&location.hash.length<2)render()}).catch(()=>{})}
   v.innerHTML=`<div class="home hhome"><h2>${ME&&ME.nick?`Welcome back, ${esc(ME.nick)}`:"BDO Crafting Table"}</h2>
     <p class="note">Recipes, prices and timers for Black Desert. Search any item above, or pick a tab.</p>
-    <div class="hgrid">${homeMe()}${homeBoss()}${homeCpn()}${homeEv()}${homePn()||`<div class="hcard"><h3>Patch notes</h3><p class="note">Loading…</p></div>`}</div></div>`}
+    <div class="hgrid">${homeMe()}${homeBoss()}${homeCpn()}${homeEv()}${homePn()||`<div class="hcard"><h3>Patch notes</h3><p class="note">Loading…</p></div>`}</div>${homeTools()}</div>`;requestAnimationFrame(fitTools);if(!renderHome.ro){renderHome.ro=new ResizeObserver(fitTools)}renderHome.ro.disconnect();renderHome.ro.observe(v);renderHome.ro.observe(v.querySelector(".hgrid"))}
 document.addEventListener("click",e=>{if(e.target.closest("[data-hlogin]"))openAuth();
   if(e.target.closest("[data-hgear]")){e.preventDefault();openAuth();const b=document.querySelector('button[data-pt="gear"]');if(b)b.click()}});
 /* ================= GAME CLOCK (desktop app only) =================
@@ -2795,19 +2818,19 @@ function gcReset(now,wd){const d=new Date(now);let t=Date.UTC(d.getUTCFullYear()
    Official Black Desert pages (events, patch notes) open in a window over the app instead of the browser. The site runs in
    desktop/reader.js; here is the frame: title, back, reload, open in browser, close. */
 const RD=window.BDOCT_APP&&!window.BDOCT_APP.overlay&&window.BDOCT_APP.reader||null;
-if(RD){let box=null,url0="",last=null;const isNews=u=>/^https:\/\/([\w-]+\.)*playblackdesert\.com\/.*News/i.test(u);
+if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*playblackdesert\.com\//i.test(u);
   const rect=()=>{const r=box.querySelector(".rdv").getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}};
   const shut=()=>{if(!box)return;box.remove();box=null;RD.do("close");if(last&&last.isConnected)last.focus({preventScroll:true})};
   const fit=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px";RD.place(rect())};
   const open=(u,t)=>{shut();url0=u;box=document.createElement("div");box.className="rdwrap";
-    box.innerHTML=`<div class="rd" role="dialog" aria-modal="true" aria-label="Official page"><div class="rdh"><button data-rd="back" disabled aria-label="Back" title="Back">←</button><button data-rd="reload" aria-label="Reload" title="Reload">⟳</button><b>${esc(t||"Black Desert Online")}</b><button data-rd="browser" class="rdb">Open in browser ↗</button><button data-rd="close" class="x" aria-label="Close" title="Close (Esc)">✕</button></div><div class="rdv"><p>Loading the official page…</p></div></div>`;
+    box.innerHTML=`<div class="rd" role="dialog" aria-modal="true" aria-label="Official page"><div class="rdh"><button data-rd="back" disabled aria-label="Back" title="Back">←</button><button data-rd="reload" aria-label="Reload" title="Reload">⟳</button><b>${esc(t||"Black Desert Online")}</b><small class="rdu"></small><button data-rd="forget" title="Log out of the official site in this window and delete its cookies">Forget login</button><button data-rd="browser" class="rdb">Open in browser ↗</button><button data-rd="close" class="x" aria-label="Close" title="Close (Esc)">✕</button></div><div class="rdv"><p>Loading the official page…</p></div></div>`;
     document.body.append(box);fit();box.querySelector("[data-rd=close]").focus({preventScroll:true});
-    box.addEventListener("click",e=>{if(e.target===box)return shut();const b=e.target.closest("[data-rd]");if(!b)return;const d=b.dataset.rd;if(d==="close")shut();else if(d==="again")open(url0,t);else if(d==="ext"){window.BDOCT_APP.open(url0);shut()}else{RD.do(d);if(d==="browser")shut()}});
+    box.addEventListener("click",e=>{if(e.target===box)return shut();const b=e.target.closest("[data-rd]");if(!b)return;const d=b.dataset.rd;if(d==="close")shut();else if(d==="again")open(url0,t);else if(d==="ext"){window.BDOCT_APP.open(url0);shut()}else if(d==="forget"){b.disabled=true;RD.do(d).then(()=>{b.textContent="Forgotten";setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent="Forget login"}},2000)})}else{RD.do(d);if(d==="browser")shut()}});
     RD.open(u,rect()).then(ok=>{if(!ok){shut();window.BDOCT_APP.open(u)}})};
   RD.on(m=>{if(!box)return;if(m.close)return shut();
-    box.querySelector("[data-rd=back]").disabled=!m.back;box.classList.toggle("busy",!!m.loading);if(m.title&&!/^https?:/.test(m.title))box.querySelector(".rdh b").textContent=m.title;
+    box.querySelector("[data-rd=back]").disabled=!m.back;box.classList.toggle("busy",!!m.loading);try{box.querySelector(".rdu").textContent=m.url?"🔒 "+new URL(m.url).host:""}catch(e){}if(m.title&&!/^https?:/.test(m.title))box.querySelector(".rdh b").textContent=m.title;
     if(m.error)box.querySelector(".rdv").innerHTML=`<p>The official page didn't open. Check your internet and try again.</p><p><button data-rd="again" class="pri">Try again</button> <button data-rd="ext">Open in browser</button></p>`});
-  document.addEventListener("click",e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;const a=e.target.closest&&e.target.closest("a[href]");if(!a||!isNews(a.href))return;
+  document.addEventListener("click",e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;const a=e.target.closest&&e.target.closest("a[href]");if(!a||!isOff(a.href))return;
     e.preventDefault();e.stopImmediatePropagation();last=a;const t=a.querySelector("b,h3,h2,strong");open(a.href,t?t.textContent.trim():/patch|note/i.test(a.textContent)?a.textContent.replace("↗","").trim().slice(0,90):"")},true); // before the handler in 19-events.js that sends every link to the browser
   addEventListener("keydown",e=>{if(box&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();shut()}},true);
   addEventListener("resize",fit);addEventListener("hashchange",shut)}
@@ -2863,6 +2886,7 @@ function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privac
 <li>A <b>login cookie</b> (bdoct_s) that keeps you logged in for 30 days. It's needed for the account to work.</li></ul>
 <h3>Donations</h3><p>Donations are paid on <b>Stripe</b>'s page. Stripe handles your card or wallet; we never see or store card details. We receive the amount, the date and which account donated, so we can add the Donator tag and remove ads. Stripe's privacy policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</p>
 <h3>Ancient Adventurer (the app's assistant)</h3><p>The desktop app has an assistant that first answers from the app's own data, on your computer. When it can't, your question, the last few messages of that chat and your time zone go to our server, where an open AI model run by <b>Cloudflare</b> (Workers AI) writes the answer. We don't store those questions or answers, and no account or name goes with them; for the daily limit we keep a count under a one-way hash of your IP, deleted the next day. Only if you press <b>"Send log"</b> on a question it couldn't answer do we keep that question, what it understood of it, and the app version, with no account or name attached (your IP only as a one-way hash, to stop spam). We use these logs to teach it new questions.</p>
+<h3>Official pages in the app</h3><p>The desktop app can show Pearl Abyss's official pages in a window. If you log in there, you do it on Pearl Abyss's own page: the app doesn't read or store your e-mail or password, and nothing goes to us. The login cookies stay on your computer until you press "Forget login".</p>
 <h3>Connector for Claude</h3><p>You can connect BDO Crafting Table to <b>your own Claude account</b>. You then talk to Claude, by Anthropic, and what you write there is covered by <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic's privacy policy</a>. When Claude needs our data it asks our server for it (for example "price of Beer"). Those requests carry no account or name, they come from Anthropic's servers, and we don't store them.</p>
 <h3>Ads</h3><p>The site may show ads from <b>Google AdSense</b> to people who haven't donated (never in the desktop app). Google and its partners may use cookies to show ads based on your visits to this and other sites. In the EU, EEA, UK and Switzerland you're asked for consent first, and you can change your choice at any time. You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ad Settings</a>. How Google uses data from sites that show its ads: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
 <h3>Fonts</h3><p>The site loads the Noto Sans font from <b>Google Fonts</b>. Your browser asks Google for it, so Google sees your IP address for that request. Google's policy: <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>.</p><h3>Where the data lives</h3><p>The site and the account data run on <b>Cloudflare</b>. We don't sell your data, and we only share it with the services named on this page, and only to do what's described here.</p>
