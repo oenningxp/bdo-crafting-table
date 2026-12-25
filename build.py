@@ -51,7 +51,7 @@ t = t.replace("%%LIFEFILE%%", lifefile)
 # fetch a picture again when it changed on the site (a fixed icon, a new boss picture…)
 import json as _json
 man = {}
-for d in ("icons", "bosses", "buffs", "classes", "ui", "gather", "map/icons", "map/grind"):
+for d in ("icons", "bosses", "buffs", "classes", "ui", "regions/city", "gather", "map/icons", "map/grind"):
     base = root / "public" / d
     if base.exists():
         for f in sorted(base.rglob("*")):

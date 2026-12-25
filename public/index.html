@@ -923,6 +923,13 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* a button in the filter line sits on the right, over the last card, without making the line taller */
 .cflt button{margin:-8px 0 -8px auto;min-height:0;padding:7px 14px;font-size:14px}
 @media(max-width:800px){.cflt button{margin:0}}
+/* Grind regions: two full rows on a wide screen (13 regions, the last one takes two places) */
+@media(min-width:1400px){.rtiles{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}.rtile{aspect-ratio:4/3}.rtile b{font-size:clamp(17px,1.1vw,21px);line-height:1.2}.rtile small{font-size:12px}.rtile:nth-child(13):last-child{grid-column:span 2;aspect-ratio:auto}}
+.rtile>span{padding-top:44px;background:linear-gradient(transparent,#0b0d12b3 45%,#0b0d12ee)}.rtile img{filter:none}
+.rhead{padding:46px 24px 22px;background-position:center 35%}
+/* A region's page starts below the backdrop picture, not on top of it */
+.home.rpage{padding-top:190px}.rpage .rhead{padding-top:120px}
+@media(max-width:800px){.home.rpage{padding-top:70px}.rpage .rhead{padding-top:70px}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
@@ -2443,16 +2450,16 @@ function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="ho
   <p class="note">Per kill ≈ chance per trash loot (a kill gives one trash with no amount bonus). Rates are community averages from player sessions (${fmt(sp.h)} hours), scaled to your drop rate, drop amount and trash/h. Prices: Central Market EU base price${MARKET?"":" (saved copy, market not loaded)"}; trash at its vendor price.</p>
   ${gPos(sp)?`<div class="acts"><button class="pri" data-gmap="${sp.id}">⚔ Show on map</button></div>`:""}`}
 
-/* Grind page: one picture tile per region (a piece of the world map, made by tools/make_region_art.py) */
+/* Grind page: one picture tile per region (its main city or landscape; official Black Desert pictures) */
 const regSlug=r=>String(r||"other").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 function gByRegion(rows){const by={};rows.forEach(x=>(by[x[0].r]??=[]).push(x));return GREG.concat(Object.keys(by).filter(r=>!GREG.includes(r))).filter(r=>by[r]).map(r=>[r,by[r]])}
 function gTiles(rows){return `<div class="rtiles">${gByRegion(rows).map(([r,L])=>{const best=Math.max(...L.map(x=>x[1]||0)),aps=L.map(x=>gBs(x[0])).filter(Boolean).map(b=>b.ap);
-    return `<a class="rtile" href="#grindr/${regSlug(r)}"><img src="regions/${regSlug(r)}.webp" alt="" loading="lazy" data-oe="none"><span><b>${esc(r||"Other")}</b><small>${L.length} grindspot${L.length===1?"":"s"}${aps.length?` · AP ${Math.min(...aps)}${Math.max(...aps)>Math.min(...aps)?"–"+Math.max(...aps):""}`:""}${best?` · up to ${short(Math.round(best))}/h`:""}</small></span></a>`}).join("")}</div>`}
+    return `<a class="rtile" href="#grindr/${regSlug(r)}"><img src="regions/city/${regSlug(r)}.webp" alt="" loading="lazy" data-oe="none"><span><b>${esc(r||"Other")}</b><small>${L.length} grindspot${L.length===1?"":"s"}${aps.length?` · AP ${Math.min(...aps)}${Math.max(...aps)>Math.min(...aps)?"–"+Math.max(...aps):""}`:""}</small>${best?`<small>Up to ${short(Math.round(best))}/h</small>`:""}</span></a>`}).join("")}</div>`}
 /* one region: its grindspots (picture, name in the AP colour, recommended AP, silver/h), best silver first */
 function renderGrindRegion(slug){const v=$("#view");if(!GG){renderGrind(null);return}
   const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]),hit=gByRegion(rows).find(([r])=>regSlug(r)===slug);
   if(!hit){renderGrind(null);return}const [r,L]=hit;
-  v.innerHTML=`<div class="home"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><div class="rhead" style="background-image:linear-gradient(90deg,#0d0e10ee 30%,#0d0e1066),url(regions/${regSlug(r)}.webp)"><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p></div>${apLegend()}
+  v.innerHTML=`<div class="home rpage"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><div class="rhead" style="background-image:linear-gradient(transparent 35%,#0d0e10cc),linear-gradient(90deg,#0d0e10d9 5%,#0d0e1026 60%),url(regions/city/${regSlug(r)}.webp)"><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p></div>${apLegend()}
     <div class="ctiles gtiles">${L.map(([sp,s])=>{const bs=gBs(sp);
     return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+"/h":"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div></div>`}
 /* ================= BOSS TIMER =================

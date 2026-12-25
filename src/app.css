@@ -909,3 +909,10 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* a button in the filter line sits on the right, over the last card, without making the line taller */
 .cflt button{margin:-8px 0 -8px auto;min-height:0;padding:7px 14px;font-size:14px}
 @media(max-width:800px){.cflt button{margin:0}}
+/* Grind regions: two full rows on a wide screen (13 regions, the last one takes two places) */
+@media(min-width:1400px){.rtiles{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}.rtile{aspect-ratio:4/3}.rtile b{font-size:clamp(17px,1.1vw,21px);line-height:1.2}.rtile small{font-size:12px}.rtile:nth-child(13):last-child{grid-column:span 2;aspect-ratio:auto}}
+.rtile>span{padding-top:44px;background:linear-gradient(transparent,#0b0d12b3 45%,#0b0d12ee)}.rtile img{filter:none}
+.rhead{padding:46px 24px 22px;background-position:center 35%}
+/* A region's page starts below the backdrop picture, not on top of it */
+.home.rpage{padding-top:190px}.rpage .rhead{padding-top:120px}
+@media(max-width:800px){.home.rpage{padding-top:70px}.rpage .rhead{padding-top:70px}}
