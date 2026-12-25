@@ -18,6 +18,7 @@ STEPS = [
     "prep_stats.py",     # gear.json (profile gear board)
     "prep_life.py",      # life.json (life gear, mastery, EXP)
     "prep_exchanges.py", # NPC exchanges as recipes (Divine Coin…)
+    "drop_gone.py",      # items that left the game
     "split_text.py",     # descriptions -> item-text.json (last)
 ]
 def check():

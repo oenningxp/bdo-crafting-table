@@ -44,6 +44,11 @@ for k in set(game["items"]) | {str(i) for i in ids}:
     if w: W[k] = w
 save(T("tools/item-weights.json"), dict(sorted(W.items(), key=lambda x: int(x[0]))))
 
+# items left only as a name in the client's text (removed from the game): drop_gone.py takes them off the site
+old = load(T("tools/gone-items.json")) if os.path.exists(T("tools/gone-items.json")) else {}
+gone = {k: v["n"] for k, v in game["items"].items() if I.get(int(k), {}).get("ghost")} | {k: n for k, n in old.items() if I.get(int(k), {}).get("ghost", True)}
+save(T("tools/gone-items.json"), gone)
+
 # icons the site doesn't have yet; garmoth's own ids (gear it lists before release) go by item name
 byname = {}
 for i, x in I.items():
