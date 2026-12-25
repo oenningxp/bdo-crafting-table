@@ -85,3 +85,6 @@ Finally `python3 build.py` builds the site. Tests: see `tests/README.md`.
 
 ## Claudinho (connector for Claude)
 `worker/mcp.js` is a read-only MCP server at `/mcp`; it answers from `public/mcp-data`, made by `node tools/dump_mcp.mjs` (with `tests/server.mjs` running). Run it again after new game data, new grind rates or a change in the boss schedule. Test: `node tests/mcp.mjs [https://bdocraft.com/mcp]`. The pane in the app is `src/js/20c-ai-claude.js`, the page is `/claude`. In the desktop app it can also chat inside the panel with the player's own Claude API key: `desktop/claude.js` keeps the key (encrypted) and makes the requests, the page builds them (model, prompt, beta header), so those change without an app release.
+
+## Free AI (Ancient Adventurer)
+Questions the rules in `src/js/20-ai.js` can't answer go to `/api/ai-chat`: `worker/chat.js` runs an open model on Cloudflare Workers AI with the connector's tools. Free quota: 10,000 neurons a day for the whole Cloudflare account (about 30 per answer); the `Brain` object stops at 8,500, and at 40 questions a day per address.

@@ -14,8 +14,7 @@ const A = new Accounts({ storage: { sql, setAlarm: (t) => setTimeout(() => A.ala
 // the free AI with a pretend model: looks up the item named after "price of", then writes what the tool said
 const db2 = new DatabaseSync(":memory:"), sql2 = { exec: (q, ...a) => { const st = db2.prepare(q); if (/^\s*SELECT/i.test(q)) return { toArray: () => st.all(...a) }; st.run(...a); return { toArray: () => [] }; } };
 const fakeAI = { run: async (model, i) => { const m = i.messages.at(-1), usage = { prompt_tokens: 2500, completion_tokens: 120 };
-  if (/quota/.test(m.content)) throw new Error("4006: you have used up your daily free allocation of 10,000 neurons"); if (/broken/.test(m.content) && /glm/.test(model)) throw new Error("model down");
-  if (m.role === "user" && /broken/.test(m.content)) return { response: "The reserve answered.", usage };
+  if (/quota/.test(m.content)) throw new Error("4006: you have used up your daily free allocation of 10,000 neurons"); if (/broken/.test(m.content)) throw new Error("model down");
   if (m.role === "user") return { choices: [{ message: { content: null, tool_calls: [{ id: "a", type: "function", function: { name: "get_item", arguments: JSON.stringify({ item: "Beer", extra: "" }) } }] } }], usage };
   const d = JSON.parse(m.content); return { choices: [{ message: { content: `**${d.name}** sells for ${d.market_eu.price} silver.\n\n- [open it](${d.url})` } }], usage }; } };
 globalThis.caches ||= { default: { match: async () => new Response(fs.readFileSync(path.join(here, "fixtures/prices.json"))), put: async () => {} } };

@@ -3,8 +3,8 @@
 // the whole account (shared with the other projects), so the Brain object in index.js counts what each answer used.
 import { TOOLS, runTool } from "./mcp.js";
 
-// neurons per million tokens [input, output] — developers.cloudflare.com/workers-ai/platform/pricing (24 Dec 2026). The first one answers; the next is the reserve.
-export const MODELS = { "@cf/zai-org/glm-4.7-flash": [5500, 36400], "@cf/google/gemma-4-26b-a4b-it": [9091, 27273] };
+// neurons per million tokens [input, output] — developers.cloudflare.com/workers-ai/platform/pricing (24 Dec 2026). The first one answers, others are reserves. Gemma 4 26B was tried and dropped: it made grindspots up without looking anything up.
+export const MODELS = { "@cf/zai-org/glm-4.7-flash": [5500, 36400] };
 const FNS = TOOLS.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: { type: "object", properties: t.inputSchema.properties, required: t.inputSchema.required } } }));
 const RULES = (tz) => `You are Ancient Adventurer, the assistant inside the BDO Crafting Table app, a fan-made companion for the PC game Black Desert Online (NA/EU client, EU market prices). You speak like a seasoned, friendly adventurer, but briefly.
 - Every fact, number, price, drop, stat or date about the game must come from the tools. Call them before answering. If they have nothing on it, say you don't know. Never guess, invent or add opinions the tools don't support.
@@ -26,7 +26,7 @@ export async function chat(C, messages, tz, only) {
     try {
       const [pi, po] = MODELS[model], M = [{ role: "system", content: RULES(tz) }, ...messages];
       for (let step = 0; step < 5; step++) {
-        const r = await C.env.AI.run(model, { messages: M, ...(step < 4 ? { tools: FNS, tool_choice: step === 0 && model !== Object.keys(MODELS)[0] ? "required" : "auto" } : {}), max_completion_tokens: 900, temperature: 0.1, chat_template_kwargs: { enable_thinking: false } });
+        const r = await C.env.AI.run(model, { messages: M, ...(step < 4 ? { tools: FNS, tool_choice: "auto" } : {}), max_completion_tokens: 900, temperature: 0.1, chat_template_kwargs: { enable_thinking: false } });
         const u = r.usage || {}; neurons += ((u.prompt_tokens || 0) * pi + (u.completion_tokens || 0) * po) / 1e6;
         const m = (r.choices && r.choices[0] && r.choices[0].message) || { content: r.response, tool_calls: r.tool_calls }, calls = (m.tool_calls || []).slice(0, 4);
         if (!calls.length) {
