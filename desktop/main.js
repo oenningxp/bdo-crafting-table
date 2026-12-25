@@ -470,7 +470,7 @@ function createWindow() {
   win.webContents.on("did-start-navigation", (_e, _u, inPage, main) => { if (main && !inPage) reader.close(); });
   win.loadURL("app://bdoct/");
 }
-const reader = require("./reader.js")({ ipcMain, WebContentsView, shell, session: require("electron").session, getWin: () => win, log }); // official pages inside the app
+const reader = require("./reader.js")({ app, safeStorage, ipcMain, WebContentsView, shell, session: require("electron").session, getWin: () => win, log }); // official pages inside the app
 
 app.on("second-instance", showMain);
 app.on("before-quit", () => { quitting = true; });

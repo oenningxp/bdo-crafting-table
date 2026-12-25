@@ -2,6 +2,8 @@
 // The page draws the frame (src/js/13e-reader.js) and says where the content goes; the site itself runs here in its own view,
 // with its own cookies, no access to the app and no permissions. The app never reads what is typed there; the frame shows the
 // real address. Links that leave the official site and its login open in the normal browser.
+const fs = require("fs");
+const path = require("path");
 const host = (u) => { try { const x = new URL(u); return x.protocol === "https:" ? x : null; } catch { return null; } };
 const START = (u) => { const x = host(u); return !!x && /(^|\.)playblackdesert\.com$/.test(x.hostname); };
 // the Pearl Abyss login and the accounts it accepts
@@ -13,7 +15,26 @@ const t=setInterval(()=>{const i=document.querySelector("#couponCode,input[name=
 if(i&&!i.value){i.value=code;i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}));if(!seen){seen=true;i.scrollIntoView({block:"center"})}}},200)})`;
 const OK = (u) => START(u) || LOGIN(u);
 
-module.exports = function reader({ ipcMain, WebContentsView, shell, session, getWin, log }) {
+const KEEP = 30 * 864e5; // the official login is kept for 30 days without use
+module.exports = function reader({ app, ipcMain, WebContentsView, shell, session, safeStorage, getWin, log }) {
+  // The site's login cookies last "until the browser closes", so they would be gone every time the app closes. They are kept in a
+  // file encrypted with the system's key store (never without one) and put back when the reader opens. "Forget login" deletes it.
+  const keepFile = () => path.join(app.getPath("userData"), "reader-login.json");
+  const canCrypt = () => { try { return safeStorage.isEncryptionAvailable(); } catch { return false; } };
+  const login = new Map(); let saveT = null, ready = null;
+  const ck = (c) => c.domain + "|" + c.path + "|" + c.name;
+  const save = () => {
+    clearTimeout(saveT); saveT = null;
+    try {
+      if (!login.size) return fs.rmSync(keepFile(), { force: true });
+      if (canCrypt()) fs.writeFileSync(keepFile(), JSON.stringify({ t: Date.now(), e: safeStorage.encryptString(JSON.stringify([...login.values()])).toString("base64") }));
+    } catch (e) { log("reader login", e.message); }
+  };
+  const restore = async () => {
+    let L = []; try { const j = JSON.parse(fs.readFileSync(keepFile(), "utf8")); if (Date.now() - j.t < KEEP && canCrypt()) L = JSON.parse(safeStorage.decryptString(Buffer.from(j.e, "base64"))); else fs.rmSync(keepFile(), { force: true }); } catch { /* none saved */ }
+    for (const c of L) await ses.cookies.set({ url: "https://" + c.domain.replace(/^\./, "") + (c.path || "/"), name: c.name, value: c.value, path: c.path, secure: c.secure, httpOnly: c.httpOnly, sameSite: c.sameSite, ...(c.hostOnly ? {} : { domain: c.domain }) }).catch(() => { /* one less */ });
+  };
+  app.on("before-quit", () => { if (saveT) save(); });
   let view = null, rect = null;
   const outside = (u) => { if (/^https?:\/\//.test(u)) shell.openExternal(u); };
   const send = (m) => { const w = getWin(); if (w && !w.isDestroyed()) w.webContents.send("reader", m); };
@@ -25,13 +46,20 @@ module.exports = function reader({ ipcMain, WebContentsView, shell, session, get
     if (ses) return ses; ses = session.fromPartition("persist:reader");
     ses.setUserAgent(ses.getUserAgent().replace(/ (Electron|bdo[\w-]*|BDO[\w -]*)\/\S+/g, ""));
     ses.setPermissionRequestHandler((_c, _p, cb) => cb(false)); ses.setPermissionCheckHandler(() => false);
+    ses.cookies.on("changed", (_e, c, _why, removed) => {
+      if (!/(^|\.)(playblackdesert|pearlabyss)\.com$/.test(c.domain)) return;
+      if (removed || !c.session) { if (!login.delete(ck(c))) return; } else login.set(ck(c), { name: c.name, value: c.value, domain: c.domain, hostOnly: c.hostOnly, path: c.path, secure: c.secure, httpOnly: c.httpOnly, sameSite: c.sameSite });
+      if (!saveT) saveT = setTimeout(save, 1000);
+    });
+    ready = restore();
     ses.on("will-download", (e, item) => { e.preventDefault(); outside(item.getURL()); });
     return ses;
   };
   const mine = (e) => { const w = getWin(); return w && e.sender === w.webContents; };
 
-  ipcMain.handle("reader-open", (e, url, r, code) => {
+  ipcMain.handle("reader-open", async (e, url, r, code) => {
     if (!mine(e) || !START(url)) return false;
+    getSes(); await ready;
     close(); rect = r; let fill = /^[\w-]{4,40}$/.test(code || "") ? code : "";
     view = new WebContentsView({ webPreferences: { session: getSes(), sandbox: true, contextIsolation: true, nodeIntegration: false } });
     const v = view, c = v.webContents;
@@ -53,7 +81,7 @@ module.exports = function reader({ ipcMain, WebContentsView, shell, session, get
   ipcMain.handle("reader-place", (e, r) => { if (mine(e)) { rect = r; place(); } });
   ipcMain.handle("reader-do", async (e, cmd) => {
     if (!mine(e)) return; if (cmd === "close") return close(); if (!view) return; const c = view.webContents;
-    if (cmd === "back" && c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); else if (cmd === "reload") c.reload(); else if (cmd === "forget") { await getSes().clearStorageData(); if (view && view.webContents === c) c.reload(); } else if (cmd === "browser") { outside(c.getURL()); }
+    if (cmd === "back" && c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); else if (cmd === "reload") c.reload(); else if (cmd === "forget") { await getSes().clearStorageData(); login.clear(); save(); if (view && view.webContents === c) c.reload(); } else if (cmd === "browser") { outside(c.getURL()); }
   });
   return { close };
 };
