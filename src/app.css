@@ -955,3 +955,4 @@ main:has(>.hhome){padding-bottom:14px}
 .cpbell{justify-content:center;border-style:dashed!important}.cpbell p{margin:4px 0 0;font-size:13px;color:var(--mute);line-height:1.45}.cpbell b{color:var(--gold);font-size:16px}.cpbell button{align-self:flex-start;min-height:34px}
 .cpbell.wide{flex-direction:row;align-items:center;justify-content:space-between;gap:24px;padding:14px 20px}.cpbell.wide button{align-self:center;flex:none}
 .home>.habout{max-width:min(620px,100%);font-size:14px;line-height:1.55;text-wrap:pretty}@media(max-width:800px){.home>.habout{font-size:13px;line-height:1.45}}
+.pgv{flex:1;min-height:0;overflow:auto;background:#12141a;outline:0}
