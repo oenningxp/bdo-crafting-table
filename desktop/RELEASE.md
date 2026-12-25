@@ -1,2 +1,2 @@
-- New: talk to Claudinho (Claude) inside the app, with your own Claude API key. Answers use this app's recipes, EU prices, grindspots, bosses and nodes.
-- Your key is stored encrypted on your computer and is only sent to Anthropic. Without a key, you can still use Claudinho in your own Claude account.
+- Ancient Adventurer now has a free AI: when it doesn't know something by heart, it looks it up in the app's data and answers. No account or key needed.
+- Removed the Claudinho tab. If you had saved an API key in it, this update deletes it from your computer.

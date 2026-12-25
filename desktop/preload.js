@@ -23,13 +23,5 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
   applySite: () => ipcRenderer.invoke("site-apply"), // downloads the newer site (if any) and reloads
   checkSite: () => ipcRenderer.invoke("site-check"),
   onOverlayShown: (fn) => ipcRenderer.on("overlay-shown", () => fn()),
-  claude: { // Claudinho, with the player's own API key (kept in the main process, see claude.js)
-    has: () => ipcRenderer.invoke("claude-has"),
-    setKey: (k) => ipcRenderer.invoke("claude-key", k), // → {ok, saved, status}
-    clear: () => ipcRenderer.invoke("claude-clear"),
-    send: (id, body, beta) => ipcRenderer.invoke("claude-send", id, body, beta), // → {status, error} when the answer is over
-    stop: (id) => ipcRenderer.invoke("claude-stop", id),
-    on: (fn) => ipcRenderer.on("claude-ev", (_e, id, text) => fn(id, text)),
-  },
   onNotice: (fn) => ipcRenderer.on("app-notice", (_e, kind, msg) => fn(kind, msg)),
 });

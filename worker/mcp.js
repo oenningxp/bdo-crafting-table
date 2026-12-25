@@ -85,8 +85,10 @@ const left = (ms) => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.f
 const RUN = {
   async search_items(C, a) { const L = (await items(C, a.query)).slice(0, a.limit || 10), P = await prices(C); return { results: L.map((x) => ({ name: x.n, category: x.c || undefined, craftable: x.r || undefined, market_price: market(P, x.g)?.price, url: url(x.k) })), note: L.length ? undefined : "Nothing found. Names are in English, as in the game." }; },
   async get_item(C, a) {
-    const { it, others } = await findItem(C, a.item), P = await prices(C);
-    return { name: it.n, grade: it.gr, category: it.c || undefined, url: url(it.id), market_eu: market(P, it.g) || "not sold on the Central Market, or no price right now", npc_sells_for: it.v || undefined, npc_buys_for: it.sv || undefined, npc_vendors: it.npc.length ? it.npc : undefined, recipes: it.r.length ? it.r.map((r) => recipe(P, r)) : undefined,
+    const { it, others } = await findItem(C, a.item), P = await prices(C), up = [];
+    // upgrades: what this item turns into that keeps its name (Vell's Heart → Resplendent Vell's Heart)
+    for (const n of it.used.filter((n) => n !== it.n && n.endsWith(it.n)).slice(0, 5)) { const u = await findItem(C, n).then((x) => x.it, () => null), r = u && u.n === n && u.r[0]; if (r) up.push({ name: n, url: url(u.id), craft: [r.sk, r.pt].filter(Boolean).join(", "), materials: r.m.map((x) => `${x.q}x ${x.n}`), effects: (/Effects:\n((?:(?![-※])[^\n]+\n?)+)/.exec(u.t || "") || [])[1]?.trim().split("\n") }); }
+    return { name: it.n, upgrades_into: up.length ? up : undefined, grade: it.gr, category: it.c || undefined, url: url(it.id), market_eu: market(P, it.g) || "not sold on the Central Market, or no price right now", npc_sells_for: it.v || undefined, npc_buys_for: it.sv || undefined, npc_vendors: it.npc.length ? it.npc : undefined, recipes: it.r.length ? it.r.map((r) => recipe(P, r)) : undefined,
       game_text: it.t || undefined, how_to_get: it.ob.length ? it.ob : undefined, drops_per_hour_with_100pct_drop_rate_buff: it.dr.length ? it.dr.map(([n, r]) => ({ grindspot: n, per_hour: +(r * BUFF).toPrecision(3) })) : undefined, worker_nodes: it.nd.length ? it.nd.map((n) => ({ node: n.n, contribution_points: n.cp, nearest_town: n.town })) : undefined, fishing_near: it.fish.length ? it.fish : undefined, barter: it.bt ? true : undefined,
       used_in: it.usedN ? { total: it.usedN, items: it.used } : undefined, other_matches: others.length ? others : undefined };
   },

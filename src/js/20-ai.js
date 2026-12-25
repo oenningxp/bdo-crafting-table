@@ -304,7 +304,9 @@ function aEnh(q,P){const t=aiFix(q).toLowerCase(),w=t.split(/[^a-z0-9+'-]+/);
 let AILAST=null;
 function aiLast(){return AILAST}
 function aiLang(q){return aiPT(q)?"pt":"en"} // for tests/ai.mjs
-function aiAnswer(q){let h=aiAnswer1(q);const P=aiPT(q);
+/* "upar meu coração do Vell" is about the item, not the boss */
+const AIUP=/\b(upar|upo|evoluir|evoluo|melhorar|melhoro|aprimorar|upgrade|upgrading|enhance|grow|heart|coracao)\b/;
+function aiAnswer(q){if(AIUP.test(norm(q))&&aiBossIn(q)&&!aiIntent(q)&&!aiItemIn(q,true)){AILAST={kind:"none",ent:null};return null}let h=aiAnswer1(q);const P=aiPT(q);
   if(h==null){const f=aiRespell(q);if(f){const g=aiAnswer1(f+(P?"  ":""));if(g!=null){const L=AILAST;if(P&&!aiPT(f)){const pt=aiAnswer1(f+" né");if(pt!=null)h=pt;else{h=g;AILAST=L}}else h=g;h=`<p><small>${P?"Entendi":"Read as"}: <i>${esc(f)}</i></small></p>`+h}}}
   if(h==null){h=aiList(q,P);if(h!=null)AILAST={kind:"list",ent:null}}
   if(AILAST.kind!=="chat")AICTX.q=q;return h}
@@ -344,8 +346,7 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
   document.body.insertAdjacentHTML("beforeend",`<button id="aiFab" class="aifab" title="${AI_NAME}" aria-label="${AI_NAME}"><img src="icon-192.png" alt=""></button>
   <div id="aiPanel" class="aipanel" hidden role="dialog" aria-label="${AI_NAME}">
     <div class="aih"><img src="icon-192.png" alt=""><div><b>${AI_NAME}</b><small>The app's data + a free AI · Português / English</small></div><button class="x" id="aiX" aria-label="Close">✕</button></div>
-    <div class="aitabs" role="tablist"><button role="tab" data-aiwho="aa">${AI_NAME}</button><button role="tab" data-aiwho="cl">Claudinho</button></div>
-    <div class="aib" id="aiB"></div><div class="aib" id="aiC" hidden></div>
+    <div class="aib" id="aiB"></div>
     <form class="aii" id="aiF"><textarea id="aiQ" rows="1" maxlength="300" placeholder="${AIT.en.ph}"></textarea><button class="pri" aria-label="Send">➤</button></form>
   </div>`);
   $("#aiFab").addEventListener("click",()=>{const P=$("#aiPanel");P.hidden=!P.hidden;if(!P.hidden){if(typeof bsState==="function")bsState("open");if(!$("#aiB").children.length)aiBubble("ai",`<p>${esc(AIT.en.hello)}</p>${aHelp(false)}`);setTimeout(()=>$("#aiQ").focus(),30)}});
@@ -364,7 +365,7 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
     const g=e.target.closest("[data-aigo]");if(g){location.hash=g.dataset.aigo;return}
     const t=e.target.closest("[data-aitab]");if(t){e.preventDefault();openTab(t.dataset.aitab)}})}
 let aiBusy=false;
-async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(AIWHO==="cl"){if(clRun)CLK.stop(clRun);else clAsk(q);return}if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
+async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
   await new Promise(r=>setTimeout(r,3000)); // 3 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
   let html=null;await aiNeedText();if(aiIntent(q)==="enhance"){if(MYGEAR&&MYGEAR.eq&&!GDB)await loadGear();if(MYGEAR&&MYGEAR.life&&!LDB)await loadLife()}try{html=aiAnswer(q)}catch(e){html=null}

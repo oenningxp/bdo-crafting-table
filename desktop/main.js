@@ -347,7 +347,7 @@ ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), ser
 // frees the disk space of the old downloadable AI model (app 1.8.0) — see ai.js
 app.whenReady().then(() => require("./ai.js")({ app, log }));
 ipcMain.handle("open-external", (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
-require("./claude.js")({ app, ipcMain, safeStorage, log });
+try { fs.unlinkSync(path.join(app.getPath("userData"), "claude-key.json")); } catch { /* 1.11.0 could keep a Claude API key; that feature is gone */ }
 ipcMain.handle("get-settings", () => ({ ...settings, admin: hasAdminFlag() || (elevated && settings.admin), elevated, platform: process.platform }));
 ipcMain.handle("site-check", () => checkSite());
 ipcMain.handle("site-apply", async () => {
