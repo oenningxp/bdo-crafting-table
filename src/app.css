@@ -906,3 +906,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 @media(max-width:1350px){.cpanels{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;row-gap:0}.cpanel{margin-bottom:12px}}
 @media(max-width:800px){.cpanels{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1351px) and (max-width:1750px){.cpanel>h3{font-size:14.5px;gap:5px;padding-right:9px}.cpanel>h3 .hall{font-size:12px}}
+/* Grind regions: two full rows on a wide screen (13 regions, the last one takes two places) */
+@media(min-width:1400px){.rtiles{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}.rtile{aspect-ratio:4/3}.rtile:nth-child(13):last-child{grid-column:span 2;aspect-ratio:auto}}
+.rtile>span{padding-top:44px;background:linear-gradient(transparent,#0b0d12b3 45%,#0b0d12ee)}.rtile img{filter:none}
+.rhead{padding:46px 24px 22px;background-position:center 35%}
