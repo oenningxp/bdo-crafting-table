@@ -51,41 +51,34 @@ function tabGroups(t){const key=[t,$("#fLvl").value,$("#fGr").value,LISTV,Object
   if(t==="Vendors"||t==="Barter"){const m={};ids.forEach(k=>{const g=t==="Barter"?barterGroup(DB[k]):vendorType(DB[k]);(m[g]??=[]).push(k)});
     out=Object.keys(m).sort().map(g=>({g,ids:m[g].sort(byNm),sub:k=>DB[k].bp?short(DB[k].bp):"",prod:1}))}
   else{const prods={},mats={},byPt=t==="Processing"||t==="Craft House";
-    ids.forEach(k=>{const it=DB[k];const r=(it.r||[]).find(r=>r.sk===t);const g=r?(byPt&&r.pt?r.pt:(it.c||"Other")):((["Gathering","Nodes","Fishing"].includes(t)?"":"Materials · ")+(it.c||"Other"));(r?prods:mats)[g]??=[];(r?prods:mats)[g].push(k)});
-    const ord=CAT_ORDER[t]||[];const sortG=o=>Object.keys(o).sort((a,b)=>{const ia=ord.indexOf(a),ib=ord.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
+    ids.forEach(k=>{const it=DB[k];const r=(it.r||[]).find(r=>r.sk===t);const g=t==="Fishing"?fishGroup(k):r?(byPt&&r.pt?r.pt:(it.c||"Other")):((["Gathering","Nodes","Fishing"].includes(t)?"":"Materials · ")+(it.c||"Other"));(r?prods:mats)[g]??=[];(r?prods:mats)[g].push(k)});
+    const ord=t==="Fishing"?FISH_ORD:CAT_ORDER[t]||[];const sortG=o=>Object.keys(o).sort((a,b)=>{const ia=ord.indexOf(a),ib=ord.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
     const sub=k=>{const r=(DB[k].r||[]).find(r=>r.sk===t);return r?(r.lv||r.pt||""):""};
     out=[...sortG(prods).map(g=>({g,ids:prods[g].sort(byNm),sub,prod:1})),...sortG(mats).map(g=>({g,ids:mats[g].sort(byNm),sub,prod:0}))]}
   TGC={k:key,v:out};return out}
 const catHref=(t,g)=>"#cat/"+encodeURIComponent(t)+"/"+encodeURIComponent(g);
 const catName=g=>g.replace(/^Materials · /,"");
-/* a tab's page: panels like the Home cards. Related categories are lines of one panel, so a tab with 40 categories and one
-   with 4 look alike; a category that has a panel of its own shows its most used items */
-const FAM_LAND=[["Plants",["Crop","Grain","Fruit","Vegetable","Herb","Mushroom","Plants","Seed"]],["Ore & Gems",["Ore","Ore/Gem","Ore & Shard","Shard & Ingot","Gem","Crystal","Black Stone","Powder","Lightstone of Flora"]],
-  ["Animals",["Meat","Meat & Animal","Blood","Hide","Hide & Leather","Feather","Fabric & Thread"]],["Wood & Water",["Wood","Plank & Plywood","Sap","Oil","Water","Fish","Seafood","Coral"]]];
-const FAMS={
-  Alchemy:[["Elixirs & Potions",["Elixir","Offensive Elixir","Defensive Elixir","Functional Elixir","Draught","Perfume","Potion","Other Consumables"]],["Crystals",["Magic Crystal","Attack Crystal","Defense Crystal","Functional Crystal","Combined Crystal","Edania Crystal","Crystal"]],
-    ["Stones",["Alchemy Stone","Black Stone","Lightstone","Destruction","Protection","Life","Effect"]],["Ingredients",["Reagent","Blood","Oil","Essence","Ore","Ore & Shard","Hide","Seed"]]],
-  Cooking:[["Dish"],["Meal"],["Drink"],["Food"],["Special"]],Fishing:[["Fish"],["Seafood"],["Fishing Rod"],["Fishing Tools"]],
-  Processing:[["Heating"],["Manufacture"],["Grinding"],["Drying"],["Chopping"],["Shaking"],["Filtering"]],
-  "Craft House":[["Gear & Tools",["Weapon Workshop","Armor Workshop","Forge","Costume Mill","Jeweler","Tool Workshop"]],["Home & Handicraft",["Furniture Workshop","Handcraft Workshop","Carpentry Workshop","Ceramics Workshop","Wood Workshop","Jangdok Platform"]],
-    ["Goods & Materials",["Specialty Workshop","Crop Workshop","Fish Workshop","Mushroom Workshop","Mineral Workshop","Refinery"]],["Ships, Wagons & War",["Shipyard","Ship Part Workshop","Wagon Workshop","Wagon Part Workshop","Horse Gear Workshop","Cannon Workshop","Siege Weapon Workshop"]],
-    ["Regional Workshops",["Arehaza Workshop","Duvencrune Workshop","Florin Workshop","Grána Workshop","O'draxxia Workshop","Tarif Workshop"]]],
-  Nodes:FAM_LAND,Gathering:FAM_LAND,
-  Vendors:[["Gear",["Arms Dealer","Armor Vendor","Blacksmith","Tailor","Jeweler","Skill Instructor","Guard Commander","Quartermaster"]],["Home & Decoration",["Furniture Dealer","Art Dealer","Side Table Vendor","Candlestick Vendor","Carpet Vendor","Kalicha Carpet Vendor","Ceramics Vendor","Basket Vendor","Painter","Villa Auctioneer"]],
-    ["Food & Plants",["Cook","Alchemist","Food Vendor","Fruit Vendor","Fish Vendor","Mushroom Vendor","Herb Vendor","High-quality Spice Handler","Seed Vendor","Flower Vendor"]],["Goods & Trade",["General Goods Vendor","Material Vendor","Luxury Vendor","Black Market","Crow Coin Exchange","Connoisseur","Wandering Merchant","Kalicha Timber Manager","Workshop Timber Handling"]],
-    ["Travel & Work",["Work Supervisor","Node Management","Stable Keeper","Wharf Manager","Shipyard Director","Professor of Sailing","Storage Keeper","Troll Labor Supervisor","Old Moon Manager"]]]};
+/* a tab's page, the same for every tab: one row of 6 cards with 9 lines each. The biggest categories get a card with their most
+   used items; the small ones go into the last card, "More" */
+const CARDS=6,LINES=9,MORE="More";
+const bigFirst=L=>[...L].sort((a,b)=>b.ids.length-a.ids.length||b.g.localeCompare(a.g));
+const moreCats=t=>{const G=tabGroups(t);return G.length>CARDS?bigFirst(G).slice(CARDS-1):[]};
+const topItems=ids=>[...ids].sort((a,b)=>usedIn(b).length-usedIn(a).length||(DB[b].gr||0)-(DB[a].gr||0)||byNm(a,b));
 function catTiles(t){const G=tabGroups(t);if(!G.length)return `<p class="note">No items here with these filters.</p>`;
-  const F=FAMS[t]||G.map(x=>[catName(x.g)]),left=new Set(G),P=[];
-  const take=n=>G.filter(x=>left.has(x)&&catName(x.g)===n).map(x=>(left.delete(x),x));
-  for(const [name,cats] of F){const L=(cats||[name]).flatMap(take);if(L.length)P.push({name,L})}
-  if(left.size)P.push({name:"More",L:[...left]});
-  const cnt=n=>`${n} item${n===1?"":"s"}`;
-  const row=x=>`<a class="crow" href="${catHref(t,x.g)}">${slot(x.ids[0],34)}<b>${esc(catName(x.g))}</b><small>${x.ids.length}</small></a>`;
-  const irow=x=>k=>{let s=x.sub(k);if(s===x.g)s="";return `<a class="crow" href="#${esc(k)}">${slot(k,34)}<b class="n${DB[k].gr||0}">${esc(nm(k))}</b>${s?`<small>${esc(s)}</small>`:""}</a>`};
-  const panel=({name,L})=>{const one=L.length===1?L[0]:null,n=L.reduce((a,x)=>a+x.ids.length,0);
-    const top=one?[...one.ids].sort((a,b)=>usedIn(b).length-usedIn(a).length||(DB[b].gr||0)-(DB[a].gr||0)||byNm(a,b)).slice(0,6):[];
-    return `<section class="cpanel"><h3>${one?`<a href="${catHref(t,one.g)}">${esc(one&&name==="More"?catName(one.g):name)}</a>`:esc(name)}${one&&n>top.length?`<a class="hall" href="${catHref(t,one.g)}">See all ${n}</a>`:`<span class="hall">${cnt(n)}</span>`}</h3><div class="crows">${one?top.map(irow(one)).join(""):L.map(row).join("")}</div></section>`};
-  return `<div class="cpanels" style="--pc:${P.length<=6?P.length:Math.ceil(P.length/2)}">${P.map(panel).join("")}</div>`}
+  const rest=moreCats(t),own=G.length>CARDS?bigFirst(G).slice(0,CARDS-1):t==="Fishing"?G:bigFirst(G);
+  const row=(href,k,name,sub,cls)=>`<a class="crow" href="${href}">${slot(k,34)}<span><b class="${cls||""}">${esc(name)}</b>${sub&&name.length<=24?`<small>${esc(sub)}</small>`:""}</span></a>`; /* a long name takes both lines */
+  const item=(k,sub)=>row("#"+esc(k),k,nm(k),sub,"n"+(DB[k].gr||0));
+  const card=(href,name,n,rows)=>`<section class="cpanel"><h3><a href="${href}">${esc(name)}</a><a class="hall" href="${href}">${n>LINES?"See all "+n:n}</a></h3>${rows.join("")}</section>`;
+  const H=own.map(x=>card(catHref(t,x.g),catName(x.g),x.ids.length,topItems(x.ids).slice(0,LINES).map(k=>{const s=x.sub(k);return item(k,s===x.g?"":s)})));
+  if(rest.length){const n=rest.reduce((a,x)=>a+x.ids.length,0),of=k=>rest.find(x=>x.ids.includes(k));
+    H.push(card(catHref(t,MORE),MORE,n,rest.length>=LINES?rest.slice(0,LINES).map(x=>row(catHref(t,x.g),x.ids[0],catName(x.g),`${x.ids.length} item${x.ids.length===1?"":"s"}`))
+      :topItems(rest.flatMap(x=>x.ids)).slice(0,LINES).map(k=>item(k,catName(of(k).g)))))}
+  return `<div class="cpanels">${H.join("")}</div>`}
+/* Fishing: fresh and dried fish by grade (dried fish are all white in the game: they count as the fish they come from), rods, gear */
+let FGR=null;function fishGroup(k){const x=DB[k];if(/Fishing Rod$/.test(x.n))return "Fishing Rod";if(!/^(Fish|Seafood)$/.test(x.c||""))return "Fishing Gear";
+  if(!FGR||FGR.n!==Object.keys(DB).length){FGR={n:Object.keys(DB).length,m:{}};for(const q in DB)if(DB[q].c==="Fish"||DB[q].c==="Seafood")FGR.m[DB[q].n]=DB[q].gr||0}
+  const m=/^Dried (.+)$/.exec(x.n),g=m&&FGR.m[m[1]]!=null?FGR.m[m[1]]:x.gr||0;return `${x.c}: ${g>=3?"High":"Low"} Grade`}
+const FISH_ORD=["Fish: Low Grade","Fish: High Grade","Seafood: Low Grade","Seafood: High Grade","Fishing Rod","Fishing Gear"];
 /* the filters, mirrored into the page (the real ones live in the hidden sidebar) */
 function filterBar(){const o=id=>$("#"+id).innerHTML;
   /* levels only where recipes have one (Cooking, Alchemy…), or while that filter is on */
@@ -94,8 +87,13 @@ function filterBar(){const o=id=>$("#"+id).innerHTML;
 function syncFilterBar(){document.querySelectorAll("#view [data-fs]").forEach(el=>{const src=$("#"+el.dataset.fs);if(el.type==="checkbox")el.checked=src.checked;else el.value=src.value})}
 document.addEventListener("change",e=>{const el=e.target.closest("#view [data-fs]");if(!el)return;const src=$("#"+el.dataset.fs);
   if(el.type==="checkbox")src.checked=el.checked;else src.value=el.value;src.dispatchEvent(new Event("change"));render()});
-/* one category: every item as a card */
+/* one category: every item as a card. "More": all the small categories, with their items when there are few */
 function renderCat(t,g){const v=$("#view"),x=tabGroups(t).find(y=>y.g===g);
+  if(!x&&g===MORE){const R=moreCats(t),n=c=>`${c} item${c===1?"":"s"}`;
+    const cd=(y,k)=>{const q=y.sub(k);return `<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span>${q?`<small>${esc(q)}</small>`:""}</a>`};
+    v.innerHTML=`<div class="home"><nav class="crumb"><a href="#">${esc(t)}</a> › <span>${MORE}</span></nav><h2>${MORE}</h2>${filterBar()}
+    ${!R.length?`<p class="note">Nothing here with these filters.</p>`:R.length>=LINES?`<div class="ctiles">${R.map(y=>`<a class="ctile" href="${catHref(t,y.g)}"><span class="cti">${y.ids.slice(0,3).map(k=>slot(k,34)).join("")}</span><b>${esc(catName(y.g))}</b><small>${n(y.ids.length)}</small></a>`).join("")}</div>`
+      :R.map(y=>`<h3>${esc(catName(y.g))}</h3><div class="slots big cgrid">${y.ids.map(k=>cd(y,k)).join("")}</div>`).join("")}</div>`;syncFilterBar();return}
   v.innerHTML=`<div class="home"><nav class="crumb"><a href="#">${esc(t)}</a> › <span>${esc(catName(g))}</span></nav><h2>${esc(catName(g))}</h2>${filterBar()}
     ${x&&x.ids.length?`<div class="slots big cgrid">${x.ids.map(k=>{const s=x.sub(k);return `<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span>${s?`<small>${esc(s)}</small>`:""}</a>`}).join("")}</div>`:`<p class="note">Nothing here with these filters.</p>`}</div>`;
   syncFilterBar()}

@@ -892,15 +892,17 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .hgrid .hgc .acts{padding:0 14px 14px}
 @media(min-width:801px) and (max-width:1500px){.hgrid .hrow code{font-size:12px;letter-spacing:0}.hgrid .hrow button.sm{min-width:48px}}
 
-/* tab pages: panels like the Home cards, one line per category (or per item) */
-.cpanels{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 20px}
-.cpanel{flex:1 1 max(270px,calc(100%/var(--pc) - 12px));min-width:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#1f232c,#191c23);border:1px solid var(--frame);border-radius:4px;overflow:hidden}
-.cpanel>h3{position:relative;display:flex;align-items:center;gap:8px;margin:0;padding:12px 14px 10px 32px;font-size:16px}
-.cpanel>h3::before{position:absolute;left:14px;top:50%;margin:0;transform:translateY(-50%) rotate(45deg)}
+/* tab pages: one row of 6 cards, 9 lines each; the lines of all cards share the same rows */
+.cpanels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto repeat(9,minmax(50px,auto));gap:0 12px;margin:12px 0 20px}
+.cpanel{grid-row:span 10;display:grid;grid-template-rows:subgrid;background:linear-gradient(180deg,#1f232c,#191c23);border:1px solid var(--frame);border-radius:4px;overflow:hidden}
+.cpanel>h3{position:relative;display:flex;align-items:center;gap:8px;margin:0;padding:12px 12px 10px 30px;font-size:16px}
+.cpanel>h3::before{position:absolute;left:12px;top:50%;margin:0;transform:translateY(-50%) rotate(45deg)}
 .cpanel>h3 a{color:inherit;text-decoration:none}.cpanel>h3 a:hover{color:var(--gold)}
 .cpanel>h3 .hall{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--mute);white-space:nowrap}
-.crows{flex:1;display:flex;flex-direction:column}
-.crow{flex:1 0 auto;max-height:76px;display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 14px;border-top:1px solid #2a303b;color:var(--ink);text-decoration:none}
-.crows>.crow:first-child{border-top:0}.crow:hover{background:#ffffff0d;color:var(--ink)}
-.crow b{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.crow small{flex:none;max-width:45%;text-align:right;color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
-@media(max-width:800px){.cpanel{flex-basis:100%}}
+.crow{display:flex;align-items:center;gap:10px;padding:5px 12px;border-top:1px solid #2a303b;color:var(--ink);text-decoration:none}
+.cpanel>h3+.crow{border-top:0}.crow:hover{background:#ffffff0d;color:var(--ink)}.crow .slot{flex:none}
+.crow span:last-child{flex:1;min-width:0;display:flex;flex-direction:column}
+.crow b{font-size:14.5px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.crow small{color:var(--mute);font-size:12px;line-height:1.3}
+@media(max-width:1350px){.cpanels{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;row-gap:0}.cpanel{margin-bottom:12px}}
+@media(max-width:800px){.cpanels{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1351px) and (max-width:1750px){.cpanel>h3{font-size:14.5px;gap:5px;padding-right:9px}.cpanel>h3 .hall{font-size:12px}}

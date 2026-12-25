@@ -64,6 +64,7 @@ function setTabs(it){
   const x=it.gm;
   if(x){if(x.gf&&x.gf.length)it.tabs.add("Gathering");if(it.nodes&&it.nodes.length)it.tabs.add("Nodes");if(x.c==="Fish"||it.fish||/^Fish/.test(x.ms||""))it.tabs.add("Fishing")}
   if(it.vd&&it.vd.length)it.tabs.add("Vendors");
+  if(/^(Thin Harpoon|Thick Harpoon|Ash Tree Float|Maple Float|Manos Fisher's Clothes|Manos Fishing Chair|Silver Embroidered Fisher's Clothes|Ship License: (Fishing Boat|Srulk's Humble Fishing Boat))$/.test(it.n))it.tabs.add("Fishing"); /* fishing gear that other skills make */
   if(it.bt||it.bg)it.tabs.add("Barter");
   if(!x)(it.ob||[]).forEach(o=>{if(/Gathering|Lumbering|Fluid Collecting|Mining|Butchering|Excavation/i.test(o))it.tabs.add("Gathering");if(/node/i.test(o))it.tabs.add("Nodes");if(/Fishing/i.test(o))it.tabs.add("Fishing");if(/Heating|Filtering|Processing/i.test(o))it.tabs.add("Processing")});
 }
