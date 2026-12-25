@@ -45,9 +45,9 @@ function grindList(){if(!GG)return `<div class="hint">Loading grindspots…</div
 function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">Loading grindspots…</p></div>`;return}
   const sp=GG.spots.find(x=>x.id===sid);
   if(!sp){const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]);
-    v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">${GG.spots.length} grindspots with real drop data. Pick one to see the chance of every drop and how many you'd get per hour with your buffs.</p>${grindSet()}<div class="acts"><button class="pri" data-gmap="all">⚔ Show all grindspots on the map</button></div>${apLegend()}
+    v.innerHTML=`<div class="home"><h2>Grind</h2><p class="note">${GG.spots.length} grindspots with real drop data. Pick one to see the chance of every drop and how many you'd get per hour with your buffs.</p><div class="acts"><button class="pri" data-gmap="all">⚔ Show all grindspots on the map</button></div>${apLegend()}
     ${gTiles(rows)}
-    <p class="note">Community averages from player sessions${GG.live?`, updated ${esc(new Date(GG.live).toLocaleDateString())}`:""}; each spot counts sessions since its last game change, normalised to no buffs and scaled to the bonuses you set above. They come from real players' sessions, so spots with few hours are less reliable.</p></div>`;return}
+    <p class="note">Community averages from player sessions${GG.live?`, updated ${esc(new Date(GG.live).toLocaleDateString())}`:""}; each spot counts sessions since its last game change, normalised to no buffs and scaled to the drop bonuses you set on a grindspot's page. They come from real players' sessions, so spots with few hours are less reliable.</p></div>`;return}
   const tr=gRate(sp,sp.trash,true),items=sp.d.map(d=>({d,r:gRate(sp,d[1],d[2]),p:gPrice(d)})).map(x=>Object.assign(x,{s:x.r*x.p})).sort((a,b)=>b.d[2]-a.d[2]||b.s-a.s||b.r-a.r);const tot=items.reduce((a,x)=>a+x.s,0);
   const bs=gBs(sp);
   v.innerHTML=`<div class="tip">${sp.pic?`<img class="gbig" src="map/grind/${sp.pic}.webp" alt="">`:`<span class="gico big">⚔</span>`}<div><h2 class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</h2>
@@ -69,6 +69,6 @@ function gTiles(rows){return `<div class="rtiles">${gByRegion(rows).map(([r,L])=
 function renderGrindRegion(slug){const v=$("#view");if(!GG){renderGrind(null);return}
   const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]),hit=gByRegion(rows).find(([r])=>regSlug(r)===slug);
   if(!hit){renderGrind(null);return}const [r,L]=hit;
-  v.innerHTML=`<div class="home"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><div class="rhead" style="background-image:linear-gradient(90deg,#0d0e10ee 30%,#0d0e1066),url(regions/${regSlug(r)}.webp)"><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p></div>${grindSet()}${apLegend()}
+  v.innerHTML=`<div class="home"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><div class="rhead" style="background-image:linear-gradient(90deg,#0d0e10ee 30%,#0d0e1066),url(regions/${regSlug(r)}.webp)"><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p></div>${apLegend()}
     <div class="ctiles gtiles">${L.map(([sp,s])=>{const bs=gBs(sp);
     return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+"/h":"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div></div>`}
