@@ -855,3 +855,34 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .bar:has(#gclk){flex-wrap:nowrap}.bar:has(#gclk) .srch{flex:1 1 0;min-width:110px}.bar:has(#gclk)>button,.bar:has(#gclk)>.btn{white-space:nowrap;flex:none}
 /* back and forward: drawn arrows, centred (a text arrow sits low in the line) */
 .navb button{display:grid;place-items:center}.navb svg{display:block}
+
+/* home cards: the content fills the card, every line starts and ends at the same place */
+.hgrid>.hcard{padding:0;overflow:hidden}
+.hgrid .hcard>h3{display:flex;align-items:center;gap:8px;margin:0;padding:12px 14px 10px;font-size:16px;white-space:nowrap}
+.hgrid .hcard>h3 .hall{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--mute)}.hgrid .hcard>h3 .hall:hover{color:var(--gold)}
+.hgrid .hcard>.note{padding:4px 14px 14px}
+.hgrid .hlist{flex:1;display:flex;flex-direction:column}
+.hgrid .hrow{flex:1 0 auto;min-height:64px;gap:12px;padding:7px 14px;border-radius:0;border-top:1px solid #2a303b}
+.hgrid .hlist>.hrow:first-child{border-top:0}
+.hgrid .hrow .hn{gap:3px;font-size:15px;overflow-wrap:anywhere}
+.hgrid .hrow small{font-size:12.5px}.hgrid .hcard small.soon{color:#e8a25a;text-align:left}
+.hgrid .hrow code{padding:0;border:0;background:none;font-size:14px;letter-spacing:.03em}
+.hgrid .hrow button.sm{min-width:58px;padding:5px 0}
+.hbd{display:flex;flex:none;width:52px;justify-content:center}.hbd .bbad{margin:0}.hbd .bbad+.bbad{margin-left:-10px}
+.hgrid .hboss .bcd{font-size:14px;font-variant-numeric:tabular-nums}
+.hgrid .hboss.next{background:linear-gradient(90deg,#d2ad5e24,#d2ad5e08)}.hgrid .hboss.next .bcd{font-size:17px;font-weight:700;color:var(--gold)}
+.hgrid .hev .evpic{flex:none;width:84px;border-radius:4px;overflow:hidden;border:1px solid var(--frame)}
+.h2l{line-height:1.25}
+.hnews{flex:1;display:flex;flex-direction:column;gap:10px;padding:0 14px 14px}
+.hnews a{position:relative;flex:1 1 0;min-height:140px;display:flex;align-items:flex-end;border:1px solid var(--frame);border-radius:5px;overflow:hidden;color:#fff;text-decoration:none;background:radial-gradient(circle at 50% 30%,#2a2f3a,#12141a)}
+.hnews a:hover{border-color:var(--gold)}
+.hnews img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hnews span{position:relative;display:flex;flex-direction:column;gap:1px;width:100%;padding:34px 12px 10px;background:linear-gradient(transparent,#0b0d12d9 45%,#0b0d12f2);line-height:1.3}
+.hnews small{font-size:12px;font-weight:700;color:var(--gold)}.hnews small.shop{color:#9db4ff}.hnews b{font-size:16px}.hnews em{font-style:normal;font-size:13px;color:#c9cfda}
+.hgrid .hme{padding:14px}.hgrid .hme .hmeh b{font-size:17px}
+.hgrid .hme .hst{gap:0;margin-top:10px;border:1px solid #2a303b;border-radius:5px;background:#12141a}.hgrid .hme .hst span{flex:1;padding:6px 4px 7px}.hgrid .hme .hst span+span{border-left:1px solid #2a303b}.hgrid .hme .hst b{font-size:19px;font-variant-numeric:tabular-nums}
+.hgrid .hboard{max-width:280px;margin:12px auto 4px}
+.hgrid .hme .acts button{width:100%}
+.hgrid .hcard>h3{position:relative;padding-left:32px}.hgrid .hcard>h3::before{position:absolute;left:14px;top:50%;margin:0;transform:translateY(-50%) rotate(45deg)}
+.hgrid .hrow{max-height:112px}.hnews{padding-top:12px}
+@media(min-width:801px) and (max-width:1500px){.hgrid .hcard>h3{font-size:14px;gap:6px}.hgrid .hcard>h3 .hall{font-size:12px}.hgrid .hev .evpic{width:60px}.hgrid .hrow{gap:10px;padding:7px 12px}}

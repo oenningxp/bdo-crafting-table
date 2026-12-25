@@ -869,6 +869,37 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .bar:has(#gclk){flex-wrap:nowrap}.bar:has(#gclk) .srch{flex:1 1 0;min-width:110px}.bar:has(#gclk)>button,.bar:has(#gclk)>.btn{white-space:nowrap;flex:none}
 /* back and forward: drawn arrows, centred (a text arrow sits low in the line) */
 .navb button{display:grid;place-items:center}.navb svg{display:block}
+
+/* home cards: the content fills the card, every line starts and ends at the same place */
+.hgrid>.hcard{padding:0;overflow:hidden}
+.hgrid .hcard>h3{display:flex;align-items:center;gap:8px;margin:0;padding:12px 14px 10px;font-size:16px;white-space:nowrap}
+.hgrid .hcard>h3 .hall{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--mute)}.hgrid .hcard>h3 .hall:hover{color:var(--gold)}
+.hgrid .hcard>.note{padding:4px 14px 14px}
+.hgrid .hlist{flex:1;display:flex;flex-direction:column}
+.hgrid .hrow{flex:1 0 auto;min-height:64px;gap:12px;padding:7px 14px;border-radius:0;border-top:1px solid #2a303b}
+.hgrid .hlist>.hrow:first-child{border-top:0}
+.hgrid .hrow .hn{gap:3px;font-size:15px;overflow-wrap:anywhere}
+.hgrid .hrow small{font-size:12.5px}.hgrid .hcard small.soon{color:#e8a25a;text-align:left}
+.hgrid .hrow code{padding:0;border:0;background:none;font-size:14px;letter-spacing:.03em}
+.hgrid .hrow button.sm{min-width:58px;padding:5px 0}
+.hbd{display:flex;flex:none;width:52px;justify-content:center}.hbd .bbad{margin:0}.hbd .bbad+.bbad{margin-left:-10px}
+.hgrid .hboss .bcd{font-size:14px;font-variant-numeric:tabular-nums}
+.hgrid .hboss.next{background:linear-gradient(90deg,#d2ad5e24,#d2ad5e08)}.hgrid .hboss.next .bcd{font-size:17px;font-weight:700;color:var(--gold)}
+.hgrid .hev .evpic{flex:none;width:84px;border-radius:4px;overflow:hidden;border:1px solid var(--frame)}
+.h2l{line-height:1.25}
+.hnews{flex:1;display:flex;flex-direction:column;gap:10px;padding:0 14px 14px}
+.hnews a{position:relative;flex:1 1 0;min-height:140px;display:flex;align-items:flex-end;border:1px solid var(--frame);border-radius:5px;overflow:hidden;color:#fff;text-decoration:none;background:radial-gradient(circle at 50% 30%,#2a2f3a,#12141a)}
+.hnews a:hover{border-color:var(--gold)}
+.hnews img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hnews span{position:relative;display:flex;flex-direction:column;gap:1px;width:100%;padding:34px 12px 10px;background:linear-gradient(transparent,#0b0d12d9 45%,#0b0d12f2);line-height:1.3}
+.hnews small{font-size:12px;font-weight:700;color:var(--gold)}.hnews small.shop{color:#9db4ff}.hnews b{font-size:16px}.hnews em{font-style:normal;font-size:13px;color:#c9cfda}
+.hgrid .hme{padding:14px}.hgrid .hme .hmeh b{font-size:17px}
+.hgrid .hme .hst{gap:0;margin-top:10px;border:1px solid #2a303b;border-radius:5px;background:#12141a}.hgrid .hme .hst span{flex:1;padding:6px 4px 7px}.hgrid .hme .hst span+span{border-left:1px solid #2a303b}.hgrid .hme .hst b{font-size:19px;font-variant-numeric:tabular-nums}
+.hgrid .hboard{max-width:280px;margin:12px auto 4px}
+.hgrid .hme .acts button{width:100%}
+.hgrid .hcard>h3{position:relative;padding-left:32px}.hgrid .hcard>h3::before{position:absolute;left:14px;top:50%;margin:0;transform:translateY(-50%) rotate(45deg)}
+.hgrid .hrow{max-height:112px}.hnews{padding-top:12px}
+@media(min-width:801px) and (max-width:1500px){.hgrid .hcard>h3{font-size:14px;gap:6px}.hgrid .hcard>h3 .hall{font-size:12px}.hgrid .hev .evpic{width:60px}.hgrid .hrow{gap:10px;padding:7px 12px}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
@@ -2618,15 +2649,19 @@ function homeMe(){
       ${ap||dp?`<div class="hst"><span><small>AP</small><b>${ap}</b></span>${sv?`<span><small>AAP</small><b>${sv[1]}</b></span>`:""}<span><small>DP</small><b>${dp}</b></span></div>`:""}</div>
     ${ic||`<p class="note">No gear saved yet.</p>`}
     <div class="acts"><button data-hgear="1">${ic?"Edit gear":"Set up your gear"}</button></div></div>`}
-function homeBoss(){const L=bossSpawns().slice(0,5);
-  return `<div class="hcard"><h3><a href="#" data-hgo="Boss Timer|">Next bosses</a></h3>${L.length?`<div class="hlist">${L.map(({b,t})=>`<a class="hrow" href="#" data-hgo="Boss Timer|${esc(b.id)}">${bBadge(b)}<span class="hn">${esc(b.n)}<small>${new Date(t).toLocaleTimeString([],{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false})}</small></span>${cdEl(t)}</a>`).join("")}</div>`:`<p class="note">No spawns found.</p>`}</div>`}
+/* card title: the name, and a link to the full tab on the right */
+const hHead=(t,go,more)=>`<h3><a href="#" data-hgo="${go}|">${t}</a><a class="hall" href="#" data-hgo="${go}|">${more||"See all"}</a></h3>`;
+/* bosses that appear together share one line */
+function homeBoss(){const G=[];for(const x of bossSpawns()){const g=G.find(y=>y.t===x.t);if(g)g.L.push(x.b);else if(G.length<5)G.push({t:x.t,L:[x.b]})}
+  return `<div class="hcard">${hHead("Next bosses","Boss Timer")}${G.length?`<div class="hlist">${G.map(({t,L},i)=>`<a class="hrow hboss${i?"":" next"}" href="#" data-hgo="Boss Timer|${esc(L[0].id)}"><span class="hbd n${Math.min(L.length,3)}">${L.slice(0,3).map(b=>bBadge(b)).join("")}</span><span class="hn">${L.map(b=>esc(b.n)).join(" + ")}<small>${new Date(t).toLocaleTimeString([],{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false})}</small></span>${cdEl(t)}</a>`).join("")}</div>`:`<p class="note">No spawns found.</p>`}</div>`}
 function homeCpn(){if(!NEWS)return `<div class="hcard"><h3>Coupons</h3><p class="note">Loading…</p></div>`;
-  const a=activeCoupons().slice(0,5),n=Date.now();
-  return `<div class="hcard"><h3><a href="#" data-hgo="${CPN}|">Coupons</a>${activeCoupons().length>5?` <small>newest 5 of ${activeCoupons().length}</small>`:""}</h3>${a.length?`<div class="hlist">${a.map(c=>`<a class="hrow hcpn" href="#" data-hgo="${CPN}|cpn-${esc(c.code)}"><code>${esc(c.code)}</code><span class="hn"><small>${c.exp?`ends in ${dur(c.exp-n)}`:"no end date"}</small></span><button class="pri sm" data-copy="${esc(c.code)}">Copy</button></a>`).join("")}</div>`:`<p class="note">No active codes right now.</p>`}</div>`}
-function homeEv(){if(!NEWS)return `<div class="hcard"><h3>Events</h3><p class="note">Loading…</p></div>`;const ev=activeEvents().slice(0,5),n=Date.now();
-  return `<div class="hcard"><h3><a href="#" data-hgo="${PEV}|">Events now</a></h3>${ev.length?`<div class="hlist">${ev.map(({p,s,i})=>`<a class="hrow" href="#" data-hgo="${PEV}|ev-${p.id}-${i}"><span class="hn">${esc(s.title)}</span>${s.end?`<small class="${s.end&&s.end-n<2*864e5?"soon":""}">ends in ${evLeft(s)}</small>`:""}</a>`).join("")}</div>`:`<p class="note">No events running right now.</p>`}</div>`}
-function homePn(){if(!NEWS)return "";const P=(NEWS.patches||[]).slice(0,3);if(!P.length)return "";
-  return `<div class="hcard"><h3><a href="#" data-hgo="${PEV}|">Patch notes</a></h3><div class="hlist">${P.map(x=>`<a class="hrow" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="hn">${esc(x.title.replace(/^Patch Notes\s*-\s*/i,""))}</span>${x.date?`<small>${dShort(x.date)}</small>`:""}</a>`).join("")}</div></div>`}
+  const A=activeCoupons(),a=A.slice(0,5),n=Date.now();
+  return `<div class="hcard">${hHead("Coupons",CPN,A.length>5?`See all ${A.length}`:"")}${a.length?`<div class="hlist">${a.map(c=>`<a class="hrow" href="#" data-hgo="${CPN}|cpn-${esc(c.code)}"><span class="hn"><code>${esc(c.code)}</code><small class="${c.exp&&c.exp-n<3*864e5?"soon":""}">${c.exp?`${dur(c.exp-n)} left`:"No end date"}</small></span><button class="pri sm" data-copy="${esc(c.code)}">Copy</button></a>`).join("")}</div>`:`<p class="note">No active codes right now.</p>`}</div>`}
+function homeEv(){if(!NEWS)return `<div class="hcard"><h3>Events now</h3><p class="note">Loading…</p></div>`;const A=activeEvents(),ev=A.slice(0,5),n=Date.now();
+  return `<div class="hcard">${hHead("Events ending soon",PEV,A.length>5?`See all ${A.length}`:"")}${ev.length?`<div class="hlist">${ev.map(({p,s,i})=>`<a class="hrow hev" href="#" data-hgo="${PEV}|ev-${p.id}-${i}"><span class="evpic">${s.img?`<img src="${esc(s.img)}" alt="" loading="lazy" data-oe="rm">`:""}</span><span class="hn"><span class="h2l">${esc(evTitle(s.title))}</span>${s.end?`<small class="${s.end-n<3*864e5?"soon":""}">${evLeft(s)} left</small>`:""}</span></a>`).join("")}</div>`:`<p class="note">No events running right now.</p>`}</div>`}
+/* the newest patch notes and Pearl Shop update as two pictures */
+function homePn(){if(!NEWS)return "";const P=latestNews();if(!P.length)return "";
+  return `<div class="hcard">${hHead("Latest updates",PEV)}<div class="hnews">${P.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" data-oe="rm">`:""}<span><small class="${x.kind==="Pearl Shop"?"shop":""}">${x.kind==="Pearl Shop"?"Pearl Shop":"Patch notes"}</small><b>${esc(x.title.replace(/^(Patch Notes|Pearl Shop Update)\s*-\s*/i,""))}</b>${x.desc?`<em>${esc(x.desc)}</em>`:""}</span></a>`).join("")}</div></div>`}
 function homeMine(){const F=fav.filter(k=>DB[k]).slice(0,8),R=recent.filter(k=>DB[k]&&!F.includes(k)).slice(0,8);if(!F.length&&!R.length)return "";
   const chip=k=>`<a class="hchip" href="#${esc(k)}">${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(DB[k].n)}</span></a>`;
   return `<div class="hcard hwide">${F.length?`<h3><a href="#" data-hgo="${MYR}|">★ My recipes</a></h3><div class="hchips">${F.map(chip).join("")}</div>`:""}${R.length?`<h3>Recently opened</h3><div class="hchips">${R.map(chip).join("")}</div>`:""}</div>`}
