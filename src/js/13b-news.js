@@ -56,18 +56,24 @@ function couponList(){if(!NEWS)return `<div class="hint">Loading…</div>`;const
 function renderCoupons(code){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsWait("Coupons");return}
   const n=Date.now(),act=activeCoupons(),old=(NEWS.coupons||[]).filter(c=>c.exp&&c.exp<=n);
   const card=c=>{const gone=c.exp&&c.exp<=n,left=c.exp-n;
+    /* one reward: icon and name side by side; several: the icons in a line and the names under them */
+    const many=c.items.length>1,names=c.items.map(([gid,amt,name,gr])=>`<span class="n${gr||0}">${esc(name.replace(/^\[Event\] /,""))}</span>`).join("<i>, </i>");
+    const reg=c.regions?c.regions.map(r=>esc(r.toUpperCase())).join(" / ")+" only":"";
     return `<div class="cpn${gone?" gone":""}${c.code===code?" hl":""}" id="cpn-${esc(c.code)}">
-      <div class="cph"><code>${esc(c.code)}</code>${gone?"":`<span class="cpb"><button data-copy="${esc(c.code)}">Copy</button><button class="pri" data-redeem="${esc(c.code)}" title="${RDTIP}">Redeem</button></span>`}</div>
-      <div class="cpm">${!c.exp?"No end date":gone?`Expired ${dDate(c.exp)}`:`<span class="${left<3*864e5?"soon":""}">Expires in ${dur(left)}</span> · ${dDate(c.exp)}`} · ${c.regions?c.regions.map(r=>esc(r.toUpperCase())).join(" / "):"All regions"}</div>
-      <div class="cpis">${c.items.map(newsItem).join("")}</div></div>`};
+      <div class="cph"><code>${esc(c.code)}</code><span class="cpt${!gone&&c.exp&&left<7*864e5?" soon":""}" title="${c.exp?(gone?"Expired ":"Until ")+dDate(c.exp):""}">${!c.exp?"No end date":gone?dDate(c.exp):dur(left)+" left"}${reg?`<small>${reg}</small>`:""}</span></div>
+      <div class="cpis${many?" many":""}">${many?`<div class="cpics">${c.items.map(x=>newsItem(x).replace(/^<(a|span) class="cpi"/,`<$1 class="cpi" title="${esc(x[2])}" aria-label="${esc(x[2])}"`)).join("")}</div><p>${names}</p>`:c.items.map(newsItem).join("")}</div>
+      ${gone?"":`<div class="cpb"><button data-copy="${esc(c.code)}">Copy</button><button class="pri" data-redeem="${esc(c.code)}" title="${RDTIP}">Redeem</button></div>`}</div>`};
+  /* the last card takes whatever is left of the last row */
+  const bellBox=`<div class="cpn cpbell"><div><b>New coupons</b><p>Checked every 4 hours (${slotTimes()} your time).${"Notification"in window?(Notification.permission==="denied"?" Notifications are blocked: allow them in your system or browser settings.":" The notice shows while the site or the app is open."):""}</p></div>${"Notification"in window?`<button id="cpnBell" class="${cpnOn()?"":"pri"}">${cpnOn()?"🔔 Notifications on: turn off":"🔔 Notify me"}</button>`:""}</div>`;
   v.innerHTML=`<div class="home"><h2>Coupons</h2>
-    <p class="note">Codes for the NA/EU servers. Redeem in game: <b>ESC › Adventurer Support › Redeem Coupon Code</b>, or on the official website (Shop › Redeem Coupon). The rewards go to your mailbox.</p>
-    ${act.length?`<div class="cpgrid">${act.map(card).join("")}</div>`:`<p class="note">No active codes right now.</p>`}
-    ${old.length?`<details class="cpold"><summary>Expired recently (${old.length})</summary><div class="cpgrid">${old.map(card).join("")}</div></details>`:""}
-    <p class="note">Checked every 4 hours (${slotTimes()} your time).</p>
-    ${"Notification"in window?`<p><button id="cpnBell" class="${cpnOn()?"pri":""}">${cpnOn()?"🔔 Notifications on — turn off":"🔔 Notify me of new coupons"}</button></p><p class="note">${Notification.permission==="denied"?"Notifications are blocked for this site — allow them in the browser's site settings.":"The notice shows while the site or the app is open (it can be in the background)."}</p>`:""}</div>`;
+    <p class="note">Codes for the NA/EU servers. Redeem in game: <b>ESC › Adventurer Support › Redeem Coupon Code</b>, or press <b>Redeem</b> to use the official website.</p>
+    ${act.length?"":`<p class="note">No active codes right now.</p>`}<div class="cpgrid" id="cpAct">${act.map(card).join("")}${bellBox}</div>
+    ${old.length?`<details class="cpold"><summary>Expired recently (${old.length})</summary><div class="cpgrid">${old.map(card).join("")}</div></details>`:""}</div>`;
+  fitBell();
   const bell=$("#cpnBell");if(bell)bell.onclick=cpnToggle;
   if(code){const el=document.getElementById("cpn-"+code);if(el){if(el.closest("details"))el.closest("details").open=true;el.scrollIntoView({block:"center"})}}}
+function fitBell(){const g=$("#cpAct"),b=g&&g.querySelector(".cpbell");if(!b)return;b.style.gridColumn="";const cols=getComputedStyle(g).gridTemplateColumns.split(" ").length,n=g.children.length-1,free=cols-n%cols;b.style.gridColumn="span "+free;b.classList.toggle("wide",free>1);b.classList.toggle("row",free===cols)}
+addEventListener("resize",fitBell);
 async function copyCode(code,el){let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{
     const t=document.createElement("textarea");t.value=code;document.body.appendChild(t);t.select();try{ok=document.execCommand("copy")}catch{}t.remove()}
   if(!el)return;el.classList.add(ok?"copied":"nocopy");if(el.tagName==="BUTTON"){const o=el.textContent;el.textContent=ok?"Copied ✓":"Copy failed";setTimeout(()=>{el.textContent=o},1600)}
