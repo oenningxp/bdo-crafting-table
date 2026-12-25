@@ -6,6 +6,7 @@ const host = (u) => { try { const x = new URL(u); return x.protocol === "https:"
 const START = (u) => { const x = host(u); return !!x && /(^|\.)playblackdesert\.com$/.test(x.hostname); };
 // the Pearl Abyss login and the accounts it accepts
 const LOGIN = (u) => { const x = host(u); return !!x && (x.hostname === "account.pearlabyss.com" || (x.hostname === "steamcommunity.com" && /^\/(openid|login)/.test(x.pathname)) || ["login.steampowered.com", "accounts.google.com", "login.live.com", "login.microsoftonline.com", "my.account.sony.com", "ca.account.sony.com"].includes(x.hostname)); };
+const COUPON = (u) => { const x = host(u); return !!x && x.hostname === "payment.naeu.playblackdesert.com" && /\/shop\/coupon\/?$/i.test(x.pathname); };
 const OK = (u) => START(u) || LOGIN(u);
 
 module.exports = function reader({ ipcMain, WebContentsView, shell, session, getWin, log }) {
@@ -25,9 +26,9 @@ module.exports = function reader({ ipcMain, WebContentsView, shell, session, get
   };
   const mine = (e) => { const w = getWin(); return w && e.sender === w.webContents; };
 
-  ipcMain.handle("reader-open", (e, url, r) => {
+  ipcMain.handle("reader-open", (e, url, r, code) => {
     if (!mine(e) || !START(url)) return false;
-    close(); rect = r;
+    close(); rect = r; let fill = /^[\w-]{4,40}$/.test(code || "") ? code : "";
     view = new WebContentsView({ webPreferences: { session: getSes(), sandbox: true, contextIsolation: true, nodeIntegration: false } });
     const v = view, c = v.webContents;
     v.setBackgroundColor("#ffffff"); v.setVisible(false); getWin().contentView.addChildView(v); place();
@@ -36,6 +37,8 @@ module.exports = function reader({ ipcMain, WebContentsView, shell, session, get
     c.on("will-navigate", guard); c.on("will-redirect", (ev, u, _in, main) => { if (main) guard(ev, u); });
     c.on("before-input-event", (ev, i) => { if (i.type !== "keyDown") return; if (i.key === "Escape") { ev.preventDefault(); send({ close: true }); } else if (i.alt && i.key === "ArrowLeft") { ev.preventDefault(); if (c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); } });
     c.on("dom-ready", () => { if (view === v) { v.setVisible(true); c.focus(); state(); } });
+    // the coupon to redeem goes in the box of the coupon page (after the login, when there is one); the player presses "Use"
+    c.on("did-finish-load", () => { if (fill && COUPON(c.getURL())) { const k = fill; fill = ""; c.executeJavaScript(`(()=>{const i=document.querySelector("#couponCode,input[name=_couponCode]");if(!i)return false;i.value=${JSON.stringify(k)};i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}));i.scrollIntoView({block:"center"});i.focus();return true})()`).catch(() => {}); } });
     c.on("did-start-loading", () => view === v && state()); c.on("did-stop-loading", () => view === v && state()); c.on("page-title-updated", () => view === v && state()); c.on("did-navigate-in-page", () => view === v && state());
     c.on("did-fail-load", (_e, code, desc, _u, main) => { if (main && code !== -3 && view === v) { v.setVisible(false); state({ error: desc || String(code), loading: false }); } });
     c.loadURL(url).catch(() => { /* told by did-fail-load */ });

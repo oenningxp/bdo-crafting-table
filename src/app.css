@@ -941,3 +941,8 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 @media(max-width:1100px){.htools{grid-template-columns:repeat(2,minmax(0,1fr))}.htools em{display:none}.htools a{min-height:72px}.htools a:last-child{grid-column:1/-1}.htools span{padding:26px 12px 9px}}
 @media(min-width:1101px) and (max-height:900px){.hhome .hgrid .hrow{min-height:52px}}
 main:has(>.hhome){padding-bottom:14px}
+/* coupons: Copy and Redeem */
+.cpb{flex:none;display:flex;gap:6px;margin-left:auto}.hgrid .hrow .cpb button.sm{min-width:52px;padding:5px 8px}
+@media(min-width:1101px) and (max-width:1750px){.hgrid .hrow .cpb{flex-direction:column;gap:4px}.hgrid .hrow .cpb button.sm{padding:2px 8px;min-height:24px}}
+.cph .cpb{flex:1 0 100%;margin:0}.cph .cpb button{flex:1}
+@media(min-width:1101px) and (max-width:1300px){.hgrid .hrow code{font-size:11px;white-space:nowrap}}

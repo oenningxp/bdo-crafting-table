@@ -955,6 +955,11 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 @media(max-width:1100px){.htools{grid-template-columns:repeat(2,minmax(0,1fr))}.htools em{display:none}.htools a{min-height:72px}.htools a:last-child{grid-column:1/-1}.htools span{padding:26px 12px 9px}}
 @media(min-width:1101px) and (max-height:900px){.hhome .hgrid .hrow{min-height:52px}}
 main:has(>.hhome){padding-bottom:14px}
+/* coupons: Copy and Redeem */
+.cpb{flex:none;display:flex;gap:6px;margin-left:auto}.hgrid .hrow .cpb button.sm{min-width:52px;padding:5px 8px}
+@media(min-width:1101px) and (max-width:1750px){.hgrid .hrow .cpb{flex-direction:column;gap:4px}.hgrid .hrow .cpb button.sm{padding:2px 8px;min-height:24px}}
+.cph .cpb{flex:1 0 100%;margin:0}.cph .cpb button{flex:1}
+@media(min-width:1101px) and (max-width:1300px){.hgrid .hrow code{font-size:11px;white-space:nowrap}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2668,7 +2673,7 @@ function renderCoupons(code){const v=$("#view");loadNews();if(!NEWS){v.innerHTML
   const n=Date.now(),act=activeCoupons(),old=(NEWS.coupons||[]).filter(c=>c.exp&&c.exp<=n);
   const card=c=>{const gone=c.exp&&c.exp<=n,left=c.exp-n;
     return `<div class="cpn${gone?" gone":""}${c.code===code?" hl":""}" id="cpn-${esc(c.code)}">
-      <div class="cph"><code>${esc(c.code)}</code>${gone?"":`<button class="pri" data-copy="${esc(c.code)}">Copy</button>`}</div>
+      <div class="cph"><code>${esc(c.code)}</code>${gone?"":`<span class="cpb"><button data-copy="${esc(c.code)}">Copy</button><button class="pri" data-redeem="${esc(c.code)}" title="${RDTIP}">Redeem</button></span>`}</div>
       <div class="cpm">${!c.exp?"No end date":gone?`Expired ${dDate(c.exp)}`:`<span class="${left<3*864e5?"soon":""}">Expires in ${dur(left)}</span> · ${dDate(c.exp)}`} · ${c.regions?c.regions.map(r=>esc(r.toUpperCase())).join(" / "):"All regions"}</div>
       <div class="cpis">${c.items.map(newsItem).join("")}</div></div>`};
   v.innerHTML=`<div class="home"><h2>Coupons</h2>
@@ -2684,6 +2689,10 @@ async function copyCode(code,el){let ok=false;try{await navigator.clipboard.writ
   if(!el)return;el.classList.add(ok?"copied":"nocopy");if(el.tagName==="BUTTON"){const o=el.textContent;el.textContent=ok?"Copied ✓":"Copy failed";setTimeout(()=>{el.textContent=o},1600)}
   setTimeout(()=>el.classList.remove("copied","nocopy"),1600)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)copyCode(b.dataset.copy,b)});
+/* Redeem: the official page with the code already typed (in the app, see 13e-reader.js); a browser can't fill another site, so there the code is copied to be pasted */
+const RDURL="https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/",RDAPP=!!(window.BDOCT_APP&&!window.BDOCT_APP.overlay&&window.BDOCT_APP.reader),RDTIP=RDAPP?"Opens the official page with the code filled in":"Copies the code and opens the official page: just paste it";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-redeem]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();const c=b.dataset.redeem;copyCode(c);
+  if(RDAPP&&typeof rdOpen==="function")rdOpen(RDURL,"Redeem Coupon Code",c);else if(window.BDOCT_APP)window.BDOCT_APP.open(RDURL);else window.open(RDURL,"_blank","noopener")},true);
 
 /* ---- Patch & Events ---- */
 const evTitle=t=>t.replace(/^\[[^\]]+\]\s*/,"");
@@ -2744,7 +2753,7 @@ function homeBoss(){const G=[];for(const x of bossSpawns()){const g=G.find(y=>y.
   return `<div class="hcard">${hHead("Next bosses","Boss Timer")}${G.length?`<div class="hlist">${G.map(({t,L},i)=>`<a class="hrow hboss${i?"":" next"}" href="#" data-hgo="Boss Timer|${esc(L[0].id)}"><span class="hbd n${Math.min(L.length,3)}">${L.slice(0,3).map(b=>bBadge(b)).join("")}</span><span class="hn">${L.map(b=>esc(b.n)).join(" + ")}<small>${new Date(t).toLocaleTimeString([],{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false})}</small></span>${cdEl(t)}</a>`).join("")}</div>`:`<p class="note">No spawns found.</p>`}</div>`}
 function homeCpn(){if(!NEWS)return `<div class="hcard"><h3>Coupons</h3><p class="note">Loading…</p></div>`;
   const A=activeCoupons(),a=A.slice(0,5),n=Date.now();
-  return `<div class="hcard">${hHead("Coupons",CPN,A.length>5?`See all ${A.length}`:"")}${a.length?`<div class="hlist">${a.map(c=>`<a class="hrow" href="#" data-hgo="${CPN}|cpn-${esc(c.code)}"><span class="hn"><code>${esc(c.code)}</code><small class="${c.exp&&c.exp-n<3*864e5?"soon":""}">${c.exp?`${dur(c.exp-n)} left`:"No end date"}</small></span><button class="pri sm" data-copy="${esc(c.code)}">Copy</button></a>`).join("")}</div>`:`<p class="note">No active codes right now.</p>`}</div>`}
+  return `<div class="hcard">${hHead("Coupons",CPN,A.length>5?`See all ${A.length}`:"")}${a.length?`<div class="hlist">${a.map(c=>`<a class="hrow" href="#" data-hgo="${CPN}|cpn-${esc(c.code)}"><span class="hn"><code>${esc(c.code)}</code><small class="${c.exp&&c.exp-n<3*864e5?"soon":""}">${c.exp?`${dur(c.exp-n)} left`:"No end date"}</small></span><span class="cpb"><button class="sm" data-copy="${esc(c.code)}">Copy</button><button class="pri sm" data-redeem="${esc(c.code)}" title="${RDTIP}">Redeem</button></span></a>`).join("")}</div>`:`<p class="note">No active codes right now.</p>`}</div>`}
 function homeEv(){if(!NEWS)return `<div class="hcard"><h3>Events now</h3><p class="note">Loading…</p></div>`;const A=activeEvents(),ev=A.slice(0,5),n=Date.now();
   return `<div class="hcard">${hHead("Events ending soon",PEV,A.length>5?`See all ${A.length}`:"")}${ev.length?`<div class="hlist">${ev.map(({p,s,i})=>`<a class="hrow hev" href="#" data-hgo="${PEV}|ev-${p.id}-${i}"><span class="evpic">${s.img?`<img src="${esc(s.img)}" alt="" loading="lazy" data-oe="rm">`:""}</span><span class="hn"><span class="h2l">${esc(evTitle(s.title))}</span>${s.end?`<small class="${s.end-n<3*864e5?"soon":""}">${evLeft(s)} left</small>`:""}</span></a>`).join("")}</div>`:`<p class="note">No events running right now.</p>`}</div>`}
 /* the newest patch notes and Pearl Shop update as two pictures */
@@ -2818,15 +2827,16 @@ function gcReset(now,wd){const d=new Date(now);let t=Date.UTC(d.getUTCFullYear()
    Official Black Desert pages (events, patch notes) open in a window over the app instead of the browser. The site runs in
    desktop/reader.js; here is the frame: title, back, reload, open in browser, close. */
 const RD=window.BDOCT_APP&&!window.BDOCT_APP.overlay&&window.BDOCT_APP.reader||null;
+let rdOpen=null;
 if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*playblackdesert\.com\//i.test(u);
   const rect=()=>{const r=box.querySelector(".rdv").getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}};
   const shut=()=>{if(!box)return;box.remove();box=null;RD.do("close");if(last&&last.isConnected)last.focus({preventScroll:true})};
   const fit=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px";RD.place(rect())};
-  const open=(u,t)=>{shut();url0=u;box=document.createElement("div");box.className="rdwrap";
+  const open=rdOpen=(u,t,code)=>{shut();url0=u;box=document.createElement("div");box.className="rdwrap";
     box.innerHTML=`<div class="rd" role="dialog" aria-modal="true" aria-label="Official page"><div class="rdh"><button data-rd="back" disabled aria-label="Back" title="Back">←</button><button data-rd="reload" aria-label="Reload" title="Reload">⟳</button><b>${esc(t||"Black Desert Online")}</b><small class="rdu"></small><button data-rd="forget" title="Log out of the official site in this window and delete its cookies">Forget login</button><button data-rd="browser" class="rdb">Open in browser ↗</button><button data-rd="close" class="x" aria-label="Close" title="Close (Esc)">✕</button></div><div class="rdv"><p>Loading the official page…</p></div></div>`;
     document.body.append(box);fit();box.querySelector("[data-rd=close]").focus({preventScroll:true});
-    box.addEventListener("click",e=>{if(e.target===box)return shut();const b=e.target.closest("[data-rd]");if(!b)return;const d=b.dataset.rd;if(d==="close")shut();else if(d==="again")open(url0,t);else if(d==="ext"){window.BDOCT_APP.open(url0);shut()}else if(d==="forget"){b.disabled=true;RD.do(d).then(()=>{b.textContent="Forgotten";setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent="Forget login"}},2000)})}else{RD.do(d);if(d==="browser")shut()}});
-    RD.open(u,rect()).then(ok=>{if(!ok){shut();window.BDOCT_APP.open(u)}})};
+    box.addEventListener("click",e=>{if(e.target===box)return shut();const b=e.target.closest("[data-rd]");if(!b)return;const d=b.dataset.rd;if(d==="close")shut();else if(d==="again")open(url0,t,code);else if(d==="ext"){window.BDOCT_APP.open(url0);shut()}else if(d==="forget"){b.disabled=true;RD.do(d).then(()=>{b.textContent="Forgotten";setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent="Forget login"}},2000)})}else{RD.do(d);if(d==="browser")shut()}});
+    RD.open(u,rect(),code||"").then(ok=>{if(!ok){shut();window.BDOCT_APP.open(u)}})};
   RD.on(m=>{if(!box)return;if(m.close)return shut();
     box.querySelector("[data-rd=back]").disabled=!m.back;box.classList.toggle("busy",!!m.loading);try{box.querySelector(".rdu").textContent=m.url?"🔒 "+new URL(m.url).host:""}catch(e){}if(m.title&&!/^https?:/.test(m.title))box.querySelector(".rdh b").textContent=m.title;
     if(m.error)box.querySelector(".rdv").innerHTML=`<p>The official page didn't open. Check your internet and try again.</p><p><button data-rd="again" class="pri">Try again</button> <button data-rd="ext">Open in browser</button></p>`});

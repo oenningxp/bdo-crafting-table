@@ -57,7 +57,7 @@ function renderCoupons(code){const v=$("#view");loadNews();if(!NEWS){v.innerHTML
   const n=Date.now(),act=activeCoupons(),old=(NEWS.coupons||[]).filter(c=>c.exp&&c.exp<=n);
   const card=c=>{const gone=c.exp&&c.exp<=n,left=c.exp-n;
     return `<div class="cpn${gone?" gone":""}${c.code===code?" hl":""}" id="cpn-${esc(c.code)}">
-      <div class="cph"><code>${esc(c.code)}</code>${gone?"":`<button class="pri" data-copy="${esc(c.code)}">Copy</button>`}</div>
+      <div class="cph"><code>${esc(c.code)}</code>${gone?"":`<span class="cpb"><button data-copy="${esc(c.code)}">Copy</button><button class="pri" data-redeem="${esc(c.code)}" title="${RDTIP}">Redeem</button></span>`}</div>
       <div class="cpm">${!c.exp?"No end date":gone?`Expired ${dDate(c.exp)}`:`<span class="${left<3*864e5?"soon":""}">Expires in ${dur(left)}</span> · ${dDate(c.exp)}`} · ${c.regions?c.regions.map(r=>esc(r.toUpperCase())).join(" / "):"All regions"}</div>
       <div class="cpis">${c.items.map(newsItem).join("")}</div></div>`};
   v.innerHTML=`<div class="home"><h2>Coupons</h2>
@@ -73,6 +73,10 @@ async function copyCode(code,el){let ok=false;try{await navigator.clipboard.writ
   if(!el)return;el.classList.add(ok?"copied":"nocopy");if(el.tagName==="BUTTON"){const o=el.textContent;el.textContent=ok?"Copied ✓":"Copy failed";setTimeout(()=>{el.textContent=o},1600)}
   setTimeout(()=>el.classList.remove("copied","nocopy"),1600)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)copyCode(b.dataset.copy,b)});
+/* Redeem: the official page with the code already typed (in the app, see 13e-reader.js); a browser can't fill another site, so there the code is copied to be pasted */
+const RDURL="https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/",RDAPP=!!(window.BDOCT_APP&&!window.BDOCT_APP.overlay&&window.BDOCT_APP.reader),RDTIP=RDAPP?"Opens the official page with the code filled in":"Copies the code and opens the official page: just paste it";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-redeem]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();const c=b.dataset.redeem;copyCode(c);
+  if(RDAPP&&typeof rdOpen==="function")rdOpen(RDURL,"Redeem Coupon Code",c);else if(window.BDOCT_APP)window.BDOCT_APP.open(RDURL);else window.open(RDURL,"_blank","noopener")},true);
 
 /* ---- Patch & Events ---- */
 const evTitle=t=>t.replace(/^\[[^\]]+\]\s*/,"");

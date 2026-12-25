@@ -1,2 +1,1 @@
-- Five new cards on Home open the official site inside the app: Central Market (EU), Redeem Coupon Code, Family Information, Twitch Drops and Update History.
-- You log in on Pearl Abyss's own page, in a separate space the app doesn't read. "Forget login" deletes that login from your computer.
+- Coupons now have a Redeem button: it opens the official page inside the app with the code already typed. You just press "Use".
