@@ -53,7 +53,7 @@ def text_link(k):
     return f'<a href="/recipe/{k}">{esc(nm(k))}</a>' if is_page(k) else esc(nm(k))
 
 
-def shell(path, title, desc, body, hero="calpheon", ads=True, ld=None):
+def shell(path, title, desc, body, hero="home", ads=True, ld=None):
     ldj = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>' if ld else ""
     return f"""<!DOCTYPE html>
 <html lang="en" data-ads="{1 if ads else 0}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -61,7 +61,7 @@ def shell(path, title, desc, body, hero="calpheon", ads=True, ld=None):
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/icon-512.png"><meta property="og:type" content="article">
 <meta name="google-adsense-account" content="{CLIENT}"><meta name="theme-color" content="#15171a"><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/pages.css">{ldj}<script src="/pages.js" defer></script></head>
 <body><header class="top"><a class="brand" href="/"><img src="/logo-mark.png" alt="" width="34" height="34">BDO Crafting Table</a><a href="/recipes">Recipes</a><a href="/guides">Guides</a><a class="open" href="/">Open the calculator</a></header>
-<main style="--hero:url(/regions/{hero}.webp)">{body}</main>
+<main style="--hero:url(/hero/{hero}.webp)">{body}</main>
 <footer><div class="wrap"><nav><a href="/recipes">Recipes</a><a href="/guides">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></nav>
 BDO Crafting Table is a free, fan-made tool. Not affiliated with or endorsed by Pearl Abyss; Black Desert and its content belong to Pearl Abyss.</div></footer></body></html>
 """
@@ -207,7 +207,7 @@ def recipe_page(k):
     return shell(f"/recipe/{k}", title, lead[:300], body, HERO.get(sk, "valencia"), ld=ld), sk, lv
 
 
-def simple(path, title, desc, lead, content, hero="calpheon", ads=True, crumb=""):
+def simple(path, title, desc, lead, content, hero="home", ads=True, crumb=""):
     return shell(path, title, desc, f'<div class="hero"><div class="wrap">{crumb}<div class="ttl"><h1>{esc(title.split(" | ")[0])}</h1></div><p class="lead">{lead}</p></div></div><div class="wrap" style="padding-bottom:50px"><article>{content}</article></div>', hero, ads)
 
 

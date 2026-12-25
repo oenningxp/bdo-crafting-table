@@ -69,6 +69,6 @@ function gTiles(rows){return `<div class="rtiles">${gByRegion(rows).map(([r,L])=
 function renderGrindRegion(slug){const v=$("#view");if(!GG){renderGrind(null);return}
   const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]),hit=gByRegion(rows).find(([r])=>regSlug(r)===slug);
   if(!hit){renderGrind(null);return}const [r,L]=hit;
-  v.innerHTML=`<div class="home rpage"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><div class="rhead" style="background-image:linear-gradient(transparent 35%,#0d0e10cc),linear-gradient(90deg,#0d0e10d9 5%,#0d0e1026 60%),url(regions/city/${regSlug(r)}.webp)"><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p></div>${apLegend()}
+  v.innerHTML=`<div class="home rpage" style="--hero:url(/hero/r-${regSlug(r)}.webp);--heroY:45%"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p>${apLegend()}
     <div class="ctiles gtiles">${L.map(([sp,s])=>{const bs=gBs(sp);
     return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+"/h":"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div></div>`}

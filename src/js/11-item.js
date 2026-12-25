@@ -1,5 +1,5 @@
-/* the region of the world map behind each tab's title */
-const HERO={"Home":"valencia","Nodes":"calpheon","Fishing":"balenos","Alchemy":"serendia","Cooking":"mediah","Processing":"kamasylvia","Craft House":"valencia","Gathering":"drieghan","Vendors":"o-dyllita","Barter":"ulukita","Grind":"outer-edania","Boss Timer":"mountain-of-eternal-winter","Coupons":"land-of-the-morning-light","Patch & Events":"inner-edania","My Recipes":"calpheon"};
+/* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
+const HERO={"Home":45,"Nodes":48,"Fishing":45,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -8,7 +8,7 @@ let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fish
 function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB[b].gr||0}">${esc(nm(b))}</a>`;
   return `<h3>Where to fish</h3><p class="note">Dried from ${a}${f.length?` — fish it at its ${f.length} spot${f.length>1?"s":""}. Nearby: ${esc([...new Set(f.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}`:" — its exact spots aren't known yet; the zones show where it lives"}.</p>
   <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
-function heroFor(t){const v=document.getElementById("view");if(v)v.style.setProperty("--hero",`url(/regions/${HERO[t]||"calpheon"}.webp)`)}
+function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%")}
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Red"];
 /* the "How to Obtain" lines of the in-game description, for items no table gives a source for */

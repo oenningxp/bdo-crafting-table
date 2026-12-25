@@ -502,8 +502,6 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .rtile:hover{border-color:var(--gold);transform:translateY(-2px)}.rtile:hover img{transform:scale(1.05)}
 .rtile>span{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:30px 14px 12px;background:linear-gradient(transparent,#0d0e10f2 60%)}
 .rtile b{font-size:20px;color:var(--gold);text-shadow:0 1px 3px #000;overflow-wrap:anywhere}.rtile small{font-size:12.5px;color:#d9d1c0;text-shadow:0 1px 2px #000}
-.rhead{border:1px solid var(--frame);border-radius:6px;padding:22px 20px;margin-bottom:14px;background-size:cover;background-position:center}
-.rhead h2{margin:0 0 4px}.rhead .note{margin:0;color:#d9d1c0}
 /* ---- Ancient Adventurer (app AI) ---- */
 .aifab{position:fixed;right:22px;bottom:22px;z-index:80;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--gold);background:#1d1a15;box-shadow:0 0 0 2px #000,0 8px 24px rgb(0 0 0/.55);display:grid;place-items:center;transition:transform .15s}
 .aifab:hover{transform:scale(1.06)}.aifab img{width:36px;height:36px}
@@ -711,10 +709,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--steel);outline:0;box-
 .tabs button.on small{border-color:var(--frame2);color:#dfe6f1}
 /* page padding */
 @media(min-width:801px){main#view{padding:0 28px 28px}.gfoot{margin-left:28px}}
-/* tab hero: the world map behind the title, cooled to slate; each tab has its own region */
+/* tab hero: an official picture behind the title; each tab and each Grind region has its own */
 .home{position:relative;isolation:isolate}
-.home:before{content:"";position:absolute;left:-28px;right:-28px;top:0;height:250px;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,#12141a33,#12141a 95%),linear-gradient(90deg,#12141ae6 10%,#12141a40 60%,#12141a99),var(--hero,url(/regions/calpheon.webp)) center 40%/cover;filter:saturate(.75)}
+.home:before{content:"";position:absolute;left:-28px;right:-28px;top:0;height:340px;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#12141a00 30%,#12141acc 78%,#12141a),linear-gradient(90deg,#12141ae0 0,#12141a99 28%,#12141a1a 62%,#12141a33),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}
 .home>h2{font-size:clamp(34px,4vw,56px);font-weight:600;letter-spacing:-.02em;color:#fff;padding-top:clamp(28px,4vw,56px);text-shadow:0 2px 18px #000a}
 .home>.note{color:#c3cad6}.msum b{color:#fff}
 /* section titles: ◇ + hairline */
@@ -748,7 +746,7 @@ aside{background:#15181e}
 .gfoot{color:#7d8697}
 /* phones */
 @media(max-width:800px){
-  .home:before{left:-12px;right:-12px;height:200px}
+  .home:before{left:-12px;right:-12px;height:230px}
   body:not(.electron) #mnav{background:linear-gradient(#1d2129,#14171d);border-top:0;box-shadow:0 -1px 0 var(--frame)}
   body:not(.electron) #mnav:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#d2ad5e,transparent)}
   body:not(.electron) aside{background:#171a21}
@@ -926,10 +924,11 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* Grind regions: two full rows on a wide screen (13 regions, the last one takes two places) */
 @media(min-width:1400px){.rtiles{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}.rtile{aspect-ratio:4/3}.rtile b{font-size:clamp(17px,1.1vw,21px);line-height:1.2}.rtile small{font-size:12px}.rtile:nth-child(13):last-child{grid-column:span 2;aspect-ratio:auto}}
 .rtile>span{padding-top:44px;background:linear-gradient(transparent,#0b0d12b3 45%,#0b0d12ee)}.rtile img{filter:none}
-.rhead{padding:46px 24px 22px;background-position:center 35%}
-/* A region's page starts below the backdrop picture, not on top of it */
-.home.rpage{padding-top:190px}.rpage .rhead{padding-top:120px}
-@media(max-width:800px){.home.rpage{padding-top:70px}.rpage .rhead{padding-top:70px}}
+/* a Grind region's page: the crumb over the picture, the title where the tabs have it */
+.rpage .crumb{position:absolute;top:12px;margin:0;text-shadow:0 1px 6px #000}
+/* wide screens: a tab's picture keeps to the right and fades out under the title, so the scene isn't cut to a thin strip */
+@media(min-width:1000px){.home:not(.rpage):before{background:linear-gradient(180deg,#12141a00 45%,#12141acc 84%,#12141a),linear-gradient(90deg,#12141a 36%,#12141a99 50%,#12141a00 68%),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/65% auto no-repeat}}
+@media(max-width:800px){.home:before{background:linear-gradient(180deg,#12141a33 20%,#12141acc 78%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
@@ -2317,8 +2316,8 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   ${wMiss?`<p class="note">${wMiss} material${wMiss>1?"s have":" has"} no weight in the game data — the total leaves ${wMiss>1?"them":"it"} out.</p>`:""}
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
-/* the region of the world map behind each tab's title */
-const HERO={"Home":"valencia","Nodes":"calpheon","Fishing":"balenos","Alchemy":"serendia","Cooking":"mediah","Processing":"kamasylvia","Craft House":"valencia","Gathering":"drieghan","Vendors":"o-dyllita","Barter":"ulukita","Grind":"outer-edania","Boss Timer":"mountain-of-eternal-winter","Coupons":"land-of-the-morning-light","Patch & Events":"inner-edania","My Recipes":"calpheon"};
+/* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
+const HERO={"Home":45,"Nodes":48,"Fishing":45,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -2327,7 +2326,7 @@ let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fish
 function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB[b].gr||0}">${esc(nm(b))}</a>`;
   return `<h3>Where to fish</h3><p class="note">Dried from ${a}${f.length?` — fish it at its ${f.length} spot${f.length>1?"s":""}. Nearby: ${esc([...new Set(f.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}`:" — its exact spots aren't known yet; the zones show where it lives"}.</p>
   <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
-function heroFor(t){const v=document.getElementById("view");if(v)v.style.setProperty("--hero",`url(/regions/${HERO[t]||"calpheon"}.webp)`)}
+function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%")}
 /* ================= ITEM PANEL ================= */
 const GRN=["White","Green","Blue","Yellow","Red"];
 /* the "How to Obtain" lines of the in-game description, for items no table gives a source for */
@@ -2459,7 +2458,7 @@ function gTiles(rows){return `<div class="rtiles">${gByRegion(rows).map(([r,L])=
 function renderGrindRegion(slug){const v=$("#view");if(!GG){renderGrind(null);return}
   const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]),hit=gByRegion(rows).find(([r])=>regSlug(r)===slug);
   if(!hit){renderGrind(null);return}const [r,L]=hit;
-  v.innerHTML=`<div class="home rpage"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><div class="rhead" style="background-image:linear-gradient(transparent 35%,#0d0e10cc),linear-gradient(90deg,#0d0e10d9 5%,#0d0e1026 60%),url(regions/city/${regSlug(r)}.webp)"><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p></div>${apLegend()}
+  v.innerHTML=`<div class="home rpage" style="--hero:url(/hero/r-${regSlug(r)}.webp);--heroY:45%"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p>${apLegend()}
     <div class="ctiles gtiles">${L.map(([sp,s])=>{const bs=gBs(sp);
     return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+"/h":"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div></div>`}
 /* ================= BOSS TIMER =================

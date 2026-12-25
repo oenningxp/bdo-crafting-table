@@ -42,7 +42,7 @@ def GUIDES(m):
     out = []
 
     # ---------------------------------------------------------------- cooking
-    out.append(dict(id="cooking", title="Black Desert Cooking guide", hero="mediah", desc="How Cooking works in Black Desert: what you need, which dishes to start with, what mastery changes and how to avoid wasting ingredients.",
+    out.append(dict(id="cooking", title="Black Desert Cooking guide", hero="cooking", desc="How Cooking works in Black Desert: what you need, which dishes to start with, what mastery changes and how to avoid wasting ingredients.",
         lead="Cooking turns cheap vendor goods and farm crops into food for your workers, buffs and silver. This is how it works, and what to cook first.", html=f"""
 <h2>What you need</h2><p>Cooking happens at a Cooking Utensil placed in one of your residences. Put the ingredients in, choose how many times to repeat, and the character keeps going until the materials, your free weight or the utensil runs out. Utensils wear down with every craft, so keep spares in storage before a long session.</p>
 <p>Every recipe has fixed amounts. If you put in the wrong item or the wrong number, the attempt fails and gives you a failed dish instead, so check the amounts on the recipe page before you start a batch of a thousand.</p>
@@ -58,7 +58,7 @@ def GUIDES(m):
 
     # ---------------------------------------------------------------- alchemy
     bl = [(k, v) for k, v in G.items() if k.startswith("blood-group")]
-    out.append(dict(id="alchemy", title="Black Desert Alchemy guide", hero="serendia", desc="How Alchemy works in Black Desert: reagents, blood groups, the first elixirs to make, and what Alchemy mastery changes.",
+    out.append(dict(id="alchemy", title="Black Desert Alchemy guide", hero="alchemy", desc="How Alchemy works in Black Desert: reagents, blood groups, the first elixirs to make, and what Alchemy mastery changes.",
         lead="Alchemy makes elixirs, reagents, oils and magic crystals. It costs more to start than Cooking, but most of it is built on two simple reagents.", html=f"""
 <h2>What you need</h2><p>You craft at an Alchemy Tool in a residence, in the same way as Cooking: add the ingredients, set the number of repeats and let it run. Tools wear out, so bring more than one for long sessions.</p>
 <h2>Start with the two reagents</h2><p>{tl("clear-liquid-reagent")} and {tl("pure-powder-reagent")} go into a large share of the elixirs, bloods and crystals. Both can be made from Beginner 1, use herbs and cheap goods, and give 400 base EXP per craft. Making a few thousand of them is the simplest way to level up while building the stock you will need later.</p>
@@ -87,7 +87,7 @@ def GUIDES(m):
         return chain(r["i"][0]["id"], depth + 1) + [(link(k), r["pt"], ing(r))]
     ex = [k for k in ("iron-ingot", "steel", "maple-plywood", "ash-plywood", "wheat-dough", "brass-ingot") if is_page(k)]
     chains = "".join(f"<h3>{esc(nm(k))}</h3>" + table(["Makes", "Method", "From"], chain(k)) for k in ex[:4])
-    out.append(dict(id="processing", title="Black Desert Processing guide", hero="kamasylvia", desc="The Processing methods in Black Desert, what each one makes, how much raw material a finished plank or ingot really takes, and when to buy instead.",
+    out.append(dict(id="processing", title="Black Desert Processing guide", hero="processing", desc="The Processing methods in Black Desert, what each one makes, how much raw material a finished plank or ingot really takes, and when to buy instead.",
         lead="Processing turns raw materials into the planks, ingots, flour and reagents that everything else is built from. You can do it anywhere, with no tool to place.", html=f"""
 <h2>The methods</h2>{table(["Method", "What it does", "Example"], [(k, v, link(max(ptn[k], key=lambda x: len(x.get("used") or []))and next(q for q in I if I[q] is max(ptn[k], key=lambda x: len(x.get("used") or []))))) for k, v in PT.items() if k in ptn])}
 <p>Open the Processing window, choose the method, add the materials from your inventory and start. The character repeats until the materials or your weight run out. You can leave the game window alone meanwhile, which makes Processing a good companion for a work call or a film.</p>
@@ -100,7 +100,7 @@ def GUIDES(m):
 
     # ---------------------------------------------------------------- substitutions
     show = [("cereals-any", "Grain"), ("flour-any", "Flour"), ("dough-any", "Dough"), ("vegetables-any", "Vegetables"), ("fruits-any", "Fruit"), ("meat-any", "Red meat"), ("bird-meat-any", "Bird meat"), ("reptile-meat-any", "Reptile meat"), ("seafood-any", "Seafood")]
-    out.append(dict(id="ingredient-substitutions", title="Ingredient substitutions for Cooking and Alchemy", hero="balenos", desc="Which ingredients can replace each other in Black Desert Cooking and Alchemy: grain, flour, dough, meat, fruit, vegetables, seafood and blood groups.",
+    out.append(dict(id="ingredient-substitutions", title="Ingredient substitutions for Cooking and Alchemy", hero="gathering", desc="Which ingredients can replace each other in Black Desert Cooking and Alchemy: grain, flour, dough, meat, fruit, vegetables, seafood and blood groups.",
         lead="A recipe that lists Wheat rarely needs wheat. These are the groups of ingredients the game treats as the same.", html=f"""
 <h2>How it works</h2><p>Many Cooking and Alchemy recipes don't check for one exact item. They check for a member of a group. The recipe window shows one example, and any other member of the same group works in its place, in the same amount.</p>
 <p>So you can cook with whatever is cheapest today, use up what your workers brought in, or keep going when one ingredient is sold out.</p>
@@ -113,7 +113,7 @@ def GUIDES(m):
 <p>In the calculator, the group picks the cheapest member at current prices for you. You can also choose one yourself with the swap button.</p>"""))
 
     # ---------------------------------------------------------------- profit
-    out.append(dict(id="crafting-profit", title="How to work out crafting profit", hero="valencia", desc="The maths behind crafting profit in Black Desert: Central Market tax, Value Pack, average output, buy or craft, and a worked example.",
+    out.append(dict(id="crafting-profit", title="How to work out crafting profit", hero="barter", desc="The maths behind crafting profit in Black Desert: Central Market tax, Value Pack, average output, buy or craft, and a worked example.",
         lead="A recipe is worth making when what you receive after tax is more than what the materials cost. The hard part is getting both numbers right.", html=f"""
 <h2>What you receive after tax</h2><p>The Central Market keeps 35% of every sale, so you receive 65% of the price. A Value Pack gives back 30% of what you receive, which brings it to 84.5%.</p>{table(["Sale price", "Without Value Pack (65%)", "With Value Pack (84.5%)"], [(num(p), num(p * .65), num(p * .845)) for p in (10000, 100000, 1000000, 10000000)], (0, 1, 2))}
 <p>The difference is large. A recipe that loses silver at 65% can be a good one at 84.5%. If you craft to sell, work out whether the Value Pack pays for itself before anything else.</p>
@@ -134,7 +134,7 @@ def GUIDES(m):
         if k in seen or not L: continue
         seen.add(k); wr.append((k, n, L))
     wr = sorted(wr, key=lambda t: -t[1])[:30]
-    out.append(dict(id="worker-nodes", title="Worker nodes for cooks and alchemists", hero="calpheon", desc="Which worker nodes in Black Desert produce the ingredients used in the most Cooking and Alchemy recipes, and how to choose between them.",
+    out.append(dict(id="worker-nodes", title="Worker nodes for cooks and alchemists", hero="nodes", desc="Which worker nodes in Black Desert produce the ingredients used in the most Cooking and Alchemy recipes, and how to choose between them.",
         lead="Workers can bring you grain, eggs, honey, herbs and ore all day. These are the nodes that supply the most recipes.", html=f"""
 <h2>How a production node works</h2><p>Spend Contribution Points to connect a node to one of your towns, then invest in the production site next to it. Send a worker from that town and they bring back materials to the town's storage. Each trip uses worker stamina, which you restore with food. {tl("beer")} gives back 2 stamina and is the usual choice.</p>
 <h2>Nodes by ingredient</h2><p>Sorted by the number of recipes on this site that use the ingredient.</p>{table(["Ingredient", "Recipes", "Nodes"], [(link(k), n, esc(", ".join(L[:5])) + (f" and {len(L) - 5} more" if len(L) > 5 else "")) for k, n, L in wr], (1,))}
@@ -145,7 +145,7 @@ def GUIDES(m):
     # ---------------------------------------------------------------- vendors
     vr = sorted([(k, n) for k, n in {**dict(top_a), **dict(top_c)}.items() if I[k]["npc"] and I[k]["npc"] <= 1000], key=lambda t: -t[1])[:28]
     allc = [t for t in recs("Cooking", "Beginner", "Apprentice", "Skilled", "Professional", "Artisan") if all(I[q["id"]]["npc"] and I[q["id"]]["npc"] <= 1000 for q in t[1]["i"])]
-    out.append(dict(id="vendor-ingredients", title="Ingredients you can buy from NPC vendors", hero="drieghan", desc="Cooking and Alchemy ingredients sold by NPC vendors in Black Desert, with the price of each one and the towns that sell it.",
+    out.append(dict(id="vendor-ingredients", title="Ingredients you can buy from NPC vendors", hero="vendors", desc="Cooking and Alchemy ingredients sold by NPC vendors in Black Desert, with the price of each one and the towns that sell it.",
         lead="NPC vendors never run out and never raise their prices. Buy these from them instead of the Central Market.", html=f"""
 <h2>Price list</h2><p>The price is for one item, before any discount. The towns are examples; many of these are sold in more places.</p>{table(["Ingredient", "Price", "Recipes", "Sold in"], [(link(k), num(I[k]["npc"]), n, esc(", ".join(I[k]["towns"][:4])) or "—") for k, n in vr], (1, 2))}
 <h2>Why it matters</h2><p>These items cost very little, but recipes use a lot of them. Beer needs 6 Mineral Water, 2 Leavening Agent and 1 Sugar per craft: {num(sum(q["q"] * I[q["id"]]["npc"] for q in beer["i"] if I[q["id"]]["npc"]))} silver from a vendor. For 1,000 crafts that is {num(1000 * sum(q["q"] * I[q["id"]]["npc"] for q in beer["i"] if I[q["id"]]["npc"]))} silver. Vendor goods are the part of the cost you can always count on, so the profit of a dish depends on its other ingredients.</p>
@@ -161,7 +161,7 @@ def GUIDES(m):
         for t in T: at.setdefault((t // 1440, t % 1440), []).append(b)
     drow = [(f"<b>{d}</b>", "<br>".join(f"{t // 60:02d}:{t % 60:02d} {esc(', '.join(sorted(at[(i, t)])))}" for i2, t in sorted(at) if i2 == i)) for i, d in enumerate(days)]
     nights = [f"{(220 + i * 240) // 60 % 24:02d}:{(220 + i * 240) % 60:02d}–{(260 + i * 240) // 60 % 24:02d}:{(260 + i * 240) % 60:02d}" for i in range(6)]
-    out.append(dict(id="in-game-time-and-bosses", title="In-game time, resets and EU boss schedule", hero="outer-edania", desc="How the day and night cycle works in Black Desert, when the daily and weekly resets happen, and the EU world boss times for each day.",
+    out.append(dict(id="in-game-time-and-bosses", title="In-game time, resets and EU boss schedule", hero="boss-timer", desc="How the day and night cycle works in Black Desert, when the daily and weekly resets happen, and the EU world boss times for each day.",
         lead="When night falls, when your dailies come back and when each world boss appears on the EU servers.", html=f"""
 <h2>Day and night</h2><p>A full in-game day lasts 4 real hours, but day and night are not the same length. The part from 07:00 to 22:00 takes 3 hours and 20 minutes. The night, from 22:00 to 07:00, passes in only 40 minutes.</p>
 <p>That means one in-game hour is about 13 minutes by day and under 5 minutes at night. The cycle is tied to UTC and repeats six times a day, so night always falls at the same real times:</p>{table(["Night (UTC)", "Night (Central European Time, winter)"], [(a, "–".join(f"{(int(p[:2]) + 1) % 24:02d}{p[2:]}" for p in a.split("–"))) for a in nights])}
