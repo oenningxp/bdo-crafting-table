@@ -906,3 +906,6 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 @media(max-width:1350px){.cpanels{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;row-gap:0}.cpanel{margin-bottom:12px}}
 @media(max-width:800px){.cpanels{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1351px) and (max-width:1750px){.cpanel>h3{font-size:14.5px;gap:5px;padding-right:9px}.cpanel>h3 .hall{font-size:12px}}
+/* a button in the filter line sits on the right, over the last card, without making the line taller */
+.cflt button{margin:-8px 0 -8px auto;min-height:0;padding:7px 14px;font-size:14px}
+@media(max-width:800px){.cflt button{margin:0}}

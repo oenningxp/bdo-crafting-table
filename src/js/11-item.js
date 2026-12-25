@@ -22,9 +22,9 @@ function renderItem(id){const it=DB[id],v=$("#view");
   if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>tab===MYR||r.sk===tab));
     const byGr=[0,1,2,3,4].map(g=>ids.filter(k=>(DB[k].gr||0)===g).length);
     const sec=(t,list)=>list.length?`<h3>${t}</h3><div class="slots big">${list.map(k=>`<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div>`:"";
-    v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">${tab===MYR?"Your saved recipes, on every device you log in on.":"Pick a category, or search any name (old names work too)."}<span class="kbdh"> Press <kbd>/</kbd> to search.</span></p>${tab==="Fishing"?`<div class="acts"><button class="pri" data-fzone="">🗺 Open the fishing zones map</button></div>`:""}
+    v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">${tab===MYR?"Your saved recipes, on every device you log in on.":"Pick a category, or search any name (old names work too)."}<span class="kbdh"> Press <kbd>/</kbd> to search.</span></p>
     <div class="msum"><p><b>${fmt(ids.length)}</b> items, <b>${fmt(withR.length)}</b> with a recipe</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
-    ${tab===MYR?(fav.some(k=>DB[k])?sec("★ My recipes",fav.filter(k=>DB[k])):`<p class="note">No recipes saved yet. Open any item and tap ☆ to keep it here.</p>`):`${filterBar()}${catTiles(tab)}`}</div>`;syncFilterBar();return}
+    ${tab===MYR?(fav.some(k=>DB[k])?sec("★ My recipes",fav.filter(k=>DB[k])):`<p class="note">No recipes saved yet. Open any item and tap ☆ to keep it here.</p>`):`${filterBar(tab==="Fishing"?`<button class="pri" data-fzone="">🗺 Open the fishing zones map</button>`:"")}${catTiles(tab)}`}</div>`;syncFilterBar();return}
   recent=[id,...recent.filter(x=>x!==id)].slice(0,80);LS.set("bdoct-recent",recent);
   const longD=!!it.d&&it.d.length>420,howD=(it.ob||[]).length||(it.r||[]).length?[]:howOf(it.d);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));

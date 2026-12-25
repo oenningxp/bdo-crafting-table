@@ -80,10 +80,10 @@ let FGR=null;function fishGroup(k){const x=DB[k];if(/Fishing Rod$/.test(x.n))ret
   const m=/^Dried (.+)$/.exec(x.n),g=m&&FGR.m[m[1]]!=null?FGR.m[m[1]]:x.gr||0;return `${x.c}: ${g>=3?"High":"Low"} Grade`}
 const FISH_ORD=["Fish: Low Grade","Fish: High Grade","Seafood: Low Grade","Seafood: High Grade","Fishing Rod","Fishing Gear"];
 /* the filters, mirrored into the page (the real ones live in the hidden sidebar) */
-function filterBar(){const o=id=>$("#"+id).innerHTML;
+function filterBar(extra=""){const o=id=>$("#"+id).innerHTML;
   /* levels only where recipes have one (Cooking, Alchemy…), or while that filter is on */
   const lv=$("#fLvl").value||Object.keys(DB).some(k=>inTab(k,tab)&&(DB[k].r||[]).some(r=>r.sk===tab&&r.lv));
-  return `<div class="cflt">${lv?`<select data-fs="fLvl" aria-label="Level">${o("fLvl")}</select>`:""}<select data-fs="fGr" aria-label="Grade">${o("fGr")}</select></div>`}
+  return `<div class="cflt">${lv?`<select data-fs="fLvl" aria-label="Level">${o("fLvl")}</select>`:""}<select data-fs="fGr" aria-label="Grade">${o("fGr")}</select>${extra}</div>`}
 function syncFilterBar(){document.querySelectorAll("#view [data-fs]").forEach(el=>{const src=$("#"+el.dataset.fs);if(el.type==="checkbox")el.checked=src.checked;else el.value=src.value})}
 document.addEventListener("change",e=>{const el=e.target.closest("#view [data-fs]");if(!el)return;const src=$("#"+el.dataset.fs);
   if(el.type==="checkbox")src.checked=el.checked;else src.value=el.value;src.dispatchEvent(new Event("change"));render()});
