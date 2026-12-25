@@ -927,3 +927,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .aitabs button:hover{color:var(--ink)}.aitabs button.on{background:#26231c;border-color:#6d5d43;color:var(--gold)}.aib[hidden]{display:none}
 .clstep{display:flex;gap:12px;align-items:flex-start}.clstep>b{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:13px}.clstep>div{min-width:0}.clstep .aichips{margin:8px 0 6px}.clstep .aichips button{height:auto;padding:5px 11px;white-space:normal;text-align:left}
 .clnote{margin:0;font-size:12px}
+.clkey{display:flex;gap:8px;margin:8px 0 6px}.clkey input{flex:1;min-width:0;min-height:34px;padding:0 10px;box-sizing:border-box}.clkey button{min-height:34px}
+.clbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.clbar select{flex:1;min-width:150px;min-height:30px;font-size:12px}.clbar button{min-height:30px;font-size:12px;padding:0 10px}
+.aim.clans{max-width:100%;overflow-wrap:anywhere}.aim.clans p.aino button{min-height:26px;font-size:12px;margin-left:4px}.aim .cldo{color:var(--mute);display:inline-flex;align-items:center;gap:4px}
+.aim .clcost{display:block;margin-top:6px;font-size:11px}.cltab{overflow-x:auto;margin:6px 0}.cltab table{border-collapse:collapse;font-size:12.5px;width:100%}.cltab th,.cltab td{border:1px solid #2f2b24;padding:4px 7px;text-align:left}.cltab th{color:var(--gold);font-weight:600}

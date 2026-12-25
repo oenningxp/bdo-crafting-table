@@ -1,2 +1,2 @@
-- The new icon now also reaches the taskbar, desktop and Start menu shortcuts. This runs once after every update.
-- Fixed: the app could keep showing the old logo at the top after an update.
+- New: talk to Claudinho (Claude) inside the app, with your own Claude API key. Answers use this app's recipes, EU prices, grindspots, bosses and nodes.
+- Your key is stored encrypted on your computer and is only sent to Anthropic. Without a key, you can still use Claudinho in your own Claude account.

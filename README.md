@@ -84,4 +84,4 @@ Finally `python3 build.py` builds the site. Tests: see `tests/README.md`.
   (`build.py` writes `worker/schema.js` from it).
 
 ## Claudinho (connector for Claude)
-`worker/mcp.js` is a read-only MCP server at `/mcp`; it answers from `public/mcp-data`, made by `node tools/dump_mcp.mjs` (with `tests/server.mjs` running). Run it again after new game data, new grind rates or a change in the boss schedule. Test: `node tests/mcp.mjs [https://bdocraft.com/mcp]`. The pane in the app is `src/js/20c-ai-claude.js`, the page is `/claude`.
+`worker/mcp.js` is a read-only MCP server at `/mcp`; it answers from `public/mcp-data`, made by `node tools/dump_mcp.mjs` (with `tests/server.mjs` running). Run it again after new game data, new grind rates or a change in the boss schedule. Test: `node tests/mcp.mjs [https://bdocraft.com/mcp]`. The pane in the app is `src/js/20c-ai-claude.js`, the page is `/claude`. In the desktop app it can also chat inside the panel with the player's own Claude API key: `desktop/claude.js` keeps the key (encrypted) and makes the requests, the page builds them (model, prompt, beta header), so those change without an app release.

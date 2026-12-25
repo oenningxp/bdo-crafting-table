@@ -364,7 +364,7 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
     const g=e.target.closest("[data-aigo]");if(g){location.hash=g.dataset.aigo;return}
     const t=e.target.closest("[data-aitab]");if(t){e.preventDefault();openTab(t.dataset.aitab)}})}
 let aiBusy=false;
-async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;if(AIWHO==="cl"){clAsk(q);return}t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
+async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(AIWHO==="cl"){if(clRun)CLK.stop(clRun);else clAsk(q);return}if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
   await new Promise(r=>setTimeout(r,3000)); // 3 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
   let html=null;await aiNeedText();if(aiIntent(q)==="enhance"){if(MYGEAR&&MYGEAR.eq&&!GDB)await loadGear();if(MYGEAR&&MYGEAR.life&&!LDB)await loadLife()}try{html=aiAnswer(q)}catch(e){html=null}
