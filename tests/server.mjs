@@ -4,7 +4,8 @@
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { DatabaseSync } from "node:sqlite";
 const here = path.dirname(new URL(import.meta.url).pathname), repo = path.resolve(here, ".."), root = path.join(repo, "public");
 const tmp = path.join(here, ".worker.mjs");
-fs.writeFileSync(tmp, fs.readFileSync(path.join(repo, "worker/index.js"), "utf8").replace(/import \{ DurableObject \} from "cloudflare:workers";/, "class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}").replace('"./schema.js"', '"../worker/schema.js"').replace('"./news.js"', '"../worker/news.js"'));
+fs.writeFileSync(tmp, fs.readFileSync(path.join(repo, "worker/index.js"), "utf8").replace(/import \{ DurableObject \} from "cloudflare:workers";/, "class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}").replace('"./schema.js"', '"../worker/schema.js"').replace('"./news.js"', '"../worker/news.js"').replace('"./mcp.js"', '"../worker/mcp.js"'));
+const { mcp } = await import("../worker/mcp.js");
 const { Accounts } = await import(tmp + "?" + Date.now());
 const MAILS = []; Accounts.prototype.sendMail = async function (to, subject, text) { MAILS.push({ to, subject, text }); return true; };
 const db = new DatabaseSync(":memory:");
@@ -16,6 +17,13 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/test/mail") { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(MAILS.at(-1) || {})); return; }
   if (u.pathname === "/api/news") { res.writeHead(200, { "content-type": "application/json" }); res.end(fs.readFileSync(path.join(here, "fixtures/news.json"))); return; }
   if (u.pathname === "/api/prices") { const d = JSON.parse(fs.readFileSync(path.join(here, "fixtures/prices.json"))); d.region = "eu"; d.t = Date.now(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(d)); return; }
+  if (u.pathname === "/mcp") { // the connector for Claude, on the same files and fixtures
+    let body = ""; for await (const c of req) body += c; const js = (d) => new Response(JSON.stringify(d));
+    const r = await mcp(new Request(u, { method: req.method, headers: req.headers, body: req.method === "POST" ? body : undefined }), { url: u,
+      env: { ASSETS: { fetch: async (q) => { const f = path.join(root, new URL(q.url).pathname); return fs.existsSync(f) ? new Response(fs.readFileSync(f)) : new Response("", { status: 404 }); } } },
+      prices: async () => js(JSON.parse(fs.readFileSync(path.join(here, "fixtures/prices.json")))), news: async () => js(JSON.parse(fs.readFileSync(path.join(here, "fixtures/news.json")))) });
+    const h = {}; r.headers.forEach((v, k) => (h[k] = v)); res.writeHead(r.status, h); res.end(await r.text()); return;
+  }
   if (u.pathname.startsWith("/api/")) {
     let body = ""; for await (const c of req) body += c;
     const r = await A.fetch(new Request(u, { method: req.method, headers: req.headers, body: req.method === "POST" ? body : undefined }));

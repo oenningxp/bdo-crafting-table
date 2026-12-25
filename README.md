@@ -82,3 +82,6 @@ Finally `python3 build.py` builds the site. Tests: see `tests/README.md`.
   `build.py` joins them in file-name order into one script (they share one scope) and writes `public/index.html`.
 - `shared/schema.json` — classes, life skills and gear slots used by both the site and the worker
   (`build.py` writes `worker/schema.js` from it).
+
+## Claudinho (connector for Claude)
+`worker/mcp.js` is a read-only MCP server at `/mcp`; it answers from `public/mcp-data`, made by `node tools/dump_mcp.mjs` (with `tests/server.mjs` running). Run it again after new game data, new grind rates or a change in the boss schedule. Test: `node tests/mcp.mjs [https://bdocraft.com/mcp]`. The pane in the app is `src/js/20c-ai-claude.js`, the page is `/claude`.

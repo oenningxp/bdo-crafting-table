@@ -936,6 +936,11 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 #mapWrap,#mapWrap *{user-select:none;-webkit-user-select:none}#mapWrap .mappop,#mapWrap .mappop *{user-select:text;-webkit-user-select:text}
 #mapSky i,#mapSky img{position:absolute;pointer-events:none;max-width:none}#mapSky i{background:#1b3133}
 #mapSky img{z-index:1}#mapMarks{z-index:2}
+/* assistant panel: Ancient Adventurer or Claudinho */
+.aitabs{display:flex;gap:6px;padding:8px 12px;background:#1a1b1e;border-bottom:1px solid #2a2620}.aitabs button{flex:1;min-height:34px;font-size:13px;background:none;border:1px solid transparent;color:var(--mute);border-radius:4px}
+.aitabs button:hover{color:var(--ink)}.aitabs button.on{background:#26231c;border-color:#6d5d43;color:var(--gold)}.aib[hidden]{display:none}
+.clstep{display:flex;gap:12px;align-items:flex-start}.clstep>b{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:13px}.clstep>div{min-width:0}.clstep .aichips{margin:8px 0 6px}.clstep .aichips button{height:auto;padding:5px 11px;white-space:normal;text-align:left}
+.clnote{margin:0;font-size:12px}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
@@ -2835,6 +2840,7 @@ function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privac
 <li>A <b>login cookie</b> (bdoct_s) that keeps you logged in for 30 days. It's needed for the account to work.</li></ul>
 <h3>Donations</h3><p>Donations are paid on <b>Stripe</b>'s page. Stripe handles your card or wallet; we never see or store card details. We receive the amount, the date and which account donated, so we can add the Donator tag and remove ads. Stripe's privacy policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</p>
 <h3>Ancient Adventurer (the app's assistant)</h3><p>The desktop app has an assistant that answers from the app's own data, on your computer — your questions are <b>not</b> sent to us or to any AI company. Only if you press <b>"Send log"</b> on a question it couldn't answer do we receive that question, what it understood of it, and the app version, with no account or name attached (your IP only as a one-way hash, to stop spam). We use these logs to teach it new questions.</p>
+<h3>Claudinho (the connector for Claude)</h3><p>You can connect BDO Crafting Table to <b>your own Claude account</b>. You then talk to Claude, by Anthropic, and what you write there is covered by <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic's privacy policy</a>. When Claude needs our data it asks our server for it (for example "price of Beer"). Those requests carry no account or name, they come from Anthropic's servers, and we don't store them.</p>
 <h3>Ads</h3><p>The site may show ads from <b>Google AdSense</b> to people who haven't donated (never in the desktop app). Google and its partners may use cookies to show ads based on your visits to this and other sites. In the EU, EEA, UK and Switzerland you're asked for consent first, and you can change your choice at any time. You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ad Settings</a>. How Google uses data from sites that show its ads: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
 <h3>Fonts</h3><p>The site loads the Noto Sans font from <b>Google Fonts</b>. Your browser asks Google for it, so Google sees your IP address for that request. Google's policy: <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>.</p><h3>Where the data lives</h3><p>The site and the account data run on <b>Cloudflare</b>. We don't sell your data, and we only share it with the services named on this page, and only to do what's described here.</p>
 <h3>Your choices</h3><ul>
@@ -3703,7 +3709,7 @@ if(APP){document.body.classList.add("inapp");
     if(e.target.id==="upGo"){e.preventDefault();APP.open(APP.update.url)}
     if(e.target.id==="upNow"){e.preventDefault();APP.win("restart-update")}},true)}
 /* tests (tests/*.mjs) reach the app's functions through this hook — only on a local dev server */
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){return DB},usedIn,nearTown,get VNPC(){return VNPC},get NODES(){return NODES},get GMEM(){return window.GMEM},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){return DB},get GG(){return GG},get BOSS(){return BOSS},get NODE_ITEMS(){return NODE_ITEMS},gBs,rankNodes,recipe,usedIn,nearTown,get VNPC(){return VNPC},get NODES(){return NODES},get GMEM(){return window.GMEM},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
 /* boss week on phones: swipe left/right on the day list to change the day */
 {let sx=0,sy=0;document.addEventListener("touchstart",e=>{if(!e.target.closest("[data-bswipe]"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  document.addEventListener("touchend",e=>{if(!sx||!e.target.closest("[data-bswipe]")){sx=0;return}const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;
@@ -4062,7 +4068,8 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
   document.body.insertAdjacentHTML("beforeend",`<button id="aiFab" class="aifab" title="${AI_NAME}" aria-label="${AI_NAME}"><img src="icon-192.png" alt=""></button>
   <div id="aiPanel" class="aipanel" hidden role="dialog" aria-label="${AI_NAME}">
     <div class="aih"><img src="icon-192.png" alt=""><div><b>${AI_NAME}</b><small>Answers from the app's data · Português / English</small></div><button class="x" id="aiX" aria-label="Close">✕</button></div>
-    <div class="aib" id="aiB"></div>
+    <div class="aitabs" role="tablist"><button role="tab" data-aiwho="aa">${AI_NAME}</button><button role="tab" data-aiwho="cl">Claudinho</button></div>
+    <div class="aib" id="aiB"></div><div class="aib" id="aiC" hidden></div>
     <form class="aii" id="aiF"><textarea id="aiQ" rows="1" maxlength="300" placeholder="${AIT.en.ph}"></textarea><button class="pri" aria-label="Send">➤</button></form>
   </div>`);
   $("#aiFab").addEventListener("click",()=>{const P=$("#aiPanel");P.hidden=!P.hidden;if(!P.hidden){if(typeof bsState==="function")bsState("open");if(!$("#aiB").children.length)aiBubble("ai",`<p>${esc(AIT.en.hello)}</p>${aHelp(false)}`);setTimeout(()=>$("#aiQ").focus(),30)}});
@@ -4081,7 +4088,7 @@ function aiInit(){if(!AIAPP||document.getElementById("aiFab"))return;
     const g=e.target.closest("[data-aigo]");if(g){location.hash=g.dataset.aigo;return}
     const t=e.target.closest("[data-aitab]");if(t){e.preventDefault();openTab(t.dataset.aitab)}})}
 let aiBusy=false;
-async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
+async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;if(AIWHO==="cl"){clAsk(q);return}t.value="";aiBusy=true;const P=aiPT(q),L=P?AIT.pt:AIT.en;
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
   await new Promise(r=>setTimeout(r,3000)); // 3 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
   let html=null;await aiNeedText();if(aiIntent(q)==="enhance"){if(MYGEAR&&MYGEAR.eq&&!GDB)await loadGear();if(MYGEAR&&MYGEAR.life&&!LDB)await loadLife()}try{html=aiAnswer(q)}catch(e){html=null}
@@ -4362,6 +4369,29 @@ function aiRespell(q){const V=aiVoc(),W=norm(aiFix(q)).split(" "),known=x=>V.has
 /* two or three words that many items share ("carrack", "sovereign", "lightstone"): the list */
 function aiList(q,P){const W=aiWords(q).filter(w=>!AISTOP.has(w)&&w.length>=3);if(!W.length||aiWords(q).length>3)return null;const one=w=>w.replace(/s$/,""),L=[],seen=new Set();for(const k in DB){const n=norm(nm(k)),nt=n.split(" ").map(one);if(W.every(w=>nt.includes(one(w)))&&!seen.has(n)&&!/^\[(event|guild|manor)\]/i.test(nm(k))){seen.add(n);L.push(k)}}
   if(L.length<2)return null;L.sort((a,b)=>(mkt(b)?1:0)-(mkt(a)?1:0)||nm(a).length-nm(b).length);return `<p>${P?`${L.length} itens com`:`${L.length} items with`} <b>${esc(W.join(" "))}</b>:</p>${aiUL(L.slice(0,8).map(k=>{const m=mkt(k);return `${aiI(k)}${m?` <small>${short(m[0])}</small>`:""}`}))}${L.length>8?aiSmall(P?`e mais ${L.length-8}. Escreva o nome completo pra ver um deles.`:`and ${L.length-8} more. Type the full name to see one.`):""}`}
+/* ================= CLAUDINHO — the other assistant of the panel =================
+   Claude itself, on the user's own Claude account: it reads our data through the connector at bdocraft.com/mcp (worker/mcp.js).
+   Anthropic doesn't allow signing in to Claude inside other apps, so the talk happens in Claude: this pane connects it once
+   and hands over the questions. Nothing typed here is sent to our server. */
+const CLMCP="https://bdocraft.com/mcp",CLADD="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName="+encodeURIComponent("BDO Crafting Table")+"&connectorUrl="+encodeURIComponent(CLMCP);
+const clPT=/^pt/i.test(navigator.language||"");let AIWHO=LS.get("bdoct-ai","aa")==="cl"?"cl":"aa";
+const clEx=clPT?["Vale mais a pena vender ou craftar Beer hoje?","Tenho 1800 AP, monta um plano de grind pra 2 horas","O que cozinhar no Skilled 5 pra ganhar EXP sem perder prata?"]:["Is Beer worth crafting or selling today?","I have 1800 AP, plan 2 hours of grinding for me","What should I cook at Skilled 5 for EXP without losing silver?"];
+function clHtml(){const on=LS.get("bdoct-claude",0),T=(p,e)=>clPT?p:e;
+  return `<div class="aim ai"><p>${T("Aqui você conversa com o <b>Claude</b>, na <b>sua própria conta</b>, e ele consulta os dados do BDO Crafting Table: receitas, preços do EU, grindspots, bosses, nodes, eventos.","Here you talk to <b>Claude</b>, on <b>your own account</b>, and it looks things up in BDO Crafting Table: recipes, EU prices, grindspots, bosses, nodes, events.")}</p></div>
+  <div class="aim ai clstep"><b>${on?"✓":"1"}</b><div><p><b>${T("Conecte uma vez","Connect once")}</b></p><p>${T("O Claude abre com tudo preenchido. É só conferir e confirmar.","Claude opens with everything filled in. Just check it and confirm.")}</p>
+    <div class="aichips"><button class="pri" data-cladd>${on?T("Conectar de novo","Connect again"):T("Conectar ao Claude","Connect to Claude")}</button><button data-clcopy>${T("Copiar endereço","Copy address")}</button></div><small>${CLMCP}</small></div></div>
+  <div class="aim ai clstep"><b>2</b><div><p><b>${T("Pergunte","Ask")}</b></p><p>${T("Escreva embaixo ou toque num exemplo. A pergunta é copiada e o Claude abre: se ela não aparecer sozinha, cole.","Type below or tap an example. The question is copied and Claude opens: if it isn't there already, paste it.")}</p><div class="aichips">${clEx.map(x=>`<button data-clask="${esc(x)}">${esc(x)}</button>`).join("")}</div></div></div>
+  <p class="note clnote">${T("Funciona até no plano grátis do Claude, que aceita um conector. O uso conta no limite da sua conta. As perguntas vão para o Claude, da Anthropic, não para nós. Projeto de fãs, sem vínculo com a Anthropic.","Works even on Claude's free plan, which allows one connector. Usage counts towards your own account's limit. Your questions go to Claude, by Anthropic, not to us. Fan-made, not affiliated with Anthropic.")}</p>`}
+function aiWho(w){AIWHO=w;LS.set("bdoct-ai",w);const P=$("#aiPanel");P.classList.toggle("cl",w==="cl");P.querySelectorAll("[data-aiwho]").forEach(b=>{b.classList.toggle("on",b.dataset.aiwho===w);b.setAttribute("aria-selected",b.dataset.aiwho===w)});
+  $("#aiB").hidden=w==="cl";$("#aiC").hidden=w!=="cl";if(w==="cl")$("#aiC").innerHTML=clHtml();
+  P.querySelector(".aih b").textContent=w==="cl"?"Claudinho":AI_NAME;P.querySelector(".aih small").textContent=w==="cl"?(clPT?"O Claude com os nossos dados · na sua conta":"Claude with our data · on your own account"):"Answers from the app's data · Português / English";
+  $("#aiQ").placeholder=w==="cl"?(clPT?"Pergunte ao Claudinho":"Ask Claudinho"):AIT.en.ph}
+function clAsk(q){q=q.trim();if(!q)return;const txt=q+(clPT?"\n\n(Use o conector BDO Crafting Table.)":"\n\n(Use the BDO Crafting Table connector.)");try{navigator.clipboard.writeText(txt)}catch(e){}
+  window.open("https://claude.ai/new?q="+encodeURIComponent(txt),"_blank","noopener");$("#aiQ").value=""}
+if(AIAPP&&$("#aiC")){$("#aiC").addEventListener("click",e=>{const a=e.target.closest("[data-cladd],[data-clcopy],[data-clask]");if(!a)return;
+    if(a.dataset.clask)clAsk(a.dataset.clask);else if(a.hasAttribute("data-clcopy")){try{navigator.clipboard.writeText(CLMCP)}catch(x){}a.textContent=clPT?"Copiado":"Copied"}
+    else{LS.set("bdoct-claude",1);window.open(CLADD,"_blank","noopener");setTimeout(()=>{if(AIWHO==="cl")$("#aiC").innerHTML=clHtml()},1500)}});
+  $("#aiPanel").addEventListener("click",e=>{const b=e.target.closest("[data-aiwho]");if(b)aiWho(b.dataset.aiwho)});aiWho(AIWHO)}
 /* ================= the Black Spirit in 3D (Ancient Adventurer's face, desktop app only) =================
    public/models/black-spirit.glb (rigged, no animations of its own — made by the "Black Spirit model" workflow
    from assets-src/black-spirit/black-spirit.blend) drawn with three.js (public/vendor/bs3d.js, loaded only here).

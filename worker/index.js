@@ -4,10 +4,12 @@
 import { DurableObject } from "cloudflare:workers";
 import { SCHEMA } from "./schema.js"; // generated from shared/schema.json by build.py
 import { news } from "./news.js";
+import { mcp } from "./mcp.js"; // the connector for Claude (https://bdocraft.com/mcp)
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/mcp") return mcp(request, { env, url, news, prices: () => prices(request, env, new URL("/api/prices", url)) });
     if (url.pathname === "/api/prices") return prices(request, env, url);
     if (url.pathname === "/api/grind-rates") return grindRates();
     if (url.pathname === "/api/news") return news();

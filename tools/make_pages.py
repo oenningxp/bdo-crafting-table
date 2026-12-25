@@ -62,7 +62,7 @@ def shell(path, title, desc, body, hero="home", ads=True, ld=None):
 <meta name="google-adsense-account" content="{CLIENT}"><meta name="theme-color" content="#15171a"><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/pages.css">{ldj}<script src="/pages.js" defer></script></head>
 <body><header class="top"><a class="brand" href="/"><img src="/logo-mark.png" alt="" width="34" height="34">BDO Crafting Table</a><a href="/recipes">Recipes</a><a href="/guides">Guides</a><a class="open" href="/">Open the calculator</a></header>
 <main style="--hero:url(/hero/{hero}.webp)">{body}</main>
-<footer><div class="wrap"><nav><a href="/recipes">Recipes</a><a href="/guides">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></nav>
+<footer><div class="wrap"><nav><a href="/recipes">Recipes</a><a href="/guides">Guides</a><a href="/about">About</a><a href="/claude">Use with Claude</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></nav>
 BDO Crafting Table is a free, fan-made tool. Not affiliated with or endorsed by Pearl Abyss; Black Desert and its content belong to Pearl Abyss.</div></footer></body></html>
 """
 
@@ -217,7 +217,7 @@ def main():
     shutil.rmtree(out, ignore_errors=True); out.mkdir()
     shutil.rmtree(PUB / "guide", ignore_errors=True); (PUB / "guide").mkdir()
     by = {}
-    urls = ["/", "/recipes", "/guides", "/about", "/contact", "/privacy"]
+    urls = ["/", "/recipes", "/guides", "/about", "/claude", "/contact", "/privacy"]
     for k in sorted(q for q in I if is_page(q)):
         page, sk, lv = recipe_page(k)
         (out / f"{k}.html").write_text(page, encoding="utf-8")
@@ -244,6 +244,13 @@ def main():
 <h2>Where the data comes from</h2><ul><li><b>Recipes, items, vendors, nodes and quests</b> are read from the game client itself. The current data is from the {PATCH} patch.</li><li><b>Prices</b> are from the EU Central Market and refresh every 30 minutes.</li><li><b>Drop rates while grinding</b> are community averages, so treat them as estimates.</li><li><b>Boss times</b> follow the EU schedule.</li></ul>
 <h2>How we keep it right</h2><p>After each large patch we read the client again and compare the result with the previous version before publishing. Some things the game files don't contain, such as skill requirements of a few recipes, are checked by hand. If something looks wrong, <a href="/contact">tell us</a> and we will look into it.</p>
 <h2>Who pays for it</h2><p>The site is free. Donations and, on the website, ads help with the server and the domain. Donors see no ads, and the desktop app never shows any.</p>""", "valencia", ads=False), encoding="utf-8")
+    (PUB / "claude.html").write_text(simple("/claude", "Claudinho: use Claude with BDO Crafting Table | BDO Crafting Table", "Connect BDO Crafting Table to your own Claude account and ask about Black Desert Online recipes, prices, grindspots, bosses and nodes in plain words.",
+        "Connect BDO Crafting Table to your own Claude account, and Claude answers your Black Desert questions with our data.",
+        """<p><a class="btn" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=BDO%20Crafting%20Table&amp;connectorUrl=https%3A%2F%2Fbdocraft.com%2Fmcp" target="_blank" rel="noopener"><b>Connect to Claude</b></a></p>
+<h2>How to connect</h2><ol><li>Press <b>Connect to Claude</b>. Claude opens its "Add custom connector" window with the name and address filled in. Log in first if it asks.</li><li>Check the address, <code>https://bdocraft.com/mcp</code>, and confirm. There is no password or key.</li><li>Start a new chat and ask. If Claude asks to use a tool from BDO Crafting Table, allow it.</li></ol>
+<h2>What you can ask</h2><ul><li>"Materials and cost for 1,000 Simple Cron Meal"</li><li>"I have 1800 AP. Which grindspots fit me, and what do they drop?"</li><li>"Most profitable food I can cook at Skilled 5"</li><li>"When is the next Vell in my time zone?"</li><li>"Which elixir gives the most AP, and what does it cost to make?"</li></ul><p>Write in any language. Item names are in English, as in the game.</p>
+<h2>Good to know</h2><ul><li>It works on Claude's free plan, which allows one custom connector. What you ask counts towards your own account's limits.</li><li>The connector only reads: item data from the game client, prices from the EU Central Market, community drop averages, the EU boss schedule, and current events and coupons. It cannot change anything.</li><li>You talk to Claude, by Anthropic. We don't see your chats, and we don't store what Claude asks our server. More on the <a href="/privacy">privacy page</a>.</li><li>Claude can make mistakes. For big investments, check the numbers on the item's page.</li></ul>
+<p class="note">BDO Crafting Table is a fan project and isn't affiliated with Anthropic or Pearl Abyss. Other apps that support remote MCP servers can use the same address.</p>""", ads=False), encoding="utf-8")
     (PUB / "contact.html").write_text(simple("/contact", "Contact | BDO Crafting Table", "How to report a mistake, suggest a feature or reach the maker of BDO Crafting Table.", "Found a wrong recipe, a bug, or have an idea? Here is how to reach us.",
         """<h2>Suggestions in the app</h2><p>The fastest way. <a href="/#suggest">Open the suggestion box</a>, write your message and send it. You don't need an account, but if you log in first you can follow what happens to it.</p>
 <h2>GitHub</h2><p>For bugs with the website or the desktop app, you can also <a href="https://github.com/oenningxp/bdo-crafting-table/issues" rel="noopener">open an issue on GitHub</a>.</p>

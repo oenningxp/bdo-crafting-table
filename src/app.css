@@ -922,3 +922,8 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 #mapWrap,#mapWrap *{user-select:none;-webkit-user-select:none}#mapWrap .mappop,#mapWrap .mappop *{user-select:text;-webkit-user-select:text}
 #mapSky i,#mapSky img{position:absolute;pointer-events:none;max-width:none}#mapSky i{background:#1b3133}
 #mapSky img{z-index:1}#mapMarks{z-index:2}
+/* assistant panel: Ancient Adventurer or Claudinho */
+.aitabs{display:flex;gap:6px;padding:8px 12px;background:#1a1b1e;border-bottom:1px solid #2a2620}.aitabs button{flex:1;min-height:34px;font-size:13px;background:none;border:1px solid transparent;color:var(--mute);border-radius:4px}
+.aitabs button:hover{color:var(--ink)}.aitabs button.on{background:#26231c;border-color:#6d5d43;color:var(--gold)}.aib[hidden]{display:none}
+.clstep{display:flex;gap:12px;align-items:flex-start}.clstep>b{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:13px}.clstep>div{min-width:0}.clstep .aichips{margin:8px 0 6px}.clstep .aichips button{height:auto;padding:5px 11px;white-space:normal;text-align:left}
+.clnote{margin:0;font-size:12px}

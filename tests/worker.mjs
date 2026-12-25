@@ -6,6 +6,7 @@ const src = fs.readFileSync(new URL("../worker/index.js", import.meta.url), "utf
   .replace(/import \{ DurableObject \} from "cloudflare:workers";/, "class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}")
   .replace(/import \{ SCHEMA \} from "\.\/schema\.js";/, "const SCHEMA = " + fs.readFileSync(new URL("../shared/schema.json", import.meta.url), "utf8") + ";")
   .replace(/import \{ news \} from "\.\/news\.js";/, "const news = () => null;")
+  .replace(/import \{ mcp \} from "\.\/mcp\.js";[^\n]*/, "const mcp = () => null;")
   .replace(/export default/, "const __default =").replace(/export class/g, "class");
 const mod = new Function(src + "\nreturn { parseGear, cleanSkills, same };")();
 const fx = [
