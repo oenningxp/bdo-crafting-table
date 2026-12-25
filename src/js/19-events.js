@@ -16,7 +16,7 @@ function searchView(){const q=$("#q").value.trim();if(!mobile()||!q)return;
 $("#view").addEventListener("click",e=>{const r=e.target.closest(".sres [data-go]");if(!r)return;const k=r.dataset.go;
   $("#q").value="";$(".bar").classList.remove("qopen");$("#q").blur();renderList();if("#"+k===location.hash)route();else location.hash=k;scrollTo(0,0)});
 $("#fGr").value=LS.get("bdoct-fgr","");$("#fGr").addEventListener("change",e=>LS.set("bdoct-fgr",e.target.value));
-["#fMode","#fLvl","#fGr","#fEd"].forEach(s=>$(s).addEventListener("change",renderList));
+["#fMode","#fLvl","#fGr"].forEach(s=>$(s).addEventListener("change",renderList));
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)openTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g&&!e.target.closest("a")){location.hash=g.dataset.go}});
 $("#q").addEventListener("keydown",e=>{if(qT&&/^(Enter|ArrowUp|ArrowDown)$/.test(e.key)){clearTimeout(qT);qT=0;renderList()}const rows=[...document.querySelectorAll("#list .row")];if(!rows.length)return;
