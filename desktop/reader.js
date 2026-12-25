@@ -1,0 +1,45 @@
+// The floating reader: the official Black Desert pages (events, patch notes) open inside the app window.
+// The page draws the frame (src/js/13e-reader.js) and says where the content goes; the site itself runs here in its own view,
+// with its own cookies, no access to the app and no permissions. Links that leave the official site open in the normal browser.
+const OK = (u) => { try { const x = new URL(u); return x.protocol === "https:" && /(^|\.)playblackdesert\.com$/.test(x.hostname) && !/login|signin|account/i.test(x.hostname + x.pathname); } catch { return false; } };
+
+module.exports = function reader({ ipcMain, WebContentsView, shell, session, getWin, log }) {
+  let view = null, rect = null;
+  const outside = (u) => { if (/^https?:\/\//.test(u)) shell.openExternal(u); };
+  const send = (m) => { const w = getWin(); if (w && !w.isDestroyed()) w.webContents.send("reader", m); };
+  const place = () => { const w = getWin(); if (!view || !w || !rect) return; const z = w.webContents.getZoomFactor(); view.setBounds({ x: Math.round(rect.x * z), y: Math.round(rect.y * z), width: Math.round(rect.w * z), height: Math.round(rect.h * z) }); };
+  const close = () => { if (!view) return; const v = view, w = getWin(); view = null; try { if (w && !w.isDestroyed()) w.contentView.removeChildView(v); v.webContents.close(); } catch (e) { log("reader close", e.message); } };
+  const state = (more) => { if (!view) return; const c = view.webContents; send({ url: c.getURL(), title: c.getTitle(), loading: c.isLoadingMainFrame(), back: c.navigationHistory.canGoBack(), ...more }); };
+  let ses = null;
+  const getSes = () => {
+    if (ses) return ses; ses = session.fromPartition("persist:reader");
+    ses.setUserAgent(ses.getUserAgent().replace(/ (Electron|bdo[\w-]*|BDO[\w -]*)\/\S+/g, ""));
+    ses.setPermissionRequestHandler((_c, _p, cb) => cb(false)); ses.setPermissionCheckHandler(() => false);
+    ses.on("will-download", (e, item) => { e.preventDefault(); outside(item.getURL()); });
+    return ses;
+  };
+  const mine = (e) => { const w = getWin(); return w && e.sender === w.webContents; };
+
+  ipcMain.handle("reader-open", (e, url, r) => {
+    if (!mine(e) || !OK(url)) return false;
+    close(); rect = r;
+    view = new WebContentsView({ webPreferences: { session: getSes(), sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    const v = view, c = v.webContents;
+    v.setBackgroundColor("#141517"); v.setVisible(false); getWin().contentView.addChildView(v); place();
+    c.setWindowOpenHandler(({ url: u }) => { if (OK(u)) c.loadURL(u); else outside(u); return { action: "deny" }; });
+    const guard = (ev, u) => { if (!OK(u)) { ev.preventDefault(); outside(u); } };
+    c.on("will-navigate", guard); c.on("will-redirect", (ev, u, _in, main) => { if (main) guard(ev, u); });
+    c.on("before-input-event", (ev, i) => { if (i.type !== "keyDown") return; if (i.key === "Escape") { ev.preventDefault(); send({ close: true }); } else if (i.alt && i.key === "ArrowLeft") { ev.preventDefault(); if (c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); } });
+    c.on("dom-ready", () => { if (view === v) { v.setVisible(true); c.focus(); state(); } });
+    c.on("did-start-loading", () => view === v && state()); c.on("did-stop-loading", () => view === v && state()); c.on("page-title-updated", () => view === v && state()); c.on("did-navigate-in-page", () => view === v && state());
+    c.on("did-fail-load", (_e, code, desc, _u, main) => { if (main && code !== -3 && view === v) { v.setVisible(false); state({ error: desc || String(code), loading: false }); } });
+    c.loadURL(url).catch(() => { /* told by did-fail-load */ });
+    return true;
+  });
+  ipcMain.handle("reader-place", (e, r) => { if (mine(e)) { rect = r; place(); } });
+  ipcMain.handle("reader-do", (e, cmd) => {
+    if (!mine(e)) return; if (cmd === "close") return close(); if (!view) return; const c = view.webContents;
+    if (cmd === "back" && c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); else if (cmd === "reload") c.reload(); else if (cmd === "browser") { outside(c.getURL()); }
+  });
+  return { close };
+};

@@ -1,2 +1,1 @@
-- Ancient Adventurer now has a free AI: when it doesn't know something by heart, it looks it up in the app's data and answers. No account or key needed.
-- Removed the Claudinho tab. If you had saved an API key in it, this update deletes it from your computer.
+- Events and patch notes from the official site now open in a floating window inside the app, not in your browser. Close it with Esc, the X or a click outside; "Open in browser" is still there.

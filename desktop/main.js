@@ -4,7 +4,7 @@
 // through the private app:// scheme, so it opens instantly and works offline.
 // Live things — accounts, suggestions, Central Market prices — go to the server through
 // the main process, which keeps the login cookie itself.
-const { app, BrowserWindow, protocol, ipcMain, shell, Menu, Tray, globalShortcut, screen, nativeImage, safeStorage, Notification } = require("electron");
+const { WebContentsView, app, BrowserWindow, protocol, ipcMain, shell, Menu, Tray, globalShortcut, screen, nativeImage, safeStorage, Notification } = require("electron");
 const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs");
@@ -467,8 +467,10 @@ function createWindow() {
     if (updateReady) win.webContents.send("update-ready", updateReady);
     if (siteUpdate) win.webContents.send("site-update", siteUpdate.t);
   });
+  win.webContents.on("did-start-navigation", (_e, _u, inPage, main) => { if (main && !inPage) reader.close(); });
   win.loadURL("app://bdoct/");
 }
+const reader = require("./reader.js")({ ipcMain, WebContentsView, shell, session: require("electron").session, getWin: () => win, log }); // official pages inside the app
 
 app.on("second-instance", showMain);
 app.on("before-quit", () => { quitting = true; });

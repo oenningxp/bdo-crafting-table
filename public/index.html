@@ -938,6 +938,11 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 #mapSky img{z-index:1}#mapMarks{z-index:2}
 /* answers from the free AI */
 .aim .aicost{display:block;margin-top:6px;font-size:11px}.aitab{overflow-x:auto;margin:6px 0}.aitab table{border-collapse:collapse;font-size:12.5px;width:100%}.aitab th,.aitab td{border:1px solid #2f2b24;padding:4px 7px;text-align:left}.aitab th{color:var(--gold);font-weight:600}
+/* floating reader for official pages (app) */
+.rdwrap{position:fixed;inset:0;z-index:290;background:#000b;display:grid;place-items:center;-webkit-app-region:no-drag;animation:rdin .16s ease-out}@keyframes rdin{from{opacity:0}}@media(prefers-reduced-motion:reduce){.rdwrap{animation:none}}
+.rd{width:80vw;height:min(80vh,calc(100% - 24px));display:flex;flex-direction:column;background:#1a1b1e;border:1px solid #6d5d43;border-radius:4px;box-shadow:0 18px 60px #000c;overflow:hidden}
+.rdh{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #2a2620}.rdh b{flex:1;min-width:0;color:var(--gold);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}.rdh button{flex:none;min-width:34px;min-height:34px;padding:0 10px}
+.rdh button:disabled{opacity:.35}.rdwrap.busy .rdh{box-shadow:inset 0 -2px #6d5d43}.rdv{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);background:#141517;text-align:center;padding:12px}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2786,6 +2791,26 @@ function gcReset(now,wd){const d=new Date(now);let t=Date.UTC(d.getUTCFullYear()
   addEventListener("resize",hint);hint();
   draw();setInterval(draw,1000);
 })();
+/* ================= the floating reader (app 1.12+) =================
+   Official Black Desert pages (events, patch notes) open in a window over the app instead of the browser. The site runs in
+   desktop/reader.js; here is the frame: title, back, reload, open in browser, close. */
+const RD=window.BDOCT_APP&&!window.BDOCT_APP.overlay&&window.BDOCT_APP.reader||null;
+if(RD){let box=null,url0="",last=null;const isNews=u=>/^https:\/\/([\w-]+\.)*playblackdesert\.com\/.*News/i.test(u);
+  const rect=()=>{const r=box.querySelector(".rdv").getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}};
+  const shut=()=>{if(!box)return;box.remove();box=null;RD.do("close");if(last&&last.isConnected)last.focus({preventScroll:true})};
+  const fit=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px";RD.place(rect())};
+  const open=(u,t)=>{shut();url0=u;box=document.createElement("div");box.className="rdwrap";
+    box.innerHTML=`<div class="rd" role="dialog" aria-modal="true" aria-label="Official page"><div class="rdh"><button data-rd="back" disabled aria-label="Back" title="Back">←</button><button data-rd="reload" aria-label="Reload" title="Reload">⟳</button><b>${esc(t||"Black Desert Online")}</b><button data-rd="browser" class="rdb">Open in browser ↗</button><button data-rd="close" class="x" aria-label="Close" title="Close (Esc)">✕</button></div><div class="rdv"><p>Loading the official page…</p></div></div>`;
+    document.body.append(box);fit();box.querySelector("[data-rd=close]").focus({preventScroll:true});
+    box.addEventListener("click",e=>{if(e.target===box)return shut();const b=e.target.closest("[data-rd]");if(!b)return;const d=b.dataset.rd;if(d==="close")shut();else if(d==="again")open(url0,t);else if(d==="ext"){window.BDOCT_APP.open(url0);shut()}else{RD.do(d);if(d==="browser")shut()}});
+    RD.open(u,rect()).then(ok=>{if(!ok){shut();window.BDOCT_APP.open(u)}})};
+  RD.on(m=>{if(!box)return;if(m.close)return shut();
+    box.querySelector("[data-rd=back]").disabled=!m.back;box.classList.toggle("busy",!!m.loading);if(m.title&&!/^https?:/.test(m.title))box.querySelector(".rdh b").textContent=m.title;
+    if(m.error)box.querySelector(".rdv").innerHTML=`<p>The official page didn't open. Check your internet and try again.</p><p><button data-rd="again" class="pri">Try again</button> <button data-rd="ext">Open in browser</button></p>`});
+  document.addEventListener("click",e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;const a=e.target.closest&&e.target.closest("a[href]");if(!a||!isNews(a.href))return;
+    e.preventDefault();e.stopImmediatePropagation();last=a;const t=a.querySelector("b,h3,h2,strong");open(a.href,t?t.textContent.trim():/patch|note/i.test(a.textContent)?a.textContent.replace("↗","").trim().slice(0,90):"")},true); // before the handler in 19-events.js that sends every link to the browser
+  addEventListener("keydown",e=>{if(box&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();shut()}},true);
+  addEventListener("resize",fit);addEventListener("hashchange",shut)}
 /* ================= ADS & DONATIONS =================
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
