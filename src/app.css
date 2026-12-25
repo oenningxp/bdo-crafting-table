@@ -853,3 +853,5 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .evcards{grid-auto-rows:max-content}
 @media(min-width:1500px){.evcards{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .bar:has(#gclk){flex-wrap:nowrap}.bar:has(#gclk) .srch{flex:1 1 0;min-width:110px}.bar:has(#gclk)>button,.bar:has(#gclk)>.btn{white-space:nowrap;flex:none}
+/* back and forward: drawn arrows, centred (a text arrow sits low in the line) */
+.navb button{display:grid;place-items:center}.navb svg{display:block}

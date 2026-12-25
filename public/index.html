@@ -867,6 +867,8 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 .evcards{grid-auto-rows:max-content}
 @media(min-width:1500px){.evcards{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .bar:has(#gclk){flex-wrap:nowrap}.bar:has(#gclk) .srch{flex:1 1 0;min-width:110px}.bar:has(#gclk)>button,.bar:has(#gclk)>.btn{white-space:nowrap;flex:none}
+/* back and forward: drawn arrows, centred (a text arrow sits low in the line) */
+.navb button{display:grid;place-items:center}.navb svg{display:block}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-adsense-account" content="ca-pub-6137772746593463">
@@ -874,7 +876,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 <body>
 <div class="win">
   <div class="bar">
-    <span class="navb"><button id="navBack" title="Back (Alt+←)" aria-label="Back">‹</button><button id="navFwd" title="Forward (Alt+→)" aria-label="Forward">›</button></span>
+    <span class="navb"><button id="navBack" title="Back (Alt+←)" aria-label="Back"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3l-5 5 5 5"/></svg></button><button id="navFwd" title="Forward (Alt+→)" aria-label="Forward"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3l5 5-5 5"/></svg></button></span>
     <h1><img class="logo" src="logo-mark.png" alt="" width="46" height="46" data-oe="none">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn" aria-label="Categories"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd><button id="qClr" type="button" aria-label="Clear search" title="Clear">✕</button><button id="qClose" type="button" aria-label="Close search">✕</button></div>
