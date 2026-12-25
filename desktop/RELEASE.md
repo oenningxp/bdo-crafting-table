@@ -1,1 +1,2 @@
-- Coupons now have a Redeem button: it opens the official page inside the app with the code already typed. You just press "Use".
+- Redeem on a coupon: the code is now typed as soon as the official page shows the box.
+- Coupons have a Redeem button: it opens the official page inside the app with the code already typed. You just press "Use".

@@ -7,6 +7,10 @@ const START = (u) => { const x = host(u); return !!x && /(^|\.)playblackdesert\.
 // the Pearl Abyss login and the accounts it accepts
 const LOGIN = (u) => { const x = host(u); return !!x && (x.hostname === "account.pearlabyss.com" || (x.hostname === "steamcommunity.com" && /^\/(openid|login)/.test(x.pathname)) || ["login.steampowered.com", "accounts.google.com", "login.live.com", "login.microsoftonline.com", "my.account.sony.com", "ca.account.sony.com"].includes(x.hostname)); };
 const COUPON = (u) => { const x = host(u); return !!x && x.hostname === "payment.naeu.playblackdesert.com" && /\/shop\/coupon\/?$/i.test(x.pathname); };
+// runs in the coupon page: types the code and keeps it there for a few seconds, until the player touches the box or the button
+const FILL = `(code)=>new Promise((done)=>{let n=0,mine=false,seen=false;const stop=(e)=>{if(e.isTrusted)mine=true};addEventListener("keydown",stop,true);addEventListener("pointerdown",(e)=>{if(e.target.closest&&e.target.closest("#couponForm input,button,a"))stop(e)},true);
+const t=setInterval(()=>{const i=document.querySelector("#couponCode,input[name=_couponCode]");if(mine||++n>40){clearInterval(t);done(seen||mine);return}
+if(i&&!i.value){i.value=code;i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}));if(!seen){seen=true;i.scrollIntoView({block:"center"})}}},200)})`;
 const OK = (u) => START(u) || LOGIN(u);
 
 module.exports = function reader({ ipcMain, WebContentsView, shell, session, getWin, log }) {
@@ -38,7 +42,9 @@ module.exports = function reader({ ipcMain, WebContentsView, shell, session, get
     c.on("before-input-event", (ev, i) => { if (i.type !== "keyDown") return; if (i.key === "Escape") { ev.preventDefault(); send({ close: true }); } else if (i.alt && i.key === "ArrowLeft") { ev.preventDefault(); if (c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); } });
     c.on("dom-ready", () => { if (view === v) { v.setVisible(true); c.focus(); state(); } });
     // the coupon to redeem goes in the box of the coupon page (after the login, when there is one); the player presses "Use"
-    c.on("did-finish-load", () => { if (fill && COUPON(c.getURL())) { const k = fill; fill = ""; c.executeJavaScript(`(()=>{const i=document.querySelector("#couponCode,input[name=_couponCode]");if(!i)return false;i.value=${JSON.stringify(k)};i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}));i.scrollIntoView({block:"center"});i.focus();return true})()`).catch(() => {}); } });
+    // as soon as the box exists: the page keeps loading other things for a long time, and its own scripts may empty the box while they start.
+    // (mainFrame: webContents.executeJavaScript waits for the whole page to stop loading)
+    c.on("dom-ready", () => { if (fill && COUPON(c.getURL())) c.mainFrame.executeJavaScript(`(${FILL})(${JSON.stringify(fill)})`).then((ok) => { if (ok) fill = ""; }, () => { /* the page changed (login): next time */ }); });
     c.on("did-start-loading", () => view === v && state()); c.on("did-stop-loading", () => view === v && state()); c.on("page-title-updated", () => view === v && state()); c.on("did-navigate-in-page", () => view === v && state());
     c.on("did-fail-load", (_e, code, desc, _u, main) => { if (main && code !== -3 && view === v) { v.setVisible(false); state({ error: desc || String(code), loading: false }); } });
     c.loadURL(url).catch(() => { /* told by did-fail-load */ });
