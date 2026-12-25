@@ -3802,7 +3802,7 @@ const AIINT=[
   ["thanks",/\b(obrigad\w*|valeu|vlw|brigad\w*|thanks|thank you|thx|ty)\b/],
   ["help",/\b(ajuda|help|o que (voce|vc) (sabe|faz)|what can you|como (voce|vc) funciona|comandos)\b/],
   ["coupons",/\b(cupo[mn]s?|cupons|coupons?|codigos?|codes?)\b/],
-  ["patch",/\b(patch|patches|pearl shop|atualizacao|atualizacoes|notas? de atualizacao|update notes?)\b/],
+  ["patch",/\b(novidades|news|patch|patches|pearl shop|atualizacao|atualizacoes|notas? de atualizacao|update notes?)\b/],
   ["events",/\b(eventos?|events?)\b/],
   ["boss",/\b(boss|bosses|chefes?|world ?boss|nasce|spawn|spawns)\b/],
   ["level",/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*\d{1,3}\b/],
@@ -3814,7 +3814,7 @@ const AIINT=[
   ["me",/\b(meu|minha|meus|minhas|my)\s+(current\s+|atual\s+)?(ap|dp|aap|gear|nivel|niveis|level|levels|life|lifeskills?|life skills?|mastery|perfil|profile|maestria|masteries)\b|\b(ap|dp)\b.*\b(i have|do i have|eu tenho|tenho|atual)\b|\b(quanto|how much)( de)? (ap|dp)\b/],
   ["profit",/\b(lucro|lucra|lucrativo|rentavel|compensa|vale a pena|profit|profitable|worth it|margem)\b/],
   ["usedin",/\b(serve|usad[oa]s?|used (in|for)|what uses|uses of)\b/],
-  ["where",/\b(i need|i want|preciso( de)?|onde|where|como (consigo|conseguir|pego|obter|acho)|how (to|do i|can i) (get|obtain|find)|dropa|drops?|obtain|conseguir)\b/],
+  ["where",/\b(i need|i want|preciso( de)?|onde|where|como (?:eu )?(consigo|conseguir|pego|obter|acho)|how (to|do i|can i) (get|obtain|find)|dropa|drops?|obtain|conseguir)\b/],
   ["recipe",/\b(receitas?|recipes?|ingredientes?|ingredients?|materia(is|l)|como (faz|fazer|faco|crafto|cozinho|fabrico|produzo|asso|frito|preparo|preparar|cozinhar|assar|fritar)|how (to|do i) (make|craft|cook|brew|process)|craft)\b/],
   ["price",/\b(preco|precos|price|prices|custa|cost|quanto (custa|vale|esta|ta)|how much|valor|custam|quanto (sai|tao|estao)|vende por|sells? for|mercado|market)\b/]];
 function aiIntent(q){const t=aiFix(q).replace(/[?!.,;:]+/g," ").trim();
@@ -3871,7 +3871,8 @@ function aSpot(sp,P){const D=sp.d.slice().sort((x,y)=>gRate(sp,y[1],y[2])*gPrice
   return `<p><b>${aiSpotA(sp)}</b> — ${esc(sp.r||"")}${b?` · AP ${b.ap}`:""} · <b>${short(Math.round(gSilver(sp)))}/h</b></p><ul>${D.map(d=>`<li>${esc(gName(d))}: ${num(gRate(sp,d[1],d[2]))}/h × ${short(Math.round(gPrice(d)))}</li>`).join("")}</ul><p><a href="#grind-${sp.id}">${P?"Abrir o grindspot ›":"Open the grindspot ›"}</a></p>`}
 function aBoss(q,P){const want=aiBossIn(q),now=Date.now(),L=bossSpawns();
   const row=({b,t})=>`<li><b style="color:${b.c}">${esc(b.n)}</b> — ${esc(aiWhen(t,P))} (${t<=now?(P?"nasceu agora!":"up now!"):(P?"em ":"in ")+dur(t-now)})</li>`;
-  if(want){const M=L.filter(x=>x.b.id===want.id).slice(0,3);return M.length?`<p>${P?"Próximos":"Next"} <b>${esc(want.n)}</b> (EU, ${P?"seu fuso":"your time zone"}):</p><ul>${M.map(row).join("")}</ul>`:`<p>${P?"Sem horário de":"No schedule for"} ${esc(want.n)}.</p>`}
+  const all=BOSS.filter(b=>(" "+norm(q)+" ").includes(" "+norm(b.n)+" "));
+  if(want){const M=all.length>1?all.map(b=>L.find(x=>x.b.id===b.id)).filter(Boolean):L.filter(x=>x.b.id===want.id).slice(0,3);if(all.length>1)return `<p>${P?"Próximos":"Next"} (EU, ${P?"seu fuso":"your time zone"}):</p><ul>${M.map(row).join("")}</ul>`;return M.length?`<p>${P?"Próximos":"Next"} <b>${esc(want.n)}</b> (EU, ${P?"seu fuso":"your time zone"}):</p><ul>${M.map(row).join("")}</ul>`:`<p>${P?"Sem horário de":"No schedule for"} ${esc(want.n)}.</p>`}
   if(/\b(hoje|today|tonight|hj)\b/.test(norm(q))){const end=new Date();end.setHours(23,59,59,999);const T=L.filter(x=>x.t<=end.getTime());
     return T.length?`<p>${P?"Bosses de hoje que ainda vão nascer (EU, seu fuso):":"Today's bosses still to come (EU, your time zone):"}</p><ul>${T.map(row).join("")}</ul>`:`<p>${P?"Não nasce mais nenhum boss hoje.":"No more bosses today."}</p>`}
   const t0=L[0]&&L[0].t,first=L.filter(x=>x.t===t0),rest=L.filter(x=>x.t>t0).slice(0,4);
@@ -4021,7 +4022,11 @@ function aEnh(q,P){const t=aiFix(q).toLowerCase(),w=t.split(/[^a-z0-9+'-]+/);
 let AILAST=null;
 function aiLast(){return AILAST}
 function aiLang(q){return aiPT(q)?"pt":"en"} // for tests/ai.mjs
-function aiAnswer(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q),R=(kind,ent,h)=>{if(h!=null)AILAST={kind,ent};return h};
+function aiAnswer(q){let h=aiAnswer1(q);const P=aiPT(q);
+  if(h==null){const f=aiRespell(q);if(f){const g=aiAnswer1(f+(P?"  ":""));if(g!=null){const L=AILAST;if(P&&!aiPT(f)){const pt=aiAnswer1(f+" né");if(pt!=null)h=pt;else{h=g;AILAST=L}}else h=g;h=`<p><small>${P?"Entendi":"Read as"}: <i>${esc(f)}</i></small></p>`+h}}}
+  if(h==null){h=aiList(q,P);if(h!=null)AILAST={kind:"list",ent:null}}
+  if(AILAST.kind!=="chat")AICTX.q=q;return h}
+function aiAnswer1(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q),R=(kind,ent,h)=>{if(h!=null)AILAST={kind,ent};return h};
   if(it==="enhance"){aEnh.ent=null;const h=aEnh(q,P);if(h!=null)return R("enhance",aEnh.ent,h)} // crons per level (Ekleta so far); other gear → "not unlocked"
   {const m=it==="hello"||it==="thanks"?null:aiMore(q,P);if(m&&m.h!=null){if(m.ent){const n=m.ent,k=Object.keys(DB).find(x=>DB[x].n===n);if(k)AICTX.item=k}return R(m.kind,m.ent,m.h)}}
   if(it==="enhance")return null;
@@ -4031,7 +4036,7 @@ function aiAnswer(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q
   if(it==="coupons")return R("coupons",null,aCoupons(P));
   if(it==="patch")return R("patch",null,aPatch(P));
   if(it==="events")return R("events",null,aEvents(P));
-  if(it==="boss"||(!it&&aiBossIn(q))){const b=aiBossIn(q);return R("boss",b&&b.n,aBoss(q,P))}
+  if(it==="boss"||(!it&&aiBossIn(q)&&!(aiWords(q).filter(x=>!AISTOP.has(x)).length>=2&&(k=>k&&norm(nm(k)).includes(norm(aiBossIn(q).n)))(aiItemIn(q,true))))){const b=aiBossIn(q);return R("boss",b&&b.n,aBoss(q,P))}
   if(it==="me")return R("me",null,aMe(P));
   if(it==="level"){const k=aiItemIn(norm(q).replace(/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*\d{1,3}\b/g," "));return R("level",k&&nm(k),aLevel(q,P))}
   if(it==="tax")return R("tax",null,aTax(P));
@@ -4213,7 +4218,7 @@ const aiWhen=(t,P)=>P?lWhen(t).replace("Today","hoje").replace("Tomorrow","amanh
 const aiDays=[/\b(domingo|sunday)\b/,/\b(segunda|monday)\b/,/\b(terca|tuesday)\b/,/\b(quarta|wednesday)\b/,/\b(quinta|thursday)\b/,/\b(sexta|friday)\b/,/\b(sabado|saturday)\b/];
 function aiBossDay(t,P){const now=new Date();let d0=null,label="";const day=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
   if(/\b(amanha|tomorrow)\b/.test(t)&&!/\bde amanha\b.*\bhoje\b/.test(t)){d0=day(now,1);label=P?"amanhã":"tomorrow"}else{const w=aiDays.findIndex(r=>r.test(t));if(w>=0){d0=day(now,(w-now.getDay()+7)%7);label=d0.toLocaleDateString(P?"pt-BR":"en-US",{weekday:"long"})}}
-  if(!d0&&/\b(hoje|today|hj|tonight)\b/.test(t)&&/\b(manha|tarde|noite|morning|afternoon|evening|night|tonight)\b/.test(t)){d0=day(now,0);label=P?"hoje":"today"}
+  if(!d0&&/\b(hoje|today|hj|tonight)\b/.test(t)&&(/\b(manha|tarde|noite|morning|afternoon|evening|night|tonight)\b/.test(t)||aiBossIn(t))){d0=day(now,0);label=P?"hoje":"today"}
   if(!d0)return null;let a=d0.getTime(),b=day(d0,1).getTime();if(/\b(de|da|pela|na) manha\b|\bmorning\b/.test(t.replace(/\bamanha\b/,"")))b=a+12*36e5;else if(/\btarde\b|\bafternoon\b/.test(t)){b=a+18*36e5;a+=12*36e5}else if(/\bnoite\b|\b(night|evening|tonight)\b/.test(t))a+=18*36e5;
   const want=aiBossIn(t),L=bossSpawns().filter(x=>x.t>=Math.max(a,Date.now())&&x.t<b&&(!want||x.b.id===want.id)),G=[];for(const x of L){const g=G.find(y=>y.t===x.t);g?g.L.push(x.b):G.push({t:x.t,L:[x.b]})}
   return AIM("bossday",want&&want.n,`<p>${want?esc(want.n):"Bosses"} — <b>${esc(label)}</b> (EU, ${P?"seu fuso":"your time zone"}):</p>${G.length?aiUL(G.map(g=>`<b>${lTime(g.t)}</b> — ${g.L.map(b=>`<b style="color:${b.c}">${esc(b.n)}</b>`).join(" + ")}`)):`<p>${P?"Nenhum nesse horário.":"None at that time."}${want?(n=>n?` ${P?"O próximo é":"The next one is"} <b>${esc(aiWhen(n.t,P))}</b>.`:"")(bNext(want)):""}</p>`}`)}
@@ -4223,6 +4228,9 @@ function aTime(t,P){const now=Date.now(),g=gameTime(now),at=m=>aiWhen(now+m*6e4,
 
 /* ---- the app itself and small talk ---- */
 const AIHOW=[
+  [/\b(resgat\w*|redeem|us(o|ar)|use|coloc\w*|ativ\w*)\b.*\b(cupom|cupon|cupons|codigo|coupons?|codes?)\b/,"No jogo: <b>ESC › Adventurer Support › Redeem Coupon Code</b>. Também dá no site oficial (Shop › Redeem Coupon). A recompensa vai pro seu correio. Os códigos ativos estão na aba <b>Coupons</b>.","In game: <b>ESC › Adventurer Support › Redeem Coupon Code</b>, or on the official site (Shop › Redeem Coupon). The reward goes to your mailbox. Active codes are in the <b>Coupons</b> tab."],
+  [/\bhot ?spots?\b/,"Abra o <b>Map</b> e ligue <b>Fishing zones</b>: os 🔥 são os hotspots. Clique num deles pra ver os peixes e o nível de pesca que ele pede.","Open the <b>Map</b> and turn on <b>Fishing zones</b>: the 🔥 marks are the hotspots. Click one to see its fish and the fishing level it needs."],
+  [/^(o que (e|eh)( o)?|what is( a| the)?|quanto custa( o)?|pra que serve( o)?|what does a?) ?value pack\b/,"Com o <b>Value Pack</b> você fica com 84,5% do valor de uma venda no Central Market, em vez de 65%. Ligue ou desligue no ⚙ ou no perfil, que todas as contas de lucro acompanham.","With a <b>Value Pack</b> you keep 84.5% of a Central Market sale instead of 65%. Turn it on or off in ⚙ or your profile and every profit calculation follows."],
   [/\b(coloc|salv|cadastr|registr|add|save|set|put|preench|fill|import)\w*\b.*\b(gear|equipamento|ap|dp|life ?skills?)\b/,"Clique no seu perfil, no canto de cima. A aba <b>Gear</b> guarda seu equipamento e calcula AP/DP; <b>Life</b> guarda suas life skills. Com isso salvo, eu respondo usando os seus números.","Click your profile in the top corner. <b>Gear</b> keeps your equipment and works out AP/DP; <b>Life</b> keeps your life skills. Once saved, I answer with your numbers."],
   [/\b(favorit\w*|salvar? (uma )?receita|save (a )?recipe|my recipes|minhas receitas|receitas salvas)\b/,"Abra o item e clique na estrela <b>☆</b>. Tudo que você marcar fica na aba <b>My Recipes</b>.","Open the item and click the star <b>☆</b>. Everything you mark is in the <b>My Recipes</b> tab."],
   [/\b(mud|troc|edit|alter|chang|set|coloc)\w*\b.*\b(precos?|prices?)\b/,"Abra a receita e digite o seu preço no material ou no item. Ele fica salvo e passa a valer em todas as contas.","Open the recipe and type your own price on the material or the item. It's saved and used in every calculation."],
@@ -4232,6 +4240,12 @@ const AIHOW=[
 const AIJOKE=[["Um node custa 1 CP. Já a coragem de tentar PEN sem Cron Stone não tem preço.","Fui coletar trigo e voltei com 3 de energia e muita reflexão.","Meu amigo disse que ia dar \"só mais um tap\". Isso foi em 2016.","O Kzarka nasce no horário. Quem nasce atrasado é o meu loot."],["A node costs 1 CP. The courage to tap PEN without Cron Stones is priceless.","I went out to gather wheat and came back with 3 energy and a lot of regrets.","My friend said \"just one more tap\". That was in 2016.","Kzarka is always on time. My loot is the one running late."]];
 function aChat(t,raw,P){
   if(/\b(quem (e|eh) (voce|vc|tu)|quem te (criou|fez)|who are you|who (made|created) you|(voce|vc|tu) (e|eh) (uma? )?(ia|robo|bot|humano)|are you (an? )?(ai|bot|robot|human)|seu nome|your name)\b/.test(t))return AIM("chat",null,`<p>${P?"Sou o <b>Ancient Adventurer</b>, o espírito que cuida dos números do BDO Crafting Table. Leio a sua pergunta e respondo só com o que o app sabe: receitas, preços, drops, bosses, efeitos. Quando não sei, eu digo.":"I'm the <b>Ancient Adventurer</b>, the spirit that looks after BDO Crafting Table's numbers. I read your question and answer only with what the app knows: recipes, prices, drops, bosses, effects. When I don't know, I say so."}</p>${aHelp(P)}`);
+  if(/^(socorro|sos|help me|me ajuda\w*|to perdido|nao sei usar)\b/.test(t)&&t.split(" ").length<=4)return AIM("help",null,`<p>${P||/socorro/.test(t)?"Calma, estou aqui! Dá pra perguntar coisas assim:":"I'm here! You can ask things like:"}</p>${aHelp(P||/socorro/.test(t))}`);
+  if(/^(fala|salve|eai|e ai|opa|iae|coe|qual e|oi|ola|hey|yo|hi|hello|sup)( (ai|bb|bebe|mano|meu|minha|mestre|chefe|parceiro|amigo|cara|velho|lenda|bot|bro|man|dude|there|guys|zé|ze|claudio|claudinho|ancient|adventurer|consagrado))*$/.test(t))return AIM("hello",null,`<p>${P||!/^(hey|yo|hi|hello|sup)/.test(t)?"Fala, aventureiro! O que você quer saber?":"Hey, adventurer! What do you want to know?"}</p>${aHelp(P||!/^(hey|yo|hi|hello|sup)/.test(t))}`);
+  if(/^(obg|brigadao|tmj|agradecido|tks|tnx)\b/.test(t))return AIM("thanks",null,`<p>${P||/^(obg|brig|tmj|agra)/.test(t)?"Disponha!":"Anytime!"}</p>`);
+  if(/^(ok|okay|blz|beleza|show|massa|top|legal|bacana|perfeito|entendi|certo|boa|nice|cool|great|perfect|got it)( (demais|mano|bb|cara))?$/.test(t))return AIM("chat",null,`<p>👍 ${/^(ok|okay|nice|cool|great|perfect|got it)/.test(t)&&!P?"Anything else?":"Mais alguma coisa?"}</p>`);
+  if(/^(teste|testando|test|testing)( \d+)?$/.test(t))return AIM("chat",null,`<p>${P||/^test(e|ando)/.test(t)?"Funcionando! Pode perguntar.":"Working! Go ahead and ask."}</p>`);
+  if(/\b(nao entendi|ta errado|esta errado|resposta errada|errou|nao e isso|nao era isso|wrong|not what i asked)\b|^errado$/.test(t)&&t.split(" ").length<=6){const l=AICTX.q;return AIM("chat",null,`<p>${P||/errad|errou/.test(t)?"Foi mal. Tente com o nome exato do item (em inglês, como no jogo)":"Sorry about that. Try the item's exact name"}${l?(P||/errad|errou/.test(t)?", ou me mande a pergunta que eu errei:":", or send me the question I got wrong:"):"."}</p>${l?`<button data-ailog="${esc(JSON.stringify({q:l+"  [errado]",lang:P?"pt":"en",intent:"wrong"}))}">${(P?AIT.pt:AIT.en).log}</button>`:""}`)}
   if(/\b(piada|joke)\b/.test(t))return AIM("chat",null,`<p>${AIJOKE[P?0:1][Math.floor(Date.now()/1000)%4]}</p>`);
   if(/^(k{3,}|(ha|he|rs|hue){2,}|lol|lmao|haha\w*|rsrs\w*)$/.test(t.replace(/\s/g,"")))return AIM("chat",null,`<p>${P?"Ri junto, mas continuo de olho no mercado. 😄":"Laughing along, one eye on the market. 😄"}</p>`);
   if(/\b(burro|burra|idiota|inutil|lixo|stupid|dumb|useless|trash bot)\b/.test(t)&&!/\btrash (loot|item)/.test(t)&&t.split(" ").length<=6)return AIM("chat",null,`<p>${P?"Justo, ainda estou aprendendo. Se errei uma pergunta, tente com o nome do item em inglês, ou me mande pelo botão <b>Enviar log</b>.":"Fair, I'm still learning. If I got something wrong, try the item's exact name, or send it with the <b>Send log</b> button."}</p>`);
@@ -4241,11 +4255,13 @@ function aChat(t,raw,P){
 
 /* the item asked about last, when the question names nothing else ("onde vende?") */
 const aiCtx=q=>AICTX.item&&!aiWords(q).filter(x=>!AISTOP.has(x)&&!/^(e|and|o|a|isso|it|that|does|efeito|buff|effect|dura|last|long|vende|vendem|vender|compra|buy|sells?|quem|who)$/.test(x)).length?AICTX.item:null;
+const now0=()=>Date.now();
 function aiMore(q,P){const raw=aiRaw(aiFix(String(q)).trim()===""?q:q),t=aiFix(q).replace(/[^a-z0-9%' ]+/g," ").replace(/\s+/g," ").trim();
   const has=re=>re.test(t),bN=()=>aiBossIn(q);let k;
   {const c=aChat(t,raw,P);if(c)return c}
-  for(const [re,pt,en] of AIHOW)if(has(re)&&(has(/\b(como|onde|how|where|consigo|posso|can i)\b/)||has(/\bativa\b/)))return AIM("howto",null,`<p>${P?pt:en}</p>`);
+  for(const [re,pt,en] of AIHOW)if(has(re)&&(has(/\b(como|onde|how|where|consigo|posso|can i)\b/)||has(/\bativa\b|hot ?spot|value pack/)))return AIM("howto",null,`<p>${P?pt:en}</p>`);
   /* sums */
+  {const m=new RegExp("^(?:tira|tirar|tirando|desconta\\w*|menos|minus|take|subtrai)\\s+(\\d[\\d.,]*)\\s*%\\s+(?:de|do|da|of|off|from)\\s+"+AINUMRE+"$").exec(raw);if(m){const a=aiNum(m[1]),b=aiNum(m[2]),v=b*(1-a/100);if(isFinite(v))return AIM("calc",null,`<p>${aiS(b)} − ${m[1]}% = <b>${aiS(v)}</b> <small>(${P?"saem":"minus"} ${aiS(b-v)})</small></p>`)}}
   {const v=aiMath(raw);if(v!=null)return AIM("calc",null,`<p>= <b>${v.toLocaleString(P?"pt-BR":"en-US",{maximumFractionDigits:2})}</b>${Math.abs(v)>=1e6?` <small>(${short(Math.round(v))})</small>`:""}</p>`)}
   {const m=new RegExp("\\b"+AINUMRE+"\\b").exec(raw),n=m?aiNum(m[1]):0;
     if(n>=1e5&&has(/\b(taxas?|tax|taxes|imposto|receb\w*|vend\w*|sell|selling|sold|liquido|net|get|cai|fico|sobra)\b/)){const rest=aiCut(t,/\b(\d\S*|kk|k|m|b|mil|mi|bi|quanto|how|much|do|i|if|for|get|sell|selling|recebo|vendendo|vender|vendi|vendo|se|cai|com|taxa|tax|after|depois|da|de|do|por|um|item|no|mercado|market|eu|fico|sobra|dá|dar|cai|liquido|net|value|pack|the|on|with)\b/g);
@@ -4253,16 +4269,18 @@ function aiMore(q,P){const raw=aiRaw(aiFix(String(q)).trim()===""?q:q),t=aiFix(q
   /* time */
   if(has(/\breset\w*\b/)&&!has(/\b(imperial|dungeon|shrine boss)\b/))return aTime(t,P);
   if(has(/\b(que horas (sao|e|eh) (no|do) jogo|hora (do|no) jogo|(in )?game time|game clock|time in game)\b/)||(has(/\b(noite|night|anoitece\w*|amanhece\w*|daytime|dia|day)\b/)&&has(/\b(jogo|game|when is it|quando (fica|e|vira)|fica de|anoitece|amanhece|start|starts|is it|vira)\b/)&&!has(/\bboss\w*|evento|event|cupom\b/)))return aTime(t,P);
+  if(/^(que horas (sao|e|eh)( agora)?|que dia (e|eh) hoje|what time is it|what day is (it|today)|hora|horas)$/.test(t)){const d=new Date(now0()),g=gameTime(now0());return AIM("time",null,`<p>${P?"São":"It is"} <b>${lTime(d.getTime())}</b>, ${esc(d.toLocaleDateString(P?"pt-BR":"en-US",{weekday:"long",day:"numeric",month:"long"}))}. ${P?"No jogo":"In game"}: <b>${g.txt}</b>, ${g.day?(P?"de dia":"day"):(P?"de noite":"night")}.</p>`)}
   /* bosses by day, or after another one */
   if(has(/\b(boss|bosses|chefes?|nasce\w*|spawns?)\b/)||bN()){if(has(/\b(depois|apos|after)\b/)&&bN()){const b=bN(),L=bossSpawns(),i=L.find(x=>x.b.id===b.id);if(i){const n=L.filter(x=>x.t>i.t),t0=n[0]&&n[0].t,G=n.filter(x=>x.t===t0);if(G.length)return AIM("bossday",b.n,`<p>${P?"Depois do":"After"} <b>${esc(b.n)}</b> (${esc(aiWhen(i.t,P))}): ${G.map(x=>`<b style="color:${x.b.c}">${esc(x.b.n)}</b>`).join(" + ")} — <b>${esc(aiWhen(t0,P))}</b></p>`)}}
     const d=aiBossDay(t,P);if(d)return d}
   /* grindspots */
   let S=aiSpotsIn(q);{const m=/\b(?:at|in|em|no|na)\s+(.+)$/.exec(t),A=m&&S.length>1&&!has(/\b(ou|or|vs|versus|entre|between|compar\w*)\b/)?aiSpotsIn(m[1]):[];if(A.length)S=A}
   if(S.length>=2&&has(/\b(ou|or|vs|versus|entre|between|x|compar\w*|melhor|better)\b/))return AIM("compare",S[0].n,aiCompare(S,P));
-  if(S.length){const apQ=has(/\b(ap|dp)\b/),ap=aiAP(q);if(apQ&&(ap||has(/\b(precis\w*|need|recomendad\w*|recommended|required|qual|quanto|what|how much|minimo|minimum|aguent\w*|consigo|posso|can i|da pra)\b/))){const d=/(\d{3,4})\s*(?:de\s*)?dp\b/.exec(t);return AIM("apcheck",S[0].n,aiApCheck(S[0],ap||(has(/\b(consigo|posso|can i|da pra|aguento|meu|my)\b/)?MYGEAR.ap||0:0),d?+d[1]:0,P))}
+  if(S.length){const apQ=has(/\b(ap|dp)\b/),ap=aiAP(q);if(apQ&&(ap||has(/\b(cap|teto|maximo|max|precis\w*|need|recomendad\w*|recommended|required|qual|quanto|what|how much|minimo|minimum|aguent\w*|consigo|posso|can i|da pra)\b/))){const d=/(\d{3,4})\s*(?:de\s*)?dp\b/.exec(t);return AIM("apcheck",S[0].n,aiApCheck(S[0],ap||(has(/\b(consigo|posso|can i|da pra|aguento|meu|my)\b/)?MYGEAR.ap||0:0),d?+d[1]:0,P))}
     const itD=has(/\b(quantos?|quantas?|how many|how long|quantas horas|chance)\b/)&&aiPickItem(aiCut(t,new RegExp("\\b("+norm(S[0].n).split(" ").join("|")+"|dropa|drops?|em|no|na|in|at|per|por|hora|hour|horas|hours|quantos?|quantas?|how|many|long)\\b","g")));
     if(itD){const d=S[0].d.filter(d=>d.id===itD),r=d.reduce((a,d)=>a+gRate(S[0],d[1],d[2]),0),m=/\b(\d+)\b/.exec(aiCut(t,/\b\d{3,4} ap\b/g)),n=m?+m[1]:0;return AIM("dropspots",nm(itD),r?`${aiI(itD)}<p>${esc(S[0].n)}: <b>${r>=10?fmt(Math.round(r)):r.toPrecision(3)}/h</b> ${P?"com seus buffs":"with your buffs"}${n>1?` — ${aiS(n)} ${P?"levam":"take"} ~<b>${fmt(Math.round(n/r*10)/10)} h</b>`:r<1?` — ${P?"1 a cada":"1 every"} ~${fmt(Math.round(1/r))} h`:""}</p>`:`<p>${esc(nm(itD))} ${P?"não dropa em":"doesn't drop at"} ${esc(S[0].n)}.</p>${aiDropSpots(itD,"",P)||""}`)}
     if(!has(/\b(drops?|dropa|loot|cai|onde|where|cade|mapa|map|fica)\b/)&&!aiRegionIn(q)&&!bN()&&(has(/\b(prata|silver|hora|hour|grind\w*|farm\w*|spot|vale a pena|worth)\b/)||(t.split(" ").length<=4&&(k=>!k||norm(nm(k)).includes(norm(S[0].n.replace(/^\[[^\]]*\]\s*/,""))))(aiItemIn(q,true)))))return AIM("spot",S[0].n,aSpot(S[0],P))}
+  if((!S.length||!(" "+t+" ").includes(" "+norm(S[0].n)+" ")&&!has(/\b(at|in|em|no|na)\b/))&&has(/\b(chances?|taxa|drop rate|rate|quantos? por hora|per hour)\b/)&&has(/\bdrop\w*\b/)){k=aiPickItem(aiCut(t,/\b(chances?|taxa|rate|drop\w*|quantos?|por|per|hora|hour|de|do|da|of|the|a|um|uma|qual|what|is|para|pra|to|get|em|in)\b/g));const h=k&&aiDropSpots(k,q,P);if(h)return AIM("dropspots",nm(k),h)}
   if(S.length&&has(/\b(o que|oque|what)\b.*\b(dropa|drops?|cai|loot)\b|\b(drops?|loot) (of|de|do|da|em|no|na|at|in|from)\b|\b(drops?|loot)$/)&&!has(/\b(onde|where|melhor|best)\b/))return AIM("spot",S[0].n,aSpot(S[0],P));
   if(has(/\b(spot|spots|grindspots?|lugar|onde|where|quem|who|which|qual)\b/)&&has(/\b(farm\w*|grind\w*|drops?|dropa\w*|spots?)\b/)&&!S.length){const reg=aiRegionIn(q);k=aiPickItem(aiCut(aiCut(t,new RegExp("\\b("+(reg?norm(reg):"zzz")+")\\b","g")),/\b(spots?|grindspots?|lugar|melhor|melhores|best|onde|where|quem|who|which|qual|what|is|the|mais|most|to|pra|para|farm\w*|grind\w*|grindar|drops?|dropa\w*|can|i|do|does|eu|posso|consigo|em|in|for|de|place|at|no|na|get|better|silver|prata|money|dinheiro)\b/g));if(k){const h=aiDropSpots(k,q,P);if(h)return AIM(has(/\b(onde|where)\b/)&&!has(/\b(farm\w*|melhor|best)\b/)?"where":"dropspots",nm(k),h+(has(/\bdrops?|dropa\w*\b/)?aiOpen(k,P):""));if(has(/\b(farm\w*|spots?|grindspots?|lugar)\b/)&&GG)return AIM("where",nm(k),`${aiI(k)}<p>${P?"Nos dados de grind da comunidade ele não aparece como drop. O que o app sabe:":"It isn't in the community grind data as a drop. What the app knows:"}</p>${aWhere(k,P,1)}`)}}
   /* most profitable, however it is worded */
@@ -4287,7 +4305,7 @@ function aiMore(q,P){const raw=aiRaw(aiFix(String(q)).trim()===""?q:q),t=aiFix(q
       if(has(/\b(o que (e|eh)|what is|whats|what does|faz)\b/)){const h=aEffect(k,P);if(h)return AIM("item",nm(k),h+aItem(k,P).replace(aiI(k),""))}}}
   if(has(/\b(what|o que|que) (gives?|increases?|boosts?|da|aumenta)\b/)&&!has(/\b(lucr\w*|profit\w*|node|money|dinheiro)\b/)&&!aiItemIn(q,true)){const h=aBuff(q,P);if(h)return AIM("buff",null,h)}
   if(has(/\b(comidas?|foods?|meals?|elixir\w*|draughts?|perfumes?|pocao|pocoes|potions?|buffs?)\b/)&&(has(/\bque (da|dao|aumenta)|that gives?|with\b/)||!has(/\b(receita|recipe)\b/))&&!has(/\b(lucr\w*|profit\w*|vend\w*|sell|faco|fazer|make|craft|cozinhar|preco|price|cron)\b/)&&!(aiItemIn(q,true)))
-    {const h=has(/\b(ap|dp|dano|damage|grind\w*|xp|exp|life|accuracy|precisao|acerto|evasion|evasao|esquiva|peso|weight|speed|velocidade|crit\w*|hp|pesca\w*|fish\w*|coleta\w*|gather\w*|process\w*|drop|knowledge|conhecimento|boss|pve|pvp|combat\w*|farm\w*|defesa|defense|mob|mobs|upar|lt)\b/)&&aBuff(q,P);if(h)return AIM("buff",null,h)}
+    {const h=has(/\b(ap|dp|dano|damage|grind\w*|xp|exp|life|accuracy|precisao|acerto|evasion|evasao|esquiva|peso|weight|speed|velocidade|crit\w*|hp|pesca\w*|fish\w*|coleta\w*|gather\w*|process\w*|drop|knowledge|conhecimento|time|tempo|boss|pve|pvp|combat\w*|farm\w*|defesa|defense|mob|mobs|upar|lt)\b/)&&aBuff(q,P);if(h)return AIM("buff",null,h)}
   /* fish */
   if(has(/\b(peixes?|fish|fishes)\b/)&&has(/\b(mais (val\w*|car\w*|lucrativ\w*)|vale mais|most expensive|worth (the )?most|best|melhor\w*|valuable)\b/)){const h=aFishTop(P);if(h)return AIM("fish",null,h)}
   if(has(/\b(pesc\w*|catch|fishing|fish for)\b/)){k=aiPickItem(aiCut(t,/\b(onde|where|pesc\w*|catch|to|do|i|can|fishing|fish|for|o|a|spot|spots|consigo|posso|se|da|pra)\b/g));if(k&&DB[k].fish){const h=aFishWhere(k,P);if(h)return AIM("where",nm(k),h)}}
@@ -4313,6 +4331,12 @@ function aiMore(q,P){const raw=aiRaw(aiFix(String(q)).trim()===""?q:q),t=aiFix(q
   if(has(/\b(o que (fazer|faco)|what (can i|to) (do|make))\b.*\b(com|with)\b/)){k=aiPickItem(t.replace(/.*\b(com|with)\b/,"").replace(/\b\d+\b/g," "));if(k&&usedIn(k).length)return AIM("usedin",nm(k),aUsed(k,P))}
   if(has(/\b(receitas?|recipes?)\b.*\b(usam?|com|using|with|uses?|use)\b/)){k=aiPickItem(t.replace(/.*\b(usam?|com|using|with|uses?|use)\b/,""));if(k&&usedIn(k).length)return AIM("usedin",nm(k),aUsed(k,P))}
   if(has(/\b(stock|estoque|em estoque|quantos tem)\b/)){k=aiPickItem(aiCut(t,/\b(stock|estoque|em|of|de|do|da|in|the|market|mercado|quantos?|tem|qual|what|is|how|many|there)\b/g));if(k)return AIM("price",nm(k),aPrice(k,P))}
+  if(has(/\b(what goes in(to)?|o que (vai|leva|entra)( n[ao]| em)?|how (do you|to|do i) (make|craft|cook)|what is in|whats in)\b/)){k=aiPickItem(aiCut(t,/\b(what|goes|into|in|o|que|vai|leva|entra|na|no|em|how|do|you|to|i|make|craft|cook|is|whats|a|the)\b/g));if(k)return AIM("recipe",nm(k),aRecipe(k,P))}
+  if(has(/\bwhat (are|is) .+ (good |used )?for\b/)){k=aiPickItem(aiCut(t,/\b(what|are|is|good|used|for|the|a)\b/g));if(k)return AIM("usedin",nm(k),usedIn(k).length?aUsed(k,P):aEffect(k,P)||aItem(k,P))}
+  if(has(/\b(car[oa]|barat[oa]|cheap|expensive)\b/)){k=aiPickItem(aiCut(t,/\b(car[oa]|barat[oa]|cheap|expensive|ou|or|ta|esta|is|the|a|o|muito|too|very)\b/g));if(k)return AIM("price",nm(k),aPrice(k,P))}
+  /* an event by its name */
+  if(NEWS&&has(/\b(quando|when|acaba|termina|ends?|evento|event|ate quando|falta|como (e|funciona))\b/)||NEWS&&t.split(" ").length<=4&&!aiItemIn(q,true)){const W=norm(t).split(" ").filter(w=>w.length>=3&&!/^(quando|when|acaba|termina|end|ends|does|the|evento|event|eventos|events|ate|falta|quanto|tempo|pro|para|como|funciona|natal|que|boss|now)$/.test(w));let b=null,bs=0;for(const e of activeEvents()){const tt=norm(e.s.title).split(" "),h=W.filter(w=>tt.includes(w)),sc=h.length/Math.max(1,W.length);if(sc>=.99&&(h.length>=2||h.some(w=>w.length>=6))&&h.length>bs){b=e;bs=h.length}}
+    if(b)return AIM("events",null,`<p><a href="#ev-${esc(b.p.id)}-${b.i}">${esc(b.s.title)}</a>${b.s.end?` — ${P?"acaba em":"ends in"} <b>${P?evLeft(b.s).replace("days","dias").replace("day","dia"):evLeft(b.s)}</b>`:""}</p>`)}
   /* two items side by side: their effects, or a summary of each */
   if(/\s(vs|versus|ou|or)\s/.test(t)&&!has(/\b(lucr\w*|profit\w*|compensa)\b/)&&!S.length){const p=t.split(/\s(?:vs|versus|ou|or)\s/).map(x=>aiPickItem(aiCut(x,/\b(qual|melhor|which|better|is|what|entre|between)\b/g)));if(p.length===2&&p[0]&&p[1]&&p[0]!==p[1]){const F=p.every(x=>aiEff(x).fx.length),one=x=>F?aEffect(x,P):aItem(x,P);return AIM("versus",nm(p[0]),one(p[0])+"<hr>"+one(p[1]))}}
   /* A or B: which one pays more */
@@ -4324,6 +4348,20 @@ function aiHints(q,P){const W=aiWords(q).filter(w=>!AISTOP.has(w)&&w.length>=4&&
     if(s>=.7&&!seen.has(n)){seen.add(n);sc.push([k,s-nt.length*.05])}}}
   sc.sort((a,b)=>b[1]-a[1]);const T=sc.slice(0,4).map(x=>x[0]);
   return `${T.length?`<small>${P?"Você quis dizer":"Did you mean"}:</small><div class="aichips">${T.map(k=>`<button data-aiask="${esc(nm(k))}">${esc(nm(k))}</button>`).join("")}</div>`:""}${P&&W.length?`<small>Dica: os nomes dos itens estão em inglês, como no jogo.</small>`:""}`}
+
+/* typos: a word no item, place or boss uses is swapped for the closest one that goes with the other words
+   ("cron mel" → "cron meal", "kutun" → "kutum"); the caller asks again with the fixed question */
+let AIVOC=null;
+function aiVoc(){if(AIVOC)return AIVOC;const w=new Map(),add=(n,b)=>{const L=norm(n).split(" ");for(const x of L)if(x.length>=3){const e=w.get(x)||{n:0,boss:0};e.n++;if(b)e.boss=1;w.set(x,e)}};for(const k in DB)add(DB[k].n);BOSS.forEach(b=>add(b.n,1));if(GG)GG.spots.forEach(x=>add(x.n,1));for(const k in NODES)if(NODES[k].main)add(NODES[k].n);return AIVOC=w}
+function aiRespell(q){const V=aiVoc(),W=norm(aiFix(q)).split(" "),known=x=>V.has(x)||V.has(x.replace(/s$/,"")),plain=x=>x.length<3||/\d/.test(x)||AISTOP.has(x)||AIPTW.has(x)||AIENW.has(x),C=W.filter(x=>!plain(x)),out=W.slice();let ch=0;
+  for(let i=0;i<W.length;i++){const x=W[i];if(plain(x)||known(x))continue;const mates=C.filter(y=>y!==x&&known(y)),max=x.length>=6?2:1;let b=null,bd=9,bn=0;
+    for(const [v,e] of V){if(v[0]!==x[0]&&x.length<6)continue;const d=lev(x,v);if(d>max)continue;let ok=0;if(mates.length){for(const k in DB){const n=" "+norm(DB[k].n)+" ";if(n.includes(" "+v+" ")&&mates.every(m=>n.includes(" "+m+" "))){ok=1;break}}}else ok=e.boss&&x.length>=4||x.length>=7&&d===1;
+      if(ok&&(d<bd||d===bd&&e.n>bn)){b=v;bd=d;bn=e.n}}
+    if(b){out[i]=b;ch=1}}
+  return ch?out.join(" "):null}
+/* two or three words that many items share ("carrack", "sovereign", "lightstone"): the list */
+function aiList(q,P){const W=aiWords(q).filter(w=>!AISTOP.has(w)&&w.length>=3);if(!W.length||aiWords(q).length>3)return null;const one=w=>w.replace(/s$/,""),L=[],seen=new Set();for(const k in DB){const n=norm(nm(k)),nt=n.split(" ").map(one);if(W.every(w=>nt.includes(one(w)))&&!seen.has(n)&&!/^\[(event|guild|manor)\]/i.test(nm(k))){seen.add(n);L.push(k)}}
+  if(L.length<2)return null;L.sort((a,b)=>(mkt(b)?1:0)-(mkt(a)?1:0)||nm(a).length-nm(b).length);return `<p>${P?`${L.length} itens com`:`${L.length} items with`} <b>${esc(W.join(" "))}</b>:</p>${aiUL(L.slice(0,8).map(k=>{const m=mkt(k);return `${aiI(k)}${m?` <small>${short(m[0])}</small>`:""}`}))}${L.length>8?aiSmall(P?`e mais ${L.length-8}. Escreva o nome completo pra ver um deles.`:`and ${L.length-8} more. Type the full name to see one.`):""}`}
 /* ================= the Black Spirit in 3D (Ancient Adventurer's face, desktop app only) =================
    public/models/black-spirit.glb (rigged, no animations of its own — made by the "Black Spirit model" workflow
    from assets-src/black-spirit/black-spirit.blend) drawn with three.js (public/vendor/bs3d.js, loaded only here).

@@ -228,7 +228,21 @@ en|chat||tell me a joke
 pt|place|Hakinza Sanctuary|onde fica hakinza
 pt|place|Garmoth|garmoth onde fica
 pt|enhance|Deboreka|chance de tet deboreka
-pt|patch||o que mudou no patch"""
+pt|patch||o que mudou no patch
+en|help||SOCORRO
+en|hello||fala BB
+pt|where|Simple Cron Meal|COMO EU CONSIGO CRON MEL?
+pt|boss|Kutum|kutun quando
+pt|price|Tungrad Ring|quanto vale tungard ring
+pt|dropspots|Tungrad Ring|chance de dropar tungrad ring
+en|recipe|Serendia Meal|what goes in serendia meal
+pt|howto||como resgatar cupom
+en|howto||hotspots
+pt|calc||tira 35% de 2b
+en|item|Vell's Heart|vell heart
+en|list||carrack
+pt|time||que horas são
+pt|bossday|Quint|hoje tem quint?"""
 for l in MORE.split("\n"):
     lang, kind, ent, q = l.split("|"); add(q, lang, kind, ent or None)
 

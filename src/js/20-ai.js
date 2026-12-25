@@ -84,7 +84,7 @@ const AIINT=[
   ["thanks",/\b(obrigad\w*|valeu|vlw|brigad\w*|thanks|thank you|thx|ty)\b/],
   ["help",/\b(ajuda|help|o que (voce|vc) (sabe|faz)|what can you|como (voce|vc) funciona|comandos)\b/],
   ["coupons",/\b(cupo[mn]s?|cupons|coupons?|codigos?|codes?)\b/],
-  ["patch",/\b(patch|patches|pearl shop|atualizacao|atualizacoes|notas? de atualizacao|update notes?)\b/],
+  ["patch",/\b(novidades|news|patch|patches|pearl shop|atualizacao|atualizacoes|notas? de atualizacao|update notes?)\b/],
   ["events",/\b(eventos?|events?)\b/],
   ["boss",/\b(boss|bosses|chefes?|world ?boss|nasce|spawn|spawns)\b/],
   ["level",/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*\d{1,3}\b/],
@@ -96,7 +96,7 @@ const AIINT=[
   ["me",/\b(meu|minha|meus|minhas|my)\s+(current\s+|atual\s+)?(ap|dp|aap|gear|nivel|niveis|level|levels|life|lifeskills?|life skills?|mastery|perfil|profile|maestria|masteries)\b|\b(ap|dp)\b.*\b(i have|do i have|eu tenho|tenho|atual)\b|\b(quanto|how much)( de)? (ap|dp)\b/],
   ["profit",/\b(lucro|lucra|lucrativo|rentavel|compensa|vale a pena|profit|profitable|worth it|margem)\b/],
   ["usedin",/\b(serve|usad[oa]s?|used (in|for)|what uses|uses of)\b/],
-  ["where",/\b(i need|i want|preciso( de)?|onde|where|como (consigo|conseguir|pego|obter|acho)|how (to|do i|can i) (get|obtain|find)|dropa|drops?|obtain|conseguir)\b/],
+  ["where",/\b(i need|i want|preciso( de)?|onde|where|como (?:eu )?(consigo|conseguir|pego|obter|acho)|how (to|do i|can i) (get|obtain|find)|dropa|drops?|obtain|conseguir)\b/],
   ["recipe",/\b(receitas?|recipes?|ingredientes?|ingredients?|materia(is|l)|como (faz|fazer|faco|crafto|cozinho|fabrico|produzo|asso|frito|preparo|preparar|cozinhar|assar|fritar)|how (to|do i) (make|craft|cook|brew|process)|craft)\b/],
   ["price",/\b(preco|precos|price|prices|custa|cost|quanto (custa|vale|esta|ta)|how much|valor|custam|quanto (sai|tao|estao)|vende por|sells? for|mercado|market)\b/]];
 function aiIntent(q){const t=aiFix(q).replace(/[?!.,;:]+/g," ").trim();
@@ -153,7 +153,8 @@ function aSpot(sp,P){const D=sp.d.slice().sort((x,y)=>gRate(sp,y[1],y[2])*gPrice
   return `<p><b>${aiSpotA(sp)}</b> — ${esc(sp.r||"")}${b?` · AP ${b.ap}`:""} · <b>${short(Math.round(gSilver(sp)))}/h</b></p><ul>${D.map(d=>`<li>${esc(gName(d))}: ${num(gRate(sp,d[1],d[2]))}/h × ${short(Math.round(gPrice(d)))}</li>`).join("")}</ul><p><a href="#grind-${sp.id}">${P?"Abrir o grindspot ›":"Open the grindspot ›"}</a></p>`}
 function aBoss(q,P){const want=aiBossIn(q),now=Date.now(),L=bossSpawns();
   const row=({b,t})=>`<li><b style="color:${b.c}">${esc(b.n)}</b> — ${esc(aiWhen(t,P))} (${t<=now?(P?"nasceu agora!":"up now!"):(P?"em ":"in ")+dur(t-now)})</li>`;
-  if(want){const M=L.filter(x=>x.b.id===want.id).slice(0,3);return M.length?`<p>${P?"Próximos":"Next"} <b>${esc(want.n)}</b> (EU, ${P?"seu fuso":"your time zone"}):</p><ul>${M.map(row).join("")}</ul>`:`<p>${P?"Sem horário de":"No schedule for"} ${esc(want.n)}.</p>`}
+  const all=BOSS.filter(b=>(" "+norm(q)+" ").includes(" "+norm(b.n)+" "));
+  if(want){const M=all.length>1?all.map(b=>L.find(x=>x.b.id===b.id)).filter(Boolean):L.filter(x=>x.b.id===want.id).slice(0,3);if(all.length>1)return `<p>${P?"Próximos":"Next"} (EU, ${P?"seu fuso":"your time zone"}):</p><ul>${M.map(row).join("")}</ul>`;return M.length?`<p>${P?"Próximos":"Next"} <b>${esc(want.n)}</b> (EU, ${P?"seu fuso":"your time zone"}):</p><ul>${M.map(row).join("")}</ul>`:`<p>${P?"Sem horário de":"No schedule for"} ${esc(want.n)}.</p>`}
   if(/\b(hoje|today|tonight|hj)\b/.test(norm(q))){const end=new Date();end.setHours(23,59,59,999);const T=L.filter(x=>x.t<=end.getTime());
     return T.length?`<p>${P?"Bosses de hoje que ainda vão nascer (EU, seu fuso):":"Today's bosses still to come (EU, your time zone):"}</p><ul>${T.map(row).join("")}</ul>`:`<p>${P?"Não nasce mais nenhum boss hoje.":"No more bosses today."}</p>`}
   const t0=L[0]&&L[0].t,first=L.filter(x=>x.t===t0),rest=L.filter(x=>x.t>t0).slice(0,4);
@@ -303,7 +304,11 @@ function aEnh(q,P){const t=aiFix(q).toLowerCase(),w=t.split(/[^a-z0-9+'-]+/);
 let AILAST=null;
 function aiLast(){return AILAST}
 function aiLang(q){return aiPT(q)?"pt":"en"} // for tests/ai.mjs
-function aiAnswer(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q),R=(kind,ent,h)=>{if(h!=null)AILAST={kind,ent};return h};
+function aiAnswer(q){let h=aiAnswer1(q);const P=aiPT(q);
+  if(h==null){const f=aiRespell(q);if(f){const g=aiAnswer1(f+(P?"  ":""));if(g!=null){const L=AILAST;if(P&&!aiPT(f)){const pt=aiAnswer1(f+" né");if(pt!=null)h=pt;else{h=g;AILAST=L}}else h=g;h=`<p><small>${P?"Entendi":"Read as"}: <i>${esc(f)}</i></small></p>`+h}}}
+  if(h==null){h=aiList(q,P);if(h!=null)AILAST={kind:"list",ent:null}}
+  if(AILAST.kind!=="chat")AICTX.q=q;return h}
+function aiAnswer1(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q),R=(kind,ent,h)=>{if(h!=null)AILAST={kind,ent};return h};
   if(it==="enhance"){aEnh.ent=null;const h=aEnh(q,P);if(h!=null)return R("enhance",aEnh.ent,h)} // crons per level (Ekleta so far); other gear → "not unlocked"
   {const m=it==="hello"||it==="thanks"?null:aiMore(q,P);if(m&&m.h!=null){if(m.ent){const n=m.ent,k=Object.keys(DB).find(x=>DB[x].n===n);if(k)AICTX.item=k}return R(m.kind,m.ent,m.h)}}
   if(it==="enhance")return null;
@@ -313,7 +318,7 @@ function aiAnswer(q){AILAST={kind:"none",ent:null};const P=aiPT(q),it=aiIntent(q
   if(it==="coupons")return R("coupons",null,aCoupons(P));
   if(it==="patch")return R("patch",null,aPatch(P));
   if(it==="events")return R("events",null,aEvents(P));
-  if(it==="boss"||(!it&&aiBossIn(q))){const b=aiBossIn(q);return R("boss",b&&b.n,aBoss(q,P))}
+  if(it==="boss"||(!it&&aiBossIn(q)&&!(aiWords(q).filter(x=>!AISTOP.has(x)).length>=2&&(k=>k&&norm(nm(k)).includes(norm(aiBossIn(q).n)))(aiItemIn(q,true))))){const b=aiBossIn(q);return R("boss",b&&b.n,aBoss(q,P))}
   if(it==="me")return R("me",null,aMe(P));
   if(it==="level"){const k=aiItemIn(norm(q).replace(/\b(beginner|iniciante|apprentice|aprendiz|skilled|habilidoso|professional|profissional|artisan|artesao|master|mestre|guru)\s*\d{1,3}\b/g," "));return R("level",k&&nm(k),aLevel(q,P))}
   if(it==="tax")return R("tax",null,aTax(P));

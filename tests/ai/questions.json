@@ -3964,5 +3964,89 @@
 "lang": "pt",
 "kind": "patch",
 "ent": null
+},
+{
+"q": "SOCORRO",
+"lang": "en",
+"kind": "help",
+"ent": null
+},
+{
+"q": "fala BB",
+"lang": "en",
+"kind": "hello",
+"ent": null
+},
+{
+"q": "COMO EU CONSIGO CRON MEL?",
+"lang": "pt",
+"kind": "where",
+"ent": "Simple Cron Meal"
+},
+{
+"q": "kutun quando",
+"lang": "pt",
+"kind": "boss",
+"ent": "Kutum"
+},
+{
+"q": "quanto vale tungard ring",
+"lang": "pt",
+"kind": "price",
+"ent": "Tungrad Ring"
+},
+{
+"q": "chance de dropar tungrad ring",
+"lang": "pt",
+"kind": "dropspots",
+"ent": "Tungrad Ring"
+},
+{
+"q": "what goes in serendia meal",
+"lang": "en",
+"kind": "recipe",
+"ent": "Serendia Meal"
+},
+{
+"q": "como resgatar cupom",
+"lang": "pt",
+"kind": "howto",
+"ent": null
+},
+{
+"q": "hotspots",
+"lang": "en",
+"kind": "howto",
+"ent": null
+},
+{
+"q": "tira 35% de 2b",
+"lang": "pt",
+"kind": "calc",
+"ent": null
+},
+{
+"q": "vell heart",
+"lang": "en",
+"kind": "item",
+"ent": "Vell's Heart"
+},
+{
+"q": "carrack",
+"lang": "en",
+"kind": "list",
+"ent": null
+},
+{
+"q": "que horas são",
+"lang": "pt",
+"kind": "time",
+"ent": null
+},
+{
+"q": "hoje tem quint?",
+"lang": "pt",
+"kind": "bossday",
+"ent": "Quint"
 }
 ]
