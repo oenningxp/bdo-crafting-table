@@ -3575,9 +3575,9 @@ function flushHits(){if(!HQ.length)return;
 setInterval(flushHits,180000);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushHits()});addEventListener("pagehide",flushHits);
 let statDays=30;
 async function renderStats(){const v=$("#view");if(!ME||!ME.admin){v.innerHTML=`<h2>Site stats</h2><p class="note">Only the site admin can see this — log in first.</p>`;return}
-  v.innerHTML=`<h2>Site stats</h2><p class="note">Loading…</p>`;let d;try{d=await api("stats?days="+statDays)}catch(e){v.innerHTML=`<h2>Site stats</h2><p class="note">${esc(e.message)}</p>`;return}
+  v.innerHTML=`<h2>Site stats</h2><p class="note">Loading…</p>`;let d;flushHits();try{d=await api("stats?days="+statDays)}catch(e){v.innerHTML=`<h2>Site stats</h2><p class="note">${esc(e.message)}</p>`;return}
   const T=d.total||{},mx=Math.max(1,...d.daily.map(r=>r.visitors)),flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):"🏳";
-  const pname=p=>{if(/^grind-\d+$/.test(p)){const sp=GG&&GG.spots.find(s=>s.id===+p.slice(6));return "⚔ "+(sp?sp.n:p)}if(p.startsWith("tab:"))return "Tab: "+p.slice(4);if(p==="home")return "Home";return DB[p]?nm(p):p};
+  const pname=p=>{if(/^grind-\d+$/.test(p)){const sp=GG&&GG.spots.find(s=>s.id===+p.slice(6));return "⚔ "+(sp?sp.n:p)}if(p.startsWith("tab:"))return "Tab: "+p.slice(4);if(p.startsWith("page:"))return "Page: /"+p.slice(5).replace(/:/g,"/");if(p==="home")return "Home";return DB[p]?nm(p):p};
   const plink=p=>DB[p]||/^grind-\d+$/.test(p)?`<a href="#${esc(p)}">${esc(pname(p))}</a>`:esc(pname(p));
   const dt=t=>t?new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
   const sum=(a,k)=>a.reduce((n,r)=>n+(r[k]||0),0);

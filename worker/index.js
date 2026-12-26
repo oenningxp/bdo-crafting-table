@@ -391,8 +391,10 @@ export class Accounts extends DurableObject {
     if (uid) this.sql.exec("UPDATE users SET donated=COALESCE(donated,0)+? WHERE id=?", Math.max(1, cents), uid);
     return true;
   }
-  /* visit stats are added up in memory and written to SQLite once a minute (an alarm), so a busy minute costs a few
-     rows per page and visitor instead of 4 rows per page view. A restart of the object can lose up to a minute of counts. */
+  /* visit stats are added up in memory for a few seconds and then written to SQLite in one go, so a busy moment costs a few rows
+     per page and visitor instead of 4 rows per page view. It has to be a timer: Cloudflare unloads an object that is idle for
+     about 10 seconds, memory included, unless a timer is pending. (An alarm a minute later, as it was until 26 Dec 2026, woke up
+     a new object with nothing to write, and the counts were lost whenever the site was quiet.) */
   hit(body, request, me) {
     const vid = String(body.v || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
     if (vid.length < 8) return;
@@ -413,9 +415,9 @@ export class Accounts extends DurableObject {
     B.day.set(day + "|" + src, (B.day.get(day + "|" + src) || 0) + n);
     for (const pg of pages.slice(0, n)) B.page.set(day + "|" + pg, (B.page.get(day + "|" + pg) || 0) + 1);
     if (me) B.seen.set(me.id, Date.now());
-    if (!this.hbAlarm) { this.hbAlarm = true; this.ctx.storage.setAlarm(Date.now() + 60000); }
+    if (!this.hbTimer) this.hbTimer = setTimeout(() => { this.hbTimer = null; try { this.flushHits(); } catch (e) { console.error("hits:", e && e.message); } }, 4000);
   }
-  async alarm() { this.hbAlarm = false; this.flushHits(); }
+  async alarm() { this.flushHits(); } // alarms set by the old version
   flushHits() {
     const B = this.hb; this.hb = null;
     if (!B) return;
