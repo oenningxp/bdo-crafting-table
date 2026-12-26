@@ -962,3 +962,7 @@ main:has(>.hhome){padding-bottom:14px}
 .aishb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.aishb button{min-height:40px}.aishd{width:100%;margin:0 0 12px;min-height:34px;font-size:13px}
 .aishl{margin:0;padding:0 12px 8px;font-size:12px;color:var(--mute);text-align:center}.aishl:empty{display:none}.aishl button{min-height:0;padding:0 2px;border:0;background:none;color:var(--gold);font-size:12px;text-decoration:underline}
 .aivote{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--mute)}.aivote button{min-height:26px;padding:0 8px;font-size:13px}.aivote button.on{border-color:var(--gold);background:#2a2419}
+/* game clock on phones: icon and time, the rest opens on a tap */
+@media(max-width:800px){.bar button.gclk{min-height:42px;gap:6px;padding:2px 9px 2px 4px;margin:0 0 0 auto}.gclk .gcico{width:26px;height:26px}.gclk .gcico svg{width:17px;height:17px}.gclk>.gct b{font-size:15px}.gcpop{width:min(340px,calc(100vw - 16px));box-sizing:border-box}}
+@media(max-width:980px){body:not(.electron) .bar:has(#gclk)>#dlBtn{display:none}body:not(.electron) .bar:has(#gclk) .navb,body:not(.electron) .bar:has(#gclk) h1{flex:none}}
+@media(max-width:359px){body:not(.electron) .bar h1{font-size:13px!important;gap:5px}body:not(.electron) .bar h1 img{width:28px;height:28px}.bar button.gclk{padding-right:6px}}

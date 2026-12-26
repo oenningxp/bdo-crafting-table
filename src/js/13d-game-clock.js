@@ -1,4 +1,4 @@
-/* ================= GAME CLOCK (desktop app only) =================
+/* ================= GAME CLOCK (app and site, not in the overlay) =================
    A BDO day lasts 4 real hours, locked to UTC: day 07:00–22:00 takes 200 min (from 00:20 UTC, every 4 h),
    night 22:00–07:00 takes 40 min. Resets are at 00:00 UTC: daily, Thursday (weekly), Sunday (Black Shrine). */
 function gameTime(now){const p=(((now/60000-20)%240)+240)%240,day=p<200;
@@ -9,7 +9,7 @@ const gcDur=min=>{const m=Math.max(1,Math.ceil(min)),D=Math.floor(m/1440),H=Math
 /* minutes until the next 00:00 UTC, on a given weekday (0 = Sunday) when asked */
 function gcReset(now,wd){const d=new Date(now);let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1);
   if(wd!=null)while(new Date(t).getUTCDay()!==wd)t+=864e5;return (t-now)/60000}
-(function(){const A=window.BDOCT_APP;if(!A||A.engine!=="electron"||A.overlay||location.search.includes("overlay=1"))return;
+(function(){const A=window.BDOCT_APP;if((A&&A.overlay)||location.search.includes("overlay=1"))return;
   const bar=document.querySelector(".bar"),srch=bar&&bar.querySelector(".srch");if(!srch)return;
   const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>';
   const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>';
