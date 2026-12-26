@@ -6,7 +6,7 @@ const AIWHY={day:"The free AI has used up today's quota. It's back at midnight U
 async function aiFree(q){let r,d={};try{r=await fetch("/api/ai-chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:[...aiTalk.slice(-6),{role:"user",content:q}],tz:Intl.DateTimeFormat().resolvedOptions().timeZone})});d=await r.json()}catch(e){return{why:"net"}}
   if(!r.ok||!d.text)return{why:AIWHY[d.why]?d.why:r.status===502&&!d.why?"net":"ai"};
   aiTalk.push({role:"user",content:q},{role:"assistant",content:d.text.slice(0,600)});
-  return{html:aiMd(d.text)+`<small class="aicost">${aiPT(d.text)||aiPT(q)?"Resposta da IA grátis, pode conter erros":"Answer from the free AI, may contain mistakes"}</small>`}}
+  return{tools:d.tools,html:aiMd(d.text)+`<small class="aicost">${aiPT(d.text)||aiPT(q)?"Resposta da IA grátis, pode conter erros":"Answer from the free AI, may contain mistakes"}</small>`}}
 /* the AI's markdown → safe HTML (everything is escaped first; only http(s) links, and ours open in the app) */
 function aiMd(t){const inl=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g,"$1<i>$2</i>")
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,n,u)=>{const o=/^https:\/\/bdocraft\.com\/(#[\w%'.-]+)$/.exec(u);return o?`<a href="${o[1]}">${n}</a>`:`<a href="${u}" target="_blank" rel="noopener">${n}</a>`});

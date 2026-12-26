@@ -970,6 +970,12 @@ main:has(>.hhome){padding-bottom:14px}
 .cpbell.wide{flex-direction:row;align-items:center;justify-content:space-between;gap:24px;padding:14px 20px}.cpbell.wide button{align-self:center;flex:none}
 .home>.habout{max-width:min(620px,100%);font-size:14px;line-height:1.55;text-wrap:pretty}@media(max-width:800px){.home>.habout{font-size:13px;line-height:1.45}}
 .pgv{flex:1;min-height:0;overflow:auto;background:#12141a;outline:0}
+/* sharing the questions with the assistant's training */
+.aishare{position:absolute;inset:0;z-index:5;background:#121317;display:flex;overflow:auto;padding:18px}.aishare>div{margin:auto;max-width:460px;font-size:14px;line-height:1.5}
+.aishare h3{margin:0 0 8px;color:var(--gold);font-size:19px;border:0;padding:0}.aishare h3::before,.aishare h3::after{display:none}.aishare p{margin:0 0 9px}.aishare ul{margin:0 0 9px;padding-left:20px}.aishare small{display:block;color:var(--mute);font-size:12.5px}
+.aishb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.aishb button{min-height:40px}.aishd{width:100%;margin:0 0 12px;min-height:34px;font-size:13px}
+.aishl{margin:0;padding:0 12px 8px;font-size:12px;color:var(--mute);text-align:center}.aishl:empty{display:none}.aishl button{min-height:0;padding:0 2px;border:0;background:none;color:var(--gold);font-size:12px;text-decoration:underline}
+.aivote{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--mute)}.aivote button{min-height:26px;padding:0 8px;font-size:13px}.aivote button.on{border-color:var(--gold);background:#2a2419}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2930,7 +2936,7 @@ function renderDownload(){const lin=/Linux/.test(navigator.userAgent)&&!/Android
   <div class="dlopts"><a class="dlopt${lin?"":" pri"}" href="${DLBASE}BDO-Crafting-Table-Setup.exe"><b>⊞ Download for Windows</b><small>Windows 10 / 11 · installer (.exe)</small></a>
   <a class="dlopt${lin?" pri":""}" href="${DLBASE}BDO-Crafting-Table.AppImage"><b>🐧 Download for Linux</b><small>AppImage · most distros (x64)</small></a></div>
   <details class="note"><summary>How to run the Linux AppImage</summary>Make it executable, then double-click it — or in a terminal: <code>chmod +x BDO-Crafting-Table.AppImage && ./BDO-Crafting-Table.AppImage</code>. If it doesn't start, install <code>libfuse2</code> (Ubuntu/Debian: <code>sudo apt install libfuse2</code>). The global shortcut may not work on Wayland in every desktop.</details></div>`}
-function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privacy Policy</h2><p class="note">Last updated: December 5, 2026</p>
+function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privacy Policy</h2><p class="note">Last updated: December 26, 2026</p>
 <p>BDO Crafting Table (bdocraft.com and its desktop app for Windows and Linux) is a free, fan-made tool for Black Desert players. This page explains what we keep, why, and what you can do about it. We keep as little as we can.</p>
 <h3>Without an account</h3><ul>
 <li><b>Settings on your device.</b> Favorites, filters, map layers, boss notifications and similar settings are saved in your browser's local storage. They never leave your device unless you log in (then your gear, life skills and class are saved to your account).</li>
@@ -2943,7 +2949,8 @@ function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privac
 <li>What you save in your profile: class, gear (AP/DP), life skill levels, and your suggestions.</li>
 <li>A <b>login cookie</b> (bdoct_s) that keeps you logged in for 30 days. It's needed for the account to work.</li></ul>
 <h3>Donations</h3><p>Donations are paid on <b>Stripe</b>'s page. Stripe handles your card or wallet; we never see or store card details. We receive the amount, the date and which account donated, so we can add the Donator tag and remove ads. Stripe's privacy policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</p>
-<h3>Ancient Adventurer (the app's assistant)</h3><p>The desktop app has an assistant that first answers from the app's own data, on your computer. When it can't, your question, the last few messages of that chat and your time zone go to our server, where an open AI model run by <b>Cloudflare</b> (Workers AI) writes the answer. We don't store those questions or answers, and no account or name goes with them; for the daily limit we keep a count under a one-way hash of your IP, deleted the next day. Only if you press <b>"Send log"</b> on a question it couldn't answer do we keep that question, what it understood of it, and the app version, with no account or name attached (your IP only as a one-way hash, to stop spam). We use these logs to teach it new questions.</p>
+<h3>Ancient Adventurer (the app's assistant)</h3><p>The desktop app has an assistant that first answers from the app's own data, on your computer. When it can't, your question, the last few messages of that chat and your time zone go to our server, where an open AI model run by <b>Cloudflare</b> (Workers AI) writes the answer. No account or name goes with them, and we don't keep them unless you chose to share your questions (below); for the daily limit we keep a count under a one-way hash of your IP, deleted the next day. Only if you press <b>"Send log"</b> on a question it couldn't answer do we keep that question, what it understood of it, and the app version, with no account or name attached (your IP only as a one-way hash, to stop spam). We use these logs to teach it new questions.</p>
+<p><b>Sharing your questions (only if you say yes).</b> The first time you open the assistant it asks whether your questions may be kept to train our own model, so that Ancient Adventurer understands players better and one day needs no outside AI. If you agree, we keep the question (with e-mails and phone numbers removed), its language, what was looked up to answer it, whether you said it helped, the app version and the day. We don't keep your account, name or IP address with it. The legal basis is your consent. If you say no, the assistant works exactly the same. You can change your mind under the chat at any time and delete, from the same computer, the questions you shared. We keep them for up to 2 years and don't sell them or give them to anyone. A model already trained isn't undone by deleting a question.</p>
 <h3>Official pages in the app</h3><p>The desktop app can show Pearl Abyss's official pages in a window. If you log in there, you do it on Pearl Abyss's own page: the app doesn't read or store your e-mail or password, and nothing goes to us. The login cookies stay on your computer, encrypted when your system allows it, until you press "Forget login" or after 30 days without use.</p>
 <h3>Connector for Claude</h3><p>You can connect BDO Crafting Table to <b>your own Claude account</b>. You then talk to Claude, by Anthropic, and what you write there is covered by <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic's privacy policy</a>. When Claude needs our data it asks our server for it (for example "price of Beer"). Those requests carry no account or name, they come from Anthropic's servers, and we don't store them.</p>
 <h3>Ads</h3><p>The site may show ads from <b>Google AdSense</b> to people who haven't donated (never in the desktop app). Google and its partners may use cookies to show ads based on your visits to this and other sites. In the EU, EEA, UK and Switzerland you're asked for consent first, and you can change your choice at any time. You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ad Settings</a>. How Google uses data from sites that show its ads: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
@@ -3594,9 +3601,17 @@ async function renderStats(){const v=$("#view");if(!ME||!ME.admin){v.innerHTML=`
   <h3>Countries</h3><table class="ntab"><tr><th>Country</th><th>Visitors</th><th>Views</th></tr>${d.countries.map(r=>`<tr><td>${flag(r.cc)} ${esc(r.cc)}</td><td class="n">${r.visitors}</td><td class="n">${r.views}</td></tr>`).join("")}</table>
   <h3>Most opened pages</h3><table class="ntab"><tr><th>#</th><th>Page</th><th>Views</th></tr>${d.pages.map((r,i)=>`<tr><td>${i+1}</td><td>${plink(r.page)}</td><td class="n">${r.views}</td></tr>`).join("")}</table>
   ${d.donations?`<p class="note">Donations: <b>${d.donations.n}</b> · <b>$${(d.donations.cents/100).toFixed(2)}</b> total (before Stripe fees)</p>`:""}<h3>Members (${d.users.length})</h3><table class="ntab"><tr><th>Nickname</th><th>Created</th><th>Last seen</th><th>Days active</th><th>Views</th><th>Donated</th></tr>${d.users.map(u=>`<tr><td>${esc(u.name)}${u.active?"":" <span class=\"note\">(not confirmed)</span>"}</td><td>${dt(u.created)}</td><td>${dt(u.last_seen)}</td><td class="n">${u.days||0}</td><td class="n">${u.views||0}</td><td>${u.donated?"$"+(u.donated/100).toFixed(2):""}</td></tr>`).join("")}</table>
+  <h3>Ancient Adventurer — shared questions</h3><div id="aiShared"><p class="note">Loading…</p></div>
   <h3>Ancient Adventurer — questions it couldn't answer</h3><div id="aiLogs"><p class="note">Loading…</p></div>
   <p class="note">Counted since this report was added. Visitors are told apart by a random id their browser keeps, so one person on two devices counts twice; no IP or personal data is stored. Days are Brasília time.</p>`;
-  v.querySelectorAll("[data-sdays]").forEach(b=>b.onclick=()=>{statDays=+b.dataset.sdays;renderStats()});aiLogsView()}
+  v.querySelectorAll("[data-sdays]").forEach(b=>b.onclick=()=>{statDays=+b.dataset.sdays;renderStats()});aiSharedView();aiLogsView()}
+/* the questions players agreed to share, to train the assistant (20b3-ai-share.js) */
+async function aiSharedView(){const box=$("#aiShared");if(!box)return;let d;try{d=await fetch("/api/ai-share",{credentials:"same-origin"}).then(r=>r.json())}catch(e){box.innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
+  const T=d.total||{};if(!T.n){box.innerHTML=`<p class="note">None yet. They come from players who chose to share in the app.</p>`;return}
+  const look=r=>{if(r.src==="rules")return [r.kind,r.ent].filter(Boolean).join(": ");try{return JSON.parse(r.tools||"[]").map(t=>t.name+" "+Object.values(t.args||{}).join(" ")).join(", ")}catch{return ""}};
+  box.innerHTML=`<p class="note"><b>${fmt(T.n)}</b> questions · answered by the app ${fmt(T.rules||0)} · by the free AI ${fmt(T.ai||0)} · not answered ${fmt(T.none||0)} · 👍 ${fmt(T.up||0)} · 👎 ${fmt(T.down||0)}</p>
+  <div class="acts"><button id="aiShDl">Download all</button></div><div style="overflow-x:auto"><table class="ntab"><tr><th>Question</th><th>Lang</th><th>Answered by</th><th>Looked up</th><th>Helped</th><th>Day</th></tr>${d.rows.map(r=>`<tr><td>${esc(r.q)}</td><td>${esc(r.lang)}</td><td>${r.src==="rules"?"App":r.src==="ai"?"Free AI":"—"}</td><td>${esc(look(r)||"—")}</td><td>${r.vote===1?"👍":r.vote===-1?"👎":""}</td><td>${r.day.split("-").reverse().join("/")}</td></tr>`).join("")}</table></div>`;
+  $("#aiShDl").onclick=async()=>{const b=await fetch("/api/ai-share?all=1",{credentials:"same-origin"}).then(r=>r.blob()),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ancient-adventurer-questions.jsonl";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
 /* the AI's "Send log" questions, the same question counted once (most asked first) */
 async function aiLogsView(){const box=$("#aiLogs");if(!box)return;let d;try{d=await fetch("/api/ai-logs",{credentials:"same-origin"}).then(r=>r.json())}catch(e){box.innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
   const rows=d.rows||[];if(!rows.length){box.innerHTML=`<p class="note">No logs yet.</p>`;return}
@@ -4198,11 +4213,11 @@ async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;
   aiBubble("me",esc(q));if(typeof bsState==="function")bsState("think");const w=aiBubble("ai think",`<span>${L.think}</span><i class="dots"><i></i><i></i><i></i></i>`);
   await new Promise(r=>setTimeout(r,3000)); // 3 s of "Cooking…/Matutando…" so the Black Spirit's thinking animation plays out
   let html=null;await aiNeedText();if(aiIntent(q)==="enhance"){if(MYGEAR&&MYGEAR.eq&&!GDB)await loadGear();if(MYGEAR&&MYGEAR.life&&!LDB)await loadLife()}try{html=aiAnswer(q)}catch(e){html=null}
-  let why="";if(!html){const r=await aiFree(q);if(r.html)html=r.html;else why=r.why}else aiTalk.push({role:"user",content:q},{role:"assistant",content:aiPlain(html)});
+  let why="",src=html?"rules":"none",used=null;if(!html){const r=await aiFree(q);used=r.tools;if(r.html){html=r.html;src="ai"}else why=r.why}else aiTalk.push({role:"user",content:q},{role:"assistant",content:aiPlain(html)});
   if(typeof bsState==="function")bsState(html?"happy":"sad");
   if(html){w.className="aim ai";w.innerHTML=html}
   else{w.className="aim kn";w.innerHTML=`<div class="knh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6M8 11h6"/></svg><b>${L.none}</b></div>${why?`<small>${(P?AIWHYP:AIWHY)[why]}</small>`:""}<small>${L.noneSub}</small>${aiHints(q,P)}<button data-ailog="${esc(JSON.stringify({q,lang:P?"pt":"en",intent:aiIntent(q)||""}))}">${L.log}</button>`}
-  aiBusy=false;$("#aiB").scrollTop=$("#aiB").scrollHeight}
+  aiShareQ(w,q,src,used);aiBusy=false;$("#aiB").scrollTop=$("#aiB").scrollHeight}
 async function aiLog(b){let d={};try{d=JSON.parse(b.dataset.ailog)}catch{}b.disabled=true;
   try{await api("ai-log",{q:d.q,lang:d.lang,tools:[{name:d.intent||"none",args:{}}],why:"unknown",ver:AIAPP.version,model:"rules"});b.outerHTML=`<small class="ok">${(d.lang==="pt"?AIT.pt:AIT.en).logged}</small>`}catch(e){b.disabled=false;b.title=e.message}}
 if(AIAPP){aiInit();setTimeout(()=>{try{loadLife()}catch{}},3000)} // the life skill EXP tables, for level questions
@@ -4484,7 +4499,7 @@ const AIWHY={day:"The free AI has used up today's quota. It's back at midnight U
 async function aiFree(q){let r,d={};try{r=await fetch("/api/ai-chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:[...aiTalk.slice(-6),{role:"user",content:q}],tz:Intl.DateTimeFormat().resolvedOptions().timeZone})});d=await r.json()}catch(e){return{why:"net"}}
   if(!r.ok||!d.text)return{why:AIWHY[d.why]?d.why:r.status===502&&!d.why?"net":"ai"};
   aiTalk.push({role:"user",content:q},{role:"assistant",content:d.text.slice(0,600)});
-  return{html:aiMd(d.text)+`<small class="aicost">${aiPT(d.text)||aiPT(q)?"Resposta da IA grátis, pode conter erros":"Answer from the free AI, may contain mistakes"}</small>`}}
+  return{tools:d.tools,html:aiMd(d.text)+`<small class="aicost">${aiPT(d.text)||aiPT(q)?"Resposta da IA grátis, pode conter erros":"Answer from the free AI, may contain mistakes"}</small>`}}
 /* the AI's markdown → safe HTML (everything is escaped first; only http(s) links, and ours open in the app) */
 function aiMd(t){const inl=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g,"$1<i>$2</i>")
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,n,u)=>{const o=/^https:\/\/bdocraft\.com\/(#[\w%'.-]+)$/.exec(u);return o?`<a href="${o[1]}">${n}</a>`:`<a href="${u}" target="_blank" rel="noopener">${n}</a>`});
@@ -4497,6 +4512,40 @@ function aiMd(t){const inl=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").rep
     if(m=/^(?:[-*]|(\d+)[.)])\s+(.*)/.exec(l)){flush();const k=m[1]?"ol":"ul";if(ul!==k){end();out.push(k==="ol"?`<ol start="${m[1]}">`:"<ul>");ul=k}out.push(`<li>${inl(m[2])}</li>`);continue}
     if(ul)end();para.push(inl(l))}
   end();return out.join("")}
+/* ================= sharing the questions, only with a yes =================
+   The first time the assistant is opened it asks whether the questions may be kept to train Ancient Adventurer. Both answers leave it
+   working the same, and the line under the chat changes the choice at any time. Nothing is sent without "Share my questions".
+   What goes (worker/index.js, /api/ai-share): the question without e-mails and phone numbers, its language, who answered it and what was looked up, the thumb. */
+const AISH=1; // raise it if what is collected changes: everybody is asked again
+let aiShare=LS.get("bdoct-aishare",null);if(aiShare&&aiShare.v!==AISH)aiShare=null;
+const aiSharing=()=>!!(aiShare&&aiShare.on);
+/* e-mails, phone and card numbers and links out; "1.500.000" or "2 000 000" stay, they are amounts */
+const aiScrub=q=>q.replace(/https?:\/\/\S+/gi,"[link]").replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,"[e-mail]").replace(/\+\d[\d ()-]{8,}\d/g,"[number]").replace(/\(?\b\d{2,3}\)?[ -]?\d{4,5}-\d{4}\b/g,"[number]").replace(/\b\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{1,7}\b|\b\d{11,}\b/g,"[number]");
+const aiPost=(b,m)=>fetch("/api/ai-share",{method:m||"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw Error();return r.json()});
+/* after an answer: sends it (when sharing) and puts the thumbs under it */
+function aiShareQ(w,q,src,tools){if(!aiSharing())return;const id=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join(""),L=AILAST||{};
+  const go=aiPost({id,q:aiScrub(q),lang:aiPT(q)?"pt":"en",src,kind:src==="rules"?L.kind:"",ent:src==="rules"&&L.ent!=null?String(typeof L.ent==="object"?JSON.stringify(L.ent):L.ent):"",tools:tools||[],ver:AIAPP.version}).then(()=>{const I=LS.get("bdoct-aiids",[]);I.push(id);LS.set("bdoct-aiids",I.slice(-1000));return true}).catch(()=>false);
+  if(src==="none")return;
+  w.insertAdjacentHTML("beforeend",`<div class="aivote"><span>${aiPT(q)?"Ajudou?":"Did this help?"}</span><button data-aiv="1" aria-label="Yes">👍</button><button data-aiv="-1" aria-label="No">👎</button></div>`);
+  w.querySelector(".aivote").addEventListener("click",async e=>{const b=e.target.closest("[data-aiv]");if(!b)return;w.querySelectorAll("[data-aiv]").forEach(x=>x.classList.toggle("on",x===b));if(await go)aiPost({id,vote:+b.dataset.aiv}).catch(()=>{})})}
+function aiShareLine(){const l=$("#aiShareL");if(l)l.innerHTML=aiShare?`${aiSharing()?"You're sharing your questions to train Ancient Adventurer.":"Your questions aren't kept."} <button data-aish="open">Change</button>`:""}
+function aiAsk(first){const P=$("#aiPanel");if(!P||P.querySelector(".aishare"))return;const n=LS.get("bdoct-aiids",[]).length;
+  P.insertAdjacentHTML("beforeend",`<div class="aishare" role="dialog" aria-modal="true" aria-labelledby="aiShT"><div>
+    <h3 id="aiShT">Help train Ancient Adventurer?</h3>
+    <p>We want to build our own model that understands players' questions better. For that we need real questions, and you decide if yours can be used.</p>
+    <p><b>If you share, we keep:</b></p><ul><li>the question you typed, without e-mails and phone numbers</li><li>its language, what was looked up to answer it, and whether it helped</li></ul>
+    <p><b>We never keep with it:</b> your account, name or IP address. Please don't type personal information in the chat.</p>
+    <p>Ancient Adventurer works the same either way, and you can change this at any time under the chat.</p>
+    <div class="aishb"><button data-aish="1"${!first&&aiSharing()?' class="pri"':""}>Share my questions</button><button data-aish="0"${!first&&!aiSharing()?' class="pri"':""}>Don't share</button></div>
+    ${!first&&n?`<button class="aishd" data-aish="del">Delete the ${n} question${n===1?"":"s"} I shared from this computer</button>`:""}
+    <small>When Ancient Adventurer can't answer by itself, the question goes to a free AI run by Cloudflare either way; without sharing, we don't keep it. <a href="#privacy">Privacy</a></small></div></div>`);
+  P.querySelector(".aishare button").focus({preventScroll:true})}
+if(AIAPP&&$("#aiPanel")){const P=$("#aiPanel");$("#aiF").insertAdjacentHTML("afterend",`<p class="aishl" id="aiShareL"></p>`);aiShareLine();
+  $("#aiFab").addEventListener("click",()=>{if(!P.hidden&&!aiShare)aiAsk(true)});
+  P.addEventListener("click",async e=>{if(e.target.closest(".aishare a")){P.hidden=true;return}const b=e.target.closest("[data-aish]");if(!b)return;const k=b.dataset.aish;
+    if(k==="open")return aiAsk(false);
+    if(k==="del"){b.disabled=true;try{const I=LS.get("bdoct-aiids",[]);for(let i=0;i<I.length;i+=200)await aiPost({ids:I.slice(i,i+200)},"DELETE");LS.set("bdoct-aiids",[]);b.textContent="Deleted."}catch(x){b.disabled=false;b.textContent="Couldn't delete now. Check your internet and try again."}return}
+    aiShare={v:AISH,on:k==="1",t:Date.now()};LS.set("bdoct-aishare",aiShare);P.querySelector(".aishare").remove();aiShareLine();$("#aiQ").focus()})}
 /* ================= the Black Spirit in 3D (Ancient Adventurer's face, desktop app only) =================
    public/models/black-spirit.glb (rigged, no animations of its own — made by the "Black Spirit model" workflow
    from assets-src/black-spirit/black-spirit.blend) drawn with three.js (public/vendor/bs3d.js, loaded only here).

@@ -956,3 +956,9 @@ main:has(>.hhome){padding-bottom:14px}
 .cpbell.wide{flex-direction:row;align-items:center;justify-content:space-between;gap:24px;padding:14px 20px}.cpbell.wide button{align-self:center;flex:none}
 .home>.habout{max-width:min(620px,100%);font-size:14px;line-height:1.55;text-wrap:pretty}@media(max-width:800px){.home>.habout{font-size:13px;line-height:1.45}}
 .pgv{flex:1;min-height:0;overflow:auto;background:#12141a;outline:0}
+/* sharing the questions with the assistant's training */
+.aishare{position:absolute;inset:0;z-index:5;background:#121317;display:flex;overflow:auto;padding:18px}.aishare>div{margin:auto;max-width:460px;font-size:14px;line-height:1.5}
+.aishare h3{margin:0 0 8px;color:var(--gold);font-size:19px;border:0;padding:0}.aishare h3::before,.aishare h3::after{display:none}.aishare p{margin:0 0 9px}.aishare ul{margin:0 0 9px;padding-left:20px}.aishare small{display:block;color:var(--mute);font-size:12.5px}
+.aishb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.aishb button{min-height:40px}.aishd{width:100%;margin:0 0 12px;min-height:34px;font-size:13px}
+.aishl{margin:0;padding:0 12px 8px;font-size:12px;color:var(--mute);text-align:center}.aishl:empty{display:none}.aishl button{min-height:0;padding:0 2px;border:0;background:none;color:var(--gold);font-size:12px;text-decoration:underline}
+.aivote{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--mute)}.aivote button{min-height:26px;padding:0 8px;font-size:13px}.aivote button.on{border-color:var(--gold);background:#2a2419}

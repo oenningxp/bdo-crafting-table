@@ -322,6 +322,8 @@ const MIGRATIONS = [
   "ALTER TABLE users ADD COLUMN favs TEXT",
   // questions Ancient Adventurer (the app's local AI) couldn't answer, sent by users with "Send log"
   `CREATE TABLE IF NOT EXISTS ai_logs(id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER, q TEXT, lang TEXT, tools TEXT, why TEXT, ver TEXT, model TEXT, iph TEXT)`,
+  // questions shared by players who said yes (src/js/20b3-ai-share.js): no account, no IP, only the day
+  `CREATE TABLE IF NOT EXISTS ai_shared(id TEXT PRIMARY KEY, day TEXT, q TEXT, lang TEXT, src TEXT, kind TEXT, ent TEXT, tools TEXT, vote INTEGER DEFAULT 0, ver TEXT)`,
 ];
 
 export class Accounts extends DurableObject {
@@ -528,6 +530,29 @@ export class Accounts extends DurableObject {
         String(body.lang || "").slice(0, 4), tools, String(body.why || "").slice(0, 20), String(body.ver || "").slice(0, 20), String(body.model || "").slice(0, 40), await sha256("bdoct:" + ip));
       this.sql.exec("DELETE FROM ai_logs WHERE id <= (SELECT MAX(id) - 5000 FROM ai_logs)"); // keep the latest 5000
       return json({ ok: true });
+    }
+    if (path === "/api/ai-share") {
+      const okId = (x) => /^[a-f0-9]{24}$/.test(String(x || ""));
+      if (method === "GET") { // the owner: totals and the newest, or everything as a file (one JSON per line)
+        if (!me || !me.admin) return json({ error: "Not allowed." }, 403);
+        const C = "id,day,q,lang,src,kind,ent,tools,vote,ver";
+        if (url.searchParams.get("all")) return new Response(this.sql.exec(`SELECT ${C} FROM ai_shared ORDER BY rowid`).toArray().map(({ id, ...x }) => JSON.stringify({ ...x, tools: JSON.parse(x.tools || "[]") })).join("\n"), { headers: { "content-type": "application/x-ndjson; charset=utf-8" } });
+        return json({ total: this.one("SELECT COUNT(*) AS n, SUM(src='rules') AS rules, SUM(src='ai') AS ai, SUM(src='none') AS none, SUM(vote=1) AS up, SUM(vote=-1) AS down FROM ai_shared"), rows: this.sql.exec(`SELECT ${C} FROM ai_shared ORDER BY rowid DESC LIMIT 100`).toArray() });
+      }
+      // in memory, like the visit counter: nothing about the sender is written
+      if (!this.shGate || Date.now() - this.shGateAt > 60000) { this.shGate = new Map(); this.shGateAt = Date.now(); }
+      const n = (this.shGate.get(ip) || 0) + 1; this.shGate.set(ip, n); if (n > 30) return json({ error: "Too many." }, 429);
+      if (method === "DELETE") { let b = {}; try { b = JSON.parse(await request.text()); } catch { /* nothing to delete */ } for (const id of (Array.isArray(b.ids) ? b.ids : []).slice(0, 200)) if (okId(id)) this.sql.exec("DELETE FROM ai_shared WHERE id=?", id); return json({ ok: true }); }
+      if (method === "POST") {
+        if (!okId(body.id)) return json({ error: "Bad id." }, 400);
+        if (body.vote !== undefined) { this.sql.exec("UPDATE ai_shared SET vote=? WHERE id=?", body.vote === 1 ? 1 : body.vote === -1 ? -1 : 0, body.id); return json({ ok: true }); }
+        const q = String(body.q || "").replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[e-mail]").trim().slice(0, 300), S = (x, n) => String(x == null ? "" : x).slice(0, n); if (q.length < 2) return json({ error: "Empty question." }, 400);
+        const tools = JSON.stringify((Array.isArray(body.tools) ? body.tools : []).slice(0, 8).map((t) => ({ name: S(t && t.name, 40), args: JSON.parse(S(JSON.stringify((t && t.args) || {}), 300).replace(/^(?!.*\}$).*$/s, "{}")) })));
+        this.sql.exec("INSERT OR IGNORE INTO ai_shared(id,day,q,lang,src,kind,ent,tools,ver) VALUES(?,?,?,?,?,?,?,?,?)", body.id, new Date().toISOString().slice(0, 10), q, body.lang === "pt" ? "pt" : "en", ["rules", "ai"].includes(body.src) ? body.src : "none", S(body.kind, 30), S(body.ent, 120), tools, S(body.ver, 20));
+        if (Math.random() < 0.02) { this.sql.exec("DELETE FROM ai_shared WHERE day<?", new Date(Date.now() - 730 * 864e5).toISOString().slice(0, 10)); this.sql.exec("DELETE FROM ai_shared WHERE rowid <= (SELECT MAX(rowid) - 100000 FROM ai_shared)"); }
+        return json({ ok: true });
+      }
+      return json({ error: "Not found." }, 404);
     }
     if (path === "/api/ai-logs") {
       if (!me || !me.admin) return json({ error: "Not allowed." }, 403);
@@ -839,7 +864,7 @@ export class Brain extends DurableObject {
     try {
       const r = await chat({ env, url, news, prices: () => prices(new Request(new URL("/api/prices", url)), env, new URL("/api/prices", url)) }, M, tz, MODELS[b.model] ? b.model : null);
       this.add("neurons", r.neurons); this.add("answers", 1);
-      return json({ text: r.text, tools: r.tools.map((x) => x.name), model: r.model, neurons: Math.round(r.neurons), left: Math.max(0, AI_IP_DAY - this.used(who)) });
+      return json({ text: r.text, tools: r.tools, model: r.model, neurons: Math.round(r.neurons), left: Math.max(0, AI_IP_DAY - this.used(who)) });
     } catch (e) {
       this.add("neurons", quotaErr(e) ? AI_DAY : e.neurons || 0);
       return json({ error: "ai", why: quotaErr(e) ? "day" : "ai" }, quotaErr(e) ? 429 : 502);
