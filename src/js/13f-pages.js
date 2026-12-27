@@ -9,7 +9,7 @@ if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recip
       const r=await fetch(p.replace(/\.html$/,"")+".html"),d=new DOMParser().parseFromString(await r.text(),"text/html"),m=d.querySelector("main");if(box!==me)return;if(!m||d.querySelector("#view"))throw 0;
       d.querySelectorAll("script").forEach(x=>x.remove());if(box!==me)return;
       if(!v.shadowRoot)v.attachShadow({mode:"open"}).addEventListener("click",go);
-      v.shadowRoot.innerHTML=`<style>${css}\n:host{display:block}.pgb{min-height:100%;margin:0}</style><div class="pgb">${m.outerHTML}</div>`;v.scrollTop=0;if(at){const t=v.shadowRoot.getElementById(at);if(t)t.scrollIntoView()}
+      v.shadowRoot.innerHTML=`<style>${css}\n:host{display:block}.pgb{min-height:100%;margin:0}</style><div class="pgb">${m.outerHTML}</div>`;v.scrollTop=0;tcalc(v.shadowRoot);if(at){const t=v.shadowRoot.getElementById(at);if(t)t.scrollIntoView()}
       box.querySelector(".rdh b").textContent=(d.title||"").split("|")[0].trim()||"BDO Crafting Table";box.querySelector("[data-pg=back]").disabled=hist.length<2}
     catch(e){if(box===me){const u="https://bdocraft.com"+p;shut();window.BDOCT_APP.open(u)}}}
   function to(p){hist.push(p);load(p)}

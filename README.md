@@ -78,6 +78,7 @@ Finally `python3 build.py` builds the site. Tests: see `tests/README.md`.
 ## Source layout
 
 - `src/template.html` — page markup; `src/app.css` — styles; `src/js/NN-*.js` — the app, split by area
+- Treasure Codex (`#codex`): `shared/treasures.json` (treasures, pieces, pouch layout), `src/js/13g-codex.js` (the screen), `src/js/13h-tcalc.js` (drop calculator), `tools/treasure_guides.py` (the nine guides), `tools/make_codex.py` (pictures)
   (data, search, sidebar, life gear, calculator, item page, grind, boss timer, donations, gear, map, accounts, events).
   `build.py` joins them in file-name order into one script (they share one scope) and writes `public/index.html`.
 - `shared/schema.json` — classes, life skills and gear slots used by both the site and the worker

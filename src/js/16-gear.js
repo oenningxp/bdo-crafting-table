@@ -193,6 +193,7 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>id==="donate"||id==="donate-thanks",id=>renderDonate(id==="donate-thanks"),1],
   [id=>/^boss-/.test(id)&&BBY[id.slice(5)],id=>{setTabVar("Boss Timer");renderBosses(id.slice(5))}],
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
+  [id=>/^codex(\/|$)/.test(id),id=>{setTabVar(HOME);renderCodex(id)}],
   [id=>/^cpn-./.test(id),id=>{setTabVar(CPN);renderCoupons(id.slice(4))}],
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],

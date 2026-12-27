@@ -290,7 +290,18 @@ const validEmail = (e) => e.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.tes
 // key: a short fingerprint of the login name, so the site can tell accounts apart without seeing the name
 const ukey = (id) => { let h = 2166136261; for (const c of String(id || "")) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 const parseFavs = (t) => { try { const a = JSON.parse(t || "[]"); return Array.isArray(a) ? [...new Set(a.filter((x) => typeof x === "string" && /^[a-z0-9-]{1,120}$/.test(x)))].slice(0, 300) : []; } catch { return []; } };
-const pubUser = (u, admin) => ({ key: ukey(u.id), nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear), favs: parseFavs(u.favs),
+// Treasure Codex: {t:{treasure:{o:{piece:n},c:{material:n},d:"2026-12-27",m:time}}}; anything else is dropped
+const parseCodex = (t) => {
+  const out = { t: {} }; let a; try { a = JSON.parse(t || "{}"); } catch { return out; }
+  const map = (o) => { const r = {}; if (o && typeof o === "object") for (const [k, v] of Object.entries(o).slice(0, 40)) if (/^[a-z0-9]{1,10}$/.test(k) && v > 0 && v <= 99999) r[k] = Math.floor(v); return r; };
+  if (a && a.t && typeof a.t === "object") for (const [k, x] of Object.entries(a.t).slice(0, 20)) {
+    if (!/^[a-z-]{3,40}$/.test(k) || !x || typeof x !== "object") continue;
+    const e = out.t[k] = { o: map(x.o), c: map(x.c), m: Math.max(0, Math.min(Date.now() + 864e5, Math.floor(+x.m) || 0)) };
+    if (/^20\d\d-\d\d-\d\d$/.test(x.d)) e.d = x.d;
+  }
+  return out;
+};
+const pubUser = (u, admin) => ({ key: ukey(u.id), nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear), favs: parseFavs(u.favs), codex: parseCodex(u.codex),
   donor: (u.donated || 0) > 0, email: u.email || "", emailOk: !!u.email_ok, twofa: !!u.totp });
 
 // ---------------------------------------------------------------- database schema
@@ -324,6 +335,7 @@ const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS ai_logs(id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER, q TEXT, lang TEXT, tools TEXT, why TEXT, ver TEXT, model TEXT, iph TEXT)`,
   // questions shared by players who said yes (src/js/20b3-ai-share.js): no account, no IP, only the day
   `CREATE TABLE IF NOT EXISTS ai_shared(id TEXT PRIMARY KEY, day TEXT, q TEXT, lang TEXT, src TEXT, kind TEXT, ent TEXT, tools TEXT, vote INTEGER DEFAULT 0, ver TEXT)`,
+  "ALTER TABLE users ADD COLUMN codex TEXT",
 ];
 
 export class Accounts extends DurableObject {
@@ -478,7 +490,7 @@ export class Accounts extends DurableObject {
     if (!m) return null;
     const s = this.one("SELECT uid, expires FROM sessions WHERE token=?", await sha256(m[1]));
     if (!s || s.expires < Date.now()) return null;
-    const u = this.one("SELECT id, name, nick, skills, cls, gear, favs, donated, email, email_ok, totp, salt, hash, last_step FROM users WHERE id=? AND active=1", s.uid);
+    const u = this.one("SELECT id, name, nick, skills, cls, gear, favs, codex, donated, email, email_ok, totp, salt, hash, last_step FROM users WHERE id=? AND active=1", s.uid);
     if (u) u.admin = ADMINS.includes(u.id) ? 1 : 0;
     return u;
   }
@@ -579,6 +591,13 @@ export class Accounts extends DurableObject {
       const f = parseFavs(JSON.stringify(body.favs || []));
       this.sql.exec("UPDATE users SET favs=? WHERE id=?", JSON.stringify(f), me.id);
       return json({ favs: f });
+    }
+
+    if (path === "/api/codex" && method === "POST") { // Treasure Codex
+      if (!me) return json({ error: "Log in first." }, 401);
+      const c = parseCodex(JSON.stringify(body.codex || {}));
+      this.sql.exec("UPDATE users SET codex=? WHERE id=?", JSON.stringify(c), me.id);
+      return json({ codex: c });
     }
 
     if (path === "/api/gear" && method === "POST") {

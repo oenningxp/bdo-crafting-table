@@ -30,13 +30,13 @@ function homePn(){if(!NEWS)return "";const P=latestNews();if(!P.length)return ""
 function homeMine(){const F=fav.filter(k=>DB[k]).slice(0,8),R=recent.filter(k=>DB[k]&&!F.includes(k)).slice(0,8);if(!F.length&&!R.length)return "";
   const chip=k=>`<a class="hchip" href="#${esc(k)}">${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(DB[k].n)}</span></a>`;
   return `<div class="hcard hwide">${F.length?`<h3><a href="#" data-hgo="${MYR}|">★ My recipes</a></h3><div class="hchips">${F.map(chip).join("")}</div>`:""}${R.length?`<h3>Recently opened</h3><div class="hchips">${R.map(chip).join("")}</div>`:""}</div>`}
-/* the official site's own tools, under the cards: in the app they open in the floating reader, on the site in a new tab */
+/* the official site's own tools, under the cards: in the app they open in the floating reader, on the site in a new tab. The last one is ours (13g-codex.js) */
 const HTOOLS=[["Central Market","Buy, sell and collect your silver","https://eu-trade.naeu.playblackdesert.com/","vendors",40],
   ["Redeem Coupon Code","Enter a code on your account","https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/","coupons",45],
   ["Family Information","Your family and characters","https://www.naeu.playblackdesert.com/Adventure/Profile","r-calpheon",45],
   ["Bring Twitch Drops","Move your drops to the game","https://www.naeu.playblackdesert.com/en-us/MyPage/WebItemStorage","patch-events",40],
-  ["Update History","Everything the game has added","https://www.naeu.playblackdesert.com/en-us/Adventure/History","r-valencia",45]];
-const homeTools=()=>`<div class="htools">${HTOOLS.map(([t,d,u,h,y])=>`<a href="${u}" target="_blank" rel="noopener" style="background-image:url(/hero/${h}.webp);background-position:center ${y}%"><span><b>${t}</b><em>${d}</em></span></a>`).join("")}</div>`;
+  ["Treasure Codex","","#codex","codex",30]];
+const homeTools=()=>`<div class="htools">${HTOOLS.map(([t,d,u,h,y])=>{const own=u[0]==="#",n=own?CDL.filter(cdHas).length:0;if(own)d=n?`${n} of ${CDL.length} treasures complete`:"Track the treasures you are hunting";return `<a href="${u}"${own?"":` target="_blank" rel="noopener"`} style="background-image:url(/hero/${h}.webp);background-position:center ${y}%"><span><b>${t}</b><em>${d}</em></span></a>`}).join("")}</div>`;
 /* they take the empty space between the cards and the footer, no more */
 /* measured after heroFit (11-item.js) has set where the cards start */
 function fitTools(){const T=document.querySelector(".htools");if(!T)return;T.style.height="";if(innerWidth<=1100)return;const m=$("#view");T.style.height="52px";

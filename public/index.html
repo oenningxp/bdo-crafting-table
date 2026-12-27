@@ -980,6 +980,54 @@ main:has(>.hhome){padding-bottom:14px}
 @media(max-width:800px){.bar button.gclk{min-height:42px;gap:6px;padding:2px 9px 2px 4px;margin:0 0 0 auto}.gclk .gcico{width:26px;height:26px}.gclk .gcico svg{width:17px;height:17px}.gclk>.gct b{font-size:15px}.gcpop{width:min(340px,calc(100vw - 16px));box-sizing:border-box}}
 @media(max-width:980px){body:not(.electron) .bar:has(#gclk)>#dlBtn{display:none}body:not(.electron) .bar:has(#gclk) .navb,body:not(.electron) .bar:has(#gclk) h1{flex:none}}
 @media(max-width:359px){body:not(.electron) .bar h1{font-size:13px!important;gap:5px}body:not(.electron) .bar h1 img{width:28px;height:28px}.bar button.gclk{padding-right:6px}}
+/* ---- Treasure Codex (13g-codex.js): the layout of the game's own window (1600 x 836) in the site's colours ---- */
+.cdx{--t1:#fff;--t2:var(--ink,#e9ecf2);--t3:var(--gold,#d2ad5e);--t4:#e8c578;max-width:1600px;margin:14px auto 0;border:1px solid var(--frame,#353b48);border-radius:5px;overflow:hidden;background:#15181f;color:var(--t2);font-size:16px;line-height:1.3;display:flex;flex-direction:column;height:clamp(640px,calc(100vh - 186px),836px)}
+.cdtop{flex:none;display:flex;align-items:center;gap:8px;height:50px;padding:0 20px 0 14px;background:linear-gradient(90deg,#d2ad5e24,#0000 60%),linear-gradient(#222630,#1a1d25);border-bottom:1px solid #6d5a34}
+.cdtop h1{margin:0;font:400 21px/1 var(--sans);color:var(--t1);white-space:nowrap}.cdtop span{margin-left:auto;font-size:15px;color:var(--gold,#d2ad5e);white-space:nowrap}
+.cdmk{width:40px;height:40px;background:url(/codex/mark.webp) center/contain no-repeat;flex:none}
+.cdbody{flex:1;min-height:0;display:grid;grid-template-columns:clamp(290px,25%,400px) minmax(0,1fr);background:#15181f url(/codex/bg.webp) center/cover no-repeat}
+.cdl{overflow-y:auto;padding:8px 6px 8px 10px;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin;scrollbar-color:#6d5a34 #0004}
+.cdc{position:relative;flex:none;height:106px;display:flex;align-items:center;gap:12px;padding:0 14px 0 16px;border-radius:7px;background:url(/codex/c.webp) center/100% 100% no-repeat}
+.cdc.d{background-image:url(/codex/d.webp)}.cdc.on,.cdc:hover{background-image:url(/codex/c-on.webp)}.cdc.d.on,.cdc.d:hover{background-image:url(/codex/d-on.webp)}
+.cdc.on::before,.cdc.on::after{content:"";position:absolute;top:-10px;bottom:-10px;width:34px;background:url(/codex/sel.webp) center/100% 100% no-repeat;pointer-events:none}.cdc.on::before{left:-17px}.cdc.on::after{right:-17px}
+.cdx .cdpick{position:absolute;inset:0;background:none;border:0;border-radius:7px;padding:0;min-height:0;box-shadow:none;cursor:pointer}.cdpick:focus-visible{outline:2px solid var(--t4);outline-offset:-3px}
+.cdr{position:relative;flex:none;width:94px;height:94px;display:grid;place-items:center;pointer-events:none}
+.cdr::before{content:"";position:absolute;inset:0;background:url(/codex/ring0.webp) center/94px 93px no-repeat,url(/codex/deco.webp) center/153px 94px no-repeat}
+.cdr i{position:absolute;inset:-6px;background:url(/codex/ring.webp) center/107px 105px no-repeat;-webkit-mask:conic-gradient(#000 calc(var(--p)*1%),#0000 0);mask:conic-gradient(#000 calc(var(--p)*1%),#0000 0)}
+.cdr img{position:relative;width:44px;height:44px;border:1px solid #6d5a34;filter:brightness(.45)}.cdc.d .cdr img{filter:none;border-color:#e6c14e}
+.cdr b{position:absolute;inset:0;display:grid;place-items:center;font-weight:400;font-size:17px;color:var(--t4);text-shadow:0 1px 3px #000}
+.cdt{pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.cdt b{font-weight:400;color:var(--t2);font-size:16px}.cdt em{font-style:normal;color:var(--t4)}
+.cdx a.cdb{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:150px;height:36px;padding:0 12px;border:1px solid var(--frame,#353b48);border-radius:3px;background:linear-gradient(#262a34,#1c1f27);color:var(--ink,#e9ecf2);text-decoration:none;font-size:15px}.cdx a.cdb:hover{border-color:var(--t3);color:#fff}
+.cdm{position:relative;overflow-y:auto;overflow-x:hidden;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px;gap:0 10px;padding:14px 26px 14px 16px}
+.cdn{grid-area:1/1;display:flex;gap:14px;align-items:flex-start;z-index:1}.cdn h2{margin:4px 0 6px;font:400 24px/1.15 var(--sans);color:var(--t1)}.cdn p{margin:0;max-width:78ch}
+.cdf{flex:none;width:78px;height:77px;display:grid;place-items:center;background:url(/codex/frame.webp) center/contain no-repeat}.cdf img{width:44px;height:44px}
+.cdart{grid-area:2/1/3/3;margin-right:230px;min-height:0;display:grid;place-items:center;position:relative;pointer-events:none}
+.cdart img{max-width:100%;max-height:100%;width:755px;object-fit:contain;filter:grayscale(1) brightness(.92);min-height:0}
+.cdart.d img{filter:none;position:relative}.cdart.d::before{content:"";position:absolute;inset:-60px 0;background:radial-gradient(closest-side at 50% 42%,#b48be059,#5f8ec442 45%,#0000 78%),radial-gradient(closest-side at 38% 66%,#5da07a3d,#0000 70%),radial-gradient(closest-side at 66% 30%,#d0784f33,#0000 70%)}
+.cdi{grid-area:1/2/3/3;display:flex;flex-direction:column;align-items:stretch;z-index:1;text-align:right}
+.cdh{display:flex;justify-content:flex-end;align-items:center;min-height:28px;margin-top:14px;color:var(--t3);border-bottom:1px solid;border-image:linear-gradient(90deg,#0000,#6d5a34) 1}.cdh:first-child{margin-top:6px}
+.cdd{margin:8px 0 0;color:var(--t4)}.cdx .cdd input{background:none;border:1px solid #0000;color:var(--t4);font:inherit;text-align:right;padding:0;min-height:0;height:24px;color-scheme:dark}.cdx .cdd input:hover,.cdx .cdd input:focus{border-color:#6d5a34}
+.cdk{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-top:10px}.cdkw{position:relative;display:inline-flex}.cdkw small{position:absolute;right:2px;bottom:1px;font-size:12px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
+.cdg{display:grid;grid-template-columns:repeat(var(--c),44px);gap:6px;justify-content:end;margin-top:10px}.cdno{width:44px;height:44px}
+.cdx .cdsl{width:44px;height:44px;min-height:0;padding:0;border:1px solid #454c5b;border-radius:3px;background:#0b0c10;box-shadow:none;cursor:pointer;display:block}.cdsl img{width:100%;height:100%;display:block;filter:grayscale(1) brightness(.75)}
+.cdx .cdsl.on{border-color:var(--gold,#d2ad5e)}.cdsl.on img{filter:none}.cdx .cdsl:hover{border-color:#fff}.cdsl:hover img{filter:grayscale(.5)}.cdsl.on:hover img{filter:brightness(1.15)}.cdsl:focus-visible{outline:2px solid var(--t4);outline-offset:1px}
+.cdp{margin:10px 0 0}
+.cdraw{display:grid;gap:4px;margin-top:8px}.cdraw label{display:grid;grid-template-columns:24px minmax(0,1fr) 62px 46px;gap:6px;align-items:center;font-size:14px;text-align:left}.cdraw img{width:24px;height:24px}.cdraw span{line-height:1.1}
+.cdx .cdraw input{width:100%;height:26px;min-height:0;padding:0 5px;text-align:right;background:#0b0c10cc;border:1px solid var(--frame,#353b48);border-radius:3px;color:var(--t1);font:inherit;appearance:textfield;-moz-appearance:textfield}.cdraw input::-webkit-inner-spin-button{appearance:none}.cdraw em{font-style:normal;color:var(--mute,#99a2b3)}
+.cdact{margin-top:auto;padding-top:14px;display:flex;justify-content:flex-end;gap:8px}
+.cdx .cdact button,.cdx a.cdgo{height:40px;padding:0 16px;border-radius:3px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.cdx .cdact button{background:linear-gradient(#262a34,#1c1f27);border:1px solid var(--frame,#353b48);color:var(--ink,#e9ecf2);font-size:15px}.cdx .cdact button:hover{border-color:var(--t3);color:#fff}
+.cdx a.cdgo{min-width:120px;background:linear-gradient(#e0c077,#b8934a);border:1px solid #e0c077;color:#1b1710;font-weight:700}.cdx a.cdgo:hover{filter:brightness(1.15)}
+.cdnote{flex:none;padding:9px 16px 11px;background:#111319;border-top:1px solid var(--frame,#353b48);color:var(--mute,#99a2b3);font-size:14.5px}.cdnote p{margin:0}.cdnote b{font-weight:400;color:var(--t4)}
+.cdx .cdlk{background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--t4);text-decoration:underline;cursor:pointer;box-shadow:none}
+.cdx .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1250px){.cdm{grid-template-columns:minmax(0,1fr) 262px;padding-right:18px}.cdart{margin-right:190px}.cdbody{grid-template-columns:270px minmax(0,1fr)}.cdr{transform:scale(.86);margin:0 -7px}.cdc{padding:0 8px;gap:8px}.cdx a.cdb{min-width:130px}}
+/* narrow windows and phones: the list is a strip on top, everything below it in one column */
+@media(max-width:900px){.cdx{height:auto;border-radius:4px}.cdtop{padding-right:12px}.cdtop h1{font-size:19px}.cdbody{grid-template-columns:minmax(0,1fr)}
+  .cdl{flex-direction:row;overflow:auto hidden;padding:10px;gap:8px;scroll-snap-type:x proximity;background:#0003;border-bottom:1px solid var(--frame,#353b48)}.cdc{width:112px;height:auto;flex-direction:column;padding:4px 6px 10px;gap:2px;scroll-snap-align:center;background-size:cover;justify-content:flex-start}.cdc.on{box-shadow:0 0 0 2px var(--t3)}.cdc.on::before,.cdc.on::after{display:none}
+  .cdr{transform:none;margin:0}.cdr::before{background:url(/codex/ring0.webp) center/94px 93px no-repeat}.cdt{align-items:center;text-align:center}.cdt b{font-size:13.5px;line-height:1.2}.cdt em,.cdx a.cdb{display:none}
+  .cdm{display:block;overflow:visible;padding:14px}.cdart{margin:6px 0 0;display:block;text-align:center}.cdart img{width:min(100%,420px);height:auto}.cdart.d::before{inset:-20px 0}.cdi{text-align:left;position:relative}.cdh{justify-content:flex-start;border-image:linear-gradient(90deg,#6d5a34,#0000) 1}.cdk,.cdact{justify-content:flex-start}.cdg{justify-content:start}
+  .cdx .cdd input{text-align:left}.cdact{margin-top:0;padding-top:18px}.cdact>*{flex:1}.cdnote{font-size:14px}.cdx .cdsl,.cdno{width:48px;height:48px}.cdg{grid-template-columns:repeat(var(--c),48px)}.cdx .cdraw input{height:38px;font-size:16px}.cdraw label{grid-template-columns:28px minmax(0,1fr) 84px 52px;font-size:15px}.cdraw img{width:28px;height:28px}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2788,13 +2836,13 @@ function homePn(){if(!NEWS)return "";const P=latestNews();if(!P.length)return ""
 function homeMine(){const F=fav.filter(k=>DB[k]).slice(0,8),R=recent.filter(k=>DB[k]&&!F.includes(k)).slice(0,8);if(!F.length&&!R.length)return "";
   const chip=k=>`<a class="hchip" href="#${esc(k)}">${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(DB[k].n)}</span></a>`;
   return `<div class="hcard hwide">${F.length?`<h3><a href="#" data-hgo="${MYR}|">★ My recipes</a></h3><div class="hchips">${F.map(chip).join("")}</div>`:""}${R.length?`<h3>Recently opened</h3><div class="hchips">${R.map(chip).join("")}</div>`:""}</div>`}
-/* the official site's own tools, under the cards: in the app they open in the floating reader, on the site in a new tab */
+/* the official site's own tools, under the cards: in the app they open in the floating reader, on the site in a new tab. The last one is ours (13g-codex.js) */
 const HTOOLS=[["Central Market","Buy, sell and collect your silver","https://eu-trade.naeu.playblackdesert.com/","vendors",40],
   ["Redeem Coupon Code","Enter a code on your account","https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/","coupons",45],
   ["Family Information","Your family and characters","https://www.naeu.playblackdesert.com/Adventure/Profile","r-calpheon",45],
   ["Bring Twitch Drops","Move your drops to the game","https://www.naeu.playblackdesert.com/en-us/MyPage/WebItemStorage","patch-events",40],
-  ["Update History","Everything the game has added","https://www.naeu.playblackdesert.com/en-us/Adventure/History","r-valencia",45]];
-const homeTools=()=>`<div class="htools">${HTOOLS.map(([t,d,u,h,y])=>`<a href="${u}" target="_blank" rel="noopener" style="background-image:url(/hero/${h}.webp);background-position:center ${y}%"><span><b>${t}</b><em>${d}</em></span></a>`).join("")}</div>`;
+  ["Treasure Codex","","#codex","codex",30]];
+const homeTools=()=>`<div class="htools">${HTOOLS.map(([t,d,u,h,y])=>{const own=u[0]==="#",n=own?CDL.filter(cdHas).length:0;if(own)d=n?`${n} of ${CDL.length} treasures complete`:"Track the treasures you are hunting";return `<a href="${u}"${own?"":` target="_blank" rel="noopener"`} style="background-image:url(/hero/${h}.webp);background-position:center ${y}%"><span><b>${t}</b><em>${d}</em></span></a>`}).join("")}</div>`;
 /* they take the empty space between the cards and the footer, no more */
 /* measured after heroFit (11-item.js) has set where the cards start */
 function fitTools(){const T=document.querySelector(".htools");if(!T)return;T.style.height="";if(innerWidth<=1100)return;const m=$("#view");T.style.height="52px";
@@ -2883,7 +2931,7 @@ if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recip
       const r=await fetch(p.replace(/\.html$/,"")+".html"),d=new DOMParser().parseFromString(await r.text(),"text/html"),m=d.querySelector("main");if(box!==me)return;if(!m||d.querySelector("#view"))throw 0;
       d.querySelectorAll("script").forEach(x=>x.remove());if(box!==me)return;
       if(!v.shadowRoot)v.attachShadow({mode:"open"}).addEventListener("click",go);
-      v.shadowRoot.innerHTML=`<style>${css}\n:host{display:block}.pgb{min-height:100%;margin:0}</style><div class="pgb">${m.outerHTML}</div>`;v.scrollTop=0;if(at){const t=v.shadowRoot.getElementById(at);if(t)t.scrollIntoView()}
+      v.shadowRoot.innerHTML=`<style>${css}\n:host{display:block}.pgb{min-height:100%;margin:0}</style><div class="pgb">${m.outerHTML}</div>`;v.scrollTop=0;tcalc(v.shadowRoot);if(at){const t=v.shadowRoot.getElementById(at);if(t)t.scrollIntoView()}
       box.querySelector(".rdh b").textContent=(d.title||"").split("|")[0].trim()||"BDO Crafting Table";box.querySelector("[data-pg=back]").disabled=hist.length<2}
     catch(e){if(box===me){const u="https://bdocraft.com"+p;shut();window.BDOCT_APP.open(u)}}}
   function to(p){hist.push(p);load(p)}
@@ -2902,6 +2950,77 @@ if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recip
   document.addEventListener("click",e=>{if(e.button||e.ctrlKey||e.metaKey)return;const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;const h=a.getAttribute("href");if(!PG.test(h.split(/[?#]/)[0]))return;e.preventDefault();e.stopImmediatePropagation();last=a;openPage(h.split(/[?#]/)[0])},true);
   addEventListener("keydown",e=>{if(box&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();shut()}},true);
   addEventListener("resize",top);addEventListener("hashchange",shut)}
+/* ================= TREASURE CODEX (#codex, #codex/<treasure>) =================
+   The game's Treasure Codex, filled in by hand: a click on a material marks it as owned. Saved on the device and, with an
+   account, on the server. Treasures: shared/treasures.json. Pictures: tools/make_codex.py. Guides: tools/treasure_guides.py. */
+const CDT={"list":[{"k":"archaeologists-map","n":"Archaeologist's Map","g":16019,"d":"A special map that can help you find your way to town and back.","keys":[{"i":44273,"w":"Lava Tukar, Roud Sulfur Mine"},{"i":44274,"w":"Iron Fist Warder, Pila Ku Jail"},{"i":44275,"w":"Lava Devourer, Roud Sulfur Mine"},{"i":44276,"w":"Sordid Deportee, Pila Ku Jail"}],"grid":[[44273,0,0,4462],[0,44274,4459,0],[0,4456,44275,0],[4453,0,0,44276]]},{"k":"rich-merchants-ring","n":"Rich Merchant's Ring","g":12034,"d":"It is the Rich Merchant's Ring, the first legacy of Al Yurad, the most respected figure in Valencia's trading history, and the item most prized by Central Market Directors across the continent.","keys":[{"i":44268,"w":"Ash Forest"},{"i":44269,"w":"Padix Island"},{"i":44270,"w":"Sycraia Underwater Ruins, Dark Rifts"},{"i":44271,"w":"Crypt of Resting Thoughts, sea monsters"},{"i":44272,"w":"Olun's Valley"}],"grid":[[0,4476,44268,4477,0],[44269,4401,4451,4452,44270],[0,4402,4454,4455,0],[0,44271,4458,44272,0]]},{"k":"upgraded-compass","n":"Lafi Bedmountain's Upgraded Compass","g":16016,"d":"A compass put together with Upgraded Compass Parts. It tells your location even in the Desert or Great Ocean, and can also easily guide other Adventurers to your location.","keys":[{"i":44277,"w":"Vodkhan, Hystria Ruins"},{"i":44278,"w":"Aakman Elite Guardian, Aakman Temple"},{"i":44279,"w":"Elten, Hystria Ruins"}],"grid":[[44277,4456,44279],[4453,44278,4459]]},{"k":"upgraded-telescope","n":"Lafi Bedmountain's Upgraded Telescope","g":65299,"d":"A telescope forged from the hard-earned knowledge of Lafi Bedmountain. It can easily guide you to other Adventurers.","keys":[{"i":65327,"w":"Tungrad Ruins"},{"i":65331,"w":"City of the Dead, Darkseekers' Retreat"},{"i":65332,"w":"Tungrad Ruins, Darkseekers' Retreat, City of the Dead, or Ulubala"}],"grid":[[65327],[4465],[65331],[4459],[65332]]},{"k":"ebenruths-nol","n":"Ebenruth's Nol","g":59321,"d":"A Nol that has absorbed a portion of Ebenruth, a spirit that reigned over the power of wind. Keeping this item in one's possession allows the wielder to control the winds like Ebenruth.","keys":[{"i":59324,"w":"Simple Alchemy","raw":[8010,1000]},{"i":59320,"w":"Treasure Chest of a Sailor"}],"grid":[[59324,59320]]},{"k":"krogdalos-sanctuary","n":"Krogdalo's Sanctuary","g":59418,"d":"A mythical sanctuary of Krogdalo, the king of the Celestial Horses. Legend has it that it harbors a special power that connects the paths of wind, earth, and flame into one.","keys":[{"i":"arduanatt","t":"Mythical Arduanatt","w":"Quest: The First, Wind"},{"i":"dine","t":"Mythical Diné","w":"Quest: The Second, Earth"},{"i":"doom","t":"Mythical Doom","w":"Quest: The Third, Flame"}],"grid":[],"how":"No pouch recipe. Bring each horse to Krogdalo's Trace and finish the questline."},{"k":"lumaloft-lamp","n":"Remitaronsom's Lumaloft Lamp","g":53803,"d":"A lamp made by Tooth Fairy Chief Remitaronsom from the light of the forest. Its mystical blessing lets its light echo with nature's energy, keeping the wagon powered without end.","keys":[{"i":53804,"w":"Imperial Horse Delivery","need":4},{"i":53805,"w":"Imperial Steed delivery"}],"grid":[[0,53804,0],[53804,53805,53804],[0,53804,0]]},{"k":"star-of-nostos","n":"Star of Nostos","g":767290,"d":"A crystal of nature left by the forest spirits to guide a traveler dreaming of home. They say its starlight opens the way home the moment you hold it.","keys":[{"i":821326,"w":"Butchering","raw":[821351,1000]},{"i":821327,"w":"Tanning","raw":[821352,1000]},{"i":821323,"w":"Lumbering","raw":[821348,1000]},{"i":821324,"w":"Fluid Collecting","raw":[821349,1000]},{"i":821325,"w":"Hoe Gathering","raw":[821350,1000]},{"i":821328,"w":"Mining","raw":[821353,1000]}],"grid":[[821326,821327],[821323,821324],[821325,821328]]},{"k":"ataniss-shining-bowl","n":"Atanis's Shining Bowl","g":890566,"d":"A bowl blessed by young spirits who carry on the will of Atanis, the spirit of abundance. The forest's young spirits are said to keep it filled with feed for their small animal friends.","keys":[{"i":821476,"w":"Quest from Obi Bellen","raw":[821477,1000]},{"i":821478,"w":"Quest from Obi Bellen","raw":[821475,1000]}],"grid":[[821476,821478]]}],"names":{"4401":"Rough Ruby","4402":"Rough Sapphire","4451":"Ruby","4452":"Resplendent Ruby","4453":"Blood Ruby","4454":"Sapphire","4455":"Resplendent Sapphire","4456":"Ocean Sapphire","4458":"Resplendent Topaz","4459":"Gold Topaz","4462":"Forest Emerald","4465":"Star Diamond","4476":"Red Coral","4477":"Blue Coral","8010":"Oquilla's Flower","12034":"Rich Merchant's Ring","16016":"Lafi Bedmountain's Upgraded Compass","16019":"Archaeologist's Map","44268":"Al Yurad's Ring Piece","44269":"Al Yurad's Ring Piece","44270":"Al Yurad's Ring Piece","44271":"Al Yurad's Ring Piece","44272":"Al Yurad's Ring Piece","44273":"Archaeologist's Map Piece","44274":"Archaeologist's Map Piece","44275":"Archaeologist's Map Piece","44276":"Archaeologist's Map Piece","44277":"Lafi Bedmountain's Upgraded Compass Parts","44278":"Lafi Bedmountain's Upgraded Compass Parts","44279":"Lafi Bedmountain's Upgraded Compass Parts","53803":"Remitaronsom's Lumaloft Lamp","53804":"Faelight Fragment","53805":"Lumentrace","59320":"Symbol-Engraved Nol","59321":"Ebenruth's Nol","59324":"Ebenruth","59418":"Krogdalo's Sanctuary","65299":"Lafi Bedmountain's Upgraded Telescope","65327":"Lafi Bedmountain's Upgraded Telescope Parts","65331":"Lafi Bedmountain's Upgraded Telescope Parts","65332":"Lafi Bedmountain's Upgraded Telescope Parts","767290":"Star of Nostos","821323":"Eonwood Round","821324":"Essence of Life","821325":"Terrashard","821326":"Wildsoul","821327":"Naturewoven Hide","821328":"Heartvein Crystal","821348":"Withered Wood Chip","821349":"Thin Essence of Life","821350":"Cracked Terrashard","821351":"Faint Wildsoul","821352":"Faded Naturewoven Hide","821353":"Dim Heartvein Shard","821475":"Crystal of Flavor","821476":"Breath of Eternity","821477":"Trace of Blessing","821478":"Obi Bellen's Feed Bowl","890566":"Atanis's Shining Bowl"}};
+const CDL=CDT.list,cdT=k=>CDL.find(t=>t.k===k);
+/* t: {treasure:{o:{piece:how many},c:{material:gathered},d:"2026-12-27",m:last change}}, _u: the account it belongs to */
+let CDX=LS.get("bdoct-codex",{t:{}}),cdSend=0;if(!CDX||!CDX.t)CDX={t:{}};
+const cdS=k=>CDX.t[k]||{},cdN=(k,i)=>(cdS(k).o||{})[i]||0,cdC=(k,i)=>(cdS(k).c||{})[i]||0;
+const cdKey=(t,i)=>t.keys.find(x=>String(x.i)===String(i)),cdNeed=(t,i)=>(cdKey(t,i)||{}).need||1;
+const cdHas=t=>t.keys.every(x=>cdN(t.k,x.i)>=(x.need||1));
+const cdName=x=>x.t||CDT.names[x.i]||x.i,cdPic=i=>typeof i==="number"||/^\d+$/.test(i)?`/icons/${i}.webp`:`/codex/${i}.webp`;
+/* like the game: the share of key materials owned. What was gathered towards a piece counts too */
+function cdPct(t){if(cdHas(t))return 100;let a=0,n=0;for(const x of t.keys){const q=x.need||1,h=Math.min(q,cdN(t.k,x.i));n+=q;a+=h;if(h<q&&x.raw)a+=Math.min(1,cdC(t.k,x.raw[0])/x.raw[1])}return Math.min(99,Math.floor(a/n*100))}
+const cdDay=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function cdWrite(k,f){const t=cdT(k),s=CDX.t[k]=Object.assign({o:{},c:{}},CDX.t[k]);f(s,t);for(const m of [s.o,s.c])for(const i in m)if(!(m[i]>0))delete m[i];
+  if(cdHas(t)){if(!s.d)s.d=cdDay()}else delete s.d;s.m=Date.now();if(ME)CDX._u=ME.key;LS.set("bdoct-codex",CDX);cdPush()}
+function cdPush(){if(!ME)return;clearTimeout(cdSend);cdSend=setTimeout(()=>{cdSend=0;api("codex",{codex:CDX}).catch(()=>{})},900)}
+addEventListener("pagehide",()=>{if(cdSend&&ME){clearTimeout(cdSend);cdSend=0;try{fetch("/api/codex",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({codex:CDX})})}catch(e){}}});
+/* login: per treasure, the newest change wins (this device or the account); logout: an account's codex leaves the device */
+function cdUser(u,off){if(!u){if(CDX._u&&!off)/* off: the server didn't answer, nobody logged out */{CDX={t:{}};LS.set("bdoct-codex",CDX)}return}
+  if(CDX._u&&CDX._u!==u.key)CDX={t:{}};const S=(u.codex||{}).t||{};let more=0;for(const k in S)if(!CDX.t[k]||(S[k].m||0)>(CDX.t[k].m||0))CDX.t[k]=S[k];
+  for(const k in CDX.t)if(!S[k]||(CDX.t[k].m||0)>(S[k].m||0))more=1;CDX._u=u.key;LS.set("bdoct-codex",CDX);if(more)cdPush()}
+addEventListener("storage",e=>{if(e.key==="bdoct-codex"){CDX=LS.get("bdoct-codex",{t:{}});if(/^#codex/.test(location.hash))renderCodex()}});
+const cdGuide=t=>`/guide/${t.k}`;
+/* one square. n: which copy of the piece it is (the lamp takes four of the same) */
+function cdSlot(t,i,n){if(!i)return `<i class="cdno"></i>`;const x=cdKey(t,i),on=cdN(t.k,i)>=(n||1),nmx=x?cdName(x):CDT.names[i];
+  return `<button class="cdsl${on?" on":""}" data-cdi="${esc(i)}" data-cdn="${n||0}" aria-pressed="${on}" title="${esc(nmx)}${x?` — ${esc(x.w)}`:""}\n${on?"Owned. Click to remove":"Click when you have it"}" aria-label="${esc(nmx)}${x?`, ${esc(x.w)}`:""}"><img src="${cdPic(i)}" alt="" data-oe="rm"></button>`}
+const cdHead=(a,b)=>`<div class="cdh"><span>${a}</span>${b||""}</div>`;
+function cdCard(t,cur){const p=cdPct(t),d=p===100;return `<div class="cdc${d?" d":""}${cur?" on":""}"><button class="cdpick" data-cdt="${t.k}" aria-current="${cur}" aria-label="${esc(t.n)}, ${p}%"></button>
+  <span class="cdr" style="--p:${p}"><i></i><img src="/icons/${t.g}.webp" alt="" data-oe="rm">${d?"":`<b>${p}%</b>`}</span>
+  <span class="cdt"><b>${esc(t.n)}</b>${d?`<em>Completion: 100%</em>`:`<a class="cdb" href="${cdGuide(t)}" target="_blank" rel="noopener">How to Obtain</a>`}</span></div>`}
+function cdMain(t){const s=cdS(t.k),done=cdHas(t),raw=t.keys.filter(x=>x.raw),seen={};
+  const grid=t.grid.length?`<div class="cdg" style="--c:${Math.max(...t.grid.map(r=>r.length))}">${t.grid.map(r=>r.map(i=>cdSlot(t,i,i?(seen[i]=(seen[i]||0)+1):0)).join("")).join("")}</div>`:`<p class="cdp">${esc(t.how||"")}</p>`;
+  return `<div class="cdn"><span class="cdf"><img src="/icons/${t.g}.webp" alt="" data-oe="rm"></span><div><h2>${esc(t.n)}</h2><p>${esc(t.d)}</p></div></div>
+  <div class="cdart${done?" d":""}"><img src="/codex/${t.k}.webp" alt="${esc(t.n)}"></div>
+  <div class="cdi">${cdHead("First Completion Date")}${done?`<label class="cdd"><span class="sr">First completion date</span><input type="date" id="cdDate" max="${cdDay()}" value="${esc(s.d||"")}"></label>`:`<p class="cdd">Incomplete</p>`}
+  ${cdHead("Key Crafting Materials")}<div class="cdk">${t.keys.map(x=>{const q=x.need||1,h=cdN(t.k,x.i);return `<span class="cdkw">${cdSlot(t,x.i,q>1?q:1)}${q>1?`<small>${Math.min(h,q)}/${q}</small>`:""}</span>`}).join("")}</div>
+  ${cdHead(t.grid.length?"Yaz's Combinables Pouch Recipe":"How to Complete It")}${grid}
+  ${raw.length&&!done?`${cdHead("Gathered So Far")}<div class="cdraw">${raw.map(x=>`<label title="${esc(x.raw[1].toLocaleString("en-US"))} make ${esc(cdName(x))}"><img src="/icons/${x.raw[0]}.webp" alt="" data-oe="rm"><span>${esc(CDT.names[x.raw[0]])}</span><input type="number" inputmode="numeric" min="0" max="99999" data-cdc="${x.raw[0]}" value="${cdC(t.k,x.raw[0])||""}" placeholder="0"><em>/${x.raw[1].toLocaleString("en-US")}</em></label>`).join("")}</div>`:""}
+  <div class="cdact"><button data-cdall="${done?0:1}">${done?"Clear this treasure":"I already have it"}</button><a class="cdgo" href="${cdGuide(t)}" target="_blank" rel="noopener">Guide</a></div></div>`}
+function renderCodex(id){const v=$("#view"),k=(id||location.hash.slice(1)).split("/")[1],t=cdT(k)||cdT(LS.get("bdoct-codex-sel",""))||CDL[0],n=CDL.filter(cdHas).length;LS.set("bdoct-codex-sel",t.k);
+  const L=v.querySelector(".cdl"),st=L?[L.scrollTop,L.scrollLeft]:0,f=document.activeElement,fk=f&&v.contains(f)?(f.dataset.cdt?`[data-cdt="${f.dataset.cdt}"]`:f.dataset.cdi?`[data-cdi="${f.dataset.cdi}"][data-cdn="${f.dataset.cdn}"]`:f.dataset.cdall?"[data-cdall]":f.dataset.cdc?`[data-cdc="${f.dataset.cdc}"]`:""):"";
+  v.innerHTML=`<div class="cdx"><div class="cdtop"><i class="cdmk"></i><h1>Treasure Codex</h1><span>${n} of ${CDL.length} complete</span></div>
+  <div class="cdbody"><div class="cdl">${CDL.map(x=>cdCard(x,x===t)).join("")}</div><div class="cdm">${cdMain(t)}</div></div>
+  <div class="cdnote"><p>Click a material when you have it, and click again to remove it. <b>Key crafting materials</b> count towards completion.</p><p>${ME?"Saved to your account.":`Saved on this device. <button class="cdlk" data-hlogin="1">Log in</button> to see it on your other devices.`} Drop data and tips from the players of the BDO Rare Treasures Discord.</p></div></div>`;
+  const N=v.querySelector(".cdl");if(st){N.scrollTop=st[0];N.scrollLeft=st[1]}else{const c=N.querySelector(".cdc.on");if(c&&c.offsetTop+c.offsetHeight>N.clientHeight)N.scrollTop=c.offsetTop-N.offsetTop;if(c&&N.scrollWidth>N.clientWidth)N.scrollLeft=c.offsetLeft-N.offsetLeft-20}
+  if(fk){const e=v.querySelector(fk);if(e)e.focus({preventScroll:true})}}
+const cdCur=()=>LS.get("bdoct-codex-sel",CDL[0].k);
+document.addEventListener("click",e=>{const x=e.target.closest(".cdx [data-cdt],.cdx [data-cdi],.cdx [data-cdall]");if(!x)return;const k=cdCur(),t=cdT(k),D=x.dataset;
+  if(D.cdt){history.replaceState(null,"","#codex/"+D.cdt);renderCodex();return}
+  if(D.cdi)cdWrite(k,s=>{const q=cdNeed(t,D.cdi),h=s.o[D.cdi]||0;s.o[D.cdi]=q>1&&x.closest(".cdk")?(h+1)%(q+1):h>=+D.cdn?+D.cdn-1:+D.cdn});
+  else cdWrite(k,s=>{const all=+D.cdall;s.o={};if(all){t.keys.forEach(y=>s.o[y.i]=y.need||1);t.grid.flat().forEach(i=>{if(i&&!s.o[i])s.o[i]=1})}else s.c={}});
+  renderCodex()});
+document.addEventListener("change",e=>{/* drawn a moment later: a click on another button right after typing must still find it */
+  const x=e.target;if(!x.closest||!x.closest(".cdx"))return;const k=cdCur();
+  if(x.dataset.cdc){cdWrite(k,s=>{s.c[x.dataset.cdc]=Math.max(0,Math.min(99999,Math.floor(+x.value||0)))});setTimeout(renderCodex,250)}
+  else if(x.id==="cdDate"){cdWrite(k,s=>{if(/^20\d\d-\d\d-\d\d$/.test(x.value))s.d=x.value});setTimeout(renderCodex,250)}});
+/* ================= drop chance calculator of the treasure guides =================
+   Runs on the stand-alone page (added to pages.js by make_pages.py) and in the app's window for guides (13f-pages.js).
+   data-tcalc: [[name, rate, "k"|"h", monsters per hour]] - rate per kill, or per hour with no drop bonus */
+function tcalc(root){for(const box of root.querySelectorAll("[data-tcalc]")){if(box.dataset.on)continue;box.dataset.on=1;
+  const S=JSON.parse(box.dataset.tcalc);let dr=100;try{const g=JSON.parse(localStorage.getItem("bdoct-grind")||"{}");if(g.dr>=0)dr=+g.dr}catch(e){}
+  const f=(l,k,v,max,u)=>`<label><span>${l}</span><span class="tin"><input type="number" inputmode="numeric" min="0" max="${max}" data-tc="${k}" value="${v}">${u?`<i>${u}</i>`:""}</span></label>`;
+  box.innerHTML=`<div class="tcin"><label class="tcw"><span>Piece</span><select data-tc="s">${S.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join("")}</select></label>${f("Item drop rate bonus","dr",dr,2000,"%")}${f("Kills per hour","kh",S[0][3]||300,99999)}${f("Hours you plan to grind","h",50,99999)}</div><div class="tcout" aria-live="polite"></div>`;
+  const q=k=>box.querySelector(`[data-tc="${k}"]`),out=box.querySelector(".tcout"),num=(k,m)=>Math.max(0,Math.min(m,+q(k).value||0));
+  const pc=p=>p>=.9995?"over 99.9%":(p*100).toFixed(p<.01?2:1)+"%",hr=h=>!isFinite(h)?"—":h<1?Math.round(h*60)+" min":(h<20?h.toFixed(1):Math.round(h).toLocaleString("en-US"))+" h";
+  function draw(){const [n,r,u]=S[+q("s").value],perKill=u==="k";q("kh").closest("label").hidden=!perKill;const p=Math.min(1,r*(1+num("dr",2000)/100)),kh=num("kh",99999),H=num("h",99999);
+    /* chance of at least one in H hours; hours needed for a given chance */
+    const L=perKill?-Math.log1p(-Math.min(p,.999999))*kh:p,at=c=>L>0?-Math.log(1-c)/L:Infinity;
+    out.innerHTML=`<div class="big"><small>Chance in ${H.toLocaleString("en-US")} hours</small><b>${pc(1-Math.exp(-L*H))}</b></div><div><small>One on average every</small><b>${hr(1/L)}</b></div><div><small>50% of players have it by</small><b>${hr(at(.5))}</b></div><div><small>90% of players have it by</small><b>${hr(at(.9))}</b></div>`}
+  box.addEventListener("input",e=>{if(e.target.dataset.tc==="s"&&S[+e.target.value][3])q("kh").value=S[+e.target.value][3];draw()});draw()}}
 /* ================= ADS & DONATIONS =================
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
@@ -2943,14 +3062,14 @@ function renderDownload(){const lin=/Linux/.test(navigator.userAgent)&&!/Android
 function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privacy Policy</h2><p class="note">Last updated: December 26, 2026</p>
 <p>BDO Crafting Table (bdocraft.com and its desktop app for Windows and Linux) is a free, fan-made tool for Black Desert players. This page explains what we keep, why, and what you can do about it. We keep as little as we can.</p>
 <h3>Without an account</h3><ul>
-<li><b>Settings on your device.</b> Favorites, filters, map layers, boss notifications and similar settings are saved in your browser's local storage. They never leave your device unless you log in (then your gear, life skills and class are saved to your account).</li>
+<li><b>Settings on your device.</b> Favorites, filters, map layers, boss notifications and similar settings are saved in your browser's local storage. They never leave your device unless you log in (then your gear, life skills, class, saved recipes and Treasure Codex are saved to your account).</li>
 <li><b>Visit counts.</b> To see how much the site is used, your browser makes a random visitor number (not linked to who you are). With it we count daily page views, the country (from the network, not your exact location), whether it's a phone or computer, and whether it's the site or the app. We don't store your IP address. Daily totals are kept for about 13 months.</li>
 <li><b>Cloudflare Web Analytics</b> also counts visits, without cookies.</li>
 <li><b>Suggestions without an account</b> keep the name you type and the text. To stop spam, we keep a one-way hash of your IP address next to it, never the IP itself.</li></ul>
 <h3>With an account</h3><ul>
 <li>Your <b>username</b> (only you see it), your <b>nickname</b> (what others see), your <b>password</b> (stored only as a salted hash we can't read), and your <b>2FA key</b> if you use an authenticator app.</li>
 <li>Your <b>e-mail</b>, if you add one. We use it only to send you codes: to confirm the e-mail, and to reset your password. No newsletters. The codes are sent through <b>Resend</b>.</li>
-<li>What you save in your profile: class, gear (AP/DP), life skill levels, and your suggestions.</li>
+<li>What you save in your profile: class, gear (AP/DP), life skill levels, saved recipes, Treasure Codex, and your suggestions.</li>
 <li>A <b>login cookie</b> (bdoct_s) that keeps you logged in for 30 days. It's needed for the account to work.</li></ul>
 <h3>Donations</h3><p>Donations are paid on <b>Stripe</b>'s page. Stripe handles your card or wallet; we never see or store card details. We receive the amount, the date and which account donated, so we can add the Donator tag and remove ads. Stripe's privacy policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</p>
 <h3>Ancient Adventurer (the app's assistant)</h3><p>The desktop app has an assistant that first answers from the app's own data, on your computer. When it can't, your question, the last few messages of that chat and your time zone go to our server, where an open AI model run by <b>Cloudflare</b> (Workers AI) writes the answer. No account or name goes with them, and we don't keep them unless you chose to share your questions (below); for the daily limit we keep a count under a one-way hash of your IP, deleted the next day. Only if you press <b>"Send log"</b> on a question it couldn't answer do we keep that question, what it understood of it, and the app version, with no account or name attached (your IP only as a one-way hash, to stop spam). We use these logs to teach it new questions.</p>
@@ -3163,6 +3282,7 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>id==="donate"||id==="donate-thanks",id=>renderDonate(id==="donate-thanks"),1],
   [id=>/^boss-/.test(id)&&BBY[id.slice(5)],id=>{setTabVar("Boss Timer");renderBosses(id.slice(5))}],
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
+  [id=>/^codex(\/|$)/.test(id),id=>{setTabVar(HOME);renderCodex(id)}],
   [id=>/^cpn-./.test(id),id=>{setTabVar(CPN);renderCoupons(id.slice(4))}],
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],
@@ -3475,13 +3595,13 @@ const hasGear=g=>!!(g&&((g.eq&&Object.keys(g.eq).length)||g.life||g.ap||g.dp));
 /* My recipes (★) follow the account: the server list and this browser's list are merged on login */
 function saveFavs(){if(ME)api("favs",{favs:fav.slice(0,300)}).catch(()=>{})}
 function mergeFavs(u){if(!u||!Array.isArray(u.favs))return;const all=[...new Set([...fav,...u.favs])].slice(0,300);const grew=all.length!==u.favs.length;fav=all;LS.set("bdoct-fav",fav);if(grew)saveFavs()}
-function setUser(u){ME=u||null;LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);
+function setUser(u,off){ME=u||null;LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);cdUser(ME,off);
   if(!ME){setSkills({});MYGEAR={ap:0,dp:0};try{localStorage.removeItem("bdoct-gear")}catch(e){}try{lifeLoad()}catch(e){}(listDirty(),render());return}
   setSkills(ME.skills||{});
   /* the server copy wins; the local copy is kept only if it is this account's and the server has none yet */
   setGear(hasGear(ME.gear)||MYGEAR._u!==ME.key?ME.gear:MYGEAR)}
 /* only a browser that logged in here asks the server who it is (bdoct-in: 1 logged in, 0 not; unknown on the first visit after this change) */
-(LS.get("bdoct-in",null)===0?Promise.resolve({user:null}):api("me")).catch(()=>({user:null})).then(d=>setUser(d.user)).catch(()=>{});
+(LS.get("bdoct-in",null)===0?Promise.resolve({user:null}):api("me")).catch(()=>({user:null,off:1})).then(d=>setUser(d.user,d.off)).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
   const reg=m==="register",rst=m==="reset";document.querySelector('[data-am="reset"]').hidden=!rst;
   $("#auPass2L").hidden=!reg;$("#auNickL").hidden=!reg;$("#auMailL").hidden=!(reg||rst);$("#auQR").hidden=true;$("#auCodeL").hidden=true;$("#auECodeL").hidden=true;$("#auNewPL").hidden=true;

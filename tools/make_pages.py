@@ -237,8 +237,13 @@ def main():
     for g in GUIDES(globals()):
         (PUB / "guide" / f'{g["id"]}.html').write_text(simple(f'/guide/{g["id"]}', g["title"] + " | BDO Crafting Table", g["desc"], g["lead"], g["html"] + f'<p class="note">Checked against the {PATCH} game client. Found a mistake? <a href="/contact">Tell us</a>.</p>', g.get("hero", "calpheon"), crumb='<div class="crumb"><a href="/guides">Guides</a></div>'), encoding="utf-8")
         gl += f'<li><a href="/guide/{g["id"]}">{esc(g["title"])}</a><p>{esc(g["desc"])}</p></li>'; urls.append(f'/guide/{g["id"]}')
-    (PUB / "guides.html").write_text(simple("/guides", "Black Desert life skill guides | BDO Crafting Table", "Short guides to Cooking, Alchemy, Processing, ingredient substitutions, crafting profit, worker nodes and timers in Black Desert Online.",
-        "How the life skills behind our recipes work, with the numbers the calculator uses.", f'<ul class="guides" style="margin-top:30px">{gl}</ul>', "serendia"), encoding="utf-8")
+    from treasure_guides import TREASURE_GUIDES   # tools/treasure_guides.py: the nine treasures of the codex
+    tl = ""
+    for g in TREASURE_GUIDES(globals()):
+        (PUB / "guide" / f'{g["id"]}.html').write_text(g["page"], encoding="utf-8")
+        tl += f'<li><a href="/guide/{g["id"]}">{esc(g["title"])}</a><p>{esc(g["desc"])}</p></li>'; urls.append(f'/guide/{g["id"]}')
+    (PUB / "guides.html").write_text(simple("/guides", "Black Desert guides | BDO Crafting Table", "Guides to the nine treasures of the Treasure Codex with drop chances, and to Cooking, Alchemy, Processing, crafting profit, worker nodes and timers in Black Desert Online.",
+        "Every treasure of the Treasure Codex, piece by piece, and how the life skills behind our recipes work.", f'<h2 id="treasures">Treasures</h2><ul class="guides">{tl}</ul><h2 id="life-skills">Life skills and tools</h2><ul class="guides">{gl}</ul>', "serendia"), encoding="utf-8")
     (PUB / "about.html").write_text(simple("/about", "About BDO Crafting Table | BDO Crafting Table", "Who makes BDO Crafting Table, where the data comes from and how the numbers are calculated.",
         "A free crafting calculator for Black Desert Online, made by a player in spare time.", f"""<h2>What it does</h2><p>Pick any item and the calculator breaks its recipe down to raw materials, prices each one with the EU Central Market and tells you whether it is cheaper to buy or to craft every part. It also has a world map with nodes, fishing zones and grind spots, a boss timer, coupon codes, and a profile for your gear and life skills.</p>
 <h2>Where the data comes from</h2><ul><li><b>Recipes, items, vendors, nodes and quests</b> are read from the game client itself. The current data is from the {PATCH} patch.</li><li><b>Prices</b> are from the EU Central Market and refresh every 30 minutes.</li><li><b>Drop rates while grinding</b> are community averages, so treat them as estimates.</li><li><b>Boss times</b> follow the EU schedule.</li></ul>
@@ -259,7 +264,7 @@ def main():
     pv = (ROOT / "src/privacy.html").read_text(encoding="utf-8").strip().replace("<h3>", "<h2>").replace("</h3>", "</h2>").replace("<h2>Privacy Policy</h2>", "", 1)
     (PUB / "privacy.html").write_text(simple("/privacy", "Privacy Policy | BDO Crafting Table", "What BDO Crafting Table keeps about you, why, and how to delete it.", "What we keep, why, and what you can do about it.", pv, ads=False), encoding="utf-8")
     (PUB / "pages.css").write_text((ROOT / "src/pages.css").read_text())
-    (PUB / "pages.js").write_text((ROOT / "src/pages.js").read_text())
+    (PUB / "pages.js").write_text((ROOT / "src/pages.js").read_text().rstrip("\n") + "\n" + (ROOT / "src/js/13h-tcalc.js").read_text() + "tcalc(document);\n")
     (PUB / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{DATE}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (PUB / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n")
     print(f"pages: {total} recipes, {len(urls)} addresses in the sitemap")
