@@ -242,7 +242,16 @@ pt|calc||tira 35% de 2b
 en|item|Vell's Heart|vell heart
 en|list||carrack
 pt|time||que horas são
-pt|bossday|Quint|hoje tem quint?"""
+pt|bossday|Quint|hoje tem quint?
+pt|bowl|Atanis's Shining Bowl|quero fazer a bowl infinita nova dos pets. quero que me indique as receitas mais eficientes para se fazer isso.
+pt|bowl|Atanis's Shining Bowl|quero fazer o novo item de comida infinita para os pets. quero que me indique a forma mais eficiente de fazer, seja gasto de silver/material ou lucro de venda no market.
+en|bowl|Atanis's Shining Bowl|best recipes for crystal of flavor
+en|bowl|Atanis's Shining Bowl|cheapest way to make the infinite pet feed bowl
+pt|bowl|Atanis's Shining Bowl|o que cozinhar pra farmar crystal of flavor
+pt|speed||quero que analise o tick da frequência de craft dos itens de cooking e alchemy e me diga quais são os mais rápidos e que me darão mais craft/min
+en|speed||how many cooking crafts per minute
+pt|speed||qual o tempo de craft de alchemy
+en|where|Crystal of Flavor|where do I get crystal of flavor"""
 for l in MORE.split("\n"):
     lang, kind, ent, q = l.split("|"); add(q, lang, kind, ent or None)
 

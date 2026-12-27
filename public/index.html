@@ -761,6 +761,7 @@ aside{background:#15181e}
 #mnMe.on{border-color:var(--frame)!important;box-shadow:inset 0 0 8px rgb(0 0 0/.9),0 0 0 1px #000!important}
 
 .aim .aitab{border-collapse:collapse;font-size:12.5px;width:100%}.aim .aitab th,.aim .aitab td{border:1px solid var(--line,#313743);padding:3px 6px;text-align:left;white-space:nowrap}.aim .aitab th{color:var(--mute);font-weight:500}
+.aitab.wrap td{white-space:normal}.aitab.wrap td:last-child{white-space:nowrap}.aitab.wrap td>small{display:block;color:var(--mute);margin-left:34px}
 
 /* search: a clear button big enough to hit (the native one was ~10px) */
 #qClr{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:3px;color:#b9c0cc;font-size:17px;line-height:1;cursor:pointer}
@@ -4592,6 +4593,7 @@ const now0=()=>Date.now();
 function aiMore(q,P){const raw=aiRaw(aiFix(String(q)).trim()===""?q:q),t=aiFix(q).replace(/[^a-z0-9%' ]+/g," ").replace(/\s+/g," ").trim();
   const has=re=>re.test(t),bN=()=>aiBossIn(q);let k;
   {const c=aChat(t,raw,P);if(c)return c}
+  {const c=aiBowl(q,P);if(c&&c.h!=null)return c}
   for(const [re,pt,en] of AIHOW)if(has(re)&&(has(/\b(como|onde|how|where|consigo|posso|can i)\b/)||has(/\bativa\b|hot ?spot|value pack/)))return AIM("howto",null,`<p>${P?pt:en}</p>`);
   /* sums */
   {const m=new RegExp("^(?:tira|tirar|tirando|desconta\\w*|menos|minus|take|subtrai)\\s+(\\d[\\d.,]*)\\s*%\\s+(?:de|do|da|of|off|from)\\s+"+AINUMRE+"$").exec(raw);if(m){const a=aiNum(m[1]),b=aiNum(m[2]),v=b*(1-a/100);if(isFinite(v))return AIM("calc",null,`<p>${aiS(b)} − ${m[1]}% = <b>${aiS(v)}</b> <small>(${P?"saem":"minus"} ${aiS(b-v)})</small></p>`)}}
@@ -4695,6 +4697,47 @@ function aiRespell(q){const V=aiVoc(),W=norm(aiFix(q)).split(" "),known=x=>V.has
 /* two or three words that many items share ("carrack", "sovereign", "lightstone"): the list */
 function aiList(q,P){const W=aiWords(q).filter(w=>!AISTOP.has(w)&&w.length>=3);if(!W.length||aiWords(q).length>3)return null;const one=w=>w.replace(/s$/,""),L=[],seen=new Set();for(const k in DB){const n=norm(nm(k)),nt=n.split(" ").map(one);if(W.every(w=>nt.includes(one(w)))&&!seen.has(n)&&!/^\[(event|guild|manor)\]/i.test(nm(k))){seen.add(n);L.push(k)}}
   if(L.length<2)return null;L.sort((a,b)=>(mkt(b)?1:0)-(mkt(a)?1:0)||nm(a).length-nm(b).length);return `<p>${P?`${L.length} itens com`:`${L.length} items with`} <b>${esc(W.join(" "))}</b>:</p>${aiUL(L.slice(0,8).map(k=>{const m=mkt(k);return `${aiI(k)}${m?` <small>${short(m[0])}</small>`:""}`}))}${L.length>8?aiSmall(P?`e mais ${L.length-8}. Escreva o nome completo pra ver um deles.`:`and ${L.length-8} more. Type the full name to see one.`):""}`}
+/* ================= Ancient Adventurer: the endless pet feed bowl and craft speed =================
+   Which Cooking/Alchemy crafts to repeat for Crystal of Flavor / Trace of Blessing, by silver, and how many crafts fit in a minute.
+   The game doesn't publish the chance of either byproduct, so nothing here pretends to know it. */
+/* chance of Mass Cooking (10 crafts at once) by Cooking mastery, steps of 50; 100% from 2,000 on. Alchemy has no mass craft */
+const MASSC=[0,10.89,11.76,12.67,13.62,14.59,15.6,16.65,17.72,18.84,19.98,21.16,22.37,23.62,24.9,26.21,27.56,28.94,30.58,32.26,33.99,35.76,37.58,39.44,41.34,44.22,47.2,50.27,53.44,56.7,60.06,63.52,67.08,70.73,74.48,78.32,82.26,86.3,90.44,99.5,100];
+const massC=m=>MASSC[Math.min(40,Math.floor(m/50))]/100;
+/* every craft that can give the byproduct: silver in and out of one craft, with the player's mastery, prices and Value Pack */
+function bowlRows(sk,by){const L=[],my=SKILLS[sk.toLowerCase()]||0,tax=settings.vp?.845:.65,it=DB[by];COST={};
+  for(const [lv,ks] of (it&&it.byL)||[]){if(my&&lvToN(lv)>my)continue;
+    for(const k of ks){let best=null;for(const r of (DB[k]||{}).r||[]){if(r.sk!==sk||r.pt)continue;let c=0,ok=true;const all={};
+        for(const x of r.i){const a=pickAlt(x,new Set([k])),y=bestCost(a,new Set([k]));if(y==null){ok=false;break}c+=y*x[1];leaves(calc(a,x[1]*1000,new Set([k])),all)}
+        if(ok&&(!best||c<best.c))best={k,lv,r,c,all}}
+      if(!best)continue;best.lack=Object.keys(best.all).filter(a=>!vendorPrice(a)&&(!mkt(a)||mkt(a)[1]<best.all[a]));const m=mkt(k),p=procOf(best.r),o=outPer(best.r),rid=p.rare?rareOf(k):null,rm=rid&&mkt(rid);
+      best.sold=m?m[2]:0;best.in=((prices[k]||(m?m[0]:0))*o+(rm?rm[0]*p.rare:0))*tax;best.net=best.in-best.c;L.push(best)}}
+  return L}
+const bowlTab=(L,P,lack)=>{const M=n=>short(Math.round(n*1000));return `<div class="tscroll"><table class="aitab wrap"><tr><th>${P?"Receita":"Recipe"}</th>${lack?`<th>${P?"Em falta":"Short of"}</th>`:`<th>${P?"Custo":"Cost"}</th><th>${P?"Venda":"Sale"}</th>`}<th>${P?"Lucro":"Profit"}</th></tr>${L.map(x=>`<tr><td>${aiI(x.k)}<small>${esc(x.lv)}</small></td>${lack?`<td>${x.lack.slice(0,3).map(a=>esc(nm(a))).join(", ")}${x.lack.length>3?` +${x.lack.length-3}`:""}</td>`:`<td>${M(x.c)}</td><td>${M(x.in)}</td>`}<td><b class="aiok">+${M(x.net)}</b></td></tr>`).join("")}</table></div>`};
+/* crafts per minute at the fastest craft time (1 s) */
+const perMin=(sk,m)=>60*(sk==="Cooking"?1+9*massC(m):1);
+function aBowl(P){const S=[["Cooking","crystal-of-flavor"],["Alchemy","trace-of-blessing"]];if(!DB[S[0][1]]||!MARKET)return null;
+  const part=S.map(([sk,by])=>{const m=lifeSkill(sk.toLowerCase()).mast,A=bowlRows(sk,by),Z=A.filter(x=>x.sold>=1e5).sort((a,b)=>b.net-a.net),B=Z.filter(x=>!x.lack.length&&x.net>0).slice(0,5),D=Z.filter(x=>x.lack.length&&x.net>0).slice(0,4),C=A.filter(x=>!B.includes(x)&&!D.includes(x)).sort((a,b)=>a.c-b.c).slice(0,4);
+    return `<p>${aiI(by)} — ${P?`1.000 unidades, fazendo <b>${sk}</b>. Valores para <b>1.000 crafts</b>:`:`1,000 of them, from <b>${sk}</b>. Values for <b>1,000 crafts</b>:`}</p>${B.length?`<p>${P?"Comprando tudo no market agora:":"Buying everything on the market now:"}</p>${bowlTab(B,P)}`:`<p>${P?"Comprando tudo no market, nenhuma dá lucro agora.":"Buying everything on the market, none makes a profit now."}</p>`}
+    ${D.length?`<p>${P?"Se você juntar o material que está em falta:":"If you gather what the market is short of:"}</p>${bowlTab(D,P,1)}`:""}
+    ${C.length?`<p>${P?"Mais baratas de repetir (custo de 1.000 crafts)":"Cheapest to repeat (cost of 1,000 crafts)"}: ${C.map(x=>`${aiI(x.k)} <small>(${short(Math.round(x.c*1000))}${x.lack.length?`, ${P?"falta":"short of"} ${esc(nm(x.lack[0]))}`:""})</small>`).join(", ")}</p>`:""}<p><small>${P?"Ritmo máximo":"Top speed"}: <b>${fmt(Math.round(perMin(sk,m)))} crafts/min</b>${sk==="Cooking"?` ${P?`com ${fmt(m)} de maestria (Mass Cooking ${Math.round(massC(m)*100)}%)`:`with ${fmt(m)} mastery (Mass Cooking ${Math.round(massC(m)*100)}%)`}`:` ${P?"(Alchemy não tem craft em massa)":"(Alchemy has no mass craft)"}`}.</small></p>`});
+  const J=((DB["jar-of-plenty"]||{}).r||[]).map(r=>{let c=0;for(const x of r.i){const y=bestCost(x[0],new Set(["jar-of-plenty"]));if(y==null)return null;c+=y*x[1]}return [nm(r.i.reduce((a,b)=>b[1]>a[1]?b:a)[0]),c]}).filter(Boolean).sort((a,b)=>a[1]-b[1])[0];
+  return `<p>${P?"Para a":"For"} <b>Atanis's Shining Bowl</b> ${P?"você precisa de 1.000 Crystal of Flavor, 1.000 Trace of Blessing e 1 Jar of Plenty.":"you need 1,000 Crystals of Flavor, 1,000 Traces of Blessing and 1 Jar of Plenty."}</p>
+  <p>${P?"O tempo de craft é <b>igual para todas as receitas</b>, então a melhor escolha é a que deixa mais silver enquanto os cristais caem.":"Craft time is <b>the same for every recipe</b>, so the best pick is the one that leaves the most silver while the byproducts drop."}</p>${part.join("")}
+  ${J?`<p>${aiI("jar-of-plenty")} — ${P?"mais barato com":"cheapest with"} <b>${esc(J[0])}</b>: ${short(Math.round(J[1]))}</p>`:""}
+  <p><small>${P?`O jogo não divulga a chance dos dois subprodutos, só que a maestria aumenta. Por isso não dá para prometer quantos crafts faltam. ${SKILLS.cooking||SKILLS.alchemy?"Só listei receitas do seu nível.":"Salve seu nível no perfil para ver só o que você já pode fazer."} Preços do Central Market EU. O estoque é conferido para 1.000 crafts.`:`The game doesn't publish the chance of either byproduct, only that mastery raises it, so nobody can promise how many crafts it takes. ${SKILLS.cooking||SKILLS.alchemy?"Only recipes of your level are listed.":"Save your level on your profile to see only what you can already make."} Central Market EU prices. Stock is checked for 1,000 crafts.`}</small></p>
+  <p><a href="/guide/ataniss-shining-bowl">${P?"Abrir o guia completo ›":"Open the full guide ›"}</a></p>`}
+function aSpeed(P){const m=lifeSkill("cooking").mast,row=x=>`<tr><td>${fmt(x)}</td><td>${Math.round(massC(x)*100)}%</td><td><b>${fmt(Math.round(perMin("Cooking",x)))}</b></td></tr>`;
+  return `<p>${P?"Nenhuma receita é mais rápida que a outra: em Cooking e Alchemy <b>todas levam 10 s por craft</b>, e buffs e equipamento baixam até o mínimo de <b>1 s</b>.":"No recipe is faster than another: in Cooking and Alchemy <b>every craft takes 10 s</b>, and buffs and gear bring it down to a minimum of <b>1 s</b>."}</p>
+  <ul><li><b>Cooking</b>: ${P?"a maestria dá chance de Mass Cooking, que faz 10 crafts de uma vez. É isso que muda o seu crafts/min.":"mastery gives a chance of Mass Cooking, which does 10 crafts at once. That is what changes your crafts/min."}</li><li><b>Alchemy</b>: ${P?"não tem craft em massa. O máximo é <b>60 crafts/min</b>.":"has no mass craft. The most is <b>60 crafts/min</b>."}</li></ul>
+  <div class="tscroll"><table class="aitab"><tr><th>${P?"Maestria de Cooking":"Cooking mastery"}</th><th>Mass Cooking</th><th>Crafts/min (1 s)</th></tr>${[0,500,1000,1500,1800,2000].map(row).join("")}</table></div>
+  ${m?`<p>${P?`Com a sua maestria (${fmt(m)}) dá até`:`With your mastery (${fmt(m)}) that is up to`} <b>${fmt(Math.round(perMin("Cooking",m)))} crafts/min</b>.</p>`:""}
+  <p><small>${P?"O que baixa o tempo: Silver Embroidered Cook's/Alchemist's Clothes (até −5 s), Canape ou Pavilla (−2 s), Alchemy Stone of Life (até −1,7 s), utensílio Advanced ou Supreme (−1 s) e Seafood Cron Meal (−0,6 s). O atraso do servidor não entra na conta.":"What lowers the time: Silver Embroidered Cook's/Alchemist's Clothes (up to −5 s), Canape or Pavilla (−2 s), Alchemy Stone of Life (up to −1.7 s), Advanced or Supreme utensil (−1 s) and Seafood Cron Meal (−0.6 s). Server delay isn't counted."}</small></p>`}
+const BOWLRE=/\b(shining bowl|atanis\w*|crystals? of flavou?r|traces? of blessing|(bowl|pote|tigela|vasilha|comida|racao|feed|food)\b.*\b(infinit\w*|unlimited|endless|ilimitad\w*)|(infinit\w*|unlimited|endless|ilimitad\w*)\b.*\b(bowl|pote|tigela|vasilha|comida|racao|feed|food|pets?))\b/;
+const BOWLASK=/\b(eficien\w*|efficient\w*|melhor\w*|best|receitas?|recipes?|rapid\w*|fast\w*|barat\w*|cheap\w*|lucr\w*|profit\w*|gast\w*|custo|cost|forma|jeito|way|como|how|fazer|make|craft\w*|farm\w*)\b/;
+const SPEEDRE=/\b(crafts?|receitas?|recipes?|cooking|alchemy|culinaria|cozinh\w*|alquimia|cook\w*)\b/,SPEEDASK=/(\b(crafts?|cooks?|receitas?)\s*(\/|por|per|a|p)\s*(min\w*|hora|hour|h|segundo|second)\b|\bticks?\b|\b(cooking|alchemy|craft\w*) (time|speed)\b|\btempo de (craft|cooking|alchemy|culinaria|alquimia|cozinh\w*|preparo)\b|\bvelocidade de (craft|cooking|alchemy)\b)/;
+function aiBowl(raw,P){const t=norm(raw);
+  if(BOWLRE.test(t)&&BOWLASK.test(t))return AIM("bowl","Atanis's Shining Bowl",aBowl(P));
+  if(SPEEDRE.test(t)&&SPEEDASK.test(t))return AIM("speed",null,aSpeed(P));return null}
 /* ================= the free AI behind Ancient Adventurer =================
    When the rules have no answer, /api/ai-chat (worker/chat.js) asks an open model on Cloudflare Workers AI, which looks things up in our data. */
 const aiTalk=[],aiPlain=h=>{const d=document.createElement("div");d.innerHTML=h.replace(/<\/(p|li|div|tr)>/g," $&");return d.textContent.replace(/\s+/g," ").trim().slice(0,400)};

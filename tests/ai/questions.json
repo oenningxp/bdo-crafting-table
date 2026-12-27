@@ -4048,5 +4048,59 @@
 "lang": "pt",
 "kind": "bossday",
 "ent": "Quint"
+},
+{
+"q": "quero fazer a bowl infinita nova dos pets. quero que me indique as receitas mais eficientes para se fazer isso.",
+"lang": "pt",
+"kind": "bowl",
+"ent": "Atanis's Shining Bowl"
+},
+{
+"q": "quero fazer o novo item de comida infinita para os pets. quero que me indique a forma mais eficiente de fazer, seja gasto de silver/material ou lucro de venda no market.",
+"lang": "pt",
+"kind": "bowl",
+"ent": "Atanis's Shining Bowl"
+},
+{
+"q": "best recipes for crystal of flavor",
+"lang": "en",
+"kind": "bowl",
+"ent": "Atanis's Shining Bowl"
+},
+{
+"q": "cheapest way to make the infinite pet feed bowl",
+"lang": "en",
+"kind": "bowl",
+"ent": "Atanis's Shining Bowl"
+},
+{
+"q": "o que cozinhar pra farmar crystal of flavor",
+"lang": "pt",
+"kind": "bowl",
+"ent": "Atanis's Shining Bowl"
+},
+{
+"q": "quero que analise o tick da frequência de craft dos itens de cooking e alchemy e me diga quais são os mais rápidos e que me darão mais craft/min",
+"lang": "pt",
+"kind": "speed",
+"ent": null
+},
+{
+"q": "how many cooking crafts per minute",
+"lang": "en",
+"kind": "speed",
+"ent": null
+},
+{
+"q": "qual o tempo de craft de alchemy",
+"lang": "pt",
+"kind": "speed",
+"ent": null
+},
+{
+"q": "where do I get crystal of flavor",
+"lang": "en",
+"kind": "where",
+"ent": "Crystal of Flavor"
 }
 ]
