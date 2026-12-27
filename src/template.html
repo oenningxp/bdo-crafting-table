@@ -124,7 +124,11 @@
   <p class="note">Work everywhere, even while you play. Click a box and press the keys (e.g. Alt+Q). Backspace clears it.</p>
   <label>Open / close the overlay<input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
   <label>Show the app window<input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
+  <label id="scPinL" hidden>Show / hide the pinned recipe<input id="scPin" class="sc" data-sc="pin" readonly placeholder="none"></label>
   <p class="note" id="scMsg"></p>
+  <div id="pinSet" hidden><h3>Pinned recipe</h3>
+  <p class="note">Press Pin on a recipe to keep its materials over the game. Where on the screen?</p>
+  <div class="pinpos" id="pinPos" role="group" aria-label="Position of the pinned recipe"></div></div>
   <h3>Assistant</h3>
   <label class="chk"><input type="checkbox" id="setAi"> <span>Show Ancient Adventurer, the assistant in the corner of the screen</span></label>
   <h3>Window</h3>

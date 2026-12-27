@@ -229,6 +229,7 @@ async function serveFile(url) {
     const c = path.join(CACHE(), "index.html");
     file = useCache() && fs.existsSync(c) ? c : path.join(SITE, "index.html");
   }
+  if (url.pathname === "/__pin") file = path.join(__dirname, "pin.html"); // the pinned recipe's own page
   let body = await fs.promises.readFile(file); // async: a big file doesn't freeze the app's windows
   // the app never shows ads: drop the AdSense script the website carries
   if (path.extname(file) === ".html") body = Buffer.from(body.toString("utf8").replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>\s*/g, ""));
@@ -281,7 +282,7 @@ ipcMain.handle("check-update", async () => {
 // ---- app settings: shortcuts, close-to-tray
 const settingsFile = () => path.join(app.getPath("userData"), "settings.json");
 // Linux desktops often hide tray icons (GNOME), so the close button quits there unless the user turns it on
-const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "" }, closeToTray: process.platform === "win32", admin: false, muteInGame: false };
+const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "", pin: "" }, closeToTray: process.platform === "win32", admin: false, muteInGame: false, pinPos: "r" };
 let settings = DEFAULTS;
 function saveSettings() { try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ } }
 function loadSettings() {
@@ -293,8 +294,9 @@ function loadSettings() {
 function registerShortcuts() {
   globalShortcut.unregisterAll();
   const ok = {};
-  const actions = { overlay: toggleOverlay, show: showMain };
+  const actions = { overlay: toggleOverlay, show: showMain, pin: () => pin && pin.toggle() };
   for (const [name, acc] of Object.entries(settings.shortcuts)) {
+    if (!actions[name]) continue;
     if (!acc) { ok[name] = true; continue; }
     try { ok[name] = globalShortcut.register(acc, actions[name]); } catch { ok[name] = false; }
   }
@@ -311,6 +313,7 @@ function makeTray() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "Open BDO Crafting Table", click: showMain },
     { label: "Overlay", click: toggleOverlay },
+    { label: "Unpin recipe", click: () => pin && pin.clear() },
     { type: "separator" },
     { label: "Quit", click: () => { quitting = true; app.quit(); } },
   ]));
@@ -318,7 +321,7 @@ function makeTray() {
 }
 
 // ---- overlay: a small always-on-top window to look up a recipe while playing
-let overlay = null;
+let overlay = null, pin = null;
 function createOverlay() {
   const { workArea } = screen.getPrimaryDisplay();
   const w = Math.min(1280, Math.round(workArea.width * 0.72)), h = Math.min(820, Math.round(workArea.height * 0.8));
@@ -358,12 +361,14 @@ ipcMain.handle("site-apply", async () => {
 ipcMain.handle("set-settings", (_e, s) => {
   s = s && typeof s === "object" ? s : {};
   const sc = {};
-  for (const k of ["overlay", "show"]) if (s.shortcuts && typeof s.shortcuts[k] === "string") sc[k] = s.shortcuts[k].slice(0, 60);
+  for (const k of ["overlay", "show", "pin"]) if (s.shortcuts && typeof s.shortcuts[k] === "string") sc[k] = s.shortcuts[k].slice(0, 60);
   const next = { shortcuts: { ...settings.shortcuts, ...sc } };
   if (typeof s.closeToTray === "boolean") { next.closeToTray = s.closeToTray; next.trayLinux = 1; }
   if (typeof s.admin === "boolean" && WIN) next.admin = s.admin;
   if (typeof s.muteInGame === "boolean") next.muteInGame = s.muteInGame;
+  if (pin && pin.POS.includes(s.pinPos)) next.pinPos = s.pinPos;
   settings = { ...settings, ...next };
+  if (next.pinPos) pin.place();
   try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ }
   return { settings, ok: registerShortcuts() };
 });
@@ -428,6 +433,7 @@ function updatingSplash() {
   try {
     if (win && !win.isDestroyed()) win.hide();
     if (overlay && !overlay.isDestroyed()) overlay.hide();
+    if (pin) pin.clear();
     closeSplash(); showSplash("update");
     if (!WIN) return;
     const os = require("os"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "bdoct-upd-"));
@@ -491,6 +497,7 @@ app.whenReady().then(async () => {
   if (elevated && relaunched && settings.admin) adminFlag(true);
   settings.admin = hasAdminFlag() || (elevated && relaunched && settings.admin);
   saveSettings();
+  pin = require("./pin.js")({ BrowserWindow, screen, ipcMain, path, getWin: () => win, getOverlay: () => overlay, getPos: () => settings.pinPos, log });
   showSplash();
   createWindow();
   try { makeTray(); } catch (e) { tray = null; log("tray", e && e.message); } // no tray on some Linux desktops: the app still runs

@@ -1018,3 +1018,11 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
   .cdr{transform:none;margin:0}.cdr::before{background:url(/codex/ring0.webp) center/94px 93px no-repeat}.cdt{align-items:center;text-align:center}.cdt b{font-size:13.5px;line-height:1.2}.cdt em,.cdx a.cdb{display:none}
   .cdm{display:block;overflow:visible;padding:14px}.cdart{margin:6px 0 0;display:block;text-align:center}.cdart img{width:min(100%,420px);height:auto}.cdart.d::before{inset:-20px 0 0}.cdi{text-align:left;position:relative}.cdh{justify-content:flex-start;border-image:linear-gradient(90deg,#6d5a34,#0000) 1}.cdk,.cdact{justify-content:flex-start}.cdg{justify-content:start}
   .cdx .cdd input{text-align:left}.cdact{margin-top:0;padding-top:18px}.cdact>*{flex:1}.cdnote{font-size:14px;padding:10px 14px}.cdx .cdsl,.cdno{width:48px;height:48px}.cdg{grid-template-columns:repeat(var(--c),48px)}.cdx .cdraw input{height:38px;font-size:16px}.cdraw label{grid-template-columns:28px minmax(0,1fr) 84px 52px;font-size:15px}.cdraw img{width:28px;height:28px}}
+
+/* ---- pin a recipe over the game (desktop app, 13i-pin.js) ---- */
+.tipb{display:flex;align-items:center;gap:6px}.pinb{white-space:nowrap}.pinb svg{width:15px;height:15px;vertical-align:-2px;margin-right:6px}.pinb.on{border-color:var(--gold);color:var(--gold)}
+.pinpos{position:relative;aspect-ratio:16/9;width:100%;max-width:420px;margin:10px 0 6px;border:1px solid var(--frame2);border-radius:8px;background:#0b0d12}
+.pinpos button{position:absolute;width:15%;height:27%;min-height:0;padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #3d4453;border-radius:3px;background:#1c212c;box-shadow:none}
+.pinpos i{height:3px;border-radius:2px;background:#8b94a7;width:70%}.pinpos i:first-child{width:100%}.pinpos i:nth-child(3){width:85%}.pinpos i:last-child{width:55%}
+.pinpos button:hover{border-color:var(--gold)}.pinpos button[aria-pressed=true]{border-color:var(--gold);background:#3a3222}.pinpos button[aria-pressed=true] i{background:var(--gold)}
+.pp-tl,.pp-t,.pp-tr{top:4%}.pp-l,.pp-r{top:36.5%}.pp-bl,.pp-b,.pp-br{bottom:4%}.pp-tl,.pp-l,.pp-bl{left:2.5%}.pp-tr,.pp-r,.pp-br{right:2.5%}.pp-t,.pp-b{left:42.5%}

@@ -29,5 +29,10 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
     do: (cmd) => ipcRenderer.invoke("reader-do", cmd), // back | reload | forget | browser | close
     on: (fn) => ipcRenderer.on("reader", (_e, m) => fn(m)),
   },
+  pin: { // a recipe kept over the game in a small click-through window (pin.js)
+    set: (d) => ipcRenderer.invoke("pin-set", d), // {k, q, html, css} or null → the state
+    get: () => ipcRenderer.invoke("pin-get"), // → {k, q, shown} or null
+    on: (fn) => ipcRenderer.on("pin-state", (_e, s) => fn(s)),
+  },
   onNotice: (fn) => ipcRenderer.on("app-notice", (_e, kind, msg) => fn(kind, msg)),
 });

@@ -1,3 +1,3 @@
-- The official site keeps you logged in after you close the app. The login is stored encrypted on your computer; "Forget login" deletes it.
-- Redeem on a coupon: the code is now typed as soon as the official page shows the box.
-- Coupons have a Redeem button: it opens the official page inside the app with the code already typed. You just press "Use".
+- Pin a recipe over the game: press "Pin" on any recipe and its materials stay on your screen in a small window that lets every click through to the game.
+- App settings: choose which side or corner of the screen the pinned recipe uses, and a shortcut to show or hide it.
+- App settings: Ancient Adventurer can be hidden.

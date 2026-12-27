@@ -67,14 +67,14 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const fz=e.target.closest("[data-fzone]");if(fz){openFishZones(fz.dataset.fzone);return}
   const n1=e.target.closest("[data-node1]");if(n1){const it=DB[n1.dataset.for];openMap([+n1.dataset.node1],it.n);return}
   const mb=e.target.closest("[data-map]");if(mb){const it=DB[mb.dataset.map];openMap(it.nodes||[],it.n);return}
-  const b=e.target.closest("[data-rsel]");if(b){rsel[id]=+b.dataset.rsel;LS.set("bdoct-rsel",rsel);renderItem(id)}});
+  const b=e.target.closest("[data-rsel]");if(b){rsel[id]=+b.dataset.rsel;LS.set("bdoct-rsel",rsel);renderItem(id);pinSync(id)}});
 $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice(1);
   if(t.dataset.gset){const v=Math.max(0,+t.value||0);if(t.dataset.gset==="tr"){if(v>0)GSET.tr[t.dataset.sp]=v;else delete GSET.tr[t.dataset.sp]}else GSET[t.dataset.gset]=t.value===""?0:v;LS.set("bdoct-grind",GSET);const y=$("#view").scrollTop;(listDirty(),render());$("#view").scrollTop=y;return}
-  if(t.id==="rSel"){rsel[id]=+t.value;LS.set("bdoct-rsel",rsel);renderItem(id);return}
+  if(t.id==="rSel"){rsel[id]=+t.value;LS.set("bdoct-rsel",rsel);renderItem(id);pinSync(id);return}
   if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id)}
   else if(t.dataset.have!==undefined){const v=Math.max(0,Math.floor(+t.value||0));if(v)have[t.dataset.have]=v;else delete have[t.dataset.have];LS.set("bdoct-have",have);renderCalc(id)}
   else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
-  else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id)}
+  else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id);pinSync(id)}
   else if(t.id==="cVp"){settings.vp=t.checked;LS.set("bdoct-set",settings);renderCalc(id)}});
 
 route();
@@ -144,7 +144,7 @@ if(APP){document.body.classList.add("inapp");
   else if(APP.getSettings){const bar=document.querySelector(".bar"),ref=document.querySelector(".wctl");
     if(ref)ref.insertAdjacentHTML("beforebegin",`<button id="setBtn" title="App settings & shortcuts" aria-label="App settings">⚙</button>`);
     const nice=a=>a||"";
-    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#setTray").checked=st.closeToTray!==false;{const mu=$("#setMute");if(APP.gameRunning){mu.closest("label").hidden=false;mu.checked=!!st.muteInGame}}$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
+    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);pinSet(st);$("#setTray").checked=st.closeToTray!==false;{const mu=$("#setMute");if(APP.gameRunning){mu.closest("label").hidden=false;mu.checked=!!st.muteInGame}}$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
     $("#setBtn").addEventListener("click",openSet);$("#setX").addEventListener("click",()=>$("#setDlg").classList.remove("open"));
     $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
     $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));
