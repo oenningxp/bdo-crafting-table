@@ -24,7 +24,7 @@ for c in load("lightstone_combinations.json")["combinations"]:
     if not life:
         for k, r in (("Monsters", "Against (Monsters|Demi|Kama|Edan)|Monster Damage"), ("Humans & Adventurers", "Against (Humans|Adventurers)"), ("AP & Accuracy", "^All AP|; All AP|Accuracy|Extra Damage|Critical"), ("Defense & HP", "All Damage Reduction|Evasion|Max HP|Resistance"), ("EXP", "(Combat|Skill) EXP"), ("Utility", "Weight|Drop Rate|Movement|Jump|Fall|Karma|Knowledge|Stamina|Rage|MP/WP")):
             if re.search(r, t): f.add(k)
-    sets.append([cl(c["name"]).strip("[]"), [int(u.split(":")[-1]) for u in c["required"]["urns"]], E, sorted(f), int(life)])
+    sets.append([cl(c["name"]).split("] [")[0].strip("[]"), [int(u.split(":")[-1]) for u in c["required"]["urns"]], E, sorted(f), int(life)])
 put("lightstones.json", {"s": sets}); print("lightstone sets", len(sets), sum(x[4] for x in sets), "life")
 # ---- adventure logs
 B = {0: "All AP +{}", 1: "All DP +{}", 2: "Max HP +{}", 4: "Max Stamina +{}", 5: "Weight Limit +{} LT", 6: "Inventory +{}", 7: "All Accuracy +{}", 8: "All Evasion +{}", 9: "Enhancement Chance +{}"}
@@ -52,6 +52,19 @@ put("knowledge.json", {"t": [[flat(t.get("name") or "Other"), ix.get(t.get("pare
 for f in PK.glob("k-*.webp"): shutil.copy(f, OUT / f.name)
 # ---- class skills: one file per class
 CLS = {0: "Warrior", 1: "Hashashin", 2: "Sage", 3: "Wukong", 4: "Ranger", 5: "Guardian", 6: "Scholar", 7: "Drakania", 8: "Sorceress", 9: "Nova", 10: "Corsair", 11: "Lahn", 12: "Berserker", 15: "Maegu", 16: "Tamer", 17: "Shai", 19: "Striker", 20: "Musa", 21: "Maehwa", 23: "Mystic", 24: "Valkyrie", 25: "Kunoichi", 26: "Ninja", 27: "Dark Knight", 28: "Wizard", 29: "Archer", 30: "Woosa", 31: "Witch", 32: "Seraph", 33: "Dosa", 34: "Deadeye"}
+REQ = re.compile(r"^(Preceding|Prerequisite|Precedent|Skills? you cannot|Main weapon skills? you|Succession skills? you|Weapon:|Auto-learn|\[)", re.I)
+def split_desc(d):   # what the skill does | what it needs (and what it locks)
+    text, req = [], []
+    for l in (x.strip() for x in cl(d).split("\n")):
+        if not l: continue
+        if REQ.match(l):
+            l = "Learned automatically" if l.lower().startswith("auto-learn") and len(l) < 14 else re.sub(r"^Skills? you cannot learn after learning this skill", "Can't be combined with", re.sub(r"\s+", " ", l))
+            if l[0] == "[" and req: req[-1] += " " + l
+            elif l[0] == "[" : text.append(l)
+            else: req.append(l)
+        elif req and not text and (req[-1].endswith((",", ":")) or req[-1].count("[") > req[-1].count("]")): req[-1] += " " + l
+        else: text.append(l)
+    return " ".join(text), req
 s = load("class_skills.json"); IC = json.load(open(PK / "skills.json")); G = {g["key"]: g for g in s["groups"]}; idx = {}
 for c, nm in sorted(CLS.items(), key=lambda t: t[1]):
     order = {}
@@ -67,7 +80,10 @@ for c, nm in sorted(CLS.items(), key=lambda t: t[1]):
         ranks = []
         for r in g["ranks"]:
             st = ((r.get("effects") or {}).get("stats") or {}).get("stats") or []
-            ranks.append([flat(r.get("name") or n), re.sub(r"^Auto-learn ", "Learned automatically. ", flat(r.get("description"))), *([[stat(x) for x in st]] if st else [])])
+            desc, req = split_desc(r.get("description")); x = [flat(r.get("name") or n), desc]
+            if st or req: x.append([stat(y) for y in st])
+            if req: x.append(req)
+            ranks.append(x)
         base = re.sub(r" [IVX]+$", "", n) if len(ranks) > 1 else n
         R.append((kind, o, [base, kind, (IC["s"].get(str(r0["skillNo"])) or ["", 0]), ranks]))
     R.sort(key=lambda x: (x[0], x[1])); R = [x[2] for x in R]; slug = nm.lower().replace(" ", "-"); put(f"skills-{slug}.json", R); idx[slug] = [nm, len(R)]
