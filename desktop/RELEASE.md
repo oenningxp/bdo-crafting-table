@@ -1,3 +1,5 @@
+- The app now looks for updates while it starts and installs them before opening: no more restarting.
+- Overlay: official pages (Twitch drops, Central Market, coupons, family) now open inside the overlay instead of your browser.
 - Pin a recipe over the game: press "Pin" on any recipe and its materials stay on your screen in a small window that lets every click through to the game.
 - App settings: choose which side or corner of the screen the pinned recipe uses, and a shortcut to show or hide it.
 - App settings: Ancient Adventurer can be hidden.

@@ -1964,6 +1964,9 @@ function sortR(it){if(!it.r)return;const main=it.r[0]&&it.r[0].sk;
   it.r.sort((a,b)=>(a.self||0)-(b.self||0)||bad(a)-bad(b)||(a.g?0:1)-(b.g?0:1)||RSK[a.sk]-RSK[b.sk]||a.i.length-b.i.length)}
 function mergeGame(g){
   GAME=g;const byName={},byGid={};
+  /* the treasures and pieces of the Treasure Codex that the game file pack leaves out get a page too */
+  for(const [i,n] of Object.entries(CDT.names))if(!g.items[i]&&/^\d+$/.test(i)){const t=CDT.list.find(t=>String(t.g)===i),k=CDT.list.flatMap(t=>t.keys.map(x=>[t,x])).find(([,x])=>String(x.i)===i);
+    g.items[i]={n,g:3,c:"Etc",ic:1,d:t?t.d:"",xs:t?[t.how||"Made from its pieces — see the Treasure Codex on Home"]:k?[k[1].w,`Piece of ${k[0].n} — see the Treasure Codex on Home`].filter(Boolean):[]}}
   const byAlias={};for(const id in BASE){const it=BASE[id];if(it.gid)byGid[it.gid]=id;byName[norm(it.n)]??=id;(it.a||[]).forEach(a=>byAlias[norm(a)]??=id)}
   const outs=new Set(g.recipes.map(r=>r[0]));
   const gids=Object.keys(g.items).map(Number).sort((a,b)=>(outs.has(b)-outs.has(a))||a-b);
@@ -2782,7 +2785,7 @@ async function copyCode(code,el){let ok=false;try{await navigator.clipboard.writ
   setTimeout(()=>el.classList.remove("copied","nocopy"),1600)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)copyCode(b.dataset.copy,b)});
 /* Redeem: the official page with the code already typed (in the app, see 13e-reader.js); a browser can't fill another site, so there the code is copied to be pasted */
-const RDURL="https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/",RDAPP=!!(window.BDOCT_APP&&!window.BDOCT_APP.overlay&&window.BDOCT_APP.reader),RDTIP=RDAPP?"Opens the official page with the code filled in":"Copies the code and opens the official page: just paste it";
+const RD0=(A=>A&&A.reader&&(!A.overlay||A.reader.overlay))(window.BDOCT_APP),RDURL="https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/",RDAPP=!!RD0,RDTIP=RDAPP?"Opens the official page with the code filled in":"Copies the code and opens the official page: just paste it";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-redeem]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();const c=b.dataset.redeem;copyCode(c);
   if(RDAPP&&typeof rdOpen==="function")rdOpen(RDURL,"Redeem Coupon Code",c);else if(window.BDOCT_APP)window.BDOCT_APP.open(RDURL);else window.open(RDURL,"_blank","noopener")},true);
 
@@ -2920,7 +2923,7 @@ function gcReset(now,wd){const d=new Date(now);let t=Date.UTC(d.getUTCFullYear()
 /* ================= the floating reader (app 1.12+) =================
    Official Black Desert pages (events, patch notes) open in a window over the app instead of the browser. The site runs in
    desktop/reader.js; here is the frame: title, back, reload, open in browser, close. */
-const RD=window.BDOCT_APP&&!window.BDOCT_APP.overlay&&window.BDOCT_APP.reader||null;
+const RD=(A=>A&&A.reader&&(!A.overlay||A.reader.overlay)?A.reader:null)(window.BDOCT_APP);
 let rdOpen=null;
 if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*playblackdesert\.com\//i.test(u);
   const rect=()=>{const r=box.querySelector(".rdv").getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}};
@@ -2942,7 +2945,7 @@ if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*play
    Recipe pages, Guides, About, Contact, "Use with Claude" are separate pages of the site. In the app a new tab doesn't exist, so
    they open in a floating window like the official pages (13e-reader.js): the text of the page, without its header and scripts. */
 /* the packed page can be older than the site, or missing: /pa holds the current ones as data the app can download (build.py) */
-const PAGEV={"css":"css.45e0b7b3.json","/guide/alchemy":"guide-alchemy.e628c10e.json","/guide/archaeologists-map":"guide-archaeologists-map.3e57199c.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.5a01c8c5.json","/guide/cooking":"guide-cooking.4902bac5.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.9f463697.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.9550906c.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.e2894d63.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.7d6db2d5.json","/guide/processing":"guide-processing.634d9017.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.981b60cd.json","/guide/star-of-nostos":"guide-star-of-nostos.fb6d05fb.json","/guide/upgraded-compass":"guide-upgraded-compass.69edf47a.json","/guide/upgraded-telescope":"guide-upgraded-telescope.402e1a12.json","/guide/vendor-ingredients":"guide-vendor-ingredients.dceca4a9.json","/guide/worker-nodes":"guide-worker-nodes.63d7f27f.json","/recipes":"recipes.415f0ed9.json","/guides":"guides.f4336371.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fcfc220a.json"};
+const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.0bde87c4.json","/guide/archaeologists-map":"guide-archaeologists-map.b701a804.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.ba8d6dda.json","/guide/cooking":"guide-cooking.c257c620.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.b076a05b.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.73755088.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.b9caeb4a.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.170bee33.json","/guide/processing":"guide-processing.6890e35f.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.45fe916c.json","/guide/star-of-nostos":"guide-star-of-nostos.43881b23.json","/guide/upgraded-compass":"guide-upgraded-compass.ea46a4a6.json","/guide/upgraded-telescope":"guide-upgraded-telescope.90a9d110.json","/guide/vendor-ingredients":"guide-vendor-ingredients.619bb8de.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.415f0ed9.json","/guides":"guides.f4336371.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fcfc220a.json"};
 if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recipes|guides|about|contact|claude|privacy|recipe\/[\w%'.-]+|guide\/[\w-]+)$/;
   const shut=()=>{if(!box)return;box.remove();box=null;hist=[];if(last&&last.isConnected)last.focus({preventScroll:true})};
   const top=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px"};
@@ -2966,7 +2969,9 @@ if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recip
     const p=h.replace(/^https:\/\/(www\.)?bdocraft\.com(?=\/|$)/,"")||"/";e.stopPropagation();
     if(/^(mailto|https?):/.test(p)){e.preventDefault();if(/^http/.test(p))window.BDOCT_APP.open(p);else location.href=p;return}
     if(p.startsWith("#")){e.preventDefault();const t=e.currentTarget.getElementById&&e.currentTarget.getElementById(p.slice(1));if(t)t.scrollIntoView();return}
-    e.preventDefault();const q=p.split(/[?#]/)[0].replace(/\.html$/,"");if(PG.test(q)){if(box)to(q+(p.includes("#")?p.slice(p.indexOf("#")):""));else openPage(q);return}
+    e.preventDefault();const q=p.split(/[?#]/)[0].replace(/\.html$/,""),it=/^\/recipe\/(.+)$/.exec(q);
+    if(it&&DB[decodeURIComponent(it[1])]){shut();location.hash=it[1];return} /* an item in a guide opens its own page in the app */
+    if(PG.test(q)){if(box)to(q+(p.includes("#")?p.slice(p.indexOf("#")):""));else openPage(q);return}
     shut();location.hash=p.includes("#")?p.slice(p.indexOf("#")+1):""}
   document.addEventListener("click",e=>{if(e.button||e.ctrlKey||e.metaKey)return;const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;const h=a.getAttribute("href");if(!PG.test(h.split(/[?#]/)[0]))return;e.preventDefault();e.stopImmediatePropagation();last=a;openPage(h.split(/[?#]/)[0])},true);
   addEventListener("keydown",e=>{if(box&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();shut()}},true);
@@ -3343,7 +3348,8 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],
   [id=>/^grind-\d+$/.test(id),id=>{setTabVar("Grind");renderGrind(+id.slice(6))}]];
-function render(){const id=location.hash.slice(1),pg=PAGES.find(x=>x[0](id));
+function render(){{const m=/^#i-(\d+)$/.exec(location.hash),k=m&&GID2[m[1]];if(k&&DB[k])history.replaceState(null,"","#"+k)} /* #i-<game id>: the guides link items by their id */
+  const id=location.hash.slice(1),pg=PAGES.find(x=>x[0](id));
   if(pg)pg[1](id);
   else{if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t)setTabVar(t)}renderItem(id)}
   renderTabs();renderList();$("#aside").classList.remove("show");if(pg&&pg[2])scrollTo(0,0)}

@@ -146,7 +146,7 @@ const useCache = () => stamp(CACHE()) > stamp(SITE);
 let siteUpdate = null;
 async function checkSite() {
   try {
-    const r = await fetch(SERVER + "/site-version.json?ts=" + Date.now());
+    const r = await fetch(SERVER + "/site-version.json?ts=" + Date.now(), { signal: AbortSignal.timeout(6000) });
     const v = await r.json();
     const cur = Math.max(stamp(SITE), useCache() ? stamp(CACHE()) : 0);
     siteUpdate = v.t > cur ? v : null;
@@ -154,17 +154,18 @@ async function checkSite() {
   for (const w of [win, overlay]) if (w && siteUpdate) w.webContents.send("site-update", siteUpdate.t);
   return !!siteUpdate;
 }
-async function applySite() {
+async function applySite(starting) { // starting: while the app opens, one quick try
   const dir = CACHE(), tmp = dir + "-new";
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { recursive: true });
   // right after a deploy the server can still hand out an older index.html for a moment: the version file
   // carries a fingerprint of index.html + game.json, so download until both match it (or give up and retry later)
   const FILES = ["site-version.json", "index.html", "game.json", "item-text.json", "market-ids.json", "app-version.json", "assets.json"];
+  const signal = starting ? AbortSignal.timeout(20000) : null;
   for (let tries = 0; ; tries++) {
     const got = {};
     for (const f of FILES) {
-      const r = await fetch(SERVER + "/" + f + "?ts=" + Date.now(), { cache: "no-store" });
+      const r = await fetch(SERVER + "/" + f + "?ts=" + Date.now(), { cache: "no-store", ...(starting ? { signal } : {}) });
       if (!r.ok) throw new Error(f + " " + r.status);
       got[f] = Buffer.from(await r.arrayBuffer());
     }
@@ -172,7 +173,7 @@ async function applySite() {
     const have = crypto.createHash("sha1").update(Buffer.concat([got["index.html"], got["game.json"]])).digest("hex").slice(0, 12);
     if (!want || want === have) { for (const f of FILES) fs.writeFileSync(path.join(tmp, f), got[f]); break; }
     log("site files not matching the version yet", want, have);
-    if (tries >= 3) { fs.rmSync(tmp, { recursive: true, force: true }); throw new Error("site update not ready yet"); }
+    if (starting || tries >= 3) { fs.rmSync(tmp, { recursive: true, force: true }); throw new Error("site update not ready yet"); }
     await new Promise((res) => setTimeout(res, 15000));
   }
   // keep icons/tiles already fetched on demand
@@ -237,7 +238,7 @@ async function serveFile(url) {
 }
 
 // ---- auto-update from GitHub releases (downloads in the background, installs on restart)
-let updateReady = "", updater = null, updateInfo = null;
+let updateReady = "", updater = null, updateInfo = null, updatePct = -1, firstCheck = null;
 // the GitHub release text ("what's new") arrives as HTML: turned into plain lines for the update card
 function noteLines(n) {
   if (Array.isArray(n)) n = n.map((x) => x && x.note || "").join("\n");
@@ -257,14 +258,40 @@ function startUpdater() {
     updateInfo = { version: info.version, notes: noteLines(info.releaseNotes) };
     if (win) win.webContents.send("update-info", updateInfo);
   });
-  autoUpdater.on("download-progress", (p) => { if (win) win.webContents.send("update-progress", Math.round(p.percent || 0)); });
+  autoUpdater.on("download-progress", (p) => { updatePct = Math.round(p.percent || 0); if (win) win.webContents.send("update-progress", Math.round(p.percent || 0)); });
   autoUpdater.on("update-downloaded", (info) => {
     updateReady = info.version;
     if (!updateInfo || updateInfo.version !== info.version) updateInfo = { version: info.version, notes: noteLines(info.releaseNotes) };
     if (win) { win.webContents.send("update-info", updateInfo); win.webContents.send("update-ready", info.version); }
   });
-  autoUpdater.checkForUpdates().catch(() => {});
+  firstCheck = autoUpdater.checkForUpdates().catch(() => null);
   setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 6 * 3600 * 1000);
+}
+
+// ---- starting: the splash looks for a new version, downloads and installs it before the app opens, so nobody has to restart.
+// Offline, a slow download or an install that didn't work never keep the app from opening (the update then goes on in the background).
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function installUpdate() { quitting = true; updatingSplash(); setTimeout(() => { try { require("electron-updater").autoUpdater.quitAndInstall(true, true); } catch { /* ignore */ } }, 1500); }
+async function bootUpdate() { // → true when the app is closing to install a new version
+  try {
+    splashSay("Checking for updates…");
+    if (app.isPackaged) {
+      startUpdater();
+      const r = await Promise.race([firstCheck, sleep(8000)]), v = r && r.updateInfo && r.updateInfo.version;
+      if (v && newer(v, app.getVersion()) && settings.bootTry !== v) {
+        const t0 = Date.now(); let last = -1, moved = Date.now();
+        while (!updateReady && Date.now() - moved < 20000 && Date.now() - t0 < 180000) {
+          if (updatePct !== last) { last = updatePct; moved = Date.now(); }
+          splashSay(`Downloading version ${v}…${updatePct > 0 ? " " + updatePct + "%" : ""}`, Math.max(0, updatePct)); await sleep(200);
+        }
+        if (updateReady) { settings.bootTry = updateReady; saveSettings(); log("installing at start", updateReady); installUpdate(); return true; }
+        log("update still downloading, opening the app");
+      } else if (v && !newer(v, app.getVersion()) && settings.bootTry) { delete settings.bootTry; saveSettings(); }
+    }
+    if (await checkSite()) { splashSay("Getting the latest data…"); await applySite(true); log("site updated at start"); }
+  } catch (e) { log("start update", e && e.message); }
+  splashSay("Opening…");
+  return false;
 }
 
 // clicking the version number in the app checks for updates right away
@@ -337,6 +364,7 @@ function createOverlay() {
   overlay.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
   overlay.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("app://")) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
   overlay.on("close", (e) => { if (!quitting) { e.preventDefault(); overlay.hide(); } });
+  overlay.webContents.on("did-start-navigation", (_e, _u, inPage, main) => { if (main && !inPage) reader.close(overlay); });
   overlay.loadURL("app://bdoct/?overlay=1");
 }
 function toggleOverlay() {
@@ -405,7 +433,7 @@ ipcMain.handle("win", (e, cmd) => {
   if (cmd === "admin-off") { adminFlag(false); settings.admin = false; saveSettings(); return true; }
   if (cmd === "overlay") toggleOverlay();
   // silent install: no installer window, the app reopens by itself when it's done
-  if (cmd === "restart-update") { quitting = true; updatingSplash(); setTimeout(() => { try { require("electron-updater").autoUpdater.quitAndInstall(true, true); } catch { /* ignore */ } }, 1500); }
+  if (cmd === "restart-update") installUpdate();
   return win.isMaximized();
 });
 
@@ -423,8 +451,6 @@ function showSplash(mode) {
     splash.once("ready-to-show", () => { if (splash) splash.show(); });
     splash.on("closed", () => { splash = null; });
     splash.loadFile(path.join(__dirname, "splash.html"), { query: mode === "update" ? { v: app.getVersion(), mode } : { v: app.getVersion() } });
-    // never let it hang around (main window failed to load, etc.)
-    if (mode !== "update") setTimeout(closeSplash, 20000);
   } catch (e) { log("splash", e && e.message); splash = null; }
 }
 // installing an update: the start-up window says "Updating…"; on Windows a small helper keeps showing it
@@ -445,6 +471,8 @@ function updatingSplash() {
       { detached: true, stdio: "ignore", windowsHide: false }).unref();
   } catch (e) { log("update splash", e && e.message); }
 }
+// a line under the logo and, while downloading, how much is done
+function splashSay(text, pct) { if (splash && !splash.isDestroyed()) splash.webContents.executeJavaScript(`say(${JSON.stringify(text)},${pct === undefined ? -1 : +pct})`).catch(() => { /* closing */ }); }
 function closeSplash() { if (splash && !splash.isDestroyed()) splash.destroy(); splash = null; }
 
 function createWindow() {
@@ -454,6 +482,7 @@ function createWindow() {
     title: "BDO Crafting Table", icon: path.join(__dirname, "build", WIN ? "icon.ico" : "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
+  setTimeout(closeSplash, 20000); // never let the splash hang around (this window failed to load, etc.)
   win.webContents.on("render-process-gone", (_e, d) => log("renderer gone", JSON.stringify(d)));
   win.once("ready-to-show", () => {
     log("window shown");
@@ -473,10 +502,10 @@ function createWindow() {
     if (updateReady) win.webContents.send("update-ready", updateReady);
     if (siteUpdate) win.webContents.send("site-update", siteUpdate.t);
   });
-  win.webContents.on("did-start-navigation", (_e, _u, inPage, main) => { if (main && !inPage) reader.close(); });
+  win.webContents.on("did-start-navigation", (_e, _u, inPage, main) => { if (main && !inPage) reader.close(win); });
   win.loadURL("app://bdoct/");
 }
-const reader = require("./reader.js")({ app, safeStorage, ipcMain, WebContentsView, shell, session: require("electron").session, getWin: () => win, log }); // official pages inside the app
+const reader = require("./reader.js")({ app, safeStorage, ipcMain, WebContentsView, shell, session: require("electron").session, getWins: () => [win, overlay], log }); // official pages inside the app
 
 app.on("second-instance", showMain);
 app.on("before-quit", () => { quitting = true; });
@@ -499,11 +528,10 @@ app.whenReady().then(async () => {
   saveSettings();
   pin = require("./pin.js")({ BrowserWindow, screen, ipcMain, path, getWin: () => win, getOverlay: () => overlay, getPos: () => settings.pinPos, log });
   showSplash();
+  if (await bootUpdate()) return;
   createWindow();
   try { makeTray(); } catch (e) { tray = null; log("tray", e && e.message); } // no tray on some Linux desktops: the app still runs
   registerShortcuts();
-  if (app.isPackaged) startUpdater();
-  setTimeout(checkSite, 8000);
   setInterval(checkSite, 15 * 60 * 1000);
 });
 app.on("child-process-gone", (_e, d) => log("child gone", JSON.stringify(d)));

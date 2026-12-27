@@ -26,7 +26,9 @@ if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recip
     const p=h.replace(/^https:\/\/(www\.)?bdocraft\.com(?=\/|$)/,"")||"/";e.stopPropagation();
     if(/^(mailto|https?):/.test(p)){e.preventDefault();if(/^http/.test(p))window.BDOCT_APP.open(p);else location.href=p;return}
     if(p.startsWith("#")){e.preventDefault();const t=e.currentTarget.getElementById&&e.currentTarget.getElementById(p.slice(1));if(t)t.scrollIntoView();return}
-    e.preventDefault();const q=p.split(/[?#]/)[0].replace(/\.html$/,"");if(PG.test(q)){if(box)to(q+(p.includes("#")?p.slice(p.indexOf("#")):""));else openPage(q);return}
+    e.preventDefault();const q=p.split(/[?#]/)[0].replace(/\.html$/,""),it=/^\/recipe\/(.+)$/.exec(q);
+    if(it&&DB[decodeURIComponent(it[1])]){shut();location.hash=it[1];return} /* an item in a guide opens its own page in the app */
+    if(PG.test(q)){if(box)to(q+(p.includes("#")?p.slice(p.indexOf("#")):""));else openPage(q);return}
     shut();location.hash=p.includes("#")?p.slice(p.indexOf("#")+1):""}
   document.addEventListener("click",e=>{if(e.button||e.ctrlKey||e.metaKey)return;const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;const h=a.getAttribute("href");if(!PG.test(h.split(/[?#]/)[0]))return;e.preventDefault();e.stopImmediatePropagation();last=a;openPage(h.split(/[?#]/)[0])},true);
   addEventListener("keydown",e=>{if(box&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();shut()}},true);

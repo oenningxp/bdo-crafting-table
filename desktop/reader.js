@@ -1,4 +1,5 @@
-// The floating reader: the official Black Desert pages (events, patch notes, Central Market, coupons, profile) open inside the app window.
+// The floating reader: the official Black Desert pages (events, patch notes, Central Market, coupons, profile) open inside the app window or the overlay
+// (each window has its own page; the login is the same).
 // The page draws the frame (src/js/13e-reader.js) and says where the content goes; the site itself runs here in its own view,
 // with its own cookies, no access to the app and no permissions. The app never reads what is typed there; the frame shows the
 // real address. Links that leave the official site and its login open in the normal browser.
@@ -16,7 +17,7 @@ if(i&&!i.value){i.value=code;i.dispatchEvent(new Event("input",{bubbles:true}));
 const OK = (u) => START(u) || LOGIN(u);
 
 const KEEP = 30 * 864e5; // the official login is kept for 30 days without use
-module.exports = function reader({ app, ipcMain, WebContentsView, shell, session, safeStorage, getWin, log }) {
+module.exports = function reader({ app, ipcMain, WebContentsView, shell, session, safeStorage, getWins, log }) {
   // The site's login cookies last "until the browser closes", so they would be gone every time the app closes. They are kept in a
   // file encrypted with the system's key store (never without one) and put back when the reader opens. "Forget login" deletes it.
   const keepFile = () => path.join(app.getPath("userData"), "reader-login.json");
@@ -35,12 +36,12 @@ module.exports = function reader({ app, ipcMain, WebContentsView, shell, session
     for (const c of L) await ses.cookies.set({ url: "https://" + c.domain.replace(/^\./, "") + (c.path || "/"), name: c.name, value: c.value, path: c.path, secure: c.secure, httpOnly: c.httpOnly, sameSite: c.sameSite, ...(c.hostOnly ? {} : { domain: c.domain }) }).catch(() => { /* one less */ });
   };
   app.on("before-quit", () => { if (saveT) save(); });
-  let view = null, rect = null;
+  const open = new Map(); // window → {w, view, rect}
   const outside = (u) => { if (/^https?:\/\//.test(u)) shell.openExternal(u); };
-  const send = (m) => { const w = getWin(); if (w && !w.isDestroyed()) w.webContents.send("reader", m); };
-  const place = () => { const w = getWin(); if (!view || !w || !rect) return; const z = w.webContents.getZoomFactor(); view.setBounds({ x: Math.round(rect.x * z), y: Math.round(rect.y * z), width: Math.round(rect.w * z), height: Math.round(rect.h * z) }); };
-  const close = () => { if (!view) return; const v = view, w = getWin(); view = null; try { if (w && !w.isDestroyed()) w.contentView.removeChildView(v); v.webContents.close(); } catch (e) { log("reader close", e.message); } };
-  const state = (more) => { if (!view) return; const c = view.webContents; send({ url: c.getURL(), title: c.getTitle(), loading: c.isLoadingMainFrame(), back: c.navigationHistory.canGoBack(), ...more }); };
+  const send = (o, m) => { if (!o.w.isDestroyed()) o.w.webContents.send("reader", m); };
+  const place = ({ w, view, rect }) => { if (!rect || w.isDestroyed()) return; const z = w.webContents.getZoomFactor(); view.setBounds({ x: Math.round(rect.x * z), y: Math.round(rect.y * z), width: Math.round(rect.w * z), height: Math.round(rect.h * z) }); };
+  const close = (w) => { const o = open.get(w); if (!o) return; open.delete(w); try { if (!w.isDestroyed()) w.contentView.removeChildView(o.view); o.view.webContents.close(); } catch (e) { log("reader close", e.message); } };
+  const state = (o, more) => { if (open.get(o.w) !== o) return; const c = o.view.webContents; send(o, { url: c.getURL(), title: c.getTitle(), loading: c.isLoadingMainFrame(), back: c.navigationHistory.canGoBack(), ...more }); };
   let ses = null;
   const getSes = () => {
     if (ses) return ses; ses = session.fromPartition("persist:reader");
@@ -55,33 +56,33 @@ module.exports = function reader({ app, ipcMain, WebContentsView, shell, session
     ses.on("will-download", (e, item) => { e.preventDefault(); outside(item.getURL()); });
     return ses;
   };
-  const mine = (e) => { const w = getWin(); return w && e.sender === w.webContents; };
+  const mine = (e) => getWins().find((w) => w && !w.isDestroyed() && e.sender === w.webContents);
 
   ipcMain.handle("reader-open", async (e, url, r, code) => {
-    if (!mine(e) || !START(url)) return false;
+    const w = mine(e); if (!w || !START(url)) return false;
     getSes(); await ready;
-    close(); rect = r; let fill = /^[\w-]{4,40}$/.test(code || "") ? code : "";
-    view = new WebContentsView({ webPreferences: { session: getSes(), sandbox: true, contextIsolation: true, nodeIntegration: false } });
-    const v = view, c = v.webContents;
-    v.setBackgroundColor("#ffffff"); v.setVisible(false); getWin().contentView.addChildView(v); place();
+    close(w); let fill = /^[\w-]{4,40}$/.test(code || "") ? code : "";
+    const v = new WebContentsView({ webPreferences: { session: getSes(), sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    const c = v.webContents, o = { w, view: v, rect: r }, on = () => open.get(w) === o; open.set(w, o);
+    v.setBackgroundColor("#ffffff"); v.setVisible(false); w.contentView.addChildView(v); place(o);
     c.setWindowOpenHandler(({ url: u }) => { if (OK(u)) c.loadURL(u); else outside(u); return { action: "deny" }; });
     const guard = (ev, u) => { if (!OK(u)) { ev.preventDefault(); outside(u); } };
     c.on("will-navigate", guard); c.on("will-redirect", (ev, u, _in, main) => { if (main) guard(ev, u); });
-    c.on("before-input-event", (ev, i) => { if (i.type !== "keyDown") return; if (i.key === "Escape") { ev.preventDefault(); send({ close: true }); } else if (i.alt && i.key === "ArrowLeft") { ev.preventDefault(); if (c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); } });
-    c.on("dom-ready", () => { if (view === v) { v.setVisible(true); c.focus(); state(); } });
+    c.on("before-input-event", (ev, i) => { if (i.type !== "keyDown") return; if (i.key === "Escape") { ev.preventDefault(); send(o, { close: true }); } else if (i.alt && i.key === "ArrowLeft") { ev.preventDefault(); if (c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); } });
+    c.on("dom-ready", () => { if (on()) { v.setVisible(true); c.focus(); state(o); } });
     // the coupon to redeem goes in the box of the coupon page (after the login, when there is one); the player presses "Use"
     // as soon as the box exists: the page keeps loading other things for a long time, and its own scripts may empty the box while they start.
     // (mainFrame: webContents.executeJavaScript waits for the whole page to stop loading)
     c.on("dom-ready", () => { if (fill && COUPON(c.getURL())) c.mainFrame.executeJavaScript(`(${FILL})(${JSON.stringify(fill)})`).then((ok) => { if (ok) fill = ""; }, () => { /* the page changed (login): next time */ }); });
-    c.on("did-start-loading", () => view === v && state()); c.on("did-stop-loading", () => view === v && state()); c.on("page-title-updated", () => view === v && state()); c.on("did-navigate-in-page", () => view === v && state());
-    c.on("did-fail-load", (_e, code, desc, _u, main) => { if (main && code !== -3 && view === v) { v.setVisible(false); state({ error: desc || String(code), loading: false }); } });
+    c.on("did-start-loading", () => state(o)); c.on("did-stop-loading", () => state(o)); c.on("page-title-updated", () => state(o)); c.on("did-navigate-in-page", () => state(o));
+    c.on("did-fail-load", (_e, code, desc, _u, main) => { if (main && code !== -3 && on()) { v.setVisible(false); state(o, { error: desc || String(code), loading: false }); } });
     c.loadURL(url).catch(() => { /* told by did-fail-load */ });
     return true;
   });
-  ipcMain.handle("reader-place", (e, r) => { if (mine(e)) { rect = r; place(); } });
+  ipcMain.handle("reader-place", (e, r) => { const o = open.get(mine(e)); if (o) { o.rect = r; place(o); } });
   ipcMain.handle("reader-do", async (e, cmd) => {
-    if (!mine(e)) return; if (cmd === "close") return close(); if (!view) return; const c = view.webContents;
-    if (cmd === "back" && c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); else if (cmd === "reload") c.reload(); else if (cmd === "forget") { await getSes().clearStorageData(); login.clear(); save(); if (view && view.webContents === c) c.reload(); } else if (cmd === "browser") { outside(c.getURL()); }
+    const o = open.get(mine(e)); if (!o) return; if (cmd === "close") return close(o.w); const c = o.view.webContents;
+    if (cmd === "back" && c.navigationHistory.canGoBack()) c.navigationHistory.goBack(); else if (cmd === "reload") c.reload(); else if (cmd === "forget") { await getSes().clearStorageData(); login.clear(); save(); if (open.get(o.w) === o) c.reload(); } else if (cmd === "browser") { outside(c.getURL()); }
   });
   return { close };
 };

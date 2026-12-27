@@ -53,7 +53,38 @@ def text_link(k):
     return f'<a href="/recipe/{k}">{esc(nm(k))}</a>' if is_page(k) else esc(nm(k))
 
 
+GAME = {k: v["n"] for k, v in json.loads((ROOT / "public/game.json").read_text(encoding="utf-8"))["items"].items() if v.get("n")}
+GAME.update({k: v for k, v in json.loads((ROOT / "shared/treasures.json").read_text(encoding="utf-8"))["names"].items() if k.isdigit() and k not in GAME})  # every item page of the app
+GIDS = {str(x["gid"]) for x in I.values() if x.get("gid")} | set(GAME)
+_names = {}
+for _g, _n in [(str(x["gid"]), x["n"]) for x in I.values() if x.get("gid")] + list(GAME.items()):
+    if re.fullmatch(r"[A-Z][\w'’-]*(?: (?:of|the|and|[A-Z])[\w'’-]*)+", _n): _names.setdefault(_n, set()).add(_g)
+_names = {v: next(iter(g)) for n, g in _names.items() if len(g) == 1 and n != "Areha Palm Forest" for v in {n, esc(n)}}
+_nrx = re.compile(r"(?<![\w'’\]] )(?<![\w-])(" + "|".join(re.escape(n) for n in sorted(_names, key=len, reverse=True)) + r")(?![\w-]| [A-Z])")
+
+
+def item_links(path, body):
+    """Every item with a picture opens its page in the app (/#i-<game id>); in the guides, items named in the text too (once each)."""
+    a = lambda g: f'href="/#i-{g}"'
+    body = re.sub(r'<span class="it">(<img src="/icons/(\d+)\.webp"[^>]*><span[^>]*>[^<]*</span>)</span>', lambda m: f'<a class="it" {a(m[2])}>{m[1]}</a>' if m[2] in GIDS else m[0], body)
+    body = re.sub(r'(<div class="yaz".*?</div>)', lambda y: re.sub(r'<img src="/icons/(\d+)\.webp"[^>]*>', lambda m: f'<a {a(m[1])}>{m[0]}</a>' if m[1] in GIDS else m[0], y[1]), body, flags=re.S)
+    if not path.startswith("/guide/"): return body
+    out, skip, done = [], 0, set()
+    for t in re.split(r"(<[^>]+>)", body):
+        if t.startswith("<"):
+            m = re.match(r"</?(a|h1|h2|h3|dl|script|button|summary|th)\b", t)
+            if m: skip += -1 if t[1] == "/" else 1
+        elif not skip:
+            def f(m):
+                if m[1] in done: return m[1]
+                done.add(m[1]); done.add(html.unescape(m[1])); done.add(esc(html.unescape(m[1]))); return f'<a {a(_names[m[1]])}>{m[1]}</a>'
+            t = _nrx.sub(f, t)
+        out.append(t)
+    return "".join(out)
+
+
 def shell(path, title, desc, body, hero="home", ads=True, ld=None):
+    body = item_links(path, body)
     ldj = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>' if ld else ""
     return f"""<!DOCTYPE html>
 <html lang="en" data-ads="{1 if ads else 0}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

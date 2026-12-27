@@ -16,6 +16,9 @@ function sortR(it){if(!it.r)return;const main=it.r[0]&&it.r[0].sk;
   it.r.sort((a,b)=>(a.self||0)-(b.self||0)||bad(a)-bad(b)||(a.g?0:1)-(b.g?0:1)||RSK[a.sk]-RSK[b.sk]||a.i.length-b.i.length)}
 function mergeGame(g){
   GAME=g;const byName={},byGid={};
+  /* the treasures and pieces of the Treasure Codex that the game file pack leaves out get a page too */
+  for(const [i,n] of Object.entries(CDT.names))if(!g.items[i]&&/^\d+$/.test(i)){const t=CDT.list.find(t=>String(t.g)===i),k=CDT.list.flatMap(t=>t.keys.map(x=>[t,x])).find(([,x])=>String(x.i)===i);
+    g.items[i]={n,g:3,c:"Etc",ic:1,d:t?t.d:"",xs:t?[t.how||"Made from its pieces — see the Treasure Codex on Home"]:k?[k[1].w,`Piece of ${k[0].n} — see the Treasure Codex on Home`].filter(Boolean):[]}}
   const byAlias={};for(const id in BASE){const it=BASE[id];if(it.gid)byGid[it.gid]=id;byName[norm(it.n)]??=id;(it.a||[]).forEach(a=>byAlias[norm(a)]??=id)}
   const outs=new Set(g.recipes.map(r=>r[0]));
   const gids=Object.keys(g.items).map(Number).sort((a,b)=>(outs.has(b)-outs.has(a))||a-b);

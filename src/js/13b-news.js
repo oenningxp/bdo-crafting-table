@@ -80,7 +80,7 @@ async function copyCode(code,el){let ok=false;try{await navigator.clipboard.writ
   setTimeout(()=>el.classList.remove("copied","nocopy"),1600)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)copyCode(b.dataset.copy,b)});
 /* Redeem: the official page with the code already typed (in the app, see 13e-reader.js); a browser can't fill another site, so there the code is copied to be pasted */
-const RDURL="https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/",RDAPP=!!(window.BDOCT_APP&&!window.BDOCT_APP.overlay&&window.BDOCT_APP.reader),RDTIP=RDAPP?"Opens the official page with the code filled in":"Copies the code and opens the official page: just paste it";
+const RD0=(A=>A&&A.reader&&(!A.overlay||A.reader.overlay))(window.BDOCT_APP),RDURL="https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/",RDAPP=!!RD0,RDTIP=RDAPP?"Opens the official page with the code filled in":"Copies the code and opens the official page: just paste it";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-redeem]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();const c=b.dataset.redeem;copyCode(c);
   if(RDAPP&&typeof rdOpen==="function")rdOpen(RDURL,"Redeem Coupon Code",c);else if(window.BDOCT_APP)window.BDOCT_APP.open(RDURL);else window.open(RDURL,"_blank","noopener")},true);
 

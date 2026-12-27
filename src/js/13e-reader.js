@@ -1,7 +1,7 @@
 /* ================= the floating reader (app 1.12+) =================
    Official Black Desert pages (events, patch notes) open in a window over the app instead of the browser. The site runs in
    desktop/reader.js; here is the frame: title, back, reload, open in browser, close. */
-const RD=window.BDOCT_APP&&!window.BDOCT_APP.overlay&&window.BDOCT_APP.reader||null;
+const RD=(A=>A&&A.reader&&(!A.overlay||A.reader.overlay)?A.reader:null)(window.BDOCT_APP);
 let rdOpen=null;
 if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*playblackdesert\.com\//i.test(u);
   const rect=()=>{const r=box.querySelector(".rdv").getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}};

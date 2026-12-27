@@ -14,6 +14,7 @@ h1{margin:14px 0 0;font-size:26px;font-weight:600;color:#d7b673;letter-spacing:.
 h1 small{display:block;text-align:center;font-size:12px;letter-spacing:.32em;color:#9a927f;font-weight:400;margin-top:2px}
 .bar{width:220px;height:3px;margin-top:22px;background:#24211b;border-radius:2px;overflow:hidden;position:relative}
 .bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:2px;background:linear-gradient(90deg,transparent,#d7b673,transparent);animation:run 1.15s ease-in-out infinite}
+.bar i.fill{animation:none;left:0;background:#d7b673;transition:width .2s}
 .st{margin-top:10px;font-size:12px;color:#9a927f;letter-spacing:.05em}
 .v{position:absolute;right:14px;bottom:10px;font-size:11px;color:#6d5d43}
 body.flat .box{border-radius:0;animation:none}body.flat .box::before{border-radius:0}body.flat{background:#0d0e10}
@@ -31,10 +32,9 @@ body.flat .box{border-radius:0;animation:none}body.flat .box::before{border-radi
 <script>
 const q = new URLSearchParams(location.search);
 document.getElementById("v").textContent = q.get("v") ? "v" + q.get("v") : "";
-// a few words that change while it loads (it is usually gone before the second one)
 // ?mode=update: the same window while the app installs an update (and the picture shown during the install)
 if (q.get("mode") === "update") { document.getElementById("st").textContent = "Updating…"; if (q.get("flat")) document.body.classList.add("flat"); }
-else { const steps = ["Loading…", "Opening the crafting notes…", "Almost there…"]; let i = 0;
-  setInterval(() => { if (i < steps.length - 1) document.getElementById("st").textContent = steps[++i]; }, 1700); }
+// main.js says what it is doing; pct 0–100 fills the bar (a download)
+function say(t, pct) { document.getElementById("st").textContent = t; const i = document.querySelector(".bar i"); i.className = pct >= 0 ? "fill" : ""; i.style.width = pct >= 0 ? pct + "%" : ""; }
 </script>
 </body></html>
