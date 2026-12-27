@@ -1152,287 +1152,295 @@
    "exp": "{}",
    "kids": 4
   },
-  "hashashin-delphe-knight-armor": {
+  "han-reforge-stone-max-hp": {
    "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":134000}",
-   "kids": 5
-  },
-  "haso-tea-shelf": {
-   "cost": 88456500,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "heidelian-handcrafted-chair": {
-   "cost": 145030,
+  "hashashin-garnier-troupe-garb": {
+   "cost": 3354350,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "haso-teakettle": {
+   "cost": 28428000,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "heidelian-handcrafted-high-quality-bedside-table": {
+   "cost": 281440,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
-  "heidelian-wine-bucket": {
-   "cost": 37166000,
+  "heidelian-wine-deco-lamp": {
+   "cost": 27827000,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 6
+   "kids": 5
   },
-  "herbal-poison": {
-   "cost": 19144,
-   "buy": false,
-   "per": 2.828536,
-   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
-   "exp": "{\"Alchemy\":25200}",
-   "kids": 2
-  },
-  "high-quality-bluffer-mushroom-crate-7654": {
-   "cost": 170150,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "high-quality-dalvenia-alrea-crate": {
-   "cost": 11640,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "high-quality-fire-flake-flower-crate-7640": {
-   "cost": 28550,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "high-quality-hot-pepper-crate": {
-   "cost": 128150,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "high-quality-nolina-crate-7691": {
-   "cost": 99650,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "high-quality-pie-mushroom-crate-7697": {
-   "cost": 75650,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "high-quality-silk-honey-grass-crate": {
-   "cost": 9090,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "high-quality-sweet-potato-crate-7558": {
-   "cost": 13100,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "honeycomb-cookie": {
-   "cost": 52721,
+  "heukchil-binyeo-knife": {
+   "cost": 456363,
    "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "high-quality-bouquet-mushroom-crate-7694": {
+   "cost": 103650,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "high-quality-delotia-tart": {
+   "cost": 32199,
+   "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{\"Cooking\":39000}",
-   "kids": 4
+   "exp": "{}",
+   "kids": 5
   },
-  "hughols-dual-glaives": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":3994800}",
-   "kids": 4
-  },
-  "hughols-lancia": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":3994800}",
-   "kids": 4
-  },
-  "hump-mushroom-crate": {
-   "cost": 42250,
+  "high-quality-fog-mushroom-crate-7652": {
+   "cost": 162150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "immortal-beasts-draught": {
-   "cost": 9873037,
+  "high-quality-hump-mushroom-crate": {
+   "cost": 24750,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "high-quality-olive-crate-7550": {
+   "cost": 21550,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "high-quality-potato-crate": {
+   "cost": 102650,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "high-quality-silver-azalea-crate": {
+   "cost": 9380,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "high-quality-tiger-mushroom-crate-7649": {
+   "cost": 43950,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "hot-pepper-crate": {
+   "cost": 9710,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "hughols-foxtail-fans": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":3994800}",
+   "kids": 4
+  },
+  "hughols-patraca": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":3994800}",
+   "kids": 4
+  },
+  "hunters-salad": {
+   "cost": 17221,
+   "buy": false,
+   "per": 2.615926,
+   "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
+   "exp": "{\"Cooking\":43200}",
+   "kids": 4
+  },
+  "immortal-corruption-draught": {
+   "cost": 14407037,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":800000}",
    "kids": 2
   },
-  "immortal-perfume-of-envy": {
-   "cost": 70127973,
+  "immortal-perfume-of-khalk": {
+   "cost": 57471033,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":4804000}",
+   "exp": "{\"Alchemy\":4793600}",
    "kids": 2
   },
-  "incense-trinket": {
-   "cost": 444479,
+  "incense-trinket-of-destruction": {
+   "cost": 262619,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":27600}",
    "kids": 5
   },
-  "inverted-heart-of-garmoth": {
-   "cost": 0,
-   "buy": true,
+  "iron-ingot": {
+   "cost": 21920,
+   "buy": false,
    "per": 2.5,
    "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{}",
-   "kids": 2
+   "kids": 1
   },
-  "jade-starlight-forest-brazier": {
-   "cost": 15022000,
-   "buy": true,
+  "jar-of-plenty": {
+   "cost": 275760505,
+   "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 6
+   "exp": "{\"Cooking\":458800}",
+   "kids": 5
   },
-  "jin-magic-crystal-carmae": {
-   "cost": 140800000,
+  "jin-magic-crystal-harphia": {
+   "cost": 131300000,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
-  "jukebox-margorian-waves": {
-   "cost": 144892000,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 6
-  },
-  "kalis-battle-axe": {
-   "cost": 1534989,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "kalis-kyve": {
-   "cost": 1780349,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "kalis-serenaca": {
-   "cost": 1582685,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "kamasylvia-bookshelf": {
-   "cost": 83264500,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "kamasylvia-floor-e": {
-   "cost": 63515000,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "kamasylvia-meal": {
-   "cost": 31770,
+  "jumbo-king-of-jungle-hamburg": {
+   "cost": 33736,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{\"Cooking\":157900}",
+   "exp": "{\"Cooking\":24000}",
+   "kids": 4
+  },
+  "kalis-blade-of-crimson-flame": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
    "kids": 5
   },
-  "kamasylvia-wall-f": {
-   "cost": 64409000,
+  "kalis-longbow-of-crimson-flame": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "kalis-shortsword": {
+   "cost": 1473609,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "kamasylvia-carpet-a": {
+   "cost": 35119670,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "kamasylvian-loopy-bench": {
-   "cost": 6915403,
+  "kamasylvia-flower-pot-a": {
+   "cost": 32224550,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "kamasylvia-mirror-b": {
+   "cost": 34081500,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "kamasylvia-wall-lamp": {
+   "cost": 33407500,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "kamasylvian-meeting-chair": {
+   "cost": 2802703,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":34000}",
    "kids": 4
   },
-  "kamasylvian-wine-jar": {
-   "cost": 2881611,
-   "buy": true,
+  "karlstein-armor-box-female-character": {
+   "cost": 0,
+   "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":120800}",
-   "kids": 4
+   "exp": "{\"Alchemy\":1146400}",
+   "kids": 5
   },
-  "keplan-marble-decorated-drawers": {
-   "cost": 54555100,
+  "keplan-marble-decorated-table": {
+   "cost": 64733850,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 6
   },
-  "king-of-jungle-hamburg": {
-   "cost": 33736,
-   "buy": false,
-   "per": 2.615926,
-   "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{\"Cooking\":86400}",
-   "kids": 4
+  "kite-shield-of-crimson-flame": {
+   "cost": 245239,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
   },
-  "krea-axe-of-crimson-flame": {
+  "krea-axe-of-temptation": {
    "cost": 0,
    "buy": true,
    "per": 1,
@@ -1440,7 +1448,7 @@
    "exp": "{\"Alchemy\":14400}",
    "kids": 5
   },
-  "krea-dagger-of-crimson-flame": {
+  "krea-dagger-of-temptation": {
    "cost": 293648,
    "buy": true,
    "per": 1,
@@ -1448,15 +1456,31 @@
    "exp": "{\"Alchemy\":14400}",
    "kids": 5
   },
-  "krea-horn-bow": {
-   "cost": 1182568,
+  "krea-horn-bow-of-destruction": {
+   "cost": 0,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":14400}",
    "kids": 6
   },
-  "krea-longbow-of-destruction": {
+  "krea-longsword": {
+   "cost": 1552588,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":14400}",
+   "kids": 5
+  },
+  "krea-raghon": {
+   "cost": 378868,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":14400}",
+   "kids": 5
+  },
+  "krea-shortsword-of-temptation": {
    "cost": 0,
    "buy": true,
    "per": 1,
@@ -1464,119 +1488,95 @@
    "exp": "{\"Alchemy\":14400}",
    "kids": 5
   },
-  "krea-power-pole": {
-   "cost": 1592958,
+  "krea-talisman-of-crimson-flame": {
+   "cost": 307328,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":14400}",
    "kids": 5
   },
-  "krea-shortsword-of-crimson-flame": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":14400}",
-   "kids": 5
-  },
-  "krea-swallowtail-fan": {
-   "cost": 1700160,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "krogdalos-barding-wind": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":2130800}",
-   "kids": 5
-  },
-  "krogdalos-stirrups-wind": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":13313600}",
-   "kids": 5
-  },
-  "kydicts-crystal-giant": {
-   "cost": 0,
+  "krogdalos-champron-sea": {
+   "cost": 417400000,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 2
+   "kids": 5
   },
-  "lahr-mareca": {
-   "cost": 516395,
+  "kunoichi-black-leopard-armor": {
+   "cost": 1881775,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":134000}",
+   "kids": 5
+  },
+  "ladothan-shard": {
+   "cost": 521015,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":27600}",
    "kids": 5
   },
-  "leather-bookshelf": {
-   "cost": 86487200,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 6
-  },
-  "legacy-of-the-ancient": {
-   "cost": 2360000,
+  "lapis-lazuli": {
+   "cost": 17900,
    "buy": false,
    "per": 2.5,
    "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{}",
    "kids": 1
   },
-  "looney-elixir": {
-   "cost": 47947,
+  "leather-combat-saddle": {
+   "cost": 53130,
    "buy": false,
-   "per": 2.828536,
-   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
-   "exp": "{\"Alchemy\":33120}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "levathan-shard": {
+   "cost": 490719,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
    "kids": 5
   },
-  "lucky-sharp-lumbering-axe": {
-   "cost": 45060,
+  "loopy-tree-plank": {
+   "cost": 1050,
+   "buy": false,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{}",
+   "kids": 1
+  },
+  "lucky-sharp-tanning-knife": {
+   "cost": 46860,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "lucky-tanning-knife": {
+   "cost": 27740,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
-  "lucky-steel-tanning-knife": {
-   "cost": 30850,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 4
-  },
-  "maehwa-garnier-troupe-garb": {
-   "cost": 3354350,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "magic-crystal-of-infinity-back-attack": {
+  "maehwa-orwens-travel-wear": {
    "cost": 0,
    "buy": true,
-   "per": 2.828536,
-   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
-   "exp": "{\"Alchemy\":62800}",
-   "kids": 4
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":334800}",
+   "kids": 5
   },
-  "magic-crystal-of-infinity-healing": {
+  "magic-crystal-of-infinity-carnage-15104": {
    "cost": 0,
    "buy": false,
    "per": 2.828536,
@@ -1584,119 +1584,127 @@
    "exp": "{}",
    "kids": 5
   },
-  "magic-crystal-of-infinity-ranged-attack": {
-   "cost": 329970,
+  "magic-crystal-of-infinity-intimidation": {
+   "cost": 0,
    "buy": false,
    "per": 2.828536,
    "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
-   "exp": "{\"Alchemy\":62800}",
-   "kids": 4
+   "exp": "{\"Alchemy\":28800}",
+   "kids": 5
   },
-  "magic-fluid-collector": {
-   "cost": 292790,
+  "magic-crystal-of-infinity-resonance": {
+   "cost": 0,
+   "buy": false,
+   "per": 2.828536,
+   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
+   "exp": "{\"Alchemy\":28800}",
+   "kids": 5
+  },
+  "magic-lumbering-axe": {
+   "cost": 313470,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 3
+   "kids": 4
   },
-  "magnetite-ore-crate": {
-   "cost": 100650,
+  "manor-aals-sanctuary-wall-candle-stand": {
+   "cost": 0,
+   "buy": true,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "manor-dreaming-golden-mermaid-fountain": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":41075000}",
+   "kids": 5
+  },
+  "manor-granan-fairy-trumpet-fountain": {
+   "cost": 216780764,
    "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":34940000}",
+   "kids": 5
+  },
+  "manor-lions-reach-fountain": {
+   "cost": 0,
+   "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "manor-curved-potted-tree": {
-   "cost": 9927250,
+  "manor-rice-straw-cover": {
+   "cost": 4440830,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":333600}",
+   "kids": 5
+  },
+  "manor-snow-white-tree-vine-lamp": {
+   "cost": 15878415,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":1398400}",
+   "kids": 5
+  },
+  "manos-alchemists-clothes": {
+   "cost": 110968000,
+   "buy": false,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{}",
    "kids": 4
   },
-  "manor-glory-of-heidel": {
-   "cost": 0,
+  "manos-fluid-collector": {
+   "cost": 104193853,
+   "buy": false,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{\"Alchemy\":200800}",
+   "kids": 4
+  },
+  "manos-ruby-earring": {
+   "cost": 9161000,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":7724400}",
-   "kids": 3
+   "exp": "{}",
+   "kids": 4
   },
-  "manor-leaning-potted-tree": {
-   "cost": 10092500,
+  "maple-beeswax-chandelier-fluorescent": {
+   "cost": 1139870,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
-  "manor-palanquin": {
-   "cost": 81184000,
+  "margoria-whale-bookshelf": {
+   "cost": 89069000,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 4
+   "kids": 6
   },
-  "manor-snow-white-mountain-sheep-decorated-bench": {
-   "cost": 20762036,
+  "margoria-whale-tab-drapeless-curtain": {
+   "cost": 13795400,
    "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":3495200}",
-   "kids": 4
-  },
-  "manor-two-story-fireplace": {
-   "cost": 13879000,
-   "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "manos-fishing-chair": {
-   "cost": 107098334,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{\"Alchemy\":160400}",
-   "kids": 4
-  },
-  "manos-riding-crop": {
-   "cost": 122734822,
-   "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{\"Alchemy\":400400}",
-   "kids": 4
-  },
-  "manos-trainers-clothes": {
-   "cost": 101520827,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{\"Alchemy\":396200}",
-   "kids": 4
-  },
-  "margoria-whale-bed": {
-   "cost": 89009800,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 6
-  },
-  "margoria-whale-sofa": {
-   "cost": 78753000,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 6
-  },
-  "marnian-secret-note": {
+  "marnibass": {
    "cost": 0,
    "buy": false,
    "per": 2.5,
@@ -1704,31 +1712,31 @@
    "exp": "{}",
    "kids": 5
   },
-  "masenka-chair": {
-   "cost": 52780800,
+  "masenka-drawers": {
+   "cost": 53739600,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 6
   },
-  "masters-elixir-of-frenzy-alchemy-box": {
-   "cost": 287000,
+  "masters-golden-hand-elixir-alchemy-box": {
+   "cost": 176000,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 1
   },
-  "masters-special-stuffed-drieghan-female-goat-head": {
-   "cost": 22916000,
+  "masters-special-stuffed-elk-head": {
+   "cost": 21014000,
    "buy": false,
    "per": 2.5,
    "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{}",
    "kids": 4
   },
-  "masters-special-stuffed-kamasylvia-weasel": {
+  "masters-special-stuffed-phnyl-head": {
    "cost": 35091280,
    "buy": false,
    "per": 2.5,
@@ -1736,15 +1744,15 @@
    "exp": "{}",
    "kids": 4
   },
-  "masters-special-stuffed-weasel": {
-   "cost": 21710000,
-   "buy": false,
+  "masters-special-stuffed-wolf-head": {
+   "cost": 20644000,
+   "buy": true,
    "per": 2.5,
    "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{}",
    "kids": 4
   },
-  "masters-stuffed-ferrica-head": {
+  "masters-stuffed-fox-head": {
    "cost": 0,
    "buy": true,
    "per": 2.5,
@@ -1752,7 +1760,7 @@
    "exp": "{}",
    "kids": 3
   },
-  "masters-stuffed-shadow-wolf-head": {
+  "masters-stuffed-snowfield-ili-pika": {
    "cost": 0,
    "buy": true,
    "per": 2.5,
@@ -1760,151 +1768,151 @@
    "exp": "{}",
    "kids": 3
   },
-  "masters-sute-tea-cooking-box": {
-   "cost": 36200,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 1
+  "meat-pasta": {
+   "cost": 40083,
+   "buy": true,
+   "per": 2.615926,
+   "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
+   "exp": "{\"Cooking\":27300}",
+   "kids": 4
   },
-  "mediahn-handcrafted-bed": {
-   "cost": 4062425,
+  "mediahn-handcrafted-chair": {
+   "cost": 354260,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":280000}",
+   "exp": "{}",
    "kids": 4
   },
-  "melissande-chair": {
-   "cost": 53307650,
+  "melissande-drawers": {
+   "cost": 48727350,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 6
   },
-  "melted-nickel-shard": {
-   "cost": 14900,
+  "melted-platinum-shard": {
+   "cost": 83800,
    "buy": false,
    "per": 2.5,
    "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{}",
    "kids": 1
   },
-  "mesima-box": {
-   "cost": 44850,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "miraculous-tteokguk": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Cooking\":15600}",
-   "kids": 5
-  },
-  "moss-tree-plywood": {
-   "cost": 4080,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 1
-  },
-  "mp-potion-medium": {
-   "cost": 240,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 1
-  },
-  "musa-serendian-smith-garb": {
-   "cost": 814950,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "mysterious-rice-seed": {
-   "cost": 0,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "mythical-powder": {
-   "cost": 0,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "natural-log-table": {
-   "cost": 64517500,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "ninja-edans-travel-wear": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "nolina-crate": {
-   "cost": 9900,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "nutritious-chanterelle-and-potato-stew": {
-   "cost": 7542,
+  "mesima-rice-wine": {
+   "cost": 5291,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "odraxxia-drawers": {
-   "cost": 12376832,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":900400}",
-   "kids": 5
-  },
-  "oil-of-storms": {
-   "cost": 142925,
-   "buy": true,
-   "per": 2.828536,
-   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
-   "exp": "{\"Alchemy\":62800}",
+   "exp": "{\"Cooking\":23400}",
    "kids": 4
   },
-  "onion-crate": {
-   "cost": 11340,
+  "moist-milk-bread": {
+   "cost": 33943,
+   "buy": true,
+   "per": 2.615926,
+   "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "mountain-sheep-horn-bedside-table": {
+   "cost": 42390150,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 6
+  },
+  "mud-crystal-amulet-of-curses": {
+   "cost": 91150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "origin-of-margoria": {
+  "musa-shroud-knight-armor": {
+   "cost": 2478038,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":67200}",
+   "kids": 5
+  },
+  "mystic-black-leopard-armor": {
+   "cost": 1881775,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":134000}",
+   "kids": 5
+  },
+  "mythril-ingot-crate": {
+   "cost": 5047150,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "naturewoven-hide": {
+   "cost": 2839600000,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "ninja-jordines-casual-wear": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "nova-ahon-kiruss-armor": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "obsidian-ore": {
+   "cost": 19500,
+   "buy": false,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{}",
+   "kids": 1
+  },
+  "odraxxia-glamorous-patterned-carpet": {
+   "cost": 7384600,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "oil-of-tranquility": {
+   "cost": 140620,
+   "buy": false,
+   "per": 2.828536,
+   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
+   "exp": "{\"Alchemy\":50400}",
+   "kids": 4
+  },
+  "onion-pickle-jar": {
+   "cost": 2428000,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "origin-of-serni": {
    "cost": 0,
    "buy": false,
    "per": 1,
@@ -1912,143 +1920,143 @@
    "exp": "{}",
    "kids": 1
   },
-  "packaged-dried-angler": {
-   "cost": 33450,
+  "packaged-dried-arowana": {
+   "cost": 24150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-bleeker": {
-   "cost": 38750,
+  "packaged-dried-bowfin": {
+   "cost": 517150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-cero": {
-   "cost": 24350,
+  "packaged-dried-chameleon-goby": {
+   "cost": 109150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-crucian-carp-810022": {
-   "cost": 63150,
+  "packaged-dried-dace-810052": {
+   "cost": 38950,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-flounder-810009": {
-   "cost": 75150,
+  "packaged-dried-flying-fish-810034": {
+   "cost": 182150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-greenling": {
-   "cost": 50250,
+  "packaged-dried-grunt": {
+   "cost": 727150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-kuhlia-marginata": {
-   "cost": 12900,
+  "packaged-dried-lamprey": {
+   "cost": 374150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-mandarin-fish-810045": {
-   "cost": 537150,
+  "packaged-dried-maomao-810082": {
+   "cost": 201150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-notch-jaw-810055": {
-   "cost": 38450,
+  "packaged-dried-octopus": {
+   "cost": 17350,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-porgy": {
-   "cost": 762150,
+  "packaged-dried-rapid-goby": {
+   "cost": 259150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-rosy-bitterling": {
-   "cost": 11400,
+  "packaged-dried-round-herring": {
+   "cost": 34350,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-sea-bass-810030": {
-   "cost": 562150,
+  "packaged-dried-seahorse": {
+   "cost": 11210,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-smokey-chromis": {
-   "cost": 417150,
+  "packaged-dried-south-torrent-catfish": {
+   "cost": 41550,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-sweetfish": {
-   "cost": 14800,
+  "packaged-dried-swellfish": {
+   "cost": 26750,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "packaged-dried-trout-810023": {
-   "cost": 93650,
+  "packaged-dried-ussurian-bullhead": {
+   "cost": 138150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "palm-plank": {
-   "cost": 5920,
-   "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 1
-  },
-  "pan-fried-oyster": {
-   "cost": 29649,
+  "palm-timber-crate": {
+   "cost": 36750,
    "buy": false,
-   "per": 2.615926,
-   "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{\"Cooking\":43200}",
-   "kids": 5
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
   },
-  "parrying-dagger-of-crimson-flame": {
+  "panokseon-byukgyes-enhanced-figurehead": {
+   "cost": 0,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 6
+  },
+  "parrying-dagger-of-temptation": {
    "cost": 848980,
    "buy": true,
    "per": 1,
@@ -2056,143 +2064,143 @@
    "exp": "{}",
    "kids": 5
   },
-  "party-elixir-of-burn-removal": {
-   "cost": 21615,
+  "party-elixir-of-clear-mentality": {
+   "cost": 94000,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "party-elixir-of-fierce-demihuman-hunt": {
-   "cost": 130080,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":134440}",
-   "kids": 2
-  },
-  "party-elixir-of-perforation": {
-   "cost": 248000,
+  "party-elixir-of-flowing-wind": {
+   "cost": 305000,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "party-elixir-of-thorn": {
-   "cost": 138000,
+  "party-elixir-of-resistance": {
+   "cost": 80000,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "party-harmony-draught-edania": {
-   "cost": 22022500,
+  "party-elixir-of-training": {
+   "cost": 84333,
    "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":45520}",
+   "kids": 2
+  },
+  "party-harmony-draught-kamasylvia": {
+   "cost": 21581500,
+   "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
-  "party-splendid-exp-elixir": {
-   "cost": 185000,
+  "party-surging-energy-elixir": {
+   "cost": 106500,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "perfume-of-courage": {
-   "cost": 8559750,
+  "perfume-of-envy": {
+   "cost": 18485750,
    "buy": false,
-   "per": 2.828536,
-   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":82400}",
-   "kids": 5
+   "kids": 3
   },
-  "pickled-citron-and-onions": {
-   "cost": 3491,
+  "pickled-vegetables": {
+   "cost": 3609,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{\"Cooking\":31500}",
+   "exp": "{\"Cooking\":51300}",
    "kids": 4
   },
-  "pine-timber-crate-55832": {
-   "cost": 10370,
+  "pink-rosebay-sack": {
+   "cost": 11900,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "polished-coral-belt": {
-   "cost": 285600,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "prairie-green-coral-belt": {
-   "cost": 1351842,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 3
-  },
-  "professionals-satisfying-dinner-meal": {
-   "cost": 1645000,
+  "polished-opal": {
+   "cost": 21400,
    "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "pure-nickel-crystal": {
-   "cost": 256215,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 2
-  },
-  "purified-water": {
-   "cost": 4660,
-   "buy": true,
    "per": 2.5,
    "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{}",
    "kids": 1
   },
-  "quagmire-pottery": {
-   "cost": 1098150,
-   "buy": true,
+  "prawn-salad": {
+   "cost": 26127,
+   "buy": false,
+   "per": 2.615926,
+   "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
+   "exp": "{\"Cooking\":57000}",
+   "kids": 5
+  },
+  "professionals-steak-cooking-box": {
+   "cost": 30500,
+   "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 4
+   "kids": 1
   },
-  "ranger-ahon-kiruss-armor": {
-   "cost": 0,
+  "pure-platinum-crystal": {
+   "cost": 494588,
+   "buy": false,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{\"Alchemy\":14400}",
+   "kids": 2
+  },
+  "purple-mushroom-crate-7523": {
+   "cost": 9070,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "quitar-kunai-of-crimson-flame": {
+   "cost": 854380,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "rebellious-spirit-crystal": {
-   "cost": 275900000,
-   "buy": false,
+  "ranger-calpheon-noble-dress": {
+   "cost": 472340,
+   "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
-  "red-bean-porridge": {
+  "reblath-gloves": {
+   "cost": 114820,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 3
+  },
+  "red-bean-sirutteok": {
    "cost": 0,
    "buy": true,
    "per": 2.615926,
@@ -2200,15 +2208,15 @@
    "exp": "{\"Cooking\":15600}",
    "kids": 4
   },
-  "red-spirit-crystal": {
-   "cost": 0,
+  "red-wood-gourd-bottle": {
+   "cost": 421013,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 2
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
   },
-  "resplendent-boss-armor-reform-stone-iii": {
+  "resplendent-boss-armor-reform-stone-v": {
    "cost": 0,
    "buy": false,
    "per": 2.5,
@@ -2216,7 +2224,7 @@
    "exp": "{}",
    "kids": 5
   },
-  "resplendent-khans-heart-destruction": {
+  "resplendent-khans-heart-protection": {
    "cost": 0,
    "buy": false,
    "per": 1,
@@ -2224,31 +2232,31 @@
    "exp": "{}",
    "kids": 3
   },
-  "resplendent-topaz": {
-   "cost": 18600,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 1
-  },
-  "rice-sack": {
-   "cost": 35150,
-   "buy": false,
+  "resplendent-topaz-necklace": {
+   "cost": 212800,
+   "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 2
+   "kids": 3
   },
-  "rocaba-helmet-of-iron-wall": {
-   "cost": 160953,
+  "ring-of-crescent-guardian": {
+   "cost": 4531000,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "rocaba-shoes-of-intimidation": {
+   "cost": 148953,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":34000}",
    "kids": 3
   },
-  "rosar-dagger-of-crimson-flame": {
+  "rosar-dagger-of-temptation": {
    "cost": 135653,
    "buy": true,
    "per": 1,
@@ -2256,7 +2264,15 @@
    "exp": "{\"Alchemy\":34000}",
    "kids": 3
   },
-  "rosar-longsword-of-destruction": {
+  "rosar-ornamental-knot-of-crimson-flame": {
+   "cost": 135653,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":34000}",
+   "kids": 3
+  },
+  "rosar-staff-of-destruction": {
    "cost": 161653,
    "buy": true,
    "per": 1,
@@ -2264,47 +2280,15 @@
    "exp": "{\"Alchemy\":34000}",
    "kids": 3
   },
-  "rosar-shuriken-of-temptation": {
-   "cost": 135653,
+  "round-brush-stand": {
+   "cost": 1735000,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":34000}",
-   "kids": 3
-  },
-  "rough-ruby": {
-   "cost": 0,
-   "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 1
-  },
-  "runn-light-fragment": {
-   "cost": 0,
-   "buy": false,
-   "per": 2.828536,
-   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
-   "exp": "{\"Alchemy\":64400}",
-   "kids": 3
-  },
-  "saiyer-ornamental-knot-of-crimson-flame": {
-   "cost": 279329,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "savory-roasted-silver-apricot": {
-   "cost": 3119,
-   "buy": false,
-   "per": 2.615926,
-   "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
    "exp": "{}",
    "kids": 3
   },
-  "scholar-delphe-knight-armor": {
+  "sage-delphe-knight-armor": {
    "cost": 0,
    "buy": true,
    "per": 1,
@@ -2312,319 +2296,343 @@
    "exp": "{\"Alchemy\":134000}",
    "kids": 5
   },
-  "secret-garden-wall": {
-   "cost": 53274200,
+  "saiyer-ornamental-knot-of-temptation": {
+   "cost": 279329,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "savory-soybean-jjigae": {
+   "cost": 26480,
+   "buy": false,
+   "per": 2.615926,
+   "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "scholar-jarettes-armor": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "seleth-amulet-of-crimson-flame": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "seleth-crossbow": {
+   "cost": 1451193,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "seleth-longsword-of-crimson-flame": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "seleth-slayer": {
+   "cost": 1841828,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":14400}",
+   "kids": 5
+  },
+  "seraph-orwens-travel-wear": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":334800}",
+   "kids": 5
+  },
+  "sewing-tool-box": {
+   "cost": 26645440,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "seleth-blade-of-temptation": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "seleth-longbow-of-temptation": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "seleth-shortsword-of-destruction": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "seraph-garnier-troupe-garb": {
-   "cost": 3354350,
+  "sharos-raghon": {
+   "cost": 982080,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "serpi-shotgun": {
-   "cost": 530295,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "shai-kannas-naga-disguise": {
+  "shining-ivory-flute": {
    "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "shining-gold-topaz-necklace": {
-   "cost": 526800,
-   "buy": true,
+   "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
-  "ship-license-epheria-cog-fallen-vell-pirates-legacy": {
+  "ship-license-epheria-frigate": {
    "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "silk-honey-grass-crate": {
+   "cost": 12150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
+   "kids": 2
+  },
+  "simple-cron-meal": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Cooking\":396800}",
    "kids": 4
   },
-  "silk-diamond-wall": {
-   "cost": 53195450,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "silver-embroidered-trainers-clothes": {
-   "cost": 0,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "skilled-cooks-fish-fillet-chip-cooking-box": {
-   "cost": 13300,
+  "skilled-cooks-meat-stew-cooking-box": {
+   "cost": 24800,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 1
   },
-  "smoked-sausage": {
-   "cost": 44034,
-   "buy": false,
+  "smooth-milk-tea": {
+   "cost": 41142,
+   "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
    "exp": "{}",
    "kids": 4
   },
-  "soft-red-bean-sirutteok": {
+  "sorceress-ahon-kiruss-armor": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "sour-pickled-fish": {
    "cost": 0,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{}",
+   "exp": "{\"Cooking\":12000}",
    "kids": 4
   },
-  "sour-citron-cider": {
-   "cost": 1204,
+  "special-arehaza-meal": {
+   "cost": 34109,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{\"Cooking\":18000}",
-   "kids": 4
-  },
-  "special-ancient-mushroom-crate": {
-   "cost": 25450,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "special-carrot-crate": {
-   "cost": 23050,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "special-dry-mane-grass-crate-7676": {
-   "cost": 139150,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "special-fortune-teller-mushroom-crate-7678": {
-   "cost": 154150,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "special-hump-mushroom-crate-7687": {
-   "cost": 197150,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "special-onion-crate": {
-   "cost": 31550,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "special-pumpkin-crate": {
-   "cost": 30950,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "special-sky-mushroom-crate": {
-   "cost": 28150,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "special-tiger-mushroom-crate-7683": {
-   "cost": 180150,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "splash-swimming-goggles": {
-   "cost": 3590650,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
+   "exp": "{\"Cooking\":145600}",
    "kids": 5
   },
-  "spring-flower-drawers": {
-   "cost": 56132000,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "spring-picnic-flower-basket": {
-   "cost": 31977000,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "spring-picnic-flower-pot-g": {
-   "cost": 31996000,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 4
-  },
-  "standardized-timber-square": {
-   "cost": 186400,
+  "special-carrot-juice": {
+   "cost": 6711,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 1
+   "per": 2.615926,
+   "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
+   "exp": "{\"Cooking\":27300}",
+   "kids": 4
   },
-  "steel": {
-   "cost": 18920,
+  "special-dwarf-mushroom-crate-7680": {
+   "cost": 332150,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
-  "steel-lumbering-axe": {
-   "cost": 27830,
+  "special-garlic-crate": {
+   "cost": 25350,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 3
+   "kids": 2
   },
-  "steel-taritas-helmet-of-agility": {
-   "cost": 66150,
+  "special-leccinum-crate": {
+   "cost": 281150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 4
+   "kids": 2
   },
-  "stir-fried-vegetables": {
-   "cost": 3620,
+  "special-paprika-crate": {
+   "cost": 31850,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "special-purple-mushroom-crate": {
+   "cost": 282150,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "special-stir-fried-meat": {
+   "cost": 53534,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{\"Cooking\":15600}",
+   "exp": "{}",
    "kids": 4
   },
-  "striker-serendian-smith-garb": {
-   "cost": 814950,
+  "special-tomato-crate-7666": {
+   "cost": 166150,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "splendid-helix-elixir": {
+   "cost": 479042,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "spring-flower-sofa": {
+   "cost": 87490600,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "sturdy-acacia-plywood": {
-   "cost": 447024,
+  "spring-picnic-flower-box-a": {
+   "cost": 31738000,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "spring-picnic-flower-pot-m": {
+   "cost": 32728000,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "star-diamond": {
+   "cost": 318972,
    "buy": false,
    "per": 2.5,
    "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{\"Alchemy\":40800}",
    "kids": 2
   },
-  "sturdy-palm-plywood": {
-   "cost": 404944,
+  "steel-combat-barding": {
+   "cost": 38150,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 3
+  },
+  "steel-tanning-knife": {
+   "cost": 30850,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "steel-taritas-shoes": {
+   "cost": 331020,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "strange-sounding-ivory-flute": {
+   "cost": 0,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 3
+  },
+  "striker-shroud-knight-armor": {
+   "cost": 2478038,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":67200}",
+   "kids": 5
+  },
+  "sturdy-barricade": {
+   "cost": 104030,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "sturdy-snow-white-stone": {
+   "cost": 357451,
    "buy": false,
    "per": 2.5,
    "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{\"Alchemy\":40800}",
+   "exp": "{\"Alchemy\":71200}",
+   "kids": 5
+  },
+  "sunflower-crate-7438": {
+   "cost": 40650,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
    "kids": 2
   },
-  "sun-dried-salt": {
-   "cost": 2000,
-   "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 1
-  },
-  "supreme-lightweight-plume": {
-   "cost": 727708,
+  "supreme-thick-fur": {
+   "cost": 648316,
    "buy": true,
    "per": 2.5,
    "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{\"Alchemy\":67200}",
    "kids": 2
   },
-  "sweet-fig-pie": {
-   "cost": 1065,
+  "sweet-honey-wine": {
+   "cost": 86849,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{}",
+   "exp": "{\"Cooking\":24800}",
    "kids": 4
   },
-  "tadd-kunai-of-crimson-flame": {
+  "tadd-kunai-of-temptation": {
    "cost": 848980,
    "buy": true,
    "per": 1,
@@ -2632,7 +2640,7 @@
    "exp": "{}",
    "kids": 5
   },
-  "talis-gloves-of-agility": {
+  "talis-gloves-of-iron-wall": {
    "cost": 74350,
    "buy": false,
    "per": 1,
@@ -2640,473 +2648,473 @@
    "exp": "{}",
    "kids": 4
   },
-  "tamer-calpheon-noble-dress": {
-   "cost": 460180,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "tarif-white-cedar-jewelry-box": {
-   "cost": 9242552,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":800800}",
-   "kids": 5
-  },
-  "tattered-leather-bag": {
-   "cost": 0,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "theos-ornamental-knot-of-temptation": {
-   "cost": 261379,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 4
-  },
-  "third-tier-of-the-fountain": {
-   "cost": 52771121,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":8216800}",
-   "kids": 5
-  },
-  "timber-for-upgrade": {
-   "cost": 0,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "top-quality-cooking-honey": {
-   "cost": 112200,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 1
-  },
-  "trace-of-death": {
-   "cost": 26400,
-   "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 1
-  },
-  "traditional-design-floor": {
-   "cost": 11966100,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 4
-  },
-  "truffle-mushroom-crate": {
-   "cost": 1877150,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "tyrants-blood": {
-   "cost": 141277,
-   "buy": false,
-   "per": 2.828536,
-   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
-   "exp": "{\"Alchemy\":34000}",
-   "kids": 4
-  },
-  "ultimate-ain-foxspirit-charm": {
-   "cost": 1804380,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "ultimate-ain-shamshir": {
-   "cost": 1519375,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-azwell-crossbow": {
-   "cost": 871850,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 4
-  },
-  "ultimate-azwell-sacramentum": {
-   "cost": 364733,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 4
-  },
-  "ultimate-bares-crossbow": {
-   "cost": 1735978,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":14400}",
-   "kids": 5
-  },
-  "ultimate-bares-sacramentum": {
-   "cost": 1864008,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":14400}",
-   "kids": 5
-  },
-  "ultimate-combined-magic-crystal-hoom": {
-   "cost": 0,
+  "tamer-garnier-troupe-garb": {
+   "cost": 3354350,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "ultimate-delphad-castillions-carnage-hammers": {
-   "cost": 0,
-   "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "ultimate-delphad-castillions-carnage-staff": {
-   "cost": 0,
-   "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "ultimate-geumgang-gombangdae": {
-   "cost": 1304599,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-jade-binyeo-knife": {
-   "cost": 485169,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-kalis-hammers": {
-   "cost": 1848385,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-kalis-slayer": {
-   "cost": 1845855,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-krea-gauntlet": {
-   "cost": 1811188,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":14400}",
-   "kids": 5
-  },
-  "ultimate-krea-sacramentum": {
-   "cost": 1341558,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":14400}",
-   "kids": 5
-  },
-  "ultimate-leather-vambrace": {
-   "cost": 424539,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-quitar-shuriken": {
-   "cost": 954580,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "ultimate-rosar-longbow": {
-   "cost": 485520,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "ultimate-seleth-axe": {
-   "cost": 1553703,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-seleth-longsword": {
-   "cost": 1515863,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-steel-dagger": {
-   "cost": 326619,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-taritas-helmet": {
-   "cost": 533287,
+  "taritas-armor-of-intimidation": {
+   "cost": 140953,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":34000}",
    "kids": 3
   },
-  "ultimate-wooden-gourd-bottle": {
-   "cost": 494945,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-yuria-kyve": {
-   "cost": 1795599,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "ultimate-zereth-armor": {
-   "cost": 352140,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 4
-  },
-  "urimok-wardrobe": {
-   "cost": 71298080,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 6
-  },
-  "valencian-handmade-table": {
-   "cost": 404990,
+  "tea-with-fine-scent": {
+   "cost": 25672,
    "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 4
-  },
-  "vanadium-ingot-crate-55868": {
-   "cost": 67550,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "velian-handcrafted-sofa": {
-   "cost": 1810740,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 4
-  },
-  "verdure-draught": {
-   "cost": 1440000,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "volcanic-rock-decorated-bedside-table": {
-   "cost": 41939760,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 6
-  },
-  "wagon-registration-forest-path-wagon": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":760400}",
-   "kids": 6
-  },
-  "warrior-jordines-casual-wear": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "whale-meat-salad": {
-   "cost": 441962,
-   "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{\"Cooking\":39000}",
-   "kids": 5
-  },
-  "white-coral-belt": {
-   "cost": 662428,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "white-wagon-flag": {
-   "cost": 303137,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":67200}",
+   "exp": "{\"Cooking\":27300}",
    "kids": 4
   },
-  "winter-wood-bookcase": {
-   "cost": 44181500,
+  "thick-aloe-yogurt": {
+   "cost": 21625,
+   "buy": true,
+   "per": 2.615926,
+   "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "thornwood-plank": {
+   "cost": 2460,
+   "buy": false,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{}",
+   "kids": 1
+  },
+  "tin-candelabra-with-four-candles": {
+   "cost": 1250800,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 5
+   "kids": 4
   },
-  "winter-wood-wall-lamp": {
-   "cost": 44207000,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 5
-  },
-  "wizard-calpheon-noble-suit": {
-   "cost": 3490000,
+  "topaz-earrings": {
+   "cost": 32050,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 3
+   "kids": 2
   },
-  "won-magic-crystal-carmae": {
-   "cost": 140800000,
+  "trace-of-memory": {
+   "cost": 42400,
+   "buy": true,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{}",
+   "kids": 1
+  },
+  "traditional-mattress": {
+   "cost": 1724400,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "truffle-mushroom-hypha": {
+   "cost": 10187000,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
-   "kids": 3
+   "kids": 2
   },
-  "wooden-gourd-bottle": {
-   "cost": 494945,
+  "ultimate-agerian-gloves": {
+   "cost": 181960,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "ultimate-ain-hammers": {
+   "cost": 1839745,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "ultimate-ain-slayer": {
+   "cost": 1837215,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "ultimate-azwell-foxspirit-charm": {
+   "cost": 428350,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "ultimate-azwell-shamshir": {
+   "cost": 338663,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 4
+  },
+  "ultimate-bares-foxspirit-charm": {
+   "cost": 1767200,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "ultimate-bares-shamshir": {
+   "cost": 1773588,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":14400}",
+   "kids": 5
+  },
+  "ultimate-crow-noble-sword": {
+   "cost": 391099,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "ultimate-delphad-castillions-carnage-kriegsmesser": {
+   "cost": 0,
+   "buy": true,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "ultimate-dohr-mareca": {
+   "cost": 442463,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "ultimate-gravity-cores-of-augmentation": {
+   "cost": 449613,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "ultimate-jooknip-gombangdae": {
+   "cost": 1334895,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "ultimate-kalis-kriegsmesser": {
+   "cost": 1530369,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":27600}",
    "kids": 5
   },
-  "workers-elixir": {
-   "cost": 72554,
-   "buy": true,
-   "per": 2.828536,
-   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
-   "exp": "{\"Alchemy\":45520}",
-   "kids": 4
-  },
-  "wukong-shroud-knight-armor": {
-   "cost": 2478038,
-   "buy": true,
+  "ultimate-kalis-swallowtail-fan": {
+   "cost": 1739520,
+   "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":67200}",
+   "exp": "{}",
    "kids": 5
   },
-  "yuria-axe-of-temptation": {
+  "ultimate-krea-horn-bow": {
    "cost": 0,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":14400}",
+   "kids": 6
+  },
+  "ultimate-krea-shamshir": {
+   "cost": 1523988,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":14400}",
+   "kids": 5
+  },
+  "ultimate-luka-quoratum": {
+   "cost": 466003,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":27600}",
    "kids": 5
   },
-  "yuria-kriegsmesser": {
-   "cost": 1566895,
+  "ultimate-rhik-talisman": {
+   "cost": 989560,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "ultimate-rosar-ornamental-knot": {
+   "cost": 404520,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 3
+  },
+  "ultimate-seleth-blade": {
+   "cost": 1496943,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":27600}",
    "kids": 5
   },
-  "yuria-sacramentum": {
-   "cost": 1874719,
+  "ultimate-seleth-power-pole": {
+   "cost": 1894408,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":14400}",
+   "kids": 5
+  },
+  "ultimate-steel-taritas-gloves": {
+   "cost": 262180,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "ultimate-theos-ornamental-knot": {
+   "cost": 347309,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 4
+  },
+  "ultimate-yuria-axe": {
+   "cost": 1585815,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{\"Alchemy\":27600}",
    "kids": 5
   },
-  "zereth-armor": {
-   "cost": 352140,
+  "ultimate-yuria-longsword": {
+   "cost": 1547975,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "ultimate-zereth-helmet": {
+   "cost": 250060,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "usable-leather-bag": {
+   "cost": 0,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 3
+  },
+  "valkyrie-black-leopard-armor": {
+   "cost": 1881775,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":134000}",
+   "kids": 5
+  },
+  "vangertz-shield-of-crimson-flame": {
+   "cost": 247039,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "velian-handcrafted-wardrobe": {
+   "cost": 376260,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
-  "zereth-shoes": {
-   "cost": 279180,
+  "vigiliae-clavis": {
+   "cost": 471063,
    "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "volcanic-rock-decorated-chair": {
+   "cost": 53437700,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 6
+  },
+  "wagon-registration-noble-wagon": {
+   "cost": 6998863,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":480400}",
+   "kids": 5
+  },
+  "warrior-serendian-smith-garb": {
+   "cost": 814950,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "whale-tendon-potion": {
+   "cost": 5282309,
+   "buy": true,
+   "per": 2.828536,
+   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
+   "exp": "{\"Alchemy\":28800}",
+   "kids": 4
+  },
+  "white-horn-bow": {
+   "cost": 1180419,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 6
+  },
+  "white-warrior-horn-bow": {
+   "cost": 1484708,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":14400}",
+   "kids": 6
+  },
+  "winter-wood-chair": {
+   "cost": 66692500,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "wise-mans-blood": {
+   "cost": 141268,
+   "buy": true,
+   "per": 2.828536,
+   "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
+   "exp": "{\"Alchemy\":34000}",
+   "kids": 4
+  },
+  "wizard-edans-travel-wear": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "won-magic-crystal-harphia": {
+   "cost": 131300000,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 3
+  },
+  "wool": {
+   "cost": 40800,
+   "buy": true,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{}",
+   "kids": 1
+  },
+  "wp-potion-extra-large": {
+   "cost": 2370,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 1
+  },
+  "yellow-starfish-wall": {
+   "cost": 62313200,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "yuria-blade": {
+   "cost": 1529055,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "yuria-longbow": {
+   "cost": 1461675,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "yuria-shamshir": {
+   "cost": 1489999,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "zereth-armor-of-intimidation": {
+   "cost": 71470,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 4
+  },
+  "zereth-shoes-of-iron-wall": {
+   "cost": 71470,
+   "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
@@ -3773,7 +3781,7 @@
   "list:Fishing": "74c609b7dc0a",
   "list:Alchemy": "b926d20552ab",
   "list:Cooking": "b33400e57112",
-  "list:Processing": "f65dd0178241",
+  "list:Processing": "8480208bc02a",
   "list:Craft House": "87668e5c4139",
   "list:Gathering": "cbbf10b60938",
   "list:Vendors": "afeeca241845",
