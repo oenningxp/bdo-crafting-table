@@ -1,4 +1,4 @@
-"""The Lightstones, Journals, Knowledge and Class Skills tabs.
+"""The Lightstones and Class Skills tabs. (Journals: make_journals.py)
 Run after a new extraction: python3 tools/make_library.py <extraction data folder> <picture sheets folder>
 Writes public/lib/<version>/*.json and *.webp (a new name for new content: the desktop app keeps files it fetched once). The pages: src/js/12b-lightstones.js, 12c-library.js."""
 import json, re, sys, shutil, collections
@@ -26,30 +26,6 @@ for c in load("lightstone_combinations.json")["combinations"]:
             if re.search(r, t): f.add(k)
     sets.append([cl(c["name"]).split("] [")[0].strip("[]"), [int(u.split(":")[-1]) for u in c["required"]["urns"]], E, sorted(f), int(life)])
 put("lightstones.json", {"s": sets}); print("lightstone sets", len(sets), sum(x[4] for x in sets), "life")
-# ---- adventure logs
-B = {0: "All AP +{}", 1: "All DP +{}", 2: "Max HP +{}", 4: "Max Stamina +{}", 5: "Weight Limit +{} LT", 6: "Inventory +{}", 7: "All Accuracy +{}", 8: "All Evasion +{}", 9: "Enhancement Chance +{}"}
-J = []
-for j in load("adventure_journals.json")["journals"]:
-    bk = []
-    for b in j["books"]:
-        L = [x for x in cl(b["name"]).split("\n") if x]
-        bk.append([L[0], flat(b.get("requirement")), [[p["quest"]["id"], flat(p["quest"]["name"]), "; ".join(x for x in flat(p["quest"]["objective"]).split(";") if x.strip()).replace(";  ", "; "), p["quest"].get("giver") or "",
-                   B[p["bonus"]["type"]].format(p["bonus"]["value"]) if p.get("bonus") and p["bonus"]["type"] in B else ""] for p in b["pages"]], int(re.search(r"(\d+)$", b.get("icon") or "").group(1)) if re.search(r"(\d+)$", b.get("icon") or "") else 0])
-    J.append([j["key"], cl(j["name"]), flat(j.get("description")), bk])
-put("journals.json", J); print("journals", len(J), "chapters", sum(len(b[2]) for j in J for b in j[3]))
-# ---- knowledge: themes [key, name, parent index], entries [name, theme index, how to get it, picture, item id]
-k = load("knowledge.json"); im = json.load(open(PK / "know.json"))["im"]; miss = set(json.load(open(PK / "know.json"))["miss"]); T = {t["urn"]: t for t in k["themes"]}
-E = [e for e in k["entries"] if e.get("name") and e["theme"] in T]
-used = set()
-for e in E:
-    u = e["theme"]
-    while u in T and u not in used: used.add(u); u = T[u].get("parent")
-TL = [t for t in k["themes"] if t["urn"] in used]; ix = {t["urn"]: i for i, t in enumerate(TL)}
-pic = lambda p: im[p] if p in im and p not in miss else im["ui_artwork/collected_study.webp"]
-acq = lambda s: re.sub(r"^Can be obtained through \[(\w+)\]\s*", r"\1: ", flat(s)).rstrip(": ")
-rows = sorted(([flat(e["name"]), ix[e["theme"]], acq(e.get("acquisition")), pic(e["image"]), *([int(e["item"].split(":")[-1])] if e.get("item") else [])] for e in E), key=lambda r: (r[1], r[0].lower()))
-put("knowledge.json", {"t": [[flat(t.get("name") or "Other"), ix.get(t.get("parent"), -1)] for t in TL], "e": rows}); print("knowledge", len(rows), "themes", len(TL))
-for f in PK.glob("k-*.webp"): shutil.copy(f, OUT / f.name)
 # ---- class skills: one file per class
 CLS = {0: "Warrior", 1: "Hashashin", 2: "Sage", 3: "Wukong", 4: "Ranger", 5: "Guardian", 6: "Scholar", 7: "Drakania", 8: "Sorceress", 9: "Nova", 10: "Corsair", 11: "Lahn", 12: "Berserker", 15: "Maegu", 16: "Tamer", 17: "Shai", 19: "Striker", 20: "Musa", 21: "Maehwa", 23: "Mystic", 24: "Valkyrie", 25: "Kunoichi", 26: "Ninja", 27: "Dark Knight", 28: "Wizard", 29: "Archer", 30: "Woosa", 31: "Witch", 32: "Seraph", 33: "Dosa", 34: "Deadeye"}
 REQ = re.compile(r"^(Preceding|Prerequisite|Precedent|Skills? you cannot|Main weapon skills? you|Succession skills? you|Weapon:|Auto-learn|\[)", re.I)

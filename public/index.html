@@ -1047,24 +1047,22 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .tgrp.open .tmenu{display:block}.tabs .tmenu button{width:100%;border-right:0;border-bottom:1px solid #262c37;white-space:nowrap;padding:0 10px;font-size:14.5px!important}.tabs .tmenu button:last-child{border-bottom:0}
 .tabs .tmenu button:hover{background:#232936;color:#fff}.tabs .tmenu button.on:before{display:none}.tabs.nocount .tmenu small{display:none}
 .mcg .mc::after{content:"";margin-left:auto;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}.mcg[open]>.mc::after{transform:rotate(-135deg)}.mcg>.mc{cursor:pointer;list-style:none}.mcg>button.mc{padding-left:30px!important}.mcg>button.mc::after{display:none}
-/* Lightstones, Class Skills, Journals, Knowledge */
+/* Lightstones, Class Skills */
 .lbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0}.lbar>input{flex:1 1 230px;min-width:0;max-width:420px;margin-left:auto}
 .seg{display:flex;flex-wrap:wrap}.seg button{border-radius:0;margin-left:-1px}.seg button.on,.lchips button.on{color:#f1d79a;border-color:var(--gold);background:#2a2620;position:relative;z-index:1}.seg button small{opacity:.65}
 .lchips{display:flex;flex-wrap:wrap;gap:6px}.lchips button{padding:5px 11px;font-size:13.5px}
 .lsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));grid-auto-rows:1fr;gap:12px}
 .lsc{display:flex;flex-direction:column;gap:9px;padding:13px 14px;background:var(--panel);border:1px solid var(--line);border-radius:4px;min-width:0}.lsc h3{margin:0;font-size:16.5px}.lsc h3::before{display:none}
 .lss{display:flex;gap:7px}.lsn{margin:0;font-size:13px;color:var(--mute)}.lsc ul{margin:0;padding:0;list-style:none;flex:1}.lsc li{padding:2px 0}.lsf{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:9px;flex-wrap:wrap}.lsf small{color:var(--mute)}.lsf button{padding:5px 10px;font-size:13px}
-.ccls{display:grid;grid-auto-rows:1fr;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;margin:14px 0}.ccls a,.kcat a{display:flex;align-items:center;gap:12px;padding:10px 12px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:inherit;text-decoration:none}.ccls a:hover,.kcat a:hover,.jc:hover{border-color:var(--gold)}
-.ccls img{width:42px;height:42px;object-fit:contain;flex:none}.ccls span,.kcat span{min-width:0;display:grid}.ccls small,.kcat small{color:var(--mute)}
-.skl,.kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px;margin:14px 0}.skl{grid-auto-rows:122px}.kl{grid-auto-rows:78px}
-.skc,.kr{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;min-width:0;width:100%;height:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:inherit;font:inherit;white-space:normal;cursor:pointer}.kr{align-items:center}.skc:hover,.kr:hover{border-color:var(--gold)}
-.skp{flex:none;width:44px;height:44px;background-repeat:no-repeat}.skt,.kr>span{display:grid;gap:2px;min-width:0;align-content:start;line-height:1.3}.skt b,.kr b{font-size:14.5px}.skt small,.kr small{color:var(--mute);font-size:12.5px;font-weight:400}.skt>span{color:#c4cad6;font-size:13.5px;font-weight:400}.skt em{font-style:normal;color:#e8cf95;font-size:13px;font-weight:400}
+.ccls{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:150px;gap:12px;margin:14px 0}.ccls a{position:relative;overflow:hidden;display:block;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:inherit;text-decoration:none}.ccls a:hover{border-color:var(--gold)}
+.ccls a>span{position:relative;z-index:1;display:grid;gap:3px;align-content:center;justify-items:start;height:100%;padding:12px 14px;width:62%;line-height:1.25}.ccls a>span img{width:38px;height:38px;object-fit:contain}.ccls b{font-size:16.5px;text-shadow:0 1px 4px #0c0e13,0 0 8px #0c0e13}.ccls small{color:var(--mute);text-shadow:0 1px 4px #0c0e13}
+.cart{position:absolute;right:0;bottom:0;height:100%;width:66%;object-fit:contain;object-position:right bottom;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+@media(max-width:1250px){.ccls{grid-template-columns:repeat(4,1fr)}}@media(max-width:800px){.ccls{grid-template-columns:repeat(2,1fr);grid-auto-rows:132px;gap:9px}.ccls a>span{padding:10px;width:70%}.ccls b{font-size:15px}}
+.skl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px;margin:14px 0}.skl{grid-auto-rows:122px}
+.skc{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;min-width:0;width:100%;height:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:inherit;font:inherit;white-space:normal;cursor:pointer}.skc:hover{border-color:var(--gold)}
+.skp{flex:none;width:44px;height:44px;background-repeat:no-repeat}.skt{display:grid;gap:2px;min-width:0;align-content:start;line-height:1.3}.skt b{font-size:14.5px}.skt small{color:var(--mute);font-size:12.5px;font-weight:400}.skt>span{color:#c4cad6;font-size:13.5px;font-weight:400}.skt em{font-style:normal;color:#e8cf95;font-size:13px;font-weight:400}
 .lpop .gpin{width:min(560px,100%);gap:12px;padding:14px;border-radius:4px;border-color:var(--frame2);background:#181b22}.lph{display:flex;gap:12px;align-items:center}.lph>span{display:grid;flex:1;min-width:0;gap:2px}.lph b{font-size:17px}.lph small{color:var(--mute)}.lph button{flex:none}
 .lpl{margin:0;padding:0;list-style:none;overflow:auto;display:grid;gap:10px;line-height:1.45}.lpl li{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:10px}.lpl em{font-style:normal;color:#e8cf95}.lpl small{color:var(--mute);font-size:13px}.lpl a{color:#e8cf95}
-.jc{display:flex;flex-direction:column;gap:7px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:inherit;text-decoration:none}.jc b{font-size:16.5px}.jc small,.jc em{color:var(--mute);font-style:normal}.jc em{font-size:13.5px}.jbar{display:block;height:4px;background:#0d0f13;margin-top:auto}.jbar i{display:block;height:100%;background:var(--gold)}
-.jbon{display:flex;flex-wrap:wrap;gap:6px}.jbk{display:grid;gap:8px;margin:12px 0}.jbk details{background:var(--panel);border:1px solid var(--line);border-radius:4px}.jbk summary{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;list-style:none}.jbk summary:hover b{color:var(--gold)}.jbk summary small{color:var(--mute);flex:none}.jbk details>.note,.jbk .acts{margin:0 14px 10px}
-.jp{display:flex;gap:11px;align-items:flex-start;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}.jp>span{display:grid;gap:2px;min-width:0;flex:1}.jp>span>span{color:#c4cad6;font-size:14px;overflow-wrap:anywhere}.jp em{font-style:normal;color:#e8cf95;flex:none;max-width:40%;text-align:right}.jp.d>span{opacity:.55}.jp input{margin-top:3px;flex:none}
-.kcat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));grid-auto-rows:1fr;gap:10px;margin:14px 0}.kp{flex:none;width:44px;height:44px;border-radius:50%;background-color:#0d0f13;background-size:440px 440px}
 .lnote,.home .jbon{max-width:660px}
 .lsc h3,.lsc h3 a{padding-left:0}
 /* lightstone sets: seven to a row, every card the same height whatever the filter */
@@ -1072,6 +1070,34 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .lsc li{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:1.3;padding:1px 0;color:#c4cad6}.lsc li b{color:#e8cf95;font-weight:500;white-space:nowrap}.lsf{flex-wrap:nowrap;padding-top:7px;min-height:38px}.lsf span{display:flex;gap:7px;align-items:baseline;min-width:0;flex-wrap:wrap}.lsf small{font-size:12px}.lsf button{padding:4px 13px;font-size:13px;flex:none}
 @media(min-width:1500px){.lsg{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(min-width:1500px) and (max-width:1700px){.lsg{grid-auto-rows:324px}}
+/* Journals: the game's Adventure Log in the site's slate and gold (src/js/12d-journals.js) */
+.jbar{display:block;height:4px;background:#0d0f13;border-radius:2px;overflow:hidden}.jbar i{display:block;height:100%;background:var(--gold)}
+.jwin{display:grid;grid-template-columns:300px minmax(0,1fr);margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.jside{display:flex;flex-direction:column;border-right:1px solid var(--line);background:#14171e;min-height:0;position:relative}.jsr{display:flex;gap:8px;padding:12px}.jsr input{flex:1;min-width:0;width:100%}.jhome{display:grid;place-items:center;width:42px;flex:none;border:1px solid var(--line);border-radius:4px;color:var(--gold)}.jhome:hover{border-color:var(--gold)}
+.jlist{flex:1 1 0;min-height:max(420px,calc(100vh - 372px));height:0;overflow:auto;scrollbar-width:thin}.jin .jwin{margin:12px 0}.jlist summary{padding:10px 14px;cursor:pointer;font-weight:600;color:var(--gold);background:#1b1f28;border-block:1px solid var(--line);list-style:none;display:flex;justify-content:space-between}.jlist summary::after{content:"";width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:5px}.jlist details[open]>summary::after{transform:rotate(225deg);margin-top:9px}
+.jlist a{display:grid;grid-template-columns:1fr auto;gap:5px 10px;padding:9px 14px 10px;color:inherit;text-decoration:none;border-bottom:1px solid #232833;line-height:1.3}.jlist a small{color:var(--mute)}.jlist .jbar{grid-column:1/-1}.jlist a:hover{background:#1d222c}.jlist a.on{background:#262c39;box-shadow:inset 3px 0 var(--gold)}
+.jtot{margin:12px;padding:12px;border:1px solid var(--gold);color:var(--gold);background:#1b1f28;font-weight:600}.jtot:hover{background:#2a2c2e}
+.jmain{padding:16px 18px 18px;min-width:0}.jh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;margin-bottom:12px}.jh h3::before,.jh h3::after{display:none}.jh h3{margin:0;padding:0;border:0;font-size:20px}.jh h3 a{color:inherit}.jh small{color:var(--mute);font-size:14px}
+.jshelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:0 2%;padding:2.2% 5% 3.4%;aspect-ratio:1179/855;max-height:max(560px,calc(100vh - 285px));max-width:100%;margin:auto;background:center/100% 100% no-repeat url(/journal/b6d7ecbc/shelf.webp)}
+.jshelf.fl{aspect-ratio:auto;max-height:none;background:none;grid-template-rows:none;padding:0;gap:14px 2%;margin-bottom:16px}
+.jb{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0;min-height:0;color:inherit;text-decoration:none;padding:3% 0 7%}.jshelf>.jb:nth-child(n+5){padding:5% 0 5%}.jcov{position:relative;flex:0 1 auto;min-height:0;aspect-ratio:190/262;height:78%;max-width:100%;transition:transform .15s;filter:drop-shadow(0 8px 9px #0009)}.jshelf.fl .jcov{height:auto;width:min(100%,170px)}.jcov svg{display:block;width:100%;height:100%}
+.jb:hover .jcov{transform:translateY(-5px)}.jb:hover .jpl,.jb:focus-visible .jpl{border-color:var(--gold)}.jpl{position:absolute;left:5%;right:5%;bottom:5%;padding:5px 6px;font-size:13px;line-height:1.25;text-align:center;background:#12151ce8;border:1px solid #6b5b36;border-radius:2px;color:#f0e4c4;overflow-wrap:anywhere}
+.jb .jbar{width:70%;flex:none}.jb small{color:#c9d0dc;font-size:12.5px;line-height:1.2;text-shadow:0 1px 3px #000}.jb.d small{color:var(--gold)}
+.jnav{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px}.jnav a,.jnav button{flex:none;display:grid;place-items:center;min-width:40px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:4px;color:var(--gold);background:#1b1f28;font-size:18px;text-decoration:none}.jnav a:hover,.jnav button:hover:not(:disabled),.jnav .on{border-color:var(--gold)}.jnav a[aria-disabled],.jnav button:disabled{opacity:.35;cursor:default}.jnav select{flex:0 1 340px;min-width:0;height:40px}.jno{flex:none;color:var(--mute);white-space:nowrap}
+.jacts{justify-content:center;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.jopen{display:grid;grid-template-columns:1fr 1fr;min-height:640px;max-width:1080px;margin:auto;background:center/100% 100% no-repeat url(/journal/b6d7ecbc/book.webp)}
+.jl,.jr{padding:58px 34px 56px 62px;min-width:0}.jr{padding:58px 62px 56px 34px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.jl h4{margin:0 0 14px;font-size:21px;line-height:1.25;color:#f2e2b4;font-weight:600}.jl h5{margin:16px 0 8px;font-size:14px;color:var(--gold);font-weight:600}.jl ol{margin:0;padding-left:22px;display:grid;gap:9px;line-height:1.5}.jl ol li::marker{color:var(--gold)}.jl a,.jr a{color:#a9c8f2}
+.jll{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;font-size:14px;line-height:1.3}.jll small{display:block;color:var(--mute);font-size:12.5px}.jreq{margin:18px 0 0;padding-top:12px;border-top:1px solid #57627a66;color:var(--mute);font-size:14px}
+.jpic{display:block;max-width:100%;height:auto}.jpic.p{width:min(100%,350px);max-height:330px}.jpic.s{width:112px;border-radius:4px}.jpic.no{height:60px}
+.jgoal,.jrew{width:100%;display:grid;gap:4px;text-align:center;padding:11px 14px;border:1px solid #57627a88;border-radius:4px;background:#12151c99;line-height:1.4}.jgoal b,.jrew b{color:var(--gold);font-size:14px;font-weight:600}.jgoal.d span{color:var(--mute)}.jgoal i{font-style:normal;color:#86c56a;margin-right:6px}.jbn{color:#f2e2b4;font-size:17px}.jbn small{color:var(--mute)}.jrew .mu{color:var(--mute)}
+.jstamp{margin-top:auto;padding:11px 24px;border:1px solid var(--gold);color:var(--gold);background:#12151c;font-weight:600}.jstamp:hover{background:#2a2c2e}.jstamp.on{border:3px double var(--gold);border-radius:50%;width:92px;height:92px;padding:0;transform:rotate(-13deg);background:none;font-size:17px}
+.jgt{margin:14px 0 8px;color:var(--gold);font-size:15px}.jsh{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));grid-auto-rows:1fr;gap:10px}.jsh a{display:flex;gap:12px;align-items:center;padding:10px;background:#171b23;border:1px solid var(--line);border-radius:4px;color:inherit;text-decoration:none}.jsh a:hover,.jres a:hover{border-color:var(--gold)}.jcs{width:54px;height:74px;flex:none}.jsh span{display:grid;gap:4px;flex:1;min-width:0;line-height:1.3}.jsh .jbar{display:block}.jsh small{color:var(--mute)}
+.jres{display:grid;gap:8px}.jres a{display:grid;gap:2px;padding:10px 12px;background:#171b23;border:1px solid var(--line);border-radius:4px;color:inherit;text-decoration:none}.jres small{color:var(--mute)}
+.jtt{width:100%;border-collapse:collapse}.jtt th,.jtt td{padding:9px 14px;border-top:1px solid var(--line);text-align:right}.jtt th:first-child,.jtt td:first-child{text-align:left}.jtt th{color:var(--mute);font-weight:500}.jtt .on{color:var(--gold)}
+@media(max-width:1100px){.jwin{grid-template-columns:230px minmax(0,1fr)}.jl{padding:44px 24px 44px 44px}.jr{padding:44px 44px 44px 24px}}
+@media(max-width:800px){.jwin{display:block}.jside{border-right:0;border-bottom:1px solid var(--line)}.jlist{flex:none;height:auto;min-height:0}.jmain{padding:12px 10px}.jshelf{aspect-ratio:auto;max-height:none;grid-template-columns:1fr 1fr;grid-template-rows:none;gap:18px 12px;padding:16px 14px;background:#12151c;border:1px solid var(--line)}.jb,.jshelf>.jb:nth-child(n+5){padding:0}.jcov{height:auto;width:100%}
+  .jopen{display:block;min-height:0;background:linear-gradient(#262d3b,#1e2430);border:1px solid #4a556c;border-radius:4px}.jl{padding:18px 16px}.jr{padding:4px 16px 20px}.jstamp{margin-top:0}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2126,10 +2152,10 @@ addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"||!t.datas
 const nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){const p=img.parentNode;img.remove();if(p)p.classList.remove("hasimg");return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
 
 /* ================= STATE ================= */
-const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering","Barter","Craft House","Vendors","Grind","Lightstones","Class Skills","Journals","Knowledge","Boss Timer","Coupons","Patch & Events","My Recipes"];
+const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering","Barter","Craft House","Vendors","Grind","Lightstones","Class Skills","Journals","Boss Timer","Coupons","Patch & Events","My Recipes"];
 /* tabs that share one place in the row; the menu opens under it */
 const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter"]};
-const LST="Lightstones",SKL="Class Skills",JNL="Journals",KNW="Knowledge",LIBTABS=[LST,SKL,JNL,KNW];
+const LST="Lightstones",SKL="Class Skills",JNL="Journals",LIBTABS=[LST,SKL,JNL];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),have=LS.get("bdoct-have",{}),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
 let tab=location.hash.length>1?LS.get("bdoct-tab","Alchemy"):"Home"; // the app opens on Home; a link to a page keeps its tab
@@ -2493,9 +2519,9 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
 /* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
-const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Class Skills":40,"Journals":30,"Knowledge":45};
+const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Class Skills":40,"Journals":30};
 /* tabs without a picture of their own use a region's */
-const HEROPIC={"Lightstones":"r-outer-edania","Class Skills":"r-calpheon","Journals":"r-balenos","Knowledge":"r-drieghan"};
+const HEROPIC={"Lightstones":"r-outer-edania","Class Skills":"r-calpheon","Journals":"r-balenos"};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -2506,7 +2532,7 @@ function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB
   <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
 function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%")}
 /* the title picture has one height on every page and the first cards start right under it, never over it */
-const HERO_FIRST=".lbar,.ccls,.jbk,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
+const HERO_FIRST=".lbar,.ccls,.jwin,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
 function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(":scope>.home");if(!h||!h.offsetParent||h.dataset.fit===innerWidth+"")return;
   /* the line where the cards start; a section title, when there is one, sits just above it */
   const f=[...h.children].find(e=>e.matches(HERO_FIRST)),L=innerWidth>800?292:255;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",L-12+"px");return}
@@ -2653,7 +2679,7 @@ function renderGrindRegion(slug){const v=$("#view");if(!GG){renderGrind(null);re
     return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+"/h":"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div></div>`}
 /* ================= LIGHTSTONES (#lightstones/<life|combat>) =================
    The 165 lightstone sets of the game (public/lib/<version>/lightstones.json, tools/make_library.py): [name, [stones], [effects], [filters], life] */
-const LIB="lib/3808a8e9/";let LSETS=null,lsF=LS.get("bdoct-lsf",{life:1,f:""}),lsQ="";
+const LIB="lib/e8120d49/";let LSETS=null,lsF=LS.get("bdoct-lsf",{life:1,f:""}),lsQ="";
 const lsAmp=g=>g>=766000?null:Math.floor(g/1000)*1000+200+g%1000; /* 758001 → 758201, the amplified version */
 /* the cheaper of the normal and the amplified stone; null when the market sells neither */
 function lsPrice(g){const p=[g,lsAmp(g)].map(x=>x&&GID2[x]&&mkt(GID2[x])).filter(Boolean).map(m=>m[0]);return p.length?Math.min(...p):null}
@@ -2678,13 +2704,13 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-lsl],[data
 async function lsUse(s){openAuth();const go=k=>{const b=document.querySelector(`button[data-pt="${k}"]`);if(b)b.click()};
   if(s[4]){await loadLife();go("lgear");lSet().ls=[0,1,2,3].map(i=>s[1][i]||0);gSetK="lls";lDirty();$("#lMsg").textContent=`${s[0]} is in your life artifacts. Press Save to keep it.`}
   else{await loadGear();go("gear");LSS={art1:[s[1][0]||0,s[1][1]||0],art2:[s[1][2]||0,s[1][3]||0]};gDirty();$("#gEqMsg").textContent=`${s[0]} is in your artifacts. Press Save to keep it.`}}
-/* ================= CLASS SKILLS · JOURNALS · KNOWLEDGE =================
-   Read from the game files (public/lib/<version>, tools/make_library.py). #skills/<class>, #journals/<shelf>, #knowledge/<category> */
+/* ================= CLASS SKILLS =================
+   Read from the game files (public/lib/<version>, tools/make_library.py). #skills/<class>. Journals: 12d-journals.js */
 const libD={};let libQ={},libT=0;
 const libGet=(f,then)=>{if(libD[f])return libD[f];lazyJson(LIB+f+".json").then(d=>{libD[f]=d;then()}).catch(()=>{const p=$("#view .libload");if(p)p.textContent="Couldn't load this page. Try again in a moment."});return null};
 const libWait=t=>{$("#view").innerHTML=`<div class="home"><h2>${t}</h2><p class="note libload">Loading…</p></div>`};
 const libCrumb=(t,h,x)=>`<div class="crumb"><a href="#${h}">${t}</a> › <b>${esc(x)}</b></div>`;
-function renderLib(sub){const s=sub||"";({[LST]:renderLs,[SKL]:renderSkills,[JNL]:renderJournals,[KNW]:renderKnow})[tab](s)}
+function renderLib(sub){const s=sub||"";({[LST]:renderLs,[SKL]:renderSkills,[JNL]:renderJournals})[tab](s)}
 const libSub=()=>{const m=/^#\w+\/(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]):""};
 const libRe=()=>{if(LIBTABS.includes(tab)&&!DB[location.hash.slice(1)])renderLib(libSub())};
 /* ---- class skills */
@@ -2692,7 +2718,7 @@ const SKK=["Main weapon","Awakening","Succession","Passive"];
 function skPic([a,n]){return a?`<i class="skp" style="background-image:url(/${LIB}sk-${a}.webp);background-position:${-(n%12)*44}px ${-Math.floor(n/12)*44}px"></i>`:`<i class="skp"></i>`}
 function renderSkills(sub){const v=$("#view"),ix=libGet("skills",libRe);if(!ix){libWait(SKL);return}const C=ix.c;
   if(!C[sub]){v.innerHTML=`<div class="home"><h2>${SKL}</h2><p class="note lnote">Every skill of the ${Object.keys(C).length} classes with all its levels, straight from the game files. Pick a class.</p>
-    <div class="ccls">${Object.entries(C).map(([k,[n,c]])=>`<a href="#skills/${k}"><img src="/classes/${k}.webp" alt="" loading="lazy" data-oe="rm"><span><b>${esc(n)}</b><small>${c} skills</small></span></a>`).join("")}</div></div>`;return}
+    <div class="ccls">${Object.entries(C).map(([k,[n,c]])=>`<a href="#skills/${k}"><span><img src="/classes/${k}.webp" alt="" loading="lazy" data-oe="rm"><b>${esc(n)}</b><small>${c} skills</small></span><img class="cart" src="/classes/art-${k}.webp" alt="" loading="lazy" data-oe="rm"></a>`).join("")}</div></div>`;return}
   const L=libGet("skills-"+sub,libRe);if(!L){libWait(C[sub][0]);return}
   const Q=libQ.sk=libQ.sk&&libQ.sk.c===sub?libQ.sk:{c:sub,k:0,q:""},q=norm(Q.q),K=[0,1,2,3].filter(k=>L.some(s=>s[1]===k));if(!K.includes(Q.k))Q.k=K[0];
   const R=L.filter(s=>q?norm(s[0]+" "+s[3].map(r=>r[1]+" "+(r[2]||[]).join(" ")).join(" ")).includes(q):s[1]===Q.k);
@@ -2701,53 +2727,100 @@ function renderSkills(sub){const v=$("#view"),ix=libGet("skills",libRe);if(!ix){
   <div class="lbar"><div class="seg">${K.map(k=>`<button data-skk="${k}" class="${!q&&k===Q.k?"on":""}">${SKK[k]} <small>${L.filter(s=>s[1]===k).length}</small></button>`).join("")}</div><input id="libQ" data-lq="sk" type="search" placeholder="Search the skills of ${esc(C[sub][0])}…" aria-label="Search skills" value="${esc(Q.q)}"></div>
   <div class="skl">${R.map(s=>{const n=s[3].length,top=E(s[3][n-1]);return `<button class="skc" data-sko="${L.indexOf(s)}">${skPic(s[2])}<span class="skt"><b>${esc(s[0])}</b><small>${q?SKK[s[1]]+" · ":""}${n>1?n+" levels":"1 level"}</small>${top.length?`<em>${esc(cut(top.join(" · "),s[0].length>26?48:70))}</em>`:`<span>${esc(cut(s[3][0][1],s[0].length>26?60:92))}</span>`}</span></button>`}).join("")||`<p class="note">No skill matches.</p>`}</div></div>`}
 const cut=(t,n)=>t.length<=n?t:t.slice(0,n).replace(/\s+\S*$/,"").replace(/[,.;:·]$/,"")+"…";
-/* the window with the whole text of a skill or knowledge entry */
+/* the window with the whole text of a skill */
 function libPop(h,label){libClose();const d=document.createElement("div");d.className="gpick lpop";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label",label);d.innerHTML=`<div class="gpin">${h}</div>`;d._f=document.activeElement;document.body.appendChild(d);d.querySelector("[data-lpx]").focus()}
 function libClose(){const d=document.querySelector(".lpop");if(!d)return false;d.remove();if(d._f&&d._f.isConnected)d._f.focus({preventScroll:true});return true}
 const libHead=(pic,t,sub)=>`<div class="lph">${pic}<span><b>${esc(t)}</b><small>${esc(sub)}</small></span><button data-lpx="1" aria-label="Close" title="Close (Esc)">✕</button></div>`;
 function skPop(s){const n=s[3].length;libPop(`${libHead(skPic(s[2]),s[0],SKK[s[1]]+" · "+(n>1?n+" levels":"1 level"))}<ol class="lpl">${s[3].map(x=>`<li>${n>1?`<b>${esc(x[0])}</b>`:""}${x[1]?`<span>${esc(x[1])}</span>`:""}${x[2]&&x[2].length?`<em>${x[2].map(esc).join(" · ")}</em>`:""}${(x[3]||[]).map(r=>`<small>${esc(r)}</small>`).join("")}</li>`).join("")}</ol>`,s[0])}
 document.addEventListener("click",e=>{if(e.target.closest("[data-lpx]")||e.target.classList.contains("lpop")||e.target.closest(".lpop a")){libClose();return}
-  const k=e.target.closest("[data-sko]"),r=e.target.closest("[data-kno]");if(k)skPop(libQ.skL[+k.dataset.sko]);
-  if(r){const D=libD.knowledge,x=D.e[+r.dataset.kno],id=KX.byN[x[0]];libPop(`${libHead(kPic(x[3]),x[0],kPath(D,x[1]).map(t=>D.t[t][0]).join(" › "))}<div class="lpl"><span>${esc(!x[2]?"The game files don't say how to learn this one.":x[2]!==x[0]?x[2]:`You learn it from ${x[0]} itself.`)}</span>${id?`<a href="#${esc(id)}">Open the item page of ${esc(x[0])}</a>`:""}</div>`,x[0])}});
+  const k=e.target.closest("[data-sko]");if(k)skPop(libQ.skL[+k.dataset.sko])});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&libClose()){e.preventDefault();e.stopImmediatePropagation()}},true);
-/* ---- adventure logs. The chapters you tick stay on this device */
-let JDONE=new Set(LS.get("bdoct-jdone",[]));
-const jSum=P=>{const m={};for(const p of P)if(p[4]){const x=/^(.*) \+(\d+)( LT)?$/.exec(p[4]);if(x){const k=x[1]+"|"+(x[3]||"");m[k]=(m[k]||0)+ +x[2]}}return Object.entries(m).map(([k,n])=>{const [a,u]=k.split("|");return `${a} +${fmt(n)}${u}`})};
-const jAll=j=>j[3].flatMap(b=>b[2]),jN=P=>P.filter(p=>JDONE.has(p[0])).length;
-function renderJournals(sub){const v=$("#view"),J=libGet("journals",libRe);if(!J){libWait(JNL);return}const j=J.find(x=>String(x[0])===sub);
-  if(!j){const A=J.flatMap(jAll);v.innerHTML=`<div class="home"><h2>${JNL}</h2><p class="note lnote">The Adventure Log Bookshelf (Esc, Adventure, F5). Its rewards count for every character of your family. Tick the chapters you finished to see what is left.</p>
-    <div class="msum"><p><b>${fmt(jN(A))}</b> of ${fmt(A.length)} chapters done</p><p class="jbon">${jSum(A).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</p></div>
-    <div class="cpgrid">${J.map(x=>{const P=jAll(x),d=jN(P),b=jSum(P);return `<a class="jc" href="#journals/${x[0]}"><b>${esc(x[1])}</b><small>${x[3].length} book${x[3].length>1?"s":""} · ${P.length} chapters</small><span class="jbar"><i style="width:${d/P.length*100}%"></i></span><em>${d?`${d} of ${P.length} done`:b.length?esc(b.slice(0,3).join(" · ")):"Item rewards and stories"}</em></a>`}).join("")}</div></div>`;return}
-  const P=jAll(j),b=jSum(P),open=j[3].findIndex(k=>jN(k[2])<k[2].length);
-  v.innerHTML=`${libCrumb(JNL,"journals",j[1])}<div class="home"><h2>${esc(j[1])}</h2><p class="note lnote">${esc(j[2]&&j[2]!=="None"?j[2]:"")}</p><div class="msum"><p><b>${jN(P)}</b> of ${P.length} chapters done</p><p class="jbon">${b.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</p></div>
-  <div class="jbk">${j[3].map((k,i)=>{const d=jN(k[2]);return `<details data-jb="${i}"${(libQ.jo&&libQ.jo.k===j[0]?libQ.jo.o.has(i):i===open)?" open":""}><summary><b>${esc(k[0])}</b><small>${d===k[2].length?"✓ done":`${d}/${k[2].length}`}</small></summary>${k[1]?`<p class="note">To open it: ${esc(k[1])}</p>`:""}
-    <div class="acts"><button data-jall="${i}">${d===k[2].length?"Clear this book":"Mark the whole book"}</button></div>
-    ${k[2].map((p,n)=>`<label class="jp${JDONE.has(p[0])?" d":""}"><input type="checkbox" data-jp="${esc(p[0])}"${JDONE.has(p[0])?" checked":""}><span><b>${n+1}. ${esc(p[1])}</b><span>${esc(p[2])}</span></span>${p[4]?`<em>${esc(p[4])}</em>`:""}</label>`).join("")}</details>`}).join("")}</div></div>`}
-/* ---- knowledge */
-const kPic=n=>`<i class="kp" style="background-image:url(/${LIB}k-${Math.floor(n/100)}.webp);background-position:${-(n%10)*44}px ${-Math.floor(n%100/10)*44}px"></i>`;
-let KX=null;
-function kIdx(D){if(KX)return KX;const kids=D.t.map(()=>[]),ent=D.t.map(()=>[]),cnt=D.t.map(()=>0);D.t.forEach((t,i)=>{if(t[1]>=0)kids[t[1]].push(i)});D.e.forEach((e,i)=>{ent[e[1]].push(i);for(let t=e[1],g=0;t>=0&&g<20;t=D.t[t][1],g++)cnt[t]++});
-  const byN={};for(const id in DB)byN[DB[id].n]??=id;return KX={kids,ent,cnt,byN}}
-const kPath=(D,t)=>{const r=[];for(let g=0;t>=0&&g<20;t=D.t[t][1],g++)r.unshift(t);return r};
-function kRow(D,i,path){const e=D.e[i],how=e[2]&&e[2]!==e[0]?e[2]:"";return `<button class="kr" data-kno="${i}">${kPic(e[3])}<span><b>${esc(cut(e[0],44))}</b><small>${esc(path?cut(kPath(D,e[1]).map(t=>D.t[t][0]).slice(-1)[0],40):cut(how,66))}</small></span></button>`}
-function renderKnow(sub){const v=$("#view"),D=libGet("knowledge",libRe);if(!D){libWait(KNW);return}kIdx(D);const q=norm(libQ.kn||""),t=sub!==""&&D.t[+sub]?+sub:-1;
-  const box=`<div class="lbar"><input id="libQ" data-lq="kn" type="search" placeholder="Search ${fmt(D.e.length)} knowledge entries…" aria-label="Search knowledge" value="${esc(libQ.kn||"")}"></div>`;
-  const cats=L=>`<div class="kcat">${L.map(i=>{const e=KX.ent[i][0]??KX.ent[(function f(x){for(const k of KX.kids[x]){if(KX.ent[k].length)return k;const r=f(k);if(r>=0)return r}return -1})(i)]?.[0];return `<a href="#knowledge/${i}">${e!=null?kPic(D.e[e][3]):""}<span><b>${esc(D.t[i][0]==="None"?"Other":D.t[i][0])}</b><small>${fmt(KX.cnt[i])} entries</small></span></a>`}).join("")}</div>`;
-  if(q){const R=[];for(let i=0;i<D.e.length;i++){const e=D.e[i],n=norm(e[0]);if(n.includes(q)){R.push([n===q?0:n.startsWith(q)?1:2,i]);if(R.length>600)break}}R.sort((a,b)=>a[0]-b[0]);
-    v.innerHTML=`<div class="home"><h2>${KNW}</h2><p class="note lnote">${R.length>600?"More than 600":R.length} result${R.length===1?"":"s"}${R.length>120?", the first 120 are shown":""}.</p>${box}<div class="kl">${R.slice(0,120).map(x=>kRow(D,x[1],1)).join("")||`<p class="note">Nothing found. Try fewer letters.</p>`}</div></div>`;return}
-  if(t<0){v.innerHTML=`<div class="home"><h2>${KNW}</h2><p class="note lnote">All the knowledge of the game and how to learn it. Finishing categories raises your maximum Energy.</p>${box}${cats(D.t.map((x,i)=>i).filter(i=>D.t[i][1]<0).sort((a,b)=>KX.cnt[b]-KX.cnt[a]))}</div>`;return}
-  const P=kPath(D,t);v.innerHTML=`<div class="crumb"><a href="#knowledge">${KNW}</a>${P.map(i=>` › ${i===t?`<b>${esc(D.t[i][0])}</b>`:`<a href="#knowledge/${i}">${esc(D.t[i][0])}</a>`}`).join("")}</div><div class="home"><h2>${esc(D.t[t][0])}</h2><p class="note lnote">${fmt(KX.cnt[t])} entries.</p>${box}
-    ${KX.kids[t].length?cats([...KX.kids[t]].sort((a,b)=>D.t[a][0].localeCompare(D.t[b][0],"en",{numeric:true}))):""}${KX.ent[t].length?`<div class="kl">${KX.ent[t].map(i=>kRow(D,i)).join("")}</div>`:""}</div>`}
-/* ---- clicks and search boxes of the four tabs */
-document.addEventListener("click",e=>{const x=e.target.closest("[data-skk],[data-jall]");if(!x||!LIBTABS.includes(tab))return;const st=$("#view").scrollTop;
-  if(x.dataset.skk){libQ.sk.k=+x.dataset.skk;libQ.sk.q=""}
-  else{jOpen();const j=libD.journals.find(y=>String(y[0])===libSub()),P=j[3][+x.dataset.jall][2],all=jN(P)===P.length;P.forEach(p=>all?JDONE.delete(p[0]):JDONE.add(p[0]));LS.set("bdoct-jdone",[...JDONE])}
-  libRe();$("#view").scrollTop=st});
-const jOpen=()=>{const j=libSub();libQ.jo={k:+j,o:new Set([...document.querySelectorAll("[data-jb]")].filter(d=>d.open).map(d=>+d.dataset.jb))}};
-document.addEventListener("change",e=>{const x=e.target;if(!x.dataset||!x.dataset.jp)return;x.checked?JDONE.add(x.dataset.jp):JDONE.delete(x.dataset.jp);LS.set("bdoct-jdone",[...JDONE]);jOpen();const st=$("#view").scrollTop;renderJournals(libSub());$("#view").scrollTop=st;
-  const n=document.querySelector(`[data-jp="${CSS.escape(x.dataset.jp)}"]`);if(n)n.focus({preventScroll:true})});
-document.addEventListener("input",e=>{const x=e.target;if(x.id!=="libQ"&&x.id!=="lsQ")return;clearTimeout(libT);libT=setTimeout(()=>{if(x.id==="lsQ")lsQ=x.value;else if(x.dataset.lq==="sk")libQ.sk.q=x.value;else libQ.kn=x.value;
+/* ---- clicks and search boxes */
+document.addEventListener("click",e=>{const x=e.target.closest("[data-skk]");if(!x||tab!==SKL)return;const st=$("#view").scrollTop;libQ.sk.k=+x.dataset.skk;libQ.sk.q="";libRe();$("#view").scrollTop=st});
+document.addEventListener("input",e=>{const x=e.target;if(x.id!=="libQ"&&x.id!=="lsQ")return;clearTimeout(libT);libT=setTimeout(()=>{if(x.id==="lsQ")lsQ=x.value;else libQ.sk.q=x.value;
   const a=x.selectionStart;x.id==="lsQ"?renderLs():libRe();const n=document.getElementById(x.id);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(a,a)}catch(er){}}},180)});
+/* ================= JOURNALS =================
+   The game's Adventure Log (tools/make_journals.py → public/journal/<version>): shelves on the left, a bookshelf, and an open book.
+   #journals · #journals/<shelf> · #journals/<shelf>/<book>/<page> (book and page count from 1). What you mark goes to the account. */
+const JLIB="journal/b6d7ecbc/",jD={};let JX=null,jPg=0,jQ="",jT=0,jFind=null,JDONE=new Set(LS.get("bdoct-jdone",[])),JM=LS.get("bdoct-jmeta",{m:0}),jnT=0;
+const jIs=()=>tab===JNL&&!DB[location.hash.slice(1)],jRe=()=>{if(jIs())renderJournals(jSub())};
+const jSub=()=>{const m=/^#journals\/(.+)$/.exec(location.hash);return m?m[1]:""};
+const jFail=()=>{const p=$("#view .libload");if(p)p.textContent="Couldn't load the journals. Try again in a moment."};
+const jGet=k=>{if(jD[k])return jD[k];lazyJson(JLIB+k+".json").then(d=>{jD[k]=d;jRe()}).catch(jFail);return null};
+/* ---- progress: device + account */
+const jPack=()=>{const d={};for(const i of JDONE){const [g,n]=i.split("-");(d[g]??=[]).push(+n)}return{d,m:JM.m||0}};
+const jUnpack=j=>{const s=[];for(const g in (j&&j.d)||{})for(const n of j.d[g])s.push(g+"-"+n);return s};
+const jnStore=()=>{LS.set("bdoct-jdone",[...JDONE]);LS.set("bdoct-jmeta",JM)};
+function jnPush(){if(!ME)return;clearTimeout(jnT);jnT=setTimeout(()=>{jnT=0;api("journals",{journals:jPack()}).catch(()=>{})},900)}
+function jnSave(){JM.m=Date.now();if(ME)JM.u=ME.key;jnStore();jnPush()}
+addEventListener("pagehide",()=>{if(jnT&&ME){clearTimeout(jnT);jnT=0;try{fetch("/api/journals",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({journals:jPack()})})}catch(e){}}});
+/* login: what was marked before logging in is added to the account; later the newest copy wins. Logout: this device forgets the account's marks */
+function jnUser(u,off){if(!u){if(JM.u&&!off){JDONE=new Set();JM={m:0};jnStore();jRe()}return}
+  const S=u.journals||{d:{},m:0},L=jUnpack(S);
+  if(JM.u!==u.key){const n=L.length;JDONE=new Set(JM.u?L:[...L,...JDONE]);JM={u:u.key,m:S.m||0};if(JDONE.size>n)jnSave();else jnStore()}
+  else if((S.m||0)>(JM.m||0)){JDONE=new Set(L);JM.m=S.m;jnStore()}else{if((JM.m||0)>(S.m||0))jnPush();return}
+  jRe()}
+addEventListener("storage",e=>{if(e.key==="bdoct-jdone"){JDONE=new Set(LS.get("bdoct-jdone",[]));JM=LS.get("bdoct-jmeta",{m:0});jRe()}});
+/* ---- small parts */
+const jId=p=>typeof p==="string"?p:p[0],jIds=s=>s[3].flatMap(b=>b[3]),jN=P=>P.reduce((n,p)=>n+JDONE.has(jId(p)),0);
+const jPct=P=>{const n=jN(P);return n===P.length?100:Math.min(99,Math.floor(n/P.length*100))};
+const jBar=p=>`<span class="jbar"><i style="width:${p}%"></i></span>`;
+function jImg([n,x,y,w,h],k,c){const z=JX.z[k][n];return `<svg class="${c}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><svg x="0" y="0" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}"><image href="/${JLIB}${k}${n}.webp" width="${z[0]}" height="${z[1]}"/></svg></svg>`}
+let jBy=null;const jLink=n=>{if(!jBy){jBy={};for(const i in DB)jBy[DB[i].n]??=i}const i=jBy[n];return i?`<a href="#${esc(i)}">${esc(n)}</a>`:esc(n)};
+const jTxt=t=>t.split(/(\{\d+\|[^}]*\})/).map((x,i)=>i%2?jLink(x.slice(x.indexOf("|")+1,-1)):esc(x)).join("");
+const jSum=P=>{const m={};for(const p of P)if(p[1]&&typeof p!=="string"){const x=/^(.*) \+(\d+)( LT)?$/.exec(p[1]);if(x){const k=x[1]+"|"+(x[3]||"");m[k]=(m[k]||0)+ +x[2]}}return m};
+const JGR=["Main Story","Journal"];
+function jSide(k){const q=norm(jQ);
+  return `<div class="jside"><div class="jsr"><input id="jQ" type="search" placeholder="Search a book, page or goal" aria-label="Search the journals" value="${esc(jQ)}"><a class="jhome" href="#journals" aria-label="All shelves" title="All shelves"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 11.2 12 4l8 7.2V20h-5.4v-5.6H9.4V20H4z" fill="currentColor"/></svg></a></div>
+  <div class="jlist">${JGR.map((g,t)=>{const L=JX.s.filter(s=>s[2]===t),o=q||(libQ.jg&&libQ.jg[t]!=null?libQ.jg[t]:innerWidth>800||!k);return `<details data-jg="${t}"${o?" open":""}><summary>${g}</summary>${L.map(s=>{const p=jPct(jIds(s));return `<a href="#journals/${s[0]}" class="${s[0]===k?"on":""}"${s[0]===k?' aria-current="page"':""}><span>${esc(s[1])}</span><small>${p}%</small>${jBar(p)}</a>`}).join("")}</details>`}).join("")}</div>
+  <button class="jtot" data-jtot="1">Total Family Bonus</button></div>`}
+const jWin=(k,h)=>{const o=$(".jlist"),st=o?o.scrollTop:0;const hd=k||norm(jQ).length>1;$("#view").innerHTML=`<div class="${hd?"jin":"home"}">${hd?"":`<h2>${JNL}</h2><p class="note lnote">The Adventure Log of the game (Esc, Adventure, F5), with what to do on every page. ${ME?"Your progress is saved to your account.":"Log in to keep your progress in your account."}</p>`}<div class="jwin">${jSide(k)}<section class="jmain">${h}</section></div></div>`;const n=$(".jlist");if(n){n.scrollTop=st;const a=n.querySelector(".on");if(a){const y=a.getBoundingClientRect(),z=n.getBoundingClientRect();if(y.top<z.top+4)n.scrollTop-=z.top-y.top+50;else if(y.bottom>z.bottom)n.scrollTop+=y.bottom-z.bottom+50}}};
+addEventListener("hashchange",()=>libClose());
+function jBook(s,b,i){const p=jPct(b[3]);return `<a class="jb${p===100?" d":""}" href="#journals/${s[0]}/${i+1}"><span class="jcov">${jImg(b[2],"c","")}<span class="jpl">${esc(b[0])}</span></span>${jBar(p)}<small>${p===100?"Complete":`${jN(b[3])} / ${b[3].length}`}</small></a>`}
+function renderJournals(sub){if(!JX){if(!libWaitJ())return}
+  const [a,b,c]=sub.split("/"),s=JX.s.find(x=>String(x[0])===a);
+  if(norm(jQ).length>1)return jSearch();
+  if(!s){const A=JX.s.flatMap(jIds);jWin(0,`<header class="jh"><h3>All shelves</h3><small>${fmt(jN(A))} of ${fmt(A.length)} pages done</small></header>
+    ${JGR.map((g,t)=>`<h4 class="jgt">${g}</h4><div class="jsh">${JX.s.filter(x=>x[2]===t).map(x=>{const P=jIds(x),p=jPct(P);return `<a href="#journals/${x[0]}">${jImg(x[3][0][2],"c","jcs")}<span><b>${esc(x[1])}</b><small>${x[3].length} book${x[3].length>1?"s":""} · ${fmt(P.length)} pages</small>${jBar(p)}<small>${p}%</small></span></a>`}).join("")}</div>`).join("")}`);return}
+  const B=s[3][+b-1];
+  if(!B){const N=8,M=Math.ceil(s[3].length/N);if(libQ.jk!==s[0]){libQ.jk=s[0];jPg=0}jPg=Math.max(0,Math.min(M-1,jPg));const P=jIds(s);
+    jWin(s[0],`<header class="jh"><h3>${esc(s[1])}</h3><small>${fmt(jN(P))} of ${fmt(P.length)} pages done</small></header>
+    <div class="jshelf">${s[3].slice(jPg*N,jPg*N+N).map((x,i)=>jBook(s,x,jPg*N+i)).join("")}</div>
+    ${M>1?`<nav class="jnav" aria-label="Shelf pages"><button data-jsp="-1"${jPg?"":" disabled"} aria-label="Previous shelf">‹</button>${Array.from({length:M},(_,i)=>`<button data-jsg="${i}" class="${i===jPg?"on":""}">${i+1}</button>`).join("")}<button data-jsp="1"${jPg<M-1?"":" disabled"} aria-label="Next shelf">›</button></nav>`:""}`);return}
+  const D=jGet(s[0]);if(!D){jWin(s[0],`<p class="note libload">Opening the book…</p>`);return}
+  const n=B[3].length,first=B[3].findIndex(p=>!JDONE.has(jId(p))),i=Math.max(0,Math.min(n-1,c?+c-1||0:Math.max(0,first))),p=D[+b-1][i],done=JDONE.has(p[0]),bon=typeof B[3][i]==="string"?"":B[3][i][1],go=x=>`#journals/${s[0]}/${b}/${x+1}`;
+  const S=p[3],prev=i&&!s[2]?D[+b-1][i-1]:null;
+  jWin(s[0],`<header class="jh"><h3><a href="#journals/${s[0]}">${esc(s[1])}</a> › ${esc(B[0])}</h3><small>${jN(B[3])} of ${n} pages done</small></header>
+  <div class="jopen${done?" d":""}"><div class="jl"><h4>${esc(p[1])}</h4>${!s[2]||S.length?`<h5>How to complete it</h5><ol>${p[4]?`<li>Take the quest from ${esc(p[4])}.</li>`:""}${(S.length?S:p[2]).map(x=>`<li>${jTxt(/[.!?:]$/.test(x)?x:x+".")}</li>`).join("")}</ol>`:`<h5>How to complete it</h5><ol>${p[2].map(x=>`<li>${esc(x)}.</li>`).join("")}</ol>`}
+    ${p[7].map(l=>`<h5>${esc(l[0])}</h5><ul class="jll${l[1].some(x=>x[1])?"":" w"}">${l[1].map(x=>`<li>${jTxt(x[0])}${x[1]?`<small>${esc(x[1])}</small>`:""}</li>`).join("")}</ul>`).join("")}
+    ${prev?`<p class="jreq">Comes after: ${esc(prev[1])}</p>`:!i&&B[1]?`<p class="jreq">To open this book: ${esc(B[1])}</p>`:B[4]&&i?`<p class="jreq">The pages of this book go in order. Claim the reward of the page before to open this one.</p>`:""}</div>
+   <div class="jr">${p[6]?jImg(p[6].slice(1),p[6][0],"jpic "+p[6][0]):`<div class="jpic no"></div>`}
+    <div class="jgoal${done?" d":""}"><b>Goal</b>${p[2].map(x=>`<span>${done?`<i aria-hidden="true">✓</i>`:""}${esc(x)}</span>`).join("")}</div>
+    <div class="jrew"><b>Upon completion</b>${bon?`<span class="jbn">${esc(bon)} <small>(Family-wide)</small></span>`:""}${p[5].map(r=>`<span>${jLink(r[2])}${r[1]>1?" x"+fmt(r[1]):""}</span>`).join("")}${!bon&&!p[5].length?`<span class="mu">${s[2]?"No item or stat listed in the game files":"The story goes on"}</span>`:""}</div>
+    <button class="jstamp${done?" on":""}" data-jd="${p[0]}" aria-pressed="${done}">${done?"Done":"Mark as done"}</button></div></div>
+  <nav class="jnav" aria-label="Pages"><a href="${go(i-1)}"${i?"":' aria-disabled="true" tabindex="-1"'} aria-label="Previous page">‹</a><select id="jSel" aria-label="Go to page">${D[+b-1].map((x,y)=>`<option value="${y}"${y===i?" selected":""}>${JDONE.has(x[0])?"✓ ":""}${y+1}. ${esc(x[1])}</option>`).join("")}</select><span class="jno">${i+1} / ${n}</span><a href="${go(i+1)}"${i<n-1?"":' aria-disabled="true" tabindex="-1"'} aria-label="Next page">›</a></nav>
+  <div class="acts jacts">${i?`<button data-jall="${i+1}">Mark pages 1 to ${i+1}</button>`:""}<button data-jall="${jN(B[3])===n?0:n}">${jN(B[3])===n?"Clear this book":"Mark the whole book"}</button></div>`)}
+function libWaitJ(){const d=jGet("index");if(d){JX=d;return true}libWait(JNL);return false}
+function jSearch(){if(!jFind){const d=jGet("find");if(!d){jWin(0,`<p class="note libload">Searching…</p>`);return}jFind=d.map(x=>[x,norm(x[3]+" "+x[4])])}
+  const q=norm(jQ),w=q.split(/\s+/),hit=t=>w.every(x=>t.includes(x)),BK=[],R=[];
+  for(const s of JX.s)s[3].forEach((b,i)=>{if(hit(norm(s[1]+" "+b[0])))BK.push([s,b,i])});for(const [x,t] of jFind)if(hit(t)){R.push(x);if(R.length>60)break}
+  jWin(0,`<header class="jh"><h3>Results</h3><small>${BK.length} book${BK.length===1?"":"s"}, ${R.length>60?"more than 60":R.length} page${R.length===1?"":"s"}</small></header>${BK.length?`<div class="jshelf fl">${BK.slice(0,8).map(x=>jBook(...x)).join("")}</div>`:""}
+  <div class="jres">${R.slice(0,60).map(x=>{const s=JX.s.find(y=>y[0]===x[0]);return `<a href="#journals/${x[0]}/${x[1]+1}/${x[2]+1}"><b>${JDONE.has(jId(s[3][x[1]][3][x[2]]))?"✓ ":""}${esc(x[3])}</b><span>${esc(x[4])}</span><small>${esc(s[1])}, ${esc(s[3][x[1]][0])}, page ${x[2]+1}</small></a>`}).join("")||(BK.length?"":`<p class="note">Nothing found. Try fewer letters.</p>`)}</div>`)}
+function jTotal(){const A=JX.s.flatMap(jIds),T=jSum(A),H=jSum(A.filter(p=>JDONE.has(jId(p))));
+  libPop(`<div class="lph"><span><b>Total Family Bonus</b><small>From the pages you marked, for every character of your family</small></span><button data-lpx="1" aria-label="Close" title="Close (Esc)">✕</button></div><table class="jtt"><tr><th>Bonus</th><th>You have</th><th>In all journals</th></tr>${Object.keys(T).map(k=>{const [n,u]=k.split("|");return `<tr><td>${esc(n)}</td><td${H[k]?' class="on"':""}>+${fmt(H[k]||0)}${u}</td><td>+${fmt(T[k])}${u}</td></tr>`}).join("")}</table>`,"Total Family Bonus")}
+document.addEventListener("click",e=>{if(tab!==JNL)return;const x=e.target.closest("[data-jd],[data-jall],[data-jsp],[data-jsg],[data-jtot]");
+  if(e.target.closest(".jside a,.jres a,.jshelf a")&&jQ){jQ=""}
+  const no=e.target.closest(".jnav a[aria-disabled]");if(no){e.preventDefault();return}if(!x)return;const d=x.dataset,st=$("#view").scrollTop;
+  if(d.jtot){jTotal();return}
+  if(d.jsp)jPg+=+d.jsp;else if(d.jsg)jPg=+d.jsg;
+  else{if(d.jd)JDONE.has(d.jd)?JDONE.delete(d.jd):JDONE.add(d.jd);
+    else{const [a,b]=jSub().split("/"),P=JX.s.find(y=>String(y[0])===a)[3][+b-1][3].map(jId);if(+d.jall)P.slice(0,+d.jall).forEach(p=>JDONE.add(p));else P.forEach(p=>JDONE.delete(p))}
+    jnSave();if(d.jd&&jSub().split("/").length<3){/* a book opened at its first missing page stays on that page */const o=$("#jSel");if(o){history.replaceState(null,"","#journals/"+jSub().split("/").slice(0,2).join("/")+"/"+(+o.value+1))}}}
+  const f=d.jd?"[data-jd]":d.jall?"[data-jall]":d.jsp?`[data-jsp="${d.jsp}"]`:`[data-jsg="${d.jsg}"]`;jRe();$("#view").scrollTop=st;const n=$("#view "+f);if(n)n.focus({preventScroll:true})});
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.jg)(libQ.jg??={})[d.dataset.jg]=d.open},true);
+document.addEventListener("change",e=>{if(e.target.id==="jSel")location.hash="journals/"+jSub().split("/").slice(0,2).join("/")+"/"+(+e.target.value+1)});
+document.addEventListener("input",e=>{const x=e.target;if(x.id!=="jQ")return;clearTimeout(jT);jT=setTimeout(()=>{jQ=x.value;const a=x.selectionStart;renderJournals(jSub());const n=$("#jQ");if(n){n.focus({preventScroll:true});try{n.setSelectionRange(a,a)}catch(er){}}},200)});
+addEventListener("keydown",e=>{if(!jIs()||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||document.querySelector(".lpop"))return;const k={ArrowLeft:0,ArrowRight:1}[e.key];if(k==null)return;const a=document.querySelectorAll(".jopen~.jnav a")[k];if(a&&!a.hasAttribute("aria-disabled")){e.preventDefault();location.hash=a.getAttribute("href").slice(1)}});
 /* ================= BOSS TIMER =================
    EU schedule from garmoth.com (Dec 2026), stored as minutes from Monday 00:00 Europe/Berlin time,
    so it follows the EU server through summer time and shows in the user's own time zone. */
@@ -3502,7 +3575,7 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
   [id=>/^codex(\/|$)/.test(id),id=>{setTabVar(HOME);renderCodex(id)}],
   [id=>/^tab\//.test(id),id=>{const t=decodeURIComponent(id.slice(4));history.replaceState(null,"","#");if(TABS.includes(t))setTabVar(t);renderItem("")},1],
-  [id=>/^(lightstones|skills|journals|knowledge)(\/|$)/.test(id),id=>{const [a,b]=id.split("/");setTabVar({lightstones:LST,skills:SKL,journals:JNL,knowledge:KNW}[a]);renderLib(b?decodeURIComponent(b):"")}],
+  [id=>/^(lightstones|skills|journals)(\/|$)/.test(id),id=>{const a=id.split("/")[0],b=id.slice(a.length+1);setTabVar({lightstones:LST,skills:SKL,journals:JNL}[a]);renderLib(b?decodeURIComponent(b):"")}],
   [id=>/^cpn-./.test(id),id=>{setTabVar(CPN);renderCoupons(id.slice(4))}],
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],
@@ -3819,7 +3892,7 @@ const hasGear=g=>!!(g&&((g.eq&&Object.keys(g.eq).length)||g.life||g.ap||g.dp));
 /* My recipes (★) follow the account: the server list and this browser's list are merged on login */
 function saveFavs(){if(ME)api("favs",{favs:fav.slice(0,300)}).catch(()=>{})}
 function mergeFavs(u){if(!u||!Array.isArray(u.favs))return;const all=[...new Set([...fav,...u.favs])].slice(0,300);const grew=all.length!==u.favs.length;fav=all;LS.set("bdoct-fav",fav);if(grew)saveFavs()}
-function setUser(u,off){ME=u||null;LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);cdUser(ME,off);
+function setUser(u,off){ME=u||null;LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);cdUser(ME,off);jnUser(ME,off);
   if(!ME){setSkills({});MYGEAR={ap:0,dp:0};try{localStorage.removeItem("bdoct-gear")}catch(e){}try{lifeLoad()}catch(e){}(listDirty(),render());return}
   setSkills(ME.skills||{});
   /* the server copy wins; the local copy is kept only if it is this account's and the server has none yet */

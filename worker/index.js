@@ -301,7 +301,17 @@ const parseCodex = (t) => {
   }
   return out;
 };
-const pubUser = (u, admin) => ({ key: ukey(u.id), nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear), favs: parseFavs(u.favs), codex: parseCodex(u.codex),
+// Journals: {d:{questGroup:[page numbers]}, m:time}
+const parseJournal = (t) => {
+  const out = { d: {}, m: 0 }; let a; try { a = JSON.parse(t || "{}"); } catch { return out; }
+  if (!a || typeof a !== "object" || !a.d || typeof a.d !== "object") return out;
+  for (const [g, l] of Object.entries(a.d).slice(0, 600)) if (/^\d{1,5}$/.test(g) && Array.isArray(l)) {
+    const n = [...new Set(l.filter((x) => Number.isInteger(x) && x > 0 && x < 10000))].slice(0, 300); if (n.length) out.d[g] = n;
+  }
+  out.m = Math.max(0, Math.min(Date.now() + 864e5, Math.floor(+a.m) || 0));
+  return out;
+};
+const pubUser = (u, admin) => ({ key: ukey(u.id), nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear), favs: parseFavs(u.favs), codex: parseCodex(u.codex), journals: parseJournal(u.journals),
   donor: (u.donated || 0) > 0, email: u.email || "", emailOk: !!u.email_ok, twofa: !!u.totp });
 
 // ---------------------------------------------------------------- database schema
@@ -336,6 +346,7 @@ const MIGRATIONS = [
   // questions shared by players who said yes (src/js/20b3-ai-share.js): no account, no IP, only the day
   `CREATE TABLE IF NOT EXISTS ai_shared(id TEXT PRIMARY KEY, day TEXT, q TEXT, lang TEXT, src TEXT, kind TEXT, ent TEXT, tools TEXT, vote INTEGER DEFAULT 0, ver TEXT)`,
   "ALTER TABLE users ADD COLUMN codex TEXT",
+  "ALTER TABLE users ADD COLUMN journals TEXT",
 ];
 
 export class Accounts extends DurableObject {
@@ -490,7 +501,7 @@ export class Accounts extends DurableObject {
     if (!m) return null;
     const s = this.one("SELECT uid, expires FROM sessions WHERE token=?", await sha256(m[1]));
     if (!s || s.expires < Date.now()) return null;
-    const u = this.one("SELECT id, name, nick, skills, cls, gear, favs, codex, donated, email, email_ok, totp, salt, hash, last_step FROM users WHERE id=? AND active=1", s.uid);
+    const u = this.one("SELECT id, name, nick, skills, cls, gear, favs, codex, journals, donated, email, email_ok, totp, salt, hash, last_step FROM users WHERE id=? AND active=1", s.uid);
     if (u) u.admin = ADMINS.includes(u.id) ? 1 : 0;
     return u;
   }
@@ -591,6 +602,13 @@ export class Accounts extends DurableObject {
       const f = parseFavs(JSON.stringify(body.favs || []));
       this.sql.exec("UPDATE users SET favs=? WHERE id=?", JSON.stringify(f), me.id);
       return json({ favs: f });
+    }
+
+    if (path === "/api/journals" && method === "POST") { // Journals
+      if (!me) return json({ error: "Log in first." }, 401);
+      const j = parseJournal(JSON.stringify(body.journals || {}));
+      this.sql.exec("UPDATE users SET journals=? WHERE id=?", JSON.stringify(j), me.id);
+      return json({ ok: true });
     }
 
     if (path === "/api/codex" && method === "POST") { // Treasure Codex
