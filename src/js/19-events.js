@@ -54,6 +54,8 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
   const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}
+  const rs=e.target.closest("[data-rswap]");if(rs){e.preventDefault();e.stopPropagation();openRSwap(rs);return}
+  const rp=e.target.closest("[data-rpick]");if(rp){e.preventDefault();e.stopPropagation();rsel[rp.dataset.rid]=+rp.dataset.rpick;LS.set("bdoct-rsel",rsel);const v=$("#view"),y=v.scrollTop;renderItem(id);v.scrollTop=y;pinSync(id);return}
   const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grindspots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}

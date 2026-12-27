@@ -58,14 +58,20 @@ const treeOpen=new Set();
 /* grind junk (no market price) shows the spot it comes from: "Branch of Abundance (Aphrodon Temple)" */
 function spotTag(k){const it=DB[k];if(!it||mkt(k))return "";const sp=(it.gg&&it.gg[0]&&it.gg[0][0])||(it.grind&&it.grind[0])||(it.oz&&it.oz[0]);
   return sp&&sp.n?`<small class="spot">(${esc(sp.n.replace(/^Lv\. ?\d+ /,""))})</small>`:""}
-function treeHTML(n,root,path){const r=recipe(n.id);path=(path||"")+"/"+n.id;const open=root||treeOpen.has(path);
+/* recipes of one item that differ in a single ingredient (Jar of Plenty: Good Feed or Organic Feed): that ingredient gets a swap button.
+   → for ingredient j of the chosen recipe: [[recipe number, item, amount]…], the chosen one first */
+function recipeSwaps(id,j){const rs=(DB[id]||{}).r||[],r=recipe(id);if(rs.length<2||!r||!r.i[j]||r.i[j].grp)return [];const me=r.i[j],rest=r.i.filter(x=>x!==me).map(x=>x[0]).sort().join(),o=[],seen={[me[0]]:1};
+  rs.forEach((y,n)=>{if(y===r||y.sk!==r.sk||(y.pt||"")!==(r.pt||"")||y.i.length!==r.i.length)return;const d=y.i.filter(x=>!r.i.some(z=>z!==me&&z[0]===x[0]));if(d.length!==1||seen[d[0][0]]||y.i.filter(x=>x!==d[0]).map(x=>x[0]).sort().join()!==rest)return;seen[d[0][0]]=1;o.push([n,d[0][0],d[0][1]])});
+  return o.length?[[rs.indexOf(r),me[0],me[1]],...o]:[]}
+const swapBtn=(id,j)=>recipeSwaps(id,j).length?`<button class="swap" data-rswap="${esc(id)}|${j}" title="Swap for another ingredient this recipe accepts" aria-label="Swap ingredient">⇄</button>`:"";
+function treeHTML(n,root,path,swap){const r=recipe(n.id);path=(path||"")+"/"+n.id;const open=root||treeOpen.has(path);
   const tog=r&&!root?`<label title="${n.id in buy?"Your choice":"Auto: whichever is cheaper at market prices"}"><input type="checkbox" data-buy="${esc(n.id)}" ${isBuy(n.id)?"checked":""}> buy instead${n.id in buy?"":" <i>(auto)</i>"}</label>`:"";
   const ex=r&&r.sk==="Exchange",info=n.leaf?(r?"<small>bought</small>":"<small>base material</small>"):`<small>${fmt(n.crafts)} ${ex?"exchange":"craft"}${n.crafts>1?"s":""}</small>`;
   /* an exchange that takes any one of several items (Divine Coin): the other choices are listed under the one counted */
   const alts=ex&&!n.leaf&&open&&DB[n.id].r.length>1?DB[n.id].r.filter(x=>x!==r&&x.i.length===1).map(x=>{const k=x.i[0][0];
     return `<li class="alt"><span class="tn"><span class="tw0"></span><b class="q"><i>or</i> ${fmt(n.crafts*x.i[0][1])}×</b>${slot(k,26)}<span class="tx"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a>${spotTag(k)||"<small>base material</small>"}</span></span></li>`}).join(""):"";
   const tw=n.kids&&!root?`<button class="tw${open?" on":""}" data-tw="${esc(path)}" aria-expanded="${open}" aria-label="${open?"Collapse":"Expand"} ${esc(nm(n.id))}">${open?"▾":"▸"}</button>`:`<span class="tw0"></span>`;
-  return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<span class="tx"><a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${n.leaf&&spotTag(n.id)?spotTag(n.id):spotTag(n.id)+info}</span>${tog}</span>${n.kids&&open?`<ul class="tree">${n.kids.map(k=>treeHTML(k,false,path)).join("")}${alts}</ul>`:""}</li>`}
+  return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<span class="tx"><a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${n.leaf&&spotTag(n.id)?spotTag(n.id):spotTag(n.id)+info}</span>${swap||""}${tog}</span>${n.kids&&open?`<ul class="tree">${n.kids.map((k,j)=>treeHTML(k,false,path,swapBtn(n.id,j))).join("")}${alts}</ul>`:""}</li>`}
 function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path);n.kids.forEach(k=>allPaths(k,path,out))}return out}
 /* item weight in LT (from the game's item table) */
 const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};

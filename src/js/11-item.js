@@ -22,6 +22,7 @@ function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(
 const GRN=["White","Green","Blue","Yellow","Red"];
 /* the "How to Obtain" lines of the in-game description, for items no table gives a source for */
 function howOf(d){const L=(d||"").split("\n"),o=[];for(let i=0;i<L.length;i++){const m=L[i].match(/^\W*(?:How|Where) to (?:Obtain|Acquire|Get|Find)\b[^:]*:\s*(.*)$/i);if(!m)continue;let t=m[1];const more=[];while(i+1<L.length&&L[i+1]&&!/^-\s/.test(L[i+1]))more.push(L[++i]);if(more.length)t+=(t?" ":"")+more.join(", ");if(t&&!/^n\/?a\.?$/i.test(t)&&!o.includes(t))o.push(t)}return o}
+let qtyFor=null;
 function renderItem(id){const it=DB[id],v=$("#view");
   if(!it&&tab==="Grind"){renderGrind(null);return}
   if(!it&&tab==="Boss Timer"){renderBosses(null);return}
@@ -34,10 +35,11 @@ function renderItem(id){const it=DB[id],v=$("#view");
     v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">${tab===MYR?"Your saved recipes, on every device you log in on.":"Pick a category, or search any name (old names work too)."}<span class="kbdh"> Press <kbd>/</kbd> to search.</span></p>
     <div class="msum"><p><b>${fmt(ids.length)}</b> items, <b>${fmt(withR.length)}</b> with a recipe</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
     ${tab===MYR?(fav.some(k=>DB[k])?sec("★ My recipes",fav.filter(k=>DB[k])):`<p class="note">No recipes saved yet. Open any item and tap ☆ to keep it here.</p>`):`${filterBar(tab==="Fishing"?`<button class="pri" data-fzone="">🗺 Open the fishing zones map</button>`:"")}${catTiles(tab)}`}</div>`;syncFilterBar();return}
+  if(qtyFor!==id){qtyFor=id;settings.qty=typeof PIN!=="undefined"&&PIN&&PIN.k===id?PIN.q:1} /* every item opens at 1 (a pinned one at its own quantity) */
   recent=[id,...recent.filter(x=>x!==id)].slice(0,80);LS.set("bdoct-recent",recent);
   const longD=!!it.d&&it.d.length>420,howD=(it.ob||[]).length||(it.r||[]).length?[]:howOf(it.d);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
-  const mat=x=>{let [c,q,alts]=x;const G=x.grp&&window.GMEM&&GMEM[x.grp];const auto=G&&!GROUP_PICK[x.grp];if(auto){COST={};c=pickAlt(x,new Set())}return `<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${x.en?`+${x.en} `:""}${esc(nm(c))}</span><small>${G?`${esc(G.label)} · ${auto?"cheapest":"your pick"}`:DB[c]&&DB[c].r?"craftable":"base material"}</small>${G?"":alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span>${G?`<button class="swap" data-swap="${esc(x.grp)}" title="Swap for another ${esc(G.label.replace(/^any /,""))}" aria-label="Swap ingredient">⇄</button>`:""}</div>`};
+  const mat=(x,j)=>{let [c,q,alts]=x;const G=x.grp&&window.GMEM&&GMEM[x.grp];const auto=G&&!GROUP_PICK[x.grp];if(auto){COST={};c=pickAlt(x,new Set())}return `<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${x.en?`+${x.en} `:""}${esc(nm(c))}</span><small>${G?`${esc(G.label)} · ${auto?"cheapest":"your pick"}`:DB[c]&&DB[c].r?"craftable":"base material"}</small>${G?"":alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span>${G?`<button class="swap" data-swap="${esc(x.grp)}" title="Swap for another ${esc(G.label.replace(/^any /,""))}" aria-label="Swap ingredient">⇄</button>`:swapBtn(id,j)}</div>`};
   const rlab0=x=>(x.self?"Upgrade · ":"")+(x.pt||x.sk)+(x.o>1?" ×"+x.o:"");
   /* recipes with the same name get the ingredient that sets them apart */
   const rlab=x=>{const l=rlab0(x),twins=rs.filter(y=>y!==x&&rlab0(y)===l);if(!twins.length)return l;const u=x.i.find(m=>twins.every(y=>!y.i.some(n=>n[0]===m[0])));return l+" · "+(u?nm(u[0]):"#"+(rs.indexOf(x)+1))};

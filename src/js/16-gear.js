@@ -229,6 +229,9 @@ function openSwap(btn){document.querySelectorAll(".swappop").forEach(p=>p.remove
   const cur=(GROUP_PICK[grp]&&G.mem.includes(GROUP_PICK[grp]))?GROUP_PICK[grp]:null;
   const html=`<div class="swappop" role="listbox"><div class="sh">Pick ${esc(G.label.replace(/^any /,"a "))}</div>${G.mem.map(m=>{const p=unitPrice(m);return `<button data-pick="${esc(m)}" data-grp="${esc(grp)}" class="${m===cur?"on":""}">${slot(m,26)}<span class="n${(DB[m]||{}).gr||0}">${esc(nm(m))}</span><small>${p?fmt(p):""}</small></button>`}).join("")}</div>`;
   btn.closest(".mat").insertAdjacentHTML("beforeend",html)}
-document.addEventListener("click",e=>{if(!e.target.closest(".swappop,[data-swap]"))document.querySelectorAll(".swappop").forEach(p=>p.remove())});
+/* the same list for an ingredient that only changes with the recipe: picking one switches the recipe */
+function openRSwap(btn){document.querySelectorAll(".swappop").forEach(p=>p.remove());const [k,j]=btn.dataset.rswap.split("|");
+  btn.closest(".mat,.tn").insertAdjacentHTML("beforeend",`<div class="swappop" role="listbox"><div class="sh">Use in this recipe</div>${recipeSwaps(k,+j).map(([n,m,q],i)=>{const p=unitPrice(m);return `<button data-rpick="${n}" data-rid="${esc(k)}" class="${i?"":"on"}">${slot(m,26)}<span class="n${(DB[m]||{}).gr||0}">${fmt(q)}× ${esc(nm(m))}</span><small>${p?fmt(p*q):""}</small></button>`}).join("")}</div>`)}
+document.addEventListener("click",e=>{if(!e.target.closest(".swappop,[data-swap],[data-rswap]"))document.querySelectorAll(".swappop").forEach(p=>p.remove())});
 /* nearest town/main node, for naming spots */
 function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)){if(!n.main)continue;const d=(n.x-x)**2+(n.z-z)**2;if(d<bd){bd=d;best=n}}return best&&bd<200000**2?best.n:""}

@@ -230,7 +230,7 @@ body:not(.electron) .win{padding-bottom:70px}
 .nodes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 [hidden]{display:none!important}
 .inapp #dlBtn{display:none}
-.mat{position:relative}.swap{margin-left:auto;min-height:30px;width:32px;padding:0;font-size:16px;color:var(--gold);flex:none}
+.mat,.tn{position:relative}.tn .swap{margin-left:0;min-height:26px;width:28px;font-size:14px}.tn .swappop{right:auto;width:max-content;min-width:260px;max-width:340px}.swap{margin-left:auto;min-height:30px;width:32px;padding:0;font-size:16px;color:var(--gold);flex:none}
 .swappop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;max-height:300px;overflow:auto;background:var(--win);border:1px solid var(--frame2);border-radius:4px;box-shadow:0 10px 30px #000a;padding:4px}
 .swappop .sh{font-size:12px;color:var(--mute);padding:4px 6px}
 .swappop button{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;border:0;background:transparent;text-align:left;padding:3px 6px}
@@ -2388,14 +2388,20 @@ const treeOpen=new Set();
 /* grind junk (no market price) shows the spot it comes from: "Branch of Abundance (Aphrodon Temple)" */
 function spotTag(k){const it=DB[k];if(!it||mkt(k))return "";const sp=(it.gg&&it.gg[0]&&it.gg[0][0])||(it.grind&&it.grind[0])||(it.oz&&it.oz[0]);
   return sp&&sp.n?`<small class="spot">(${esc(sp.n.replace(/^Lv\. ?\d+ /,""))})</small>`:""}
-function treeHTML(n,root,path){const r=recipe(n.id);path=(path||"")+"/"+n.id;const open=root||treeOpen.has(path);
+/* recipes of one item that differ in a single ingredient (Jar of Plenty: Good Feed or Organic Feed): that ingredient gets a swap button.
+   → for ingredient j of the chosen recipe: [[recipe number, item, amount]…], the chosen one first */
+function recipeSwaps(id,j){const rs=(DB[id]||{}).r||[],r=recipe(id);if(rs.length<2||!r||!r.i[j]||r.i[j].grp)return [];const me=r.i[j],rest=r.i.filter(x=>x!==me).map(x=>x[0]).sort().join(),o=[],seen={[me[0]]:1};
+  rs.forEach((y,n)=>{if(y===r||y.sk!==r.sk||(y.pt||"")!==(r.pt||"")||y.i.length!==r.i.length)return;const d=y.i.filter(x=>!r.i.some(z=>z!==me&&z[0]===x[0]));if(d.length!==1||seen[d[0][0]]||y.i.filter(x=>x!==d[0]).map(x=>x[0]).sort().join()!==rest)return;seen[d[0][0]]=1;o.push([n,d[0][0],d[0][1]])});
+  return o.length?[[rs.indexOf(r),me[0],me[1]],...o]:[]}
+const swapBtn=(id,j)=>recipeSwaps(id,j).length?`<button class="swap" data-rswap="${esc(id)}|${j}" title="Swap for another ingredient this recipe accepts" aria-label="Swap ingredient">⇄</button>`:"";
+function treeHTML(n,root,path,swap){const r=recipe(n.id);path=(path||"")+"/"+n.id;const open=root||treeOpen.has(path);
   const tog=r&&!root?`<label title="${n.id in buy?"Your choice":"Auto: whichever is cheaper at market prices"}"><input type="checkbox" data-buy="${esc(n.id)}" ${isBuy(n.id)?"checked":""}> buy instead${n.id in buy?"":" <i>(auto)</i>"}</label>`:"";
   const ex=r&&r.sk==="Exchange",info=n.leaf?(r?"<small>bought</small>":"<small>base material</small>"):`<small>${fmt(n.crafts)} ${ex?"exchange":"craft"}${n.crafts>1?"s":""}</small>`;
   /* an exchange that takes any one of several items (Divine Coin): the other choices are listed under the one counted */
   const alts=ex&&!n.leaf&&open&&DB[n.id].r.length>1?DB[n.id].r.filter(x=>x!==r&&x.i.length===1).map(x=>{const k=x.i[0][0];
     return `<li class="alt"><span class="tn"><span class="tw0"></span><b class="q"><i>or</i> ${fmt(n.crafts*x.i[0][1])}×</b>${slot(k,26)}<span class="tx"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a>${spotTag(k)||"<small>base material</small>"}</span></span></li>`}).join(""):"";
   const tw=n.kids&&!root?`<button class="tw${open?" on":""}" data-tw="${esc(path)}" aria-expanded="${open}" aria-label="${open?"Collapse":"Expand"} ${esc(nm(n.id))}">${open?"▾":"▸"}</button>`:`<span class="tw0"></span>`;
-  return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<span class="tx"><a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${n.leaf&&spotTag(n.id)?spotTag(n.id):spotTag(n.id)+info}</span>${tog}</span>${n.kids&&open?`<ul class="tree">${n.kids.map(k=>treeHTML(k,false,path)).join("")}${alts}</ul>`:""}</li>`}
+  return `<li><span class="tn">${tw}<b class="q">${fmt(n.qty)}×</b>${slot(n.id,26)}<span class="tx"><a href="#${esc(n.id)}" class="n${(DB[n.id]||{}).gr||0}">${esc(nm(n.id))}</a>${n.leaf&&spotTag(n.id)?spotTag(n.id):spotTag(n.id)+info}</span>${swap||""}${tog}</span>${n.kids&&open?`<ul class="tree">${n.kids.map((k,j)=>treeHTML(k,false,path,swapBtn(n.id,j))).join("")}${alts}</ul>`:""}</li>`}
 function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path);n.kids.forEach(k=>allPaths(k,path,out))}return out}
 /* item weight in LT (from the game's item table) */
 const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};
@@ -2461,6 +2467,7 @@ function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(
 const GRN=["White","Green","Blue","Yellow","Red"];
 /* the "How to Obtain" lines of the in-game description, for items no table gives a source for */
 function howOf(d){const L=(d||"").split("\n"),o=[];for(let i=0;i<L.length;i++){const m=L[i].match(/^\W*(?:How|Where) to (?:Obtain|Acquire|Get|Find)\b[^:]*:\s*(.*)$/i);if(!m)continue;let t=m[1];const more=[];while(i+1<L.length&&L[i+1]&&!/^-\s/.test(L[i+1]))more.push(L[++i]);if(more.length)t+=(t?" ":"")+more.join(", ");if(t&&!/^n\/?a\.?$/i.test(t)&&!o.includes(t))o.push(t)}return o}
+let qtyFor=null;
 function renderItem(id){const it=DB[id],v=$("#view");
   if(!it&&tab==="Grind"){renderGrind(null);return}
   if(!it&&tab==="Boss Timer"){renderBosses(null);return}
@@ -2473,10 +2480,11 @@ function renderItem(id){const it=DB[id],v=$("#view");
     v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">${tab===MYR?"Your saved recipes, on every device you log in on.":"Pick a category, or search any name (old names work too)."}<span class="kbdh"> Press <kbd>/</kbd> to search.</span></p>
     <div class="msum"><p><b>${fmt(ids.length)}</b> items, <b>${fmt(withR.length)}</b> with a recipe</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
     ${tab===MYR?(fav.some(k=>DB[k])?sec("★ My recipes",fav.filter(k=>DB[k])):`<p class="note">No recipes saved yet. Open any item and tap ☆ to keep it here.</p>`):`${filterBar(tab==="Fishing"?`<button class="pri" data-fzone="">🗺 Open the fishing zones map</button>`:"")}${catTiles(tab)}`}</div>`;syncFilterBar();return}
+  if(qtyFor!==id){qtyFor=id;settings.qty=typeof PIN!=="undefined"&&PIN&&PIN.k===id?PIN.q:1} /* every item opens at 1 (a pinned one at its own quantity) */
   recent=[id,...recent.filter(x=>x!==id)].slice(0,80);LS.set("bdoct-recent",recent);
   const longD=!!it.d&&it.d.length>420,howD=(it.ob||[]).length||(it.r||[]).length?[]:howOf(it.d);
   const rs=it.r||[],ri=Math.min(rsel[id]||0,Math.max(rs.length-1,0)),r=rs[ri],ui=usedIn(id).sort((a,b)=>nm(a).localeCompare(nm(b)));
-  const mat=x=>{let [c,q,alts]=x;const G=x.grp&&window.GMEM&&GMEM[x.grp];const auto=G&&!GROUP_PICK[x.grp];if(auto){COST={};c=pickAlt(x,new Set())}return `<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${x.en?`+${x.en} `:""}${esc(nm(c))}</span><small>${G?`${esc(G.label)} · ${auto?"cheapest":"your pick"}`:DB[c]&&DB[c].r?"craftable":"base material"}</small>${G?"":alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span>${G?`<button class="swap" data-swap="${esc(x.grp)}" title="Swap for another ${esc(G.label.replace(/^any /,""))}" aria-label="Swap ingredient">⇄</button>`:""}</div>`};
+  const mat=(x,j)=>{let [c,q,alts]=x;const G=x.grp&&window.GMEM&&GMEM[x.grp];const auto=G&&!GROUP_PICK[x.grp];if(auto){COST={};c=pickAlt(x,new Set())}return `<div class="mat" data-go="${esc(c)}">${slot(c,44,q)}<span class="t"><span class="n${(DB[c]||{}).gr||0}">${x.en?`+${x.en} `:""}${esc(nm(c))}</span><small>${G?`${esc(G.label)} · ${auto?"cheapest":"your pick"}`:DB[c]&&DB[c].r?"craftable":"base material"}</small>${G?"":alts&&alts.length?`<span class="alt">or ${alts.slice(0,8).map(a=>`<a href="#${esc(a)}">${esc(nm(a))}</a>`).join(", ")}${alts.length>8?` and ${alts.length-8} more`:""}</span>`:""}</span>${G?`<button class="swap" data-swap="${esc(x.grp)}" title="Swap for another ${esc(G.label.replace(/^any /,""))}" aria-label="Swap ingredient">⇄</button>`:swapBtn(id,j)}</div>`};
   const rlab0=x=>(x.self?"Upgrade · ":"")+(x.pt||x.sk)+(x.o>1?" ×"+x.o:"");
   /* recipes with the same name get the ingredient that sets them apart */
   const rlab=x=>{const l=rlab0(x),twins=rs.filter(y=>y!==x&&rlab0(y)===l);if(!twins.length)return l;const u=x.i.find(m=>twins.every(y=>!y.i.some(n=>n[0]===m[0])));return l+" · "+(u?nm(u[0]):"#"+(rs.indexOf(x)+1))};
@@ -2945,7 +2953,7 @@ if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*play
    Recipe pages, Guides, About, Contact, "Use with Claude" are separate pages of the site. In the app a new tab doesn't exist, so
    they open in a floating window like the official pages (13e-reader.js): the text of the page, without its header and scripts. */
 /* the packed page can be older than the site, or missing: /pa holds the current ones as data the app can download (build.py) */
-const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.0bde87c4.json","/guide/archaeologists-map":"guide-archaeologists-map.b701a804.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.ba8d6dda.json","/guide/cooking":"guide-cooking.c257c620.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.b076a05b.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.73755088.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.b9caeb4a.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.170bee33.json","/guide/processing":"guide-processing.6890e35f.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.45fe916c.json","/guide/star-of-nostos":"guide-star-of-nostos.43881b23.json","/guide/upgraded-compass":"guide-upgraded-compass.ea46a4a6.json","/guide/upgraded-telescope":"guide-upgraded-telescope.90a9d110.json","/guide/vendor-ingredients":"guide-vendor-ingredients.619bb8de.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.415f0ed9.json","/guides":"guides.f4336371.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fcfc220a.json"};
+const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.61139bf7.json","/guide/archaeologists-map":"guide-archaeologists-map.948664eb.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.1c477421.json","/guide/cooking":"guide-cooking.05129329.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.e536b51c.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.d9560500.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.2b4c0e5f.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.3f55b7a8.json","/guide/processing":"guide-processing.b80a7adb.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.b2d4fc3f.json","/guide/star-of-nostos":"guide-star-of-nostos.94d7e1be.json","/guide/upgraded-compass":"guide-upgraded-compass.b9e458bb.json","/guide/upgraded-telescope":"guide-upgraded-telescope.2767c2fa.json","/guide/vendor-ingredients":"guide-vendor-ingredients.0fd967bf.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.415f0ed9.json","/guides":"guides.f4336371.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fcfc220a.json"};
 if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recipes|guides|about|contact|claude|privacy|recipe\/[\w%'.-]+|guide\/[\w-]+)$/;
   const shut=()=>{if(!box)return;box.remove();box=null;hist=[];if(last&&last.isConnected)last.focus({preventScroll:true})};
   const top=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px"};
@@ -3379,7 +3387,10 @@ function openSwap(btn){document.querySelectorAll(".swappop").forEach(p=>p.remove
   const cur=(GROUP_PICK[grp]&&G.mem.includes(GROUP_PICK[grp]))?GROUP_PICK[grp]:null;
   const html=`<div class="swappop" role="listbox"><div class="sh">Pick ${esc(G.label.replace(/^any /,"a "))}</div>${G.mem.map(m=>{const p=unitPrice(m);return `<button data-pick="${esc(m)}" data-grp="${esc(grp)}" class="${m===cur?"on":""}">${slot(m,26)}<span class="n${(DB[m]||{}).gr||0}">${esc(nm(m))}</span><small>${p?fmt(p):""}</small></button>`}).join("")}</div>`;
   btn.closest(".mat").insertAdjacentHTML("beforeend",html)}
-document.addEventListener("click",e=>{if(!e.target.closest(".swappop,[data-swap]"))document.querySelectorAll(".swappop").forEach(p=>p.remove())});
+/* the same list for an ingredient that only changes with the recipe: picking one switches the recipe */
+function openRSwap(btn){document.querySelectorAll(".swappop").forEach(p=>p.remove());const [k,j]=btn.dataset.rswap.split("|");
+  btn.closest(".mat,.tn").insertAdjacentHTML("beforeend",`<div class="swappop" role="listbox"><div class="sh">Use in this recipe</div>${recipeSwaps(k,+j).map(([n,m,q],i)=>{const p=unitPrice(m);return `<button data-rpick="${n}" data-rid="${esc(k)}" class="${i?"":"on"}">${slot(m,26)}<span class="n${(DB[m]||{}).gr||0}">${fmt(q)}× ${esc(nm(m))}</span><small>${p?fmt(p*q):""}</small></button>`}).join("")}</div>`)}
+document.addEventListener("click",e=>{if(!e.target.closest(".swappop,[data-swap],[data-rswap]"))document.querySelectorAll(".swappop").forEach(p=>p.remove())});
 /* nearest town/main node, for naming spots */
 function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)){if(!n.main)continue;const d=(n.x-x)**2+(n.z-z)**2;if(d<bd){bd=d;best=n}}return best&&bd<200000**2?best.n:""}
 /* ================= WORLD MAP (tiles from the game client) ================= */
@@ -3891,6 +3902,8 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
   const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}
+  const rs=e.target.closest("[data-rswap]");if(rs){e.preventDefault();e.stopPropagation();openRSwap(rs);return}
+  const rp=e.target.closest("[data-rpick]");if(rp){e.preventDefault();e.stopPropagation();rsel[rp.dataset.rid]=+rp.dataset.rpick;LS.set("bdoct-rsel",rsel);const v=$("#view"),y=v.scrollTop;renderItem(id);v.scrollTop=y;pinSync(id);return}
   const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grindspots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
