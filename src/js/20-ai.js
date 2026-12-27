@@ -376,5 +376,10 @@ async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;
   aiShareQ(w,q,src,used);aiBusy=false;$("#aiB").scrollTop=$("#aiB").scrollHeight}
 async function aiLog(b){let d={};try{d=JSON.parse(b.dataset.ailog)}catch{}b.disabled=true;
   try{await api("ai-log",{q:d.q,lang:d.lang,tools:[{name:d.intent||"none",args:{}}],why:"unknown",ver:AIAPP.version,model:"rules"});b.outerHTML=`<small class="ok">${(d.lang==="pt"?AIT.pt:AIT.en).logged}</small>`}catch(e){b.disabled=false;b.title=e.message}}
-if(AIAPP){aiInit();setTimeout(()=>{try{loadLife()}catch{}},3000)} // the life skill EXP tables, for level questions
+/* App settings › Show Ancient Adventurer: kept on this computer; the main window and the overlay follow each other */
+function aiShow(on){document.documentElement.classList.toggle("noai",!on);if(!on){const P=$("#aiPanel");if(P)P.hidden=true}else if(typeof bsInit==="function")bsInit()}
+if(AIAPP){aiInit();if(LS.get("bdoct-noai",false))aiShow(false);
+  const c=$("#setAi");if(c){c.checked=!LS.get("bdoct-noai",false);c.addEventListener("change",()=>{LS.set("bdoct-noai",!c.checked);aiShow(c.checked)})}
+  addEventListener("storage",e=>{if(e.key!=="bdoct-noai")return;const on=!LS.get("bdoct-noai",false);if(c)c.checked=on;aiShow(on)});
+  setTimeout(()=>{try{loadLife()}catch{}},3000)} // the life skill EXP tables, for level questions
 function aiTestGear(eq,life){MYGEAR=Object.assign({},MYGEAR,{eq},life?{life}:{});return Promise.all([loadGear(),loadLife(),aiNeedText()]).then(()=>1)} // for tests/ai.mjs

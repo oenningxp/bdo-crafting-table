@@ -503,6 +503,7 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .rtile>span{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:30px 14px 12px;background:linear-gradient(transparent,#0d0e10f2 60%)}
 .rtile b{font-size:20px;color:var(--gold);text-shadow:0 1px 3px #000;overflow-wrap:anywhere}.rtile small{font-size:12.5px;color:#d9d1c0;text-shadow:0 1px 2px #000}
 /* ---- Ancient Adventurer (app AI) ---- */
+.noai .aifab,.noai .aipanel{display:none}
 .aifab{position:fixed;right:22px;bottom:22px;z-index:80;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--gold);background:#1d1a15;box-shadow:0 0 0 2px #000,0 8px 24px rgb(0 0 0/.55);display:grid;place-items:center;transition:transform .15s}
 .aifab:hover{transform:scale(1.06)}.aifab img{width:36px;height:36px}
 .aifab b{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#1d1a15;font-size:11px;border-radius:8px;padding:1px 6px;font-family:system-ui,sans-serif}
@@ -1143,6 +1144,8 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
   <label>Open / close the overlay<input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
   <label>Show the app window<input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
   <p class="note" id="scMsg"></p>
+  <h3>Assistant</h3>
+  <label class="chk"><input type="checkbox" id="setAi"> <span>Show Ancient Adventurer, the assistant in the corner of the screen</span></label>
   <h3>Window</h3>
   <p><button id="setNotiTest" type="button">🔔 Test notifications</button> <span id="setNotiMsg" class="note"></span></p>
   <label class="chk" hidden><input type="checkbox" id="setMute"> Don't show boss notifications while Black Desert is open — the game has its own (coupon notices still come)</label>
@@ -2844,7 +2847,7 @@ const HTOOLS=[["Central Market","Buy, sell and collect your silver","https://eu-
   ["Redeem Coupon Code","Enter a code on your account","https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/","coupons",45],
   ["Family Information","Your family and characters","https://www.naeu.playblackdesert.com/Adventure/Profile","r-calpheon",45],
   ["Bring Twitch Drops","Move your drops to the game","https://www.naeu.playblackdesert.com/en-us/MyPage/WebItemStorage","patch-events",40],
-  ["Treasure Codex","","#codex","codex",55]];
+  ["Treasure Codex","","#codex","treasures",22]];
 const homeTools=()=>`<div class="htools">${HTOOLS.map(([t,d,u,h,y])=>{const own=u[0]==="#",n=own?CDL.filter(cdHas).length:0;if(own)d=n?`${n} of ${CDL.length} treasures complete`:"Track the treasures you are hunting";return `<a href="${u}"${own?"":` target="_blank" rel="noopener"`} style="background-image:url(/hero/${h}.webp);background-position:center ${y}%"><span><b>${t}</b><em>${d}</em></span></a>`}).join("")}</div>`;
 /* they take the empty space between the cards and the footer, no more */
 /* measured after heroFit (11-item.js) has set where the cards start */
@@ -4354,7 +4357,12 @@ async function aiSend(){const t=$("#aiQ"),q=t.value.trim();if(!q||aiBusy)return;
   aiShareQ(w,q,src,used);aiBusy=false;$("#aiB").scrollTop=$("#aiB").scrollHeight}
 async function aiLog(b){let d={};try{d=JSON.parse(b.dataset.ailog)}catch{}b.disabled=true;
   try{await api("ai-log",{q:d.q,lang:d.lang,tools:[{name:d.intent||"none",args:{}}],why:"unknown",ver:AIAPP.version,model:"rules"});b.outerHTML=`<small class="ok">${(d.lang==="pt"?AIT.pt:AIT.en).logged}</small>`}catch(e){b.disabled=false;b.title=e.message}}
-if(AIAPP){aiInit();setTimeout(()=>{try{loadLife()}catch{}},3000)} // the life skill EXP tables, for level questions
+/* App settings › Show Ancient Adventurer: kept on this computer; the main window and the overlay follow each other */
+function aiShow(on){document.documentElement.classList.toggle("noai",!on);if(!on){const P=$("#aiPanel");if(P)P.hidden=true}else if(typeof bsInit==="function")bsInit()}
+if(AIAPP){aiInit();if(LS.get("bdoct-noai",false))aiShow(false);
+  const c=$("#setAi");if(c){c.checked=!LS.get("bdoct-noai",false);c.addEventListener("change",()=>{LS.set("bdoct-noai",!c.checked);aiShow(c.checked)})}
+  addEventListener("storage",e=>{if(e.key!=="bdoct-noai")return;const on=!LS.get("bdoct-noai",false);if(c)c.checked=on;aiShow(on)});
+  setTimeout(()=>{try{loadLife()}catch{}},3000)} // the life skill EXP tables, for level questions
 function aiTestGear(eq,life){MYGEAR=Object.assign({},MYGEAR,{eq},life?{life}:{});return Promise.all([loadGear(),loadLife(),aiNeedText()]).then(()=>1)} // for tests/ai.mjs
 /* ================= ANCIENT ADVENTURER, second book =================
    What the first set of answers didn't cover: quantities, sums, "can I grind there", best spot for a drop, bosses by day,
@@ -4733,7 +4741,7 @@ function bsLoop(){if(!BSV||!BSV.R)return;requestAnimationFrame(bsLoop);const now
   root.rotation.y=ry;root.scale.setScalar(sc);root.position.y=BSV.y0+(BSV.cur._y||0);
   for(const [id,cam] of [["bsF",BSV.camF],["bsH",BSV.camH]]){const c=document.getElementById(id);if(!c||!c.getClientRects().length)continue; // shown (the button is position:fixed, so no offsetParent)
     BSV.R.render(BSV.sc,cam);const x=c.getContext("2d");x.clearRect(0,0,256,256);x.drawImage(BSV.R.domElement,0,0)}}
-if(AIAPP)setTimeout(bsInit,1200);
+if(AIAPP)setTimeout(()=>{if(!LS.get("bdoct-noai",false))bsInit()},1200);
 }
 </script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "161a1008e1984bfc9537f83e8f26a6de"}'></script><!-- End Cloudflare Web Analytics -->

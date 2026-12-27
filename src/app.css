@@ -489,6 +489,7 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .rtile>span{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:30px 14px 12px;background:linear-gradient(transparent,#0d0e10f2 60%)}
 .rtile b{font-size:20px;color:var(--gold);text-shadow:0 1px 3px #000;overflow-wrap:anywhere}.rtile small{font-size:12.5px;color:#d9d1c0;text-shadow:0 1px 2px #000}
 /* ---- Ancient Adventurer (app AI) ---- */
+.noai .aifab,.noai .aipanel{display:none}
 .aifab{position:fixed;right:22px;bottom:22px;z-index:80;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--gold);background:#1d1a15;box-shadow:0 0 0 2px #000,0 8px 24px rgb(0 0 0/.55);display:grid;place-items:center;transition:transform .15s}
 .aifab:hover{transform:scale(1.06)}.aifab img{width:36px;height:36px}
 .aifab b{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#1d1a15;font-size:11px;border-radius:8px;padding:1px 6px;font-family:system-ui,sans-serif}

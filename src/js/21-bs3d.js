@@ -51,4 +51,4 @@ function bsLoop(){if(!BSV||!BSV.R)return;requestAnimationFrame(bsLoop);const now
   root.rotation.y=ry;root.scale.setScalar(sc);root.position.y=BSV.y0+(BSV.cur._y||0);
   for(const [id,cam] of [["bsF",BSV.camF],["bsH",BSV.camH]]){const c=document.getElementById(id);if(!c||!c.getClientRects().length)continue; // shown (the button is position:fixed, so no offsetParent)
     BSV.R.render(BSV.sc,cam);const x=c.getContext("2d");x.clearRect(0,0,256,256);x.drawImage(BSV.R.domElement,0,0)}}
-if(AIAPP)setTimeout(bsInit,1200);
+if(AIAPP)setTimeout(()=>{if(!LS.get("bdoct-noai",false))bsInit()},1200);

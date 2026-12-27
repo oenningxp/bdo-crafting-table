@@ -1,5 +1,5 @@
 """Pictures of the Treasure Codex (public/codex, missing icons in public/icons, the Home card), cut from the game's own textures.
-Run: python3 tools/make_codex.py <folder with the decoded textures>   (tex/, cx2/tex/, olvia/ and codex/icons/ inside it; not in the repository)"""
+Run: python3 tools/make_codex.py <folder with the decoded textures>   (tex/, cx2/tex/, combine_etc_event_shakatugift.png and codex/icons/ inside it; not in the repository)"""
 import sys
 from pathlib import Path
 from PIL import Image
@@ -35,5 +35,6 @@ for a, b in {"arduanatt": 275, "dine": 273, "doom": 279}.items(): put(Image.open
 for f in sorted((src / "codex/icons").glob("*.webp")):
     if not (root / "public/icons" / f.name).exists() and not f.stem.startswith("450") and f.stem not in ("40770", "40771"):
         (root / "public/icons" / f.name).write_bytes(f.read_bytes()); print("icon", f.stem)
-# Home card: the gardens of Olvia Academy
-Image.open(next(src.glob("olvia/**/combine_etc_olviavevent.png"))).convert("RGB").crop((3, 3, 957, 557)).save(root / "public/hero/codex.webp", quality=86, method=6)
+# Home card
+from codex_card import card
+card(src, root / "public/hero/treasures.webp")
