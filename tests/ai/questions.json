@@ -4080,6 +4080,30 @@
 "ent": "Atanis's Shining Bowl"
 },
 {
+"q": "melhor lightstone para cooking",
+"lang": "pt",
+"kind": "lightstone",
+"ent": null
+},
+{
+"q": "quais lightstones usar pra mais drop",
+"lang": "pt",
+"kind": "lightstone",
+"ent": null
+},
+{
+"q": "best lightstone set for gathering",
+"lang": "en",
+"kind": "lightstone",
+"ent": null
+},
+{
+"q": "best lightstones for AP",
+"lang": "en",
+"kind": "lightstone",
+"ent": null
+},
+{
 "q": "quero que analise o tick da frequência de craft dos itens de cooking e alchemy e me diga quais são os mais rápidos e que me darão mais craft/min",
 "lang": "pt",
 "kind": "speed",

@@ -28,7 +28,7 @@ function short(q){const n=typeof q==="number"?q:+String(q).replace(/,/g,"");if(!
 
 /* icon sources, tried in order; the drawn icon stays underneath as fallback */
 function iconSrcs(it){const out=[];if(it.ic&&/^(https?:\/\/|icons\/|data:)/.test(it.ic))out.push(it.ic);
-  if(it.gid&&!it.noic)out.push(`icons/${it.gid}.webp`);
+  if(it.gid&&!it.noic)out.push(`icons/${it.gm&&it.gm.ii||it.gid}.webp`);
   return out}
 /* event pictures: a tiny icon blown up to a card looks broken, so the card stays plain */
 addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.naturalWidth<200&&t.closest(".evpic"))t.remove()},true);

@@ -1,12 +1,25 @@
 /* ================= TABS & SIDEBAR ================= */
 /* "My Recipes" holds what you starred (★) on item pages */
 const MYR="My Recipes",inTab=(k,t)=>t===MYR?!!DB[k]&&fav.includes(k):!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
-const tabCount=t=>t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:t===CPN?activeCoupons().length:t===PEV?activeEvents().length:t===MYR?fav.filter(k=>DB[k]).length:TABN[t]||0;
-function renderTabs(){setTimeout(renderMCats);$("#tabs").innerHTML=TABS.map(t=>{const n=tabCount(t);return `<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)}${t===HOME?"":` <small>${n}</small>`}</button>`}).join("");fitTabs()}
+const tabCount=t=>t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:t===CPN?activeCoupons().length:t===PEV?activeEvents().length:t===MYR?fav.filter(k=>DB[k]).length:LIBTABS.includes(t)?0:TABN[t]||0;
+function renderTabs(){setTimeout(renderMCats);const cnt=t=>{const n=tabCount(t);return n?` <small>${n}</small>`:""},btn=t=>`<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)}${t===HOME?"":cnt(t)}</button>`,done=new Set();
+  const h=TABS.map(t=>{const g=Object.keys(TGROUP).find(g=>TGROUP[g].includes(t));if(!g)return btn(t);if(done.has(g))return "";done.add(g);const on=TGROUP[g].includes(tab);
+    return `<div class="tgrp"><button class="tgb${on?" on":""}" data-tgrp="${esc(g)}" aria-haspopup="true" aria-expanded="false">${esc(g)}</button><div class="tmenu">${TGROUP[g].map(btn).join("")}</div></div>`}).join("");
+  const T=$("#tabs");if(T.dataset.h===h)return;T.dataset.h=h;T.innerHTML=h;fitTabs()}
+/* the menu opens on hover; a click opens it too (touch screens), a second click or picking a tab closes it */
+{const T=$("#tabs"),set=(g,o)=>{g.classList.toggle("open",o);g.firstElementChild.setAttribute("aria-expanded",o)};
+  T.addEventListener("pointerover",e=>{const g=e.target.closest(".tgrp");if(g&&e.pointerType==="mouse"&&!g.classList.contains("shut"))set(g,true)});
+  T.addEventListener("pointerout",e=>{const g=e.target.closest(".tgrp");if(g&&e.pointerType==="mouse"&&!g.contains(e.relatedTarget)){g.classList.remove("shut");set(g,false)}});
+  document.addEventListener("pointerover",e=>{if(!e.target.closest||!e.target.closest(".tgrp"))document.querySelectorAll(".tgrp.shut").forEach(g=>g.classList.remove("shut"))});
+  T.addEventListener("click",e=>{const g=e.target.closest(".tgrp");if(!g)return;if(e.target.closest("[data-tgrp]")){const mouse=matchMedia("(hover:hover)").matches;if(!mouse||!g.classList.contains("open"))set(g,!g.classList.contains("open"))}
+    else{const n=()=>document.querySelector(".tgrp");set(g,false);g.classList.add("shut");setTimeout(()=>{const x=n();if(x&&x!==g)x.classList.add("shut")})}});
+  T.addEventListener("focusout",e=>{const g=e.target.closest(".tgrp");if(g&&!g.contains(e.relatedTarget)&&!g.matches(":hover"))set(g,false)});
+  T.addEventListener("keydown",e=>{const g=e.target.closest(".tgrp");if(g&&e.key==="Escape"){set(g,false);g.firstElementChild.focus()}});
+  document.addEventListener("pointerdown",e=>{if(!e.target.closest(".tgrp"))document.querySelectorAll(".tgrp.open").forEach(g=>set(g,false))})}
 /* every tab in one row, all the same width; when they don't fit, the counts go, then long names wrap, then the text gets smaller */
 function fitTabs(){const T=$("#tabs");if(!T||!T.offsetWidth)return;T.style.setProperty("--tn",T.children.length);
   // the text + count must fit inside the button's padding (scrollWidth misses text running into the padding)
-  const R=document.createRange(),over=()=>[...T.children].some(b=>{R.selectNodeContents(b);const w=R.getBoundingClientRect().width,cs=getComputedStyle(b);return b.scrollWidth>b.clientWidth+1||w>b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+.5-(T.classList.contains("nocount")?0:6)});
+  const R=document.createRange(),over=()=>[...T.querySelectorAll(":scope>button,.tgb")].some(b=>{R.selectNodeContents(b);const w=R.getBoundingClientRect().width,cs=getComputedStyle(b);return b.scrollWidth>b.clientWidth+1||w>b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+.5-(T.classList.contains("nocount")?0:6)});
   T.classList.remove("nocount","wrap","tight");for(const c of ["nocount","wrap","tight"]){if(!over())break;T.classList.add(c)}}
 addEventListener("resize",()=>{clearTimeout(fitTabs.t);fitTabs.t=setTimeout(fitTabs,80)});
 /* a locally installed game font can arrive after the first fit and is wider: fit again */
@@ -23,10 +36,10 @@ function renderList(){
   /* desktop: no list on the left — tabs open category tiles in the page; the list comes back only for a search */
   document.body.classList.toggle("noside",!q&&!(matchMedia("(max-width:800px)").matches&&!document.body.classList.contains("electron")));
   {const cur=location.hash.slice(1),key=[tab,q,$("#fLvl").value,$("#fGr").value,$("#fMode")&&$("#fMode").value,LISTV].join("|");
-  if(key===LISTK&&!q&&tab!=="Grind"&&tab!=="Boss Timer"&&tab!==CPN&&tab!==PEV){const fr=$("#favRec"),rows=[...L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`)];
+  if(key===LISTK&&!q&&tab!=="Grind"&&tab!=="Boss Timer"&&tab!==CPN&&tab!==PEV&&!LIBTABS.includes(tab)){const fr=$("#favRec"),rows=[...L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`)];
     if(!DB[cur]||!inTab(cur,tab)||rows.some(r=>!fr||!fr.contains(r))){if(fr)fr.innerHTML=favRecent(true);L.querySelectorAll(".row.on").forEach(r=>r.classList.remove("on"));L.querySelectorAll(`.row[data-go="${CSS.escape(cur)}"]`).forEach(r=>r.classList.add("on"));return}}
   LISTK=key}
-  {const f=$("#asideIn .flt");if(f)f.hidden=!q&&(tab==="Boss Timer"||tab==="Grind"||tab===CPN||tab===PEV||tab===HOME)}kbIndex=-1;
+  {const f=$("#asideIn .flt");if(f)f.hidden=!q&&(tab==="Boss Timer"||tab==="Grind"||tab===CPN||tab===PEV||tab===HOME||LIBTABS.includes(tab))}kbIndex=-1;
   if(q){setTimeout(searchView);const res=search(q).filter(x=>passFilters(x[0]));
     L.innerHTML=res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
   if(tab==="Grind"){L.innerHTML=grindList();return}
@@ -34,6 +47,7 @@ function renderList(){
   if(tab===HOME){const F=fav.filter(k=>DB[k]),R=recent.filter(k=>DB[k]);L.innerHTML=(F.length?`<div class="hint">★ My recipes</div>`+F.slice(0,15).map(k=>rowHTML(k)).join(""):"")+(R.length?`<div class="hint">Recently opened</div>`+R.slice(0,15).map(k=>rowHTML(k)).join(""):"")||`<div class="hint">Your saved and recently opened items show up here.</div>`;return}
   if(tab===CPN){L.innerHTML=couponList();return}
   if(tab===PEV){L.innerHTML=pevList();return}
+  if(LIBTABS.includes(tab)){L.innerHTML="";return}
   if(tab===MYR){const f=fav.filter(k=>DB[k]&&passFilters(k));L.innerHTML=f.length?f.map(k=>rowHTML(k)).join(""):`<div class="hint">Nothing here yet — open an item and tap ☆ to add it.</div>`;return}
   const G=tabGroups(tab),cur=location.hash.slice(1),np=G.filter(x=>x.prod).length;
   const grp=x=>{const key=tab+"|"+x.g;const isOpen=x.ids.includes(cur)||(key in openG?openG[key]:x.prod&&np<=12&&tab!=="Vendors"&&tab!=="Barter");return `<details class="grp" data-g="${esc(key)}" ${isOpen?"open":""}><summary><span>${esc(x.g)}</span><small>${x.ids.length}</small></summary>${!isOpen?"":x.ids.map(k=>rowHTML(k,x.sub(k))).join("")}</details>`};

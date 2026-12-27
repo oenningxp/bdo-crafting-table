@@ -194,6 +194,8 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>/^boss-/.test(id)&&BBY[id.slice(5)],id=>{setTabVar("Boss Timer");renderBosses(id.slice(5))}],
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
   [id=>/^codex(\/|$)/.test(id),id=>{setTabVar(HOME);renderCodex(id)}],
+  [id=>/^tab\//.test(id),id=>{const t=decodeURIComponent(id.slice(4));history.replaceState(null,"","#");if(TABS.includes(t))setTabVar(t);renderItem("")},1],
+  [id=>/^(lightstones|skills|journals|knowledge)(\/|$)/.test(id),id=>{const [a,b]=id.split("/");setTabVar({lightstones:LST,skills:SKL,journals:JNL,knowledge:KNW}[a]);renderLib(b?decodeURIComponent(b):"")}],
   [id=>/^cpn-./.test(id),id=>{setTabVar(CPN);renderCoupons(id.slice(4))}],
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],

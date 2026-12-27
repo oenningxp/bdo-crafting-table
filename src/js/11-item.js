@@ -1,5 +1,7 @@
 /* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
-const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5};
+const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Class Skills":40,"Journals":30,"Knowledge":45};
+/* tabs without a picture of their own use a region's */
+const HEROPIC={"Lightstones":"r-outer-edania","Class Skills":"r-calpheon","Journals":"r-balenos","Knowledge":"r-drieghan"};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -8,9 +10,9 @@ let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fish
 function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB[b].gr||0}">${esc(nm(b))}</a>`;
   return `<h3>Where to fish</h3><p class="note">Dried from ${a}${f.length?` — fish it at its ${f.length} spot${f.length>1?"s":""}. Nearby: ${esc([...new Set(f.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}`:" — its exact spots aren't known yet; the zones show where it lives"}.</p>
   <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
-function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%")}
+function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%")}
 /* the title picture has one height on every page and the first cards start right under it, never over it */
-const HERO_FIRST=".hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
+const HERO_FIRST=".lbar,.ccls,.jbk,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
 function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(":scope>.home");if(!h||!h.offsetParent||h.dataset.fit===innerWidth+"")return;
   /* the line where the cards start; a section title, when there is one, sits just above it */
   const f=[...h.children].find(e=>e.matches(HERO_FIRST)),L=innerWidth>800?292:255;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",L-12+"px");return}
@@ -29,6 +31,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   if(!it&&tab===HOME){renderHome();return}
   if(!it&&tab===CPN){renderCoupons(null);return}
   if(!it&&tab===PEV){renderPev(null);return}
+  if(!it&&LIBTABS.includes(tab)){renderLib();return}
   if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>tab===MYR||r.sk===tab));
     const byGr=[0,1,2,3,4].map(g=>ids.filter(k=>(DB[k].gr||0)===g).length);
     const sec=(t,list)=>list.length?`<h3>${t}</h3><div class="slots big">${list.map(k=>`<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div>`:"";

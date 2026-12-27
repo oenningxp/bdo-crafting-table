@@ -270,12 +270,12 @@ def main():
     for g in GUIDES(globals()):
         (PUB / "guide" / f'{g["id"]}.html').write_text(simple(f'/guide/{g["id"]}', g["title"] + " | BDO Crafting Table", g["desc"], g["lead"], g["html"] + f'<p class="note">Checked against the {PATCH} game client. Found a mistake? <a href="/contact">Tell us</a>.</p>', g.get("hero", "calpheon"), crumb='<div class="crumb"><a href="/guides">Guides</a></div>'), encoding="utf-8")
         gl += f'<li><a href="/guide/{g["id"]}">{esc(g["title"])}</a><p>{esc(g["desc"])}</p></li>'; urls.append(f'/guide/{g["id"]}')
-    from treasure_guides import TREASURE_GUIDES   # tools/treasure_guides.py: the nine treasures of the codex
+    from treasure_guides import TREASURE_GUIDES   # tools/treasure_guides.py: the treasures of the codex
     tl = ""
     for g in TREASURE_GUIDES(globals()):
         (PUB / "guide" / f'{g["id"]}.html').write_text(g["page"], encoding="utf-8")
         tl += f'<li><a href="/guide/{g["id"]}">{esc(g["title"])}</a><p>{esc(g["desc"])}</p></li>'; urls.append(f'/guide/{g["id"]}')
-    (PUB / "guides.html").write_text(simple("/guides", "Black Desert guides | BDO Crafting Table", "Guides to the nine treasures of the Treasure Codex with drop chances, and to Cooking, Alchemy, Processing, crafting profit, worker nodes and timers in Black Desert Online.",
+    (PUB / "guides.html").write_text(simple("/guides", "Black Desert guides | BDO Crafting Table", "Guides to the 13 treasures of the Treasure Codex with drop chances, and to Cooking, Alchemy, Processing, crafting profit, worker nodes and timers in Black Desert Online.",
         "Every treasure of the Treasure Codex, piece by piece, and how the life skills behind our recipes work.", f'<h2 id="treasures">Treasures</h2><ul class="guides">{tl}</ul><h2 id="life-skills">Life skills and tools</h2><ul class="guides">{gl}</ul>', "serendia"), encoding="utf-8")
     (PUB / "about.html").write_text(simple("/about", "About BDO Crafting Table | BDO Crafting Table", "Who makes BDO Crafting Table, where the data comes from and how the numbers are calculated.",
         "A free crafting calculator for Black Desert Online, made by a player in spare time.", f"""<h2>What it does</h2><p>Pick any item and the calculator breaks its recipe down to raw materials, prices each one with the EU Central Market and tells you whether it is cheaper to buy or to craft every part. It also has a world map with nodes, fishing zones and grind spots, a boss timer, coupon codes, and a profile for your gear and life skills.</p>

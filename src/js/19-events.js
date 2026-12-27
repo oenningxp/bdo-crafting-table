@@ -32,7 +32,8 @@ function renderMCats(){const box=$("#mcats"),inn=$("#asideIn");if(inn.parentElem
   const st=$('#mnav [data-mn="fav"]');if(st)st.classList.toggle("on",tab===MYR);
   if(!mobile()){inn.hidden=false;box.innerHTML="";return}
   inn.hidden=true; // the item list still feeds the search results page, it just isn't shown in the drawer
-  box.innerHTML=TABS.map(t=>`<button class="mc${t===tab?" on":""}" data-mc="${esc(t)}">${esc(t)}</button>`).join("")+`<a class="mc mdon" href="#donate">♥ Support the site</a>`}
+  const mb=t=>`<button class="mc${t===tab?" on":""}" data-mc="${esc(t)}">${esc(t)}</button>`,gs=Object.keys(TGROUP);
+  box.innerHTML=TABS.map(t=>{const g=gs.find(g=>TGROUP[g].includes(t));return !g?mb(t):TGROUP[g][0]===t?`<details class="mcg"${TGROUP[g].includes(tab)?" open":""}><summary class="mc">${esc(g)}</summary>${TGROUP[g].map(mb).join("")}</details>`:""}).join("")+`<a class="mc mdon" href="#donate">♥ Support the site</a>`}
 $("#mcats").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;
   $("#aside").classList.remove("show");openTab(b.dataset.mc);renderMCats()});
 /* every map popup gets a close button */
@@ -180,7 +181,7 @@ if(APP){document.body.classList.add("inapp");
     if(e.target.id==="upGo"){e.preventDefault();APP.open(APP.update.url)}
     if(e.target.id==="upNow"){e.preventDefault();APP.win("restart-update")}},true)}
 /* tests (tests/*.mjs) reach the app's functions through this hook — only on a local dev server */
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={get DB(){return DB},get GG(){return GG},get BOSS(){return BOSS},get NODE_ITEMS(){return NODE_ITEMS},gBs,rankNodes,recipe,usedIn,nearTown,get VNPC(){return VNPC},get NODES(){return NODES},get GMEM(){return window.GMEM},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={lsUse,get LSETS(){return LSETS},get LSS(){return LSS},lSet,get DB(){return DB},get GG(){return GG},get BOSS(){return BOSS},get NODE_ITEMS(){return NODE_ITEMS},gBs,rankNodes,recipe,usedIn,nearTown,get VNPC(){return VNPC},get NODES(){return NODES},get GMEM(){return window.GMEM},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
 /* boss week on phones: swipe left/right on the day list to change the day */
 {let sx=0,sy=0;document.addEventListener("touchstart",e=>{if(!e.target.closest("[data-bswipe]"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  document.addEventListener("touchend",e=>{if(!sx||!e.target.closest("[data-bswipe]")){sx=0;return}const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;

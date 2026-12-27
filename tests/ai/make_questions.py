@@ -248,6 +248,10 @@ pt|bowl|Atanis's Shining Bowl|quero fazer o novo item de comida infinita para os
 en|bowl|Atanis's Shining Bowl|best recipes for crystal of flavor
 en|bowl|Atanis's Shining Bowl|cheapest way to make the infinite pet feed bowl
 pt|bowl|Atanis's Shining Bowl|o que cozinhar pra farmar crystal of flavor
+pt|lightstone||melhor lightstone para cooking
+pt|lightstone||quais lightstones usar pra mais drop
+en|lightstone||best lightstone set for gathering
+en|lightstone||best lightstones for AP
 pt|speed||quero que analise o tick da frequência de craft dos itens de cooking e alchemy e me diga quais são os mais rápidos e que me darão mais craft/min
 en|speed||how many cooking crafts per minute
 pt|speed||qual o tempo de craft de alchemy

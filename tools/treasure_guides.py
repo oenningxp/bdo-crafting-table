@@ -1,4 +1,4 @@
-"""Guides to the nine treasures of the Treasure Codex: /guide/<treasure>. Data: shared/treasures.json.
+"""Guides to the treasures of the Treasure Codex: /guide/<treasure>. Data: shared/treasures.json.
 Chances per kill: bdolytics (Dec 27, 2026). Averages per hour: garmoth's grind tracker, normalised to no drop bonus. Lamp: the official guide."""
 import json
 from pathlib import Path
@@ -57,7 +57,7 @@ def TREASURE_GUIDES(m):
 <div class="wrap cols"><article>{body}
 <h2>Other treasures</h2><ul class="lst">{others}</ul>
 <p class="note">Sources: the {PATCH} game client, drop chances from bdolytics, hourly averages from garmoth's grind tracker, and the players of the <b>BDO Rare Treasures</b> Discord, whose years of notes made this guide possible. Found a mistake? <a href="/contact">Tell us</a>.</p></article>
-<aside class="side"><img class="tart" src="/codex/{k}.webp" alt="{esc(t["n"])} as furniture" width="940" height="660"><dl>{f}</dl><a class="btn" href="/#codex/{k}">Track it in the Treasure Codex</a><p>Mark the pieces you own and follow your progress on every device.</p></aside></div>'''
+<aside class="side"><img class="tart" src="/codex/{k}.webp" alt="{esc(t["n"])}" width="940" height="660"><dl>{f}</dl><a class="btn" href="/#codex/{k}">Track it in the Treasure Codex</a><p>Mark the pieces you own and follow your progress on every device.</p></aside></div>'''
         ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": SITE + "/guides"}, {"@type": "ListItem", "position": 2, "name": t["n"], "item": f"{SITE}/guide/{k}"}]}
         return dict(id=k, title=title, desc=desc, page=shell(f"/guide/{k}", title + " | BDO Crafting Table", desc, page, hero, ld=ld))
 
@@ -237,4 +237,89 @@ def TREASURE_GUIDES(m):
 <h2>The Jar of Plenty</h2><p>Open the Processing window, choose Simple Cooking and use one of these:</p>{table(["", "Recipe 1", "Recipe 2"], [("Feed", "5,000 Organic Feed", "8,000 Good Feed"), ("Everlasting Herb", "100", "100"), ("Fruit of Nature", "100", "100"), ("Purified Water", "50", "50"), ("Essence of Liquor", "30", "30")])}
 <h2>The quest</h2><ol><li>Take 1,000 Crystals of Flavor, 1,000 Traces of Blessing and the Jar of Plenty to <b>Obi Bellen</b> at the Old Wisdom Tree in Kamasylvia. The quest only shows up when you carry the first two.</li><li>Accept <b>[Atanis's Shining Bowl] Little Guests of the Forest</b> and hand everything over. You can do it once per family.</li><li>You receive {pic(821478)} and {pic(821476)}, plus the title "Who's Hungry?".</li></ol>
 {combine(t)}{master(t, "")}''', "cooking"))
+
+    # ------------------------------------------------------------ infinite potions
+    def potion(k, hp):
+        t = by[k]; nm_ = t["n"]
+        if hp:
+            zones = [(40764, "Sherekhan Necropolis", "Garud, Belcadas, Lateh, Nybrica, Federik and Sherekhan Guardian Spirit at night<br>only Garud and Belcadas by day, at 0.001%", ch(.003), "190 AP / 230 DP, 210 AP at night"), (40767, "Forest Ronaros Area", "Forest Ronaros Guardian, Catcher", ch(.001), "190 AP / 270 DP"), (40768, "Blood Wolf Settlement", "Kagtum Guard", ch(.005), "180 AP / 210 DP"), (40768, "Blood Wolf Settlement", "Kagtum Executioner", ch(.001), "180 AP / 210 DP")]
+            pity = [(40762, 40763, 40764, ch(.0222) + "<br>night monsters: " + ch(.666), "Camira, Sherekhan Necropolis", "1,000 monsters in Sherekhan Necropolis", "1.4 an hour at night, 0.8 by day"), (40758, 40759, 40767, ch(.0277), "Navir, Acher Western Camp", "1,000 monsters in Forest Ronaros", "1.0 an hour"), (40760, 40761, 40768, ch(.0222), "Rao, Blood Wolf Settlement", "1,500 monsters in Blood Wolf Settlement", "1.1 an hour")]
+            stones = [(40714, 44295, 300, "Moyamo, node manager of Okiara River"), (40716, 9768, 30, "Camira, node manager of Sherekhan Necropolis")]
+            calcs = [["Sherekhan's Panacea: night monsters (per kill)", 3e-5, "k", 200], ["Ron's Tintinnabulum: Guardian, Catcher (per kill)", 1e-5, "k", 1500], ["Ash Halfmoon Kagtunak: Kagtum Guard (per kill)", 5e-5, "k", 500], ["Ash Halfmoon Kagtunak: Kagtum Executioner (per kill)", 1e-5, "k", 1000]]
+            lead = "A potion that heals 550 HP every 2 seconds and never runs out. Three rare drops, or 100 pity pieces for each, plus two stones you trade for."
+            what = "<p>Every use recovers <b>550 HP</b> with a 2 second cooldown, and the item stays in your inventory. It weighs 50 LT, which replaces the hundreds of potions you would carry. You can put it in the Family Inventory so every character uses the same one, and a fairy with Miraculous Cheer uses it for you.</p>"
+            extra = f'''<h2>Use it before it is finished</h2><p>You don't have to wait for the third piece. Merindora also gives you <b>Everlasting Water</b>, and Yaz's pouch turns what you have into a weaker version that is also endless:</p>
+{table(["Version", "Made with", "Recovers"], [(pic(40772), "1 piece + Everlasting Water, side by side", "250 HP"), (pic(40775), "Blessed Spirit Essence + a second piece, side by side", "400 HP"), (pic(40770), "all five pieces", "550 HP")])}
+<p>Nothing is lost: Simple Alchemy on a Blessed Spirit Essence gives the piece back.</p>'''
+            fam = f'''<h2>Sell it or keep it?</h2><p>The potion you combine is tied to your family. Processing it with one {link("fire-horn")} in Simple Alchemy makes the version you can register on the Central Market, and that can't be undone. The market price goes up to 20 billion silver.</p>'''
+        else:
+            zones = [(40765, "Navarn Steppe", "Ferrica, Ferrina, Belladonna Elephant and Baby Elephant, also by tanning them", ch(.003), "190 AP / 260 DP"), (40769, "Tshira Ruins", "Leaf, Vine and Grove Keepers", ch(.001), "140 AP / 160 DP"), (40766, "Manshaum Forest", "Manshaum Shaman, and Great Warrior with an unpublished chance", ch(.0015), "190 AP / 260 DP")]
+            pity = [(40754, 40755, 40765, "not published", "Enro, Navarn Steppe", "250 monsters in Navarn Steppe and 250 Soft Ferri Feathers", "no average yet"), (40752, 40753, 40769, ch(.0222), "Leon, Tshira Ruins", "1,500 monsters in Tshira Ruins", "1.4 an hour"), (40756, 40757, 40766, ch(.0277), "Viverza, Manshaum Forest", "1,000 monsters in Manshaum Forest", "1.1 an hour")]
+            stones = [(40715, 44364, 100, "the Ominous Altar in Garmoth's Nest"), (40717, 50803, 100, "Krogdalo's Trace, at the node of the same name")]
+            calcs = [["Markthanan's Gland: Keepers (per kill)", 1e-5, "k", 2000], ["Narc's Crimson Tear: Manshaum Shaman (per kill)", 1.5e-5, "k", 900]]
+            lead = "A potion that recovers 375 MP, WP or SP every 5 seconds and never runs out. Three rare drops, or 100 pity pieces for each, plus two stones you trade for."
+            what = "<p>Every use recovers <b>375 MP, WP or SP</b> with a 5 second cooldown, and the item stays in your inventory. It weighs 50 LT. You can put it in the Family Inventory so every character uses the same one, and a fairy with Miraculous Cheer uses it for you.</p>"
+            extra = "<p>Unlike the HP potion, this one has no weaker version to use along the way: you need all five pieces.</p>"
+            fam = ""
+        out.append(make(k, f"{nm_} guide: how to get the infinite {'HP' if hp else 'MP'} potion",
+            f"How to make {nm_}, the infinite {'HP' if hp else 'MP/WP/SP'} potion of Black Desert: where the pieces drop, chances, pity pieces, weekly quests and the recipe.", lead,
+            [("Pieces", "5"), ("Effect", "550 HP every 2 sec" if hp else "375 MP/WP/SP every 5 sec"), ("Pity", "100 pieces per part"), ("Zones", ", ".join(dict.fromkeys(z[1] for z in zones)))], f'''
+<h2>What it does</h2>{what}
+<h2>First, talk to Merindora</h2><p>Merindora in Grána starts the quests for both potions. Go there with your first piece: she has to see the three dropped pieces before the owners of the two stones will trade with you.</p>
+<h2>Where the three pieces drop</h2>{table(["Piece", "Zone", "Monster", "Chance per kill", "Recommended"], [(pic(a), z, mm, c, r) for a, z, mm, c, r in zones])}
+<p class="note">The chances come from bdolytics, which lists them under the old "Ancient" names of the same pieces. If you still own Ancient pieces, Merindora exchanges them.</p>
+<h2>Pity pieces: nobody stays empty-handed</h2><p>While you hunt, the same monsters drop a common piece. Collect 100 of one kind and Merindora gives you the matching partner. Simple Alchemy turns the two into the real piece.</p>
+{table(["100 of", "plus 1", "makes", "Chance per kill", "Average"], [(pic(a), pic(b), pic(c), p, av) for a, b, c, p, _, _, av in pity])}
+<ul><li>Averages are with <b>no drop bonus</b>. With +100% Item Drop Rate you get twice as many.</li><li>An <b>Afuaru</b> in these zones has a 10% chance of dropping one, so always kill it.</li><li>{pic(752530)} counts as any of them: exchange it 1 for 1 in the Manage Currency window. It drops in Polly's Forest, Traitor's Graveyard, Desert Naga Temple, Titium Valley, Mirumok Ruins, Bashim Base, Cadry Ruins, Crescent Shrine, Fadus Habitat and Protty Cave.</li></ul>
+<h2>Weekly quests</h2><p>Each quest gives <b>5 pity pieces</b> and you can do all of them every week. They reset on Thursday at 00:00 UTC. With the quests alone a part takes 20 weeks.</p>
+{table(["Pity piece", "Quest from", "Task"], [(pic(a), q, g) for a, _, _, _, q, g, _ in pity])}
+<h2>The two stones</h2>{table(["Stone", "Trade", "With"], [(pic(a), pic(b, f"{N[str(b)]} ×{n}"), w) for a, b, n, w in stones])}
+{calc(calcs, "This covers the whole piece as a drop; your pity pieces make the real wait shorter.")}
+{combine(t)}{extra}{fam}''', "r-kamasylvia" if hp else "r-drieghan"))
+    potion("ornettes-spirit-essence", True)
+    potion("odores-spirit-essence", False)
+
+    # ------------------------------------------------------------ La Orzeca
+    out.append(make("la-orzeca", "La Orzeca outfit guide: Quturan's Lungs, leaves and quests",
+        "How to get the La Orzeca outfit in Black Desert: where Quturan's Left and Right Lung drop, their chances, the 100 leaves and moving it to another class.",
+        "The outfit of the Ancient Kingdom of Orzeca, one of the few you can only earn in game. One lung for the helmet and one for the armor.",
+        [("Parts", "2"), ("Pity", "100 leaves per part"), ("Zones", "O'dyllita"), ("Best average", "Tunkuta (Dehkia), 45 hours")], f'''
+<h2>What you need</h2><p>The helmet comes from {pic(45013)} and the armor from {pic(45014)}. Each lung drops whole, or you make it from 100 leaves with Simple Alchemy: {pic(45017)} for the left one and {pic(45018)} for the right one.</p>
+<h2>Where the lungs drop</h2>{table(["Lung", "Zone", "Monster", "Chance per kill"], [
+    (pic(45013), "Crypt of Resting Thoughts", "Ahib Beast Trainer, Dark Chaser, Condemner, Dark Champion, Dark Mage", ch(.0005)),
+    (pic(45013), "Ash Forest", "Volkras, Barnas, Gairas", ch(.0004)), (pic(45013), "Thornwood Forest", "Ahib monsters", ch(.0001)),
+    (pic(45014), "Olun's Valley", "Olun's Golem", ch(.005)), (pic(45014), "Olun's Valley", "Boulder, Rock and Indomitable Golem", ch(.0008)),
+    (pic(45014), "Crypt of Resting Thoughts", "the same Ahib monsters", ch(.0005)), (pic(45014), "Tunkuta", "Turo Scout, Pike Warrior, Berserker", ch(.0001))])}
+<h2>Where the leaves drop</h2>{table(["Leaf", "Zone", "Chance per kill"], [
+    (pic(45017), "Crypt of Resting Thoughts<br>Ash Forest<br>Thornwood Forest", ch(.0665) + "<br>" + ch(.05) + "<br>" + ch(.0092)),
+    (pic(45018), "Olun's Golem<br>other golems of Olun's Valley<br>Crypt of Resting Thoughts<br>Tunkuta", ch(.624) + "<br>" + ch(.104) + "<br>" + ch(.0665) + "<br>" + ch(.0126))])}
+<p>An <b>Afuaru</b> drops a leaf 10% to 20% of the time, so it is always worth the detour.</p>
+<h2>What players actually get</h2><p>Community averages with <b>no drop bonus</b>. With +100% Item Drop Rate, halve the hours and double the leaves.</p>
+{table(["Zone", "Lung", "One lung every", "Leaves per hour"], [
+    ("Tunkuta (Dehkia's Lantern)", "Right", "about 45 hours", "0.5"), ("Olun's Valley (Dehkia II)", "Right", "about 137 hours", "1.2"), ("Olun's Valley (Dehkia I)", "Right", "about 168 hours", "1.3"), ("Olun's Valley", "Right", "about 330 hours", "0.9"),
+    ("Crypt of Resting Thoughts", "Left<br>Right", "about 149 hours<br>about 217 hours", "1.1 black<br>1.0 ashen"), ("Ash Forest (Dehkia I)", "Left", "about 149 hours", "1.1"), ("Thornwood Forest (Dehkia)", "Left", "about 239 hours", "0.3"), ("Ash Forest", "Left", "about 318 hours", "0.7")], (2, 3))}
+<p>Counting both roads, the leaves usually get there first: at 1.1 an hour, 100 leaves take about 90 hours, or 45 with +100%. <b>Crypt of Resting Thoughts</b> is the only zone that works on both parts at once, and it also drops a <a href="/guide/rich-merchants-ring">Rich Merchant's Ring</a> piece.</p>
+{calc([["Left Lung: Crypt of Resting Thoughts (average)", .006707, "h"], ["Left Lung: Ash Forest Dehkia (average)", .006732, "h"], ["Left Lung: Thornwood Dehkia (average)", .004188, "h"], ["Right Lung: Tunkuta Dehkia (average)", .02241, "h"], ["Right Lung: Olun's Valley Dehkia II (average)", .007278, "h"], ["Right Lung: Crypt of Resting Thoughts (average)", .004599, "h"], ["Right Lung: Olun's Golem (per kill)", 5e-5, "k", 100]], "It counts the whole lung only, not the leaves.")}
+<h2>From the lung to the outfit</h2><ol><li>With a lung in your bag, talk to <b>Azure Mantis</b> of the Thornwood Watch.</li><li>Left Lung: hand it to <b>Salanar</b>. Right Lung: hand it to <b>Delmira</b>.</li><li>Helmet: <b>Limitte</b>, the blacksmith of O'draxxia, gives you the La Orzeca Helmet Box. Armor: <b>Burt Bedmountain</b> gives you the La Orzeca Armor Box.</li><li>Open each box on the class that will wear it.</li></ol>
+{landscape("La Orzeca. Its Paint drops in Thornwood Forest, Crypt of Resting Thoughts, Olun's Valley, Ash Forest and Tunkuta", "both lungs and both leaves")}
+<h2>Moving it to another class</h2><p>Limitte (helmet) and Burt Bedmountain (armor) put the part back in its box through the daily quest <b>[Daily] Primeval Form</b>. Each part costs 2 {pic(65596)}, sold by Francia in O'draxxia for 500 million silver each. A crystal socket you added to the part is lost.</p>
+<h2>The second look</h2><p>Limitte's daily quest also gives {pic(65755)}. Manufacture it with the helmet or the armor of a female class to change how it looks. Shai can only change the helmet, and there is no way back.</p>''', "r-o-dyllita"))
+
+    # ------------------------------------------------------------ Nouverikant
+    out.append(make("nouverikant", "Nouverikant outfit guide: Bloodstorm Nouver, materials and cost",
+        "How to craft the Nouverikant outfit in Black Desert: Bloodstorm Nouver's drops, 420 Bloodstorm Black Stones, Cantarnia's Crystals, total cost and the Nouvermon pet.",
+        "The dragon's armor. No luck in the enhancing, only a long list of materials and about 30 billion silver in crystals, plus a tier 4 pet at the end.",
+        [("Parts", "2"), ("Enhancing", "100% success"), ("Crystals", "30 billion silver"), ("Bonus", "Nouvermon, a tier 4 pet")], f'''
+<h2>Bloodstorm Nouver</h2><p>When Nouver is due, the stronger <b>Bloodstorm Nouver</b> can show up in its place. You need to deal at least 0.01% of its HP to get loot, and your damage decides which bundle you receive. The <a href="/#tab/Boss%20Timer">Boss Timer</a> tells you when Nouver comes.</p>
+{table(["Drop", "Best bundle", "Middle bundle", "Basic bundle"], [
+    (pic(757220), ch(6.6666), ch(5.5555), ch(4.6296)), (pic(757221), ch(6.6666), ch(5.5555), ch(4.6296)), (pic(757223), "22 to 32", "17 to 25", "12 to 22")])}
+<h2>Step 1: the Dormant pieces</h2><p>Bring the horn and the wing to the <b>Guest from Everfrost</b>. She wanders around the palace of Manmehan Nesser in Valencia City, so the quest has no navigation. The horn becomes the {pic(757225)} and the wing becomes the {pic(757226)}. No luck with a drop? 30 Bloodlit Eyes of the Desert buy one, and a spare horn or wing gives you 30 Eyes.</p>
+<h2>Step 2: enhance both to PEN (V)</h2><p>Each level always succeeds and uses as many {pic(757224)} as the number of the level: 1 for +1, 2 for +2, up to 20 for PEN (V). That is <b>210 per part, 420 for the outfit</b>. One stone is made by Heating:</p>
+{table(["For", "Bloodlit Eye", "Black Stone"], [("1 Bloodstorm Black Stone", "1", "100"), ("One part (210)", "210", "21,000"), ("The outfit (420)", "420", "42,000")], (1, 2))}
+<p>At 22 to 32 Eyes a fight, 420 Eyes are about 16 fights in the best bundle, or 25 in the basic one.</p>
+<h2>Step 3: seal it</h2><p>Manufacture each PEN (V) Dormant part with:</p><ul><li>30 {pic(65596)}: 500 million silver each from Francia in O'draxxia, so <b>15 billion per part</b>.</li><li>3 {pic(757222)}: Heating 1 {pic(752014)} with 10 {pic(42435)}. The Boss's Aura comes from heating unenhanced boss gear.</li></ul>
+<p>The results are the {pic(45143)} and the {pic(45144)}. Open them on the class that will wear them.</p>
+<h2>The whole bill</h2>{table(["Material", "One part", "Both"], [(pic(757223), "210", "420"), ("Black Stone", "21,000", "42,000"), (pic(65596), "30", "60"), (pic(752014), "3", "6"), (pic(42435), "30", "60")], (1, 2))}
+<h2>Nouvermon and the title</h2><p>Wear both parts and talk to the Guest from Everfrost again. She gives you <b>Nouvermon</b>, a tier 4 pet, and you earn the title Nouverikant.</p>
+<h2>Moving it to another class</h2><p>Burt Bedmountain puts a part back in its sealed form for 2 Cantarnia's Crystals, which is 1 billion silver per part. A crystal socket you added is lost.</p>''', "r-valencia"))
     return out

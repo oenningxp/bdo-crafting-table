@@ -48,6 +48,7 @@ if lsrc.exists():
         if old.name != lifefile: old.unlink()
     (root / "public" / lifefile).write_bytes(lsrc.read_bytes())
 t = t.replace("%%LIFEFILE%%", lifefile)
+t = t.replace("%%LIB%%", next((f"lib/{d.name}/" for d in (root / "public/lib").iterdir() if d.is_dir()), "lib/"))   # tools/make_library.py
 # picture fingerprints: the desktop app keeps pictures it fetched once, and uses this list to
 # fetch a picture again when it changed on the site (a fixed icon, a new boss picture…)
 import json as _json

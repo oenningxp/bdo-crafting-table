@@ -128,9 +128,9 @@ async function pricesSweep(request, env, url) {
     }
   };
   // the market answers "too many results" above ~100-150 ids per search, and a free Worker
-  // may make at most 50 outgoing requests, so: 100 ids per request, at most 45 requests.
+  // may make at most 50 outgoing requests, and the cache and the id list use three, so: 120 ids per request, at most 46 requests.
   const chunks = [];
-  for (let i = 0; i < ids.length && chunks.length < 45; i += 100) chunks.push(ids.slice(i, i + 100));
+  for (let i = 0; i < ids.length && chunks.length < 46; i += 120) chunks.push(ids.slice(i, i + 120));
   const failed = [];
   await Promise.all(chunks.map(async (c) => {
     try {
@@ -145,7 +145,7 @@ async function pricesSweep(request, env, url) {
       failed.push(`${r.status} code=${d.resultCode} ${String(d.resultMsg || txt).slice(0, 80)}`);
     } catch (e) { failed.push("error " + e.message); }
   }));
-  const diag = { requests: chunks.length, failed: failed.length, skipped: Math.max(0, ids.length - chunks.length * 100), sample: failed.slice(0, 3) };
+  const diag = { requests: chunks.length, failed: failed.length, skipped: Math.max(0, ids.length - chunks.length * 120), sample: failed.slice(0, 3) };
   const res = new Response(JSON.stringify({ region, t: Date.now(), n: Object.keys(out).length, diag, p: out }), {
     headers: { "content-type": "application/json", // a partial sweep is retried sooner
     "cache-control": `public, max-age=${!Object.keys(out).length ? 30 : failed.length ? 120 : 1800}` },
