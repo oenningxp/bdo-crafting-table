@@ -40,11 +40,15 @@ function cdMain(t){const s=cdS(t.k),done=cdHas(t),raw=t.keys.filter(x=>x.raw),se
   <div class="cdact"><button data-cdall="${done?0:1}">${done?"Clear":"I already have it"}</button><a class="cdgo" href="${cdGuide(t)}" target="_blank" rel="noopener">Guide</a></div></div>`}
 function renderCodex(id){const v=$("#view"),k=(id||location.hash.slice(1)).split("/")[1],t=cdT(k)||cdT(LS.get("bdoct-codex-sel",""))||CDL[0],n=CDL.filter(cdHas).length;LS.set("bdoct-codex-sel",t.k);
   const L=v.querySelector(".cdl"),st=L?[L.scrollTop,L.scrollLeft]:0,f=document.activeElement,fk=f&&v.contains(f)?(f.dataset.cdt?`[data-cdt="${f.dataset.cdt}"]`:f.dataset.cdi?`[data-cdi="${f.dataset.cdi}"][data-cdn="${f.dataset.cdn}"]`:f.dataset.cdall?"[data-cdall]":f.dataset.cdc?`[data-cdc="${f.dataset.cdc}"]`:""):"";
-  v.innerHTML=`<div class="cdxw"><div class="cdx"><div class="cdtop"><i class="cdmk"></i><h1>Treasure Codex</h1><span>${n} of ${CDL.length} complete</span></div>
+  v.innerHTML=`<div class="cdxw"><div class="cdx"><div class="cdtop"><i class="cdmk"></i><h1>Treasure Codex</h1><span>${n} of ${CDL.length} complete</span><button class="cdxx" data-cdx="1" aria-label="Close the Treasure Codex" title="Close (Esc)">✕</button></div>
   <div class="cdbody"><div class="cdl">${CDL.map(x=>cdCard(x,x===t)).join("")}</div><div class="cdm">${cdMain(t)}</div></div>
   <div class="cdnote"><p>Click a material when you have it, and click again to remove it. <b>Key crafting materials</b> count towards completion.</p><p>${ME?"Saved to your account.":`Saved on this device. <button class="cdlk" data-hlogin="1">Log in</button> to see it on your other devices.`} Drop data and tips from the players of the BDO Rare Treasures Discord.</p></div></div></div>`;
   const N=v.querySelector(".cdl");if(st){N.scrollTop=st[0];N.scrollLeft=st[1]}else{const c=N.querySelector(".cdc.on");if(c&&c.offsetTop+c.offsetHeight>N.clientHeight)N.scrollTop=c.offsetTop-N.offsetTop;if(c&&N.scrollWidth>N.clientWidth+60)N.scrollLeft=c.offsetLeft-N.offsetLeft-20}
   if(fk){const e=v.querySelector(fk);if(e)e.focus({preventScroll:true})}}
+/* X or Esc: back to Home */
+const cdClose=()=>{setTabVar(HOME);location.hash="";scrollTo(0,0)};
+document.addEventListener("click",e=>{if(e.target.closest("[data-cdx]"))cdClose()});
+addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented||!document.querySelector(".cdxw")||document.querySelector(".rdwrap,.open[id$=Dlg],#aiPanel:not([hidden])")||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||""))return;cdClose()});
 const cdCur=()=>LS.get("bdoct-codex-sel",CDL[0].k);
 document.addEventListener("click",e=>{const x=e.target.closest(".cdx [data-cdt],.cdx [data-cdi],.cdx [data-cdall]");if(!x)return;const k=cdCur(),t=cdT(k),D=x.dataset;
   if(D.cdt){history.replaceState(null,"","#codex/"+D.cdt);renderCodex();return}

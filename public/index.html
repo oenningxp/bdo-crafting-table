@@ -984,8 +984,9 @@ main:has(>.hhome){padding-bottom:14px}
 /* edge to edge, between the tabs and the footer, like the pictures of the other pages */
 main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .cdx{--t1:#fff;--t2:var(--ink,#e9ecf2);--t3:var(--gold,#d2ad5e);--t4:#e8c578;background:#15181f;color:var(--t2);font-size:16px;line-height:1.3;display:flex;flex-direction:column;height:100%;min-height:640px}
-.cdtop{flex:none;display:flex;align-items:center;gap:8px;height:50px;padding:0 28px 0 20px;background:linear-gradient(90deg,#d2ad5e24,#0000 60%),linear-gradient(#222630,#1a1d25);border-bottom:1px solid #6d5a34}
-.cdtop h1{margin:0;font:400 21px/1 var(--sans);color:var(--t1);white-space:nowrap}.cdtop span{margin-left:auto;font-size:15px;color:var(--gold,#d2ad5e);white-space:nowrap}
+.cdtop{flex:none;display:flex;align-items:center;gap:8px;height:50px;padding:0 20px;background:linear-gradient(90deg,#d2ad5e24,#0000 60%),linear-gradient(#222630,#1a1d25);border-bottom:1px solid #6d5a34}
+.cdtop h1{margin:0;font:400 21px/1 var(--sans);color:var(--t1);white-space:nowrap}.cdtop>span{margin-left:auto;font-size:15px;color:var(--gold,#d2ad5e);white-space:nowrap}
+.cdx .cdxx{flex:none;width:36px;height:36px;min-height:0;padding:0;margin-left:10px;display:grid;place-items:center;font-size:16px;color:var(--ink,#e9ecf2);background:#0b0c10;border:1px solid var(--frame,#353b48);border-radius:4px;cursor:pointer}.cdx .cdxx:hover{border-color:var(--gold,#d2ad5e);color:var(--gold,#d2ad5e)}
 .cdmk{width:40px;height:40px;background:url(/codex/mark.webp) center/contain no-repeat;flex:none}
 .cdbody{flex:1;min-height:0;display:grid;grid-template-columns:clamp(300px,23%,460px) minmax(0,1fr);background:#15181f url(/codex/bg.webp) center/cover no-repeat}
 .cdl{overflow:hidden auto;padding:12px 18px 12px 28px;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin;scrollbar-color:#6d5a34 #0004}
@@ -2843,7 +2844,7 @@ const HTOOLS=[["Central Market","Buy, sell and collect your silver","https://eu-
   ["Redeem Coupon Code","Enter a code on your account","https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/","coupons",45],
   ["Family Information","Your family and characters","https://www.naeu.playblackdesert.com/Adventure/Profile","r-calpheon",45],
   ["Bring Twitch Drops","Move your drops to the game","https://www.naeu.playblackdesert.com/en-us/MyPage/WebItemStorage","patch-events",40],
-  ["Treasure Codex","","#codex","codex",30]];
+  ["Treasure Codex","","#codex","codex",55]];
 const homeTools=()=>`<div class="htools">${HTOOLS.map(([t,d,u,h,y])=>{const own=u[0]==="#",n=own?CDL.filter(cdHas).length:0;if(own)d=n?`${n} of ${CDL.length} treasures complete`:"Track the treasures you are hunting";return `<a href="${u}"${own?"":` target="_blank" rel="noopener"`} style="background-image:url(/hero/${h}.webp);background-position:center ${y}%"><span><b>${t}</b><em>${d}</em></span></a>`}).join("")}</div>`;
 /* they take the empty space between the cards and the footer, no more */
 /* measured after heroFit (11-item.js) has set where the cards start */
@@ -2925,12 +2926,15 @@ if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*play
 /* ================= our own pages inside the app =================
    Recipe pages, Guides, About, Contact, "Use with Claude" are separate pages of the site. In the app a new tab doesn't exist, so
    they open in a floating window like the official pages (13e-reader.js): the text of the page, without its header and scripts. */
+/* the packed page can be older than the site, or missing: /pa holds the current ones as data the app can download (build.py) */
+const PAGEV={"css":"css.45e0b7b3.json","/guide/alchemy":"guide-alchemy.e628c10e.json","/guide/archaeologists-map":"guide-archaeologists-map.3e57199c.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.5a01c8c5.json","/guide/cooking":"guide-cooking.4902bac5.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.9f463697.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.9550906c.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.e2894d63.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.7d6db2d5.json","/guide/processing":"guide-processing.634d9017.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.981b60cd.json","/guide/star-of-nostos":"guide-star-of-nostos.fb6d05fb.json","/guide/upgraded-compass":"guide-upgraded-compass.69edf47a.json","/guide/upgraded-telescope":"guide-upgraded-telescope.402e1a12.json","/guide/vendor-ingredients":"guide-vendor-ingredients.dceca4a9.json","/guide/worker-nodes":"guide-worker-nodes.63d7f27f.json","/recipes":"recipes.415f0ed9.json","/guides":"guides.f4336371.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fcfc220a.json"};
 if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recipes|guides|about|contact|claude|privacy|recipe\/[\w%'.-]+|guide\/[\w-]+)$/;
   const shut=()=>{if(!box)return;box.remove();box=null;hist=[];if(last&&last.isConnected)last.focus({preventScroll:true})};
   const top=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px"};
   async function load(P){const [p,at]=P.split("#");const v=box.querySelector(".pgv"),me=box;try{
-      if(!css)css=(await (await fetch("/pages.css")).text()).replace(/@font-face\{[^}]*\}/g,"").replace(/:root/g,":host").replace(/(^|[},\s])(?:html|body)(?=[\s{.,:>])/g,"$1.pgb");
-      const r=await fetch(p.replace(/\.html$/,"")+".html"),d=new DOMParser().parseFromString(await r.text(),"text/html"),m=d.querySelector("main");if(box!==me)return;if(!m||d.querySelector("#view"))throw 0;
+      const pj=async k=>{if(!PAGEV[k])return null;try{const r=await fetch("/pa/"+PAGEV[k]);return r.ok?await r.json():null}catch(e){return null}};
+      if(!css)css=((await pj("css"))||{css:await (await fetch("/pages.css")).text()}).css.replace(/@font-face\{[^}]*\}/g,"").replace(/:root/g,":host").replace(/(^|[},\s])(?:html|body)(?=[\s{.,:>])/g,"$1.pgb");
+      const j=await pj(p.replace(/\.html$/,"")),d=new DOMParser().parseFromString(j?`<title>${j.t}</title>${j.m}`:await (await fetch(p.replace(/\.html$/,"")+".html")).text(),"text/html"),m=d.querySelector("main");if(box!==me)return;if(!m||d.querySelector("#view"))throw 0;
       d.querySelectorAll("script").forEach(x=>x.remove());if(box!==me)return;
       if(!v.shadowRoot)v.attachShadow({mode:"open"}).addEventListener("click",go);
       v.shadowRoot.innerHTML=`<style>${css}\n:host{display:block}.pgb{min-height:100%;margin:0}</style><div class="pgb">${m.outerHTML}</div>`;v.scrollTop=0;tcalc(v.shadowRoot);if(at){const t=v.shadowRoot.getElementById(at);if(t)t.scrollIntoView()}
@@ -2994,11 +2998,15 @@ function cdMain(t){const s=cdS(t.k),done=cdHas(t),raw=t.keys.filter(x=>x.raw),se
   <div class="cdact"><button data-cdall="${done?0:1}">${done?"Clear":"I already have it"}</button><a class="cdgo" href="${cdGuide(t)}" target="_blank" rel="noopener">Guide</a></div></div>`}
 function renderCodex(id){const v=$("#view"),k=(id||location.hash.slice(1)).split("/")[1],t=cdT(k)||cdT(LS.get("bdoct-codex-sel",""))||CDL[0],n=CDL.filter(cdHas).length;LS.set("bdoct-codex-sel",t.k);
   const L=v.querySelector(".cdl"),st=L?[L.scrollTop,L.scrollLeft]:0,f=document.activeElement,fk=f&&v.contains(f)?(f.dataset.cdt?`[data-cdt="${f.dataset.cdt}"]`:f.dataset.cdi?`[data-cdi="${f.dataset.cdi}"][data-cdn="${f.dataset.cdn}"]`:f.dataset.cdall?"[data-cdall]":f.dataset.cdc?`[data-cdc="${f.dataset.cdc}"]`:""):"";
-  v.innerHTML=`<div class="cdxw"><div class="cdx"><div class="cdtop"><i class="cdmk"></i><h1>Treasure Codex</h1><span>${n} of ${CDL.length} complete</span></div>
+  v.innerHTML=`<div class="cdxw"><div class="cdx"><div class="cdtop"><i class="cdmk"></i><h1>Treasure Codex</h1><span>${n} of ${CDL.length} complete</span><button class="cdxx" data-cdx="1" aria-label="Close the Treasure Codex" title="Close (Esc)">✕</button></div>
   <div class="cdbody"><div class="cdl">${CDL.map(x=>cdCard(x,x===t)).join("")}</div><div class="cdm">${cdMain(t)}</div></div>
   <div class="cdnote"><p>Click a material when you have it, and click again to remove it. <b>Key crafting materials</b> count towards completion.</p><p>${ME?"Saved to your account.":`Saved on this device. <button class="cdlk" data-hlogin="1">Log in</button> to see it on your other devices.`} Drop data and tips from the players of the BDO Rare Treasures Discord.</p></div></div></div>`;
   const N=v.querySelector(".cdl");if(st){N.scrollTop=st[0];N.scrollLeft=st[1]}else{const c=N.querySelector(".cdc.on");if(c&&c.offsetTop+c.offsetHeight>N.clientHeight)N.scrollTop=c.offsetTop-N.offsetTop;if(c&&N.scrollWidth>N.clientWidth+60)N.scrollLeft=c.offsetLeft-N.offsetLeft-20}
   if(fk){const e=v.querySelector(fk);if(e)e.focus({preventScroll:true})}}
+/* X or Esc: back to Home */
+const cdClose=()=>{setTabVar(HOME);location.hash="";scrollTo(0,0)};
+document.addEventListener("click",e=>{if(e.target.closest("[data-cdx]"))cdClose()});
+addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented||!document.querySelector(".cdxw")||document.querySelector(".rdwrap,.open[id$=Dlg],#aiPanel:not([hidden])")||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||""))return;cdClose()});
 const cdCur=()=>LS.get("bdoct-codex-sel",CDL[0].k);
 document.addEventListener("click",e=>{const x=e.target.closest(".cdx [data-cdt],.cdx [data-cdi],.cdx [data-cdall]");if(!x)return;const k=cdCur(),t=cdT(k),D=x.dataset;
   if(D.cdt){history.replaceState(null,"","#codex/"+D.cdt);renderCodex();return}

@@ -1,12 +1,15 @@
 /* ================= our own pages inside the app =================
    Recipe pages, Guides, About, Contact, "Use with Claude" are separate pages of the site. In the app a new tab doesn't exist, so
    they open in a floating window like the official pages (13e-reader.js): the text of the page, without its header and scripts. */
+/* the packed page can be older than the site, or missing: /pa holds the current ones as data the app can download (build.py) */
+const PAGEV=%%PAGEV%%;
 if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recipes|guides|about|contact|claude|privacy|recipe\/[\w%'.-]+|guide\/[\w-]+)$/;
   const shut=()=>{if(!box)return;box.remove();box=null;hist=[];if(last&&last.isConnected)last.focus({preventScroll:true})};
   const top=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px"};
   async function load(P){const [p,at]=P.split("#");const v=box.querySelector(".pgv"),me=box;try{
-      if(!css)css=(await (await fetch("/pages.css")).text()).replace(/@font-face\{[^}]*\}/g,"").replace(/:root/g,":host").replace(/(^|[},\s])(?:html|body)(?=[\s{.,:>])/g,"$1.pgb");
-      const r=await fetch(p.replace(/\.html$/,"")+".html"),d=new DOMParser().parseFromString(await r.text(),"text/html"),m=d.querySelector("main");if(box!==me)return;if(!m||d.querySelector("#view"))throw 0;
+      const pj=async k=>{if(!PAGEV[k])return null;try{const r=await fetch("/pa/"+PAGEV[k]);return r.ok?await r.json():null}catch(e){return null}};
+      if(!css)css=((await pj("css"))||{css:await (await fetch("/pages.css")).text()}).css.replace(/@font-face\{[^}]*\}/g,"").replace(/:root/g,":host").replace(/(^|[},\s])(?:html|body)(?=[\s{.,:>])/g,"$1.pgb");
+      const j=await pj(p.replace(/\.html$/,"")),d=new DOMParser().parseFromString(j?`<title>${j.t}</title>${j.m}`:await (await fetch(p.replace(/\.html$/,"")+".html")).text(),"text/html"),m=d.querySelector("main");if(box!==me)return;if(!m||d.querySelector("#view"))throw 0;
       d.querySelectorAll("script").forEach(x=>x.remove());if(box!==me)return;
       if(!v.shadowRoot)v.attachShadow({mode:"open"}).addEventListener("click",go);
       v.shadowRoot.innerHTML=`<style>${css}\n:host{display:block}.pgb{min-height:100%;margin:0}</style><div class="pgb">${m.outerHTML}</div>`;v.scrollTop=0;tcalc(v.shadowRoot);if(at){const t=v.shadowRoot.getElementById(at);if(t)t.scrollIntoView()}

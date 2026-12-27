@@ -61,14 +61,29 @@ for d in ("icons", "bosses", "buffs", "classes", "ui", "regions/city", "hero", "
 for f in sorted((root / "public").glob("*.png")):   # the logo and the site icons
     man[f.name] = hashlib.sha1(f.read_bytes()).hexdigest()[:10]
 (root / "public/assets.json").write_text(_json.dumps(man, separators=(",", ":")))
-(root / "public/index.html").write_text(t.replace("%%DATA%%", data).replace("%%COOKING%%", cooking).replace("%%PROCESSING%%", processing).replace("%%CRAFT%%", craft).replace("%%QR%%", qr).replace("%%FZV%%", fzv).replace("%%PRIVACY%%", (root / "src/privacy.html").read_text().strip()))
-# the same policy as a stand-alone page at /privacy (AdSense and Stripe want a real URL)
-print("public/index.html built")
 # pages for search engines: recipes, guides, about, contact, sitemap (tools/make_pages.py)
 import sys
 sys.path.insert(0, str(root / "tools"))
 import make_pages
 make_pages.main()
+# the desktop app only downloads pictures and data files it doesn't have, not pages: the guides also go out as data, under a name
+# that changes with the content, so an installed app always gets the current one (src/js/13f-pages.js)
+pa = root / "public/pa"
+pa.mkdir(exist_ok=True)
+for old in pa.glob("*.json"): old.unlink()
+_pv = {}
+def _pack(key, name, obj):
+    b = _js.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+    f = f"{name}.{hashlib.sha1(b).hexdigest()[:8]}.json"
+    (pa / f).write_bytes(b); _pv[key] = f
+_pack("css", "css", {"css": (root / "public/pages.css").read_text()})
+for f in sorted((root / "public/guide").glob("*.html")) + [root / f"public/{n}.html" for n in ("recipes", "guides", "about", "contact", "claude", "privacy")]:
+    h, key = f.read_text(), "/" + str(f.relative_to(root / "public"))[:-5]
+    _pack(key, key.strip("/").replace("/", "-"), {"t": _re.search(r"<title>(.*?)</title>", h, _re.S).group(1), "m": h[h.index("<main"):h.index("</main>") + 7]})
+t = t.replace("%%PAGEV%%", _js.dumps(_pv, separators=(",", ":")))
+(root / "public/index.html").write_text(t.replace("%%DATA%%", data).replace("%%COOKING%%", cooking).replace("%%PROCESSING%%", processing).replace("%%CRAFT%%", craft).replace("%%QR%%", qr).replace("%%FZV%%", fzv).replace("%%PRIVACY%%", (root / "src/privacy.html").read_text().strip()))
+# the same policy as a stand-alone page at /privacy (AdSense and Stripe want a real URL)
+print("public/index.html built")
 
 # version stamp the desktop app checks to pull site-only updates (Ctrl+R in the app)
 import json, time, hashlib
