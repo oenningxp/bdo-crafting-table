@@ -1096,6 +1096,8 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .jbr>svg{filter:sepia(.75) hue-rotate(-28deg) saturate(1.7) brightness(1.02)}
 .jmed .a{fill:#1b0f0c66;stroke:#d9a98c99;stroke-width:1.3}.jmed .b{fill:#1b0f0c80;stroke:#d9a98c55;stroke-width:1}.jmed .c{fill:#d9a98caa}.jor .jmed path{stroke:#e8c08a99}.jor .jmed .c{fill:#e8c08aaa;stroke:none}
 .jmed text{fill:#fff;font-size:36px;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:#000a;stroke-width:3px}.jcs .jmed text{font-size:50px}
+/* calculator: what fits in the weight limit */
+.cltout{margin:10px 0 0;padding:9px 12px;border:1px solid #8a733f;border-radius:4px;background:#26231899;color:#d9dce4;font-size:14px;line-height:1.45}.cltout b{color:#f0d48f}.cltout button{margin-left:6px;white-space:nowrap}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2489,13 +2491,23 @@ function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path)
 /* item weight in LT (from the game's item table) */
 const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};
 const fmtLT=n=>(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})+" LT";
+/* how much fits in a weight limit: the most crafts whose materials, and what they make on average, both stay within it */
+function loadOf(id,crafts){const r=recipe(id),q=Math.max(1,Math.floor(crafts*outPer(r)+1e-6)),t=leaves(calc(id,q,new Set()),{});let mat=0,miss=0;for(const k in t){const w=wtOf(k);if(w)mat+=w*t[k];else miss++}
+  const P=procOf(r),rare=!r.fx&&P.rc>0?rareOf(id):null;return {crafts,q,mat,miss,out:wtOf(id)*crafts*outPer(r)+(rare?wtOf(rare)*crafts*P.rare:0)}}
+function fitLt(id,lt){const r=recipe(id);if(!r||!(lt>0))return null;const one=loadOf(id,1),ok=x=>Math.max(x.mat,x.out)<=lt+1e-6;if(!one.mat)return {none:1};if(!ok(one))return {over:one};
+  let lo=1,hi=2;while(hi<1e7&&ok(loadOf(id,hi))){lo=hi;hi*=2}while(hi-lo>1){const m=(lo+hi)>>1;ok(loadOf(id,m))?lo=m:hi=m}return loadOf(id,lo)}
+/* a limit was typed: the amount becomes the most that fits */
+function useLt(id){const f=fitLt(id,settings.lt);if(f&&f.q){settings.qty=f.q;LS.set("bdoct-set",settings);const i=$("#cQty");if(i)i.value=f.q}renderCalc(id);pinSync(id)}
+function ltNote(id){const f=fitLt(id,settings.lt);if(!f)return "";if(f.none)return "The game data has no weight for these materials.";
+  if(f.over)return `One craft needs ${fmtLT(Math.max(f.over.mat,f.over.out))}: it doesn't fit in ${fmtLT(settings.lt)}.`;
+  return `<b>${fmtLT(settings.lt)}</b> carries the materials for <b>${fmt(f.crafts)} craft${f.crafts>1?"s":""}</b> (≈${fmt(f.q)} made): ${fmtLT(f.mat)} of materials${f.out>f.mat?`, ${fmtLT(f.out)} once crafted`:""}.${f.miss?` ${f.miss} material${f.miss>1?"s have":" has"} no weight in the game data and ${f.miss>1?"aren't":"isn't"} counted.`:""}${settings.qty!==f.q?` <button data-uselt>Make ${fmt(f.q)}</button>`:""}`}
 /* where a material drops while grinding (best community rate first, else the game's own drop list) */
 function farmHint(k){const it=DB[k];if(!it)return "";
   if(it.gg&&it.gg.length){const [sp,rate]=[...it.gg].sort((a,b)=>gRate(b[0],b[1],false)-gRate(a[0],a[1],false))[0],r=gRate(sp,rate,false);
     return `<small class="farm">Farm: <a href="#grind-${sp.id}">${esc(sp.n)}</a> · ${num(r)}/h${it.gg.length>1?` · +${it.gg.length-1} more`:""}</small>`}
   if(it.oz&&it.oz.length)return `<small class="farm">Drops at: ${it.oz.slice(0,2).map(z=>z.sp?`<a href="#grind-${z.sp.id}">${esc(z.n)}</a>`:esc(z.n)).join(", ")}${it.oz.length>2?` +${it.oz.length-2}`:""}</small>`;
   return ""}
-function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife().then(d=>{if(d&&$("#calcOut"))renderCalc(id)})}{const n=$("#cNote");if(n)n.innerHTML=procNote(id)}const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
+function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife().then(d=>{if(d&&$("#calcOut"))renderCalc(id)})}{const n=$("#cNote");if(n)n.innerHTML=procNote(id);const l=$("#cLtOut");if(l){const h=ltNote(id);l.innerHTML=h;l.hidden=!h}}const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
   /* "have": what you already own of a material (e.g. zone loot you are farming) — only the rest is bought */
   const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||autoPrice(k),h=Math.min(+have[k]||0,tot[k]),left=tot[k]-h,sub=p?p*left:0;cost+=sub;if(!p&&left)missing++;
     return `<div class="bcard${left?"":" got"}">${slot(k,40,fmt(tot[k]))}<div class="bt"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><span class="bq"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${autoPrice(k)?fmt(autoPrice(k)):"price"}" aria-label="Unit price" title="${vendorPrice(k)?"NPC vendor price":mkt(k)?"Central Market price":"No price yet"} — type to use your own"><b>${p?fmt(sub):"—"}</b></span>
@@ -2603,8 +2615,10 @@ function renderItem(id){const it=DB[id],v=$("#view");
   </div><div class="colB">
   ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
+      <label title="Free weight in your inventory, in LT. The amount is set to the most you can carry the materials for.">Weight limit (LT)<input type="number" id="cLt" min="0" step="any" value="${settings.lt||""}" placeholder="your free LT"></label>
 
       <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
+      <p class="cltout" id="cLtOut" hidden></p>
       <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
       <div id="calcOut"></div></div>`:""}
   </div></div>
@@ -4181,12 +4195,14 @@ $("#mnav").addEventListener("click",e=>{const b=e.target.closest("[data-mn]");if
   if(k==="map")$("#mapBtn").click();else if(k==="sug")$("#sugBtn").click();else if(k==="me")$("#authBtn").click();
   else if(k==="fav"){openTab(MYR);renderMCats()}}); // the star opens My Recipes
 addEventListener("resize",()=>renderMCats());
+$("#view").addEventListener("input",e=>{if(e.target.id!=="cLt")return;settings.lt=Math.max(0,+e.target.value||0);LS.set("bdoct-set",settings);useLt(location.hash.slice(1))}); // as you type
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
   const bd=e.target.closest("[data-bday]");if(bd){BDAY=+bd.dataset.bday;const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek();return}
   if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();listDirty();renderItem(id);renderTabs();renderList()}
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
+  if(e.target.closest("[data-uselt]")){useLt(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
   const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}
   const rs=e.target.closest("[data-rswap]");if(rs){e.preventDefault();e.stopPropagation();openRSwap(rs);return}

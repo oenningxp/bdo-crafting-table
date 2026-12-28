@@ -75,8 +75,10 @@ function renderItem(id){const it=DB[id],v=$("#view");
   </div><div class="colB">
   ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
       <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
+      <label title="Free weight in your inventory, in LT. The amount is set to the most you can carry the materials for.">Weight limit (LT)<input type="number" id="cLt" min="0" step="any" value="${settings.lt||""}" placeholder="your free LT"></label>
 
       <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
+      <p class="cltout" id="cLtOut" hidden></p>
       <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
       <div id="calcOut"></div></div>`:""}
   </div></div>

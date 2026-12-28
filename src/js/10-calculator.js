@@ -76,13 +76,23 @@ function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path)
 /* item weight in LT (from the game's item table) */
 const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};
 const fmtLT=n=>(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})+" LT";
+/* how much fits in a weight limit: the most crafts whose materials, and what they make on average, both stay within it */
+function loadOf(id,crafts){const r=recipe(id),q=Math.max(1,Math.floor(crafts*outPer(r)+1e-6)),t=leaves(calc(id,q,new Set()),{});let mat=0,miss=0;for(const k in t){const w=wtOf(k);if(w)mat+=w*t[k];else miss++}
+  const P=procOf(r),rare=!r.fx&&P.rc>0?rareOf(id):null;return {crafts,q,mat,miss,out:wtOf(id)*crafts*outPer(r)+(rare?wtOf(rare)*crafts*P.rare:0)}}
+function fitLt(id,lt){const r=recipe(id);if(!r||!(lt>0))return null;const one=loadOf(id,1),ok=x=>Math.max(x.mat,x.out)<=lt+1e-6;if(!one.mat)return {none:1};if(!ok(one))return {over:one};
+  let lo=1,hi=2;while(hi<1e7&&ok(loadOf(id,hi))){lo=hi;hi*=2}while(hi-lo>1){const m=(lo+hi)>>1;ok(loadOf(id,m))?lo=m:hi=m}return loadOf(id,lo)}
+/* a limit was typed: the amount becomes the most that fits */
+function useLt(id){const f=fitLt(id,settings.lt);if(f&&f.q){settings.qty=f.q;LS.set("bdoct-set",settings);const i=$("#cQty");if(i)i.value=f.q}renderCalc(id);pinSync(id)}
+function ltNote(id){const f=fitLt(id,settings.lt);if(!f)return "";if(f.none)return "The game data has no weight for these materials.";
+  if(f.over)return `One craft needs ${fmtLT(Math.max(f.over.mat,f.over.out))}: it doesn't fit in ${fmtLT(settings.lt)}.`;
+  return `<b>${fmtLT(settings.lt)}</b> carries the materials for <b>${fmt(f.crafts)} craft${f.crafts>1?"s":""}</b> (≈${fmt(f.q)} made): ${fmtLT(f.mat)} of materials${f.out>f.mat?`, ${fmtLT(f.out)} once crafted`:""}.${f.miss?` ${f.miss} material${f.miss>1?"s have":" has"} no weight in the game data and ${f.miss>1?"aren't":"isn't"} counted.`:""}${settings.qty!==f.q?` <button data-uselt>Make ${fmt(f.q)}</button>`:""}`}
 /* where a material drops while grinding (best community rate first, else the game's own drop list) */
 function farmHint(k){const it=DB[k];if(!it)return "";
   if(it.gg&&it.gg.length){const [sp,rate]=[...it.gg].sort((a,b)=>gRate(b[0],b[1],false)-gRate(a[0],a[1],false))[0],r=gRate(sp,rate,false);
     return `<small class="farm">Farm: <a href="#grind-${sp.id}">${esc(sp.n)}</a> · ${num(r)}/h${it.gg.length>1?` · +${it.gg.length-1} more`:""}</small>`}
   if(it.oz&&it.oz.length)return `<small class="farm">Drops at: ${it.oz.slice(0,2).map(z=>z.sp?`<a href="#grind-${z.sp.id}">${esc(z.n)}</a>`:esc(z.n)).join(", ")}${it.oz.length>2?` +${it.oz.length-2}`:""}</small>`;
   return ""}
-function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife().then(d=>{if(d&&$("#calcOut"))renderCalc(id)})}{const n=$("#cNote");if(n)n.innerHTML=procNote(id)}const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
+function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife().then(d=>{if(d&&$("#calcOut"))renderCalc(id)})}{const n=$("#cNote");if(n)n.innerHTML=procNote(id);const l=$("#cLtOut");if(l){const h=ltNote(id);l.innerHTML=h;l.hidden=!h}}const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
   /* "have": what you already own of a material (e.g. zone loot you are farming) — only the rest is bought */
   const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||autoPrice(k),h=Math.min(+have[k]||0,tot[k]),left=tot[k]-h,sub=p?p*left:0;cost+=sub;if(!p&&left)missing++;
     return `<div class="bcard${left?"":" got"}">${slot(k,40,fmt(tot[k]))}<div class="bt"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><span class="bq"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${autoPrice(k)?fmt(autoPrice(k)):"price"}" aria-label="Unit price" title="${vendorPrice(k)?"NPC vendor price":mkt(k)?"Central Market price":"No price yet"} — type to use your own"><b>${p?fmt(sub):"—"}</b></span>
