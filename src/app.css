@@ -1098,3 +1098,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .jlist a.pm>span::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.45em;vertical-align:-.05em;background:var(--gold);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 61%,81% 98%,50% 76%,19% 98%,30% 61%,0 38%,38% 36%)}
 .jrew.pm{border-color:var(--gold);background:#2a2517cc}
 .jpd{margin-top:8px;border:1px solid var(--line);border-radius:4px}.jpd summary{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;cursor:pointer;background:#1b1f28}.jpd summary b{color:#f0d48f}.jpd summary span{color:#c4cad6}.jpd .jres{padding:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));grid-auto-rows:1fr}.jpd .jres a{align-content:start}.jpd .jres b{color:#f0d48f}
+/* numbered covers */
+.jbr>svg{filter:sepia(.75) hue-rotate(-28deg) saturate(1.7) brightness(1.02)}
+.jmed .a{fill:#1b0f0c66;stroke:#d9a98c99;stroke-width:1.3}.jmed .b{fill:#1b0f0c80;stroke:#d9a98c55;stroke-width:1}.jmed .c{fill:#d9a98caa}.jor .jmed path{stroke:#e8c08a99}.jor .jmed .c{fill:#e8c08aaa;stroke:none}
+.jmed text{fill:#fff;font-size:36px;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:#000a;stroke-width:3px}.jcs .jmed text{font-size:50px}
