@@ -11,7 +11,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install --save-dev electron@45 tesseract.js@7.0.0 @tesseract.js-data/eng@1.0.0
+      - shell: bash
+        run: npm install --save-dev electron@45 tesseract.js@7.0.0 @tesseract.js-data/eng@1.0.0
         working-directory: desktop
       - run: node copy-site.js
         working-directory: desktop
