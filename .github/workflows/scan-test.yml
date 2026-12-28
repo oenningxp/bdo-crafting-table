@@ -1,0 +1,30 @@
+name: scan test
+on:
+  push:
+    branches: [scan-test]
+jobs:
+  t:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --save-dev electron@45 tesseract.js@7.0.0 @tesseract.js-data/eng@1.0.0
+        working-directory: desktop
+      - run: node copy-site.js
+        working-directory: desktop
+      - shell: powershell
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "res: $_" }
+          $f="C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"; & $f /nologo /target:winexe /out:ci\BlackDesertTest.exe ci\game.cs
+          "a" | Set-Content ci\show.txt
+          Start-Process ci\BlackDesertTest.exe -ArgumentList "$pwd\ci"; Start-Sleep 3
+          $j = Start-Job { param($p) powershell -NoProfile -ExecutionPolicy Bypass -File $p } -ArgumentList "$pwd\desktop\scan-window.ps1"; Start-Sleep 8; "watcher:"; Receive-Job $j | Select-Object -First 4; Stop-Job $j
+          $p = Start-Process desktop\node_modules\electron\dist\electron.exe -ArgumentList "ci\t.js" -PassThru; $null = $p.WaitForExit(90000); Get-Content ci\out.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out
+          path: ci
