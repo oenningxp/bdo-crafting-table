@@ -179,5 +179,21 @@ for k, name, ty, books in SH:
         X.append(pg); R.append([bn, need, pc[cover(c)], [[i, BON.get(i, "")] if BON.get(i) else i for i in qs], int(inorder)])
     ix.append([k, name, ty, R]); put(f"{k}.json", X)
 v0 = {"s": ix, "z": {"p": sb, "s": ss, "c": sc}}; put("index.json", v0)
-print("shelves", len(ix), "pages", npg, "pictures", len(big), len(small), "sheets", len(sb), len(ss), "covers", len(allc), "bonus", len(BON)); put("find.json", [[k, x, y, cl(Q[q]["name"]), cl(Q[q]["objective"]).strip("; ")] for k, _, _, books in SH for x, b in enumerate(books) for y, q in enumerate(b[3])])
+print("shelves", len(ix), "pages", npg, "pictures", len(big), len(small), "sheets", len(sb), len(ss), "covers", len(allc), "bonus", len(BON)); # ---- what the app's screen reader (src/scan/reader.js) needs to recognise a page: its heading and hashes of some of its words, never its text
+def fnv(w):
+    h = 2166136261
+    for c in w: h = ((h ^ ord(c)) * 16777619) & 0xffffffff
+    return h % 65521
+import unicodedata
+def plain(t): return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in unicodedata.normalize("NFD", t.lower()) if not unicodedata.combining(c))).strip()
+SC, freq = {}, collections.Counter()
+wd = lambda t: [w for w in plain(t).split(" ") if len(w) > 3 or w.isdigit()]
+lines = lambda i: [l for l in (cl(x) for x in re.sub(r"<br ?/?>", "\n", Q[i]["desc"] or "").split("\n")) if l]
+for *_, books in SH:
+    for b in books:
+        for i in b[3]: freq.update(set(wd(" ".join(lines(i)))))
+for k, _, _, books in SH:
+    SC[k] = [[[plain(lines(i)[0]) if lines(i) and len(lines(i)[0]) < 48 else "", [fnv(w) for w in sorted(set(wd(" ".join(lines(i)))), key=lambda w: (freq[w], w))[:22] ]] for i in b[3]] for b in books]
+put("scan.json", SC)
+put("find.json", [[k, x, y, cl(Q[q]["name"]), cl(Q[q]["objective"]).strip("; ")] for k, _, _, books in SH for x, b in enumerate(books) for y, q in enumerate(b[3])])
 ver = hashlib.sha1(b"".join(f.read_bytes() for f in sorted(OUT.iterdir()))).hexdigest()[:8]; shutil.rmtree(OLD, ignore_errors=True) if KEEP else 0; OUT.rename(OUT.parent / ver); print("version", ver)

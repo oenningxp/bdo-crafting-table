@@ -90,6 +90,7 @@ Finally `python3 build.py` builds the site. Tests: see `tests/README.md`.
 ## Free AI (Ancient Adventurer)
 Questions the rules in `src/js/20-ai.js` can't answer go to `/api/ai-chat`: `worker/chat.js` runs an open model on Cloudflare Workers AI with the connector's tools. Free quota: 10,000 neurons a day for the whole Cloudflare account (about 30 per answer); the `Brain` object stops at 8,500, and at 40 questions a day per address.
 - Journals tab: `tools/make_journals.py` + `tools/journal_guides.py` (game files -> `public/journal/<version>/`), `src/js/12d-journals.js`
+- Journal import (app 1.16+, Windows): `src/scan/reader.js` (reads the screen; built to `public/scan-<hash>.js`, so fixes ship with the site), `desktop/scan*.{js,html,ps1}` (capture, game window, checks over the game), `src/js/12e-journal-import.js` (the page)
 - Lightstones and Class Skills tabs: `tools/make_library.py` (game files -> `public/lib/<version>/`), `src/js/12b-lightstones.js`, `src/js/12c-library.js`, AI answers in `src/js/20b4-ai-light.js`
 - Market items without a recipe: `tools/make_market.py` (after a new extraction) -> `tools/market-items.json`, merged by `tools/prep_market.py`
 - The tab row: `TABS` and `TGROUP` (tabs that share the Life Skills menu) in `src/js/06-state.js`

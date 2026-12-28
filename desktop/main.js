@@ -4,7 +4,7 @@
 // through the private app:// scheme, so it opens instantly and works offline.
 // Live things — accounts, suggestions, Central Market prices — go to the server through
 // the main process, which keeps the login cookie itself.
-const { WebContentsView, app, BrowserWindow, protocol, ipcMain, shell, Menu, Tray, globalShortcut, screen, nativeImage, safeStorage, Notification } = require("electron");
+const { WebContentsView, app, BrowserWindow, protocol, ipcMain, shell, Menu, Tray, globalShortcut, screen, nativeImage, safeStorage, Notification, desktopCapturer } = require("electron");
 const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs");
@@ -231,6 +231,9 @@ async function serveFile(url) {
     file = useCache() && fs.existsSync(c) ? c : path.join(SITE, "index.html");
   }
   if (url.pathname === "/__pin") file = path.join(__dirname, "pin.html"); // the pinned recipe's own page
+  // the journal import's windows and its text reader (Tesseract, packed in the app)
+  if (url.pathname === "/__scan" || url.pathname === "/__scan-over") file = path.join(__dirname, url.pathname.slice(3) + ".html");
+  if (/^\/__ocr\/[\w.-]+$/.test(url.pathname) && !url.pathname.includes("..")) file = path.join(__dirname, "ocr", url.pathname.slice(7));
   let body = await fs.promises.readFile(file); // async: a big file doesn't freeze the app's windows
   // the app never shows ads: drop the AdSense script the website carries
   if (path.extname(file) === ".html") body = Buffer.from(body.toString("utf8").replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>\s*/g, ""));
@@ -348,7 +351,7 @@ function makeTray() {
 }
 
 // ---- overlay: a small always-on-top window to look up a recipe while playing
-let overlay = null, pin = null;
+let overlay = null, pin = null, scan = null;
 function createOverlay() {
   const { workArea } = screen.getPrimaryDisplay();
   const w = Math.min(1280, Math.round(workArea.width * 0.72)), h = Math.min(820, Math.round(workArea.height * 0.8));
@@ -460,6 +463,7 @@ function updatingSplash() {
     if (win && !win.isDestroyed()) win.hide();
     if (overlay && !overlay.isDestroyed()) overlay.hide();
     if (pin) pin.clear();
+    if (scan) scan.stop("update");
     closeSplash(); showSplash("update");
     if (!WIN) return;
     const os = require("os"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "bdoct-upd-"));
@@ -509,7 +513,7 @@ const reader = require("./reader.js")({ app, safeStorage, ipcMain, WebContentsVi
 
 app.on("second-instance", showMain);
 app.on("before-quit", () => { quitting = true; });
-app.on("will-quit", () => globalShortcut.unregisterAll());
+app.on("will-quit", () => { globalShortcut.unregisterAll(); if (scan) scan.stop("quit"); });
 app.whenReady().then(async () => {
   for (let i = 0; !gotLock && i < 40; i++) { await new Promise((r) => setTimeout(r, 250)); gotLock = app.requestSingleInstanceLock(); }
   if (!gotLock) { log("no lock after waiting, exiting"); app.exit(0); return; }
@@ -527,6 +531,7 @@ app.whenReady().then(async () => {
   settings.admin = hasAdminFlag() || (elevated && relaunched && settings.admin);
   saveSettings();
   pin = require("./pin.js")({ BrowserWindow, screen, ipcMain, path, getWin: () => win, getOverlay: () => overlay, getPos: () => settings.pinPos, log });
+  scan = require("./scan.js")({ app, BrowserWindow, screen, desktopCapturer, ipcMain, path, getWin: () => win, getOverlay: () => overlay, log });
   showSplash();
   if (await bootUpdate()) return;
   createWindow();

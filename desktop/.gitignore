@@ -2,3 +2,4 @@ node_modules/
 site/
 dist/
 package-lock.json
+ocr/

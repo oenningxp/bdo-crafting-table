@@ -48,6 +48,11 @@ if lsrc.exists():
         if old.name != lifefile: old.unlink()
     (root / "public" / lifefile).write_bytes(lsrc.read_bytes())
 t = t.replace("%%LIFEFILE%%", lifefile)
+# the journal import's screen reader: only the desktop app loads it (desktop/scan.html)
+_sr = (root / "src/scan/reader.js").read_bytes(); scanfile = "scan-" + hashlib.sha1(_sr).hexdigest()[:8] + ".js"
+for old in (root / "public").glob("scan-*.js"):
+    if old.name != scanfile: old.unlink()
+(root / "public" / scanfile).write_bytes(_sr); t = t.replace("%%SCANFILE%%", scanfile)
 t = t.replace("%%JLIB%%", next((f"journal/{d.name}/" for d in (root / "public/journal").iterdir() if d.is_dir()), "journal/"))   # tools/make_journals.py
 t = t.replace("%%LIB%%", next((f"lib/{d.name}/" for d in (root / "public/lib").iterdir() if d.is_dir()), "lib/"))   # tools/make_library.py
 # picture fingerprints: the desktop app keeps pictures it fetched once, and uses this list to
