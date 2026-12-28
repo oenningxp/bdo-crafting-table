@@ -1,2 +1,2 @@
-- Comes with the latest site inside: items in the guides open their page, every recipe starts at 1, and a swap button for ingredients that change with the recipe.
-- Ancient Adventurer answers which crafts to repeat for Atanis's Shining Bowl, and how many crafts fit in a minute.
+- Journals: Import from the game. The app reads your Adventure Log from the screen and marks what you finished, with green checks over the game as it goes. Windows only, game in English, windowed or borderless.
+- It only looks at the screen: nothing is saved or sent, and nothing is typed or clicked in the game. Undo takes back the last import.

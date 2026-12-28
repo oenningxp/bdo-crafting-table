@@ -21,6 +21,9 @@ module.exports = ({ app, BrowserWindow, screen, desktopCapturer, ipcMain, path, 
     for (const w of [eye, over]) if (alive(w)) w.destroy();
     eye = over = null; log("scan stopped", why || ""); tell({ t: "stopped", why: why || "" }); owner = null;
   }
+  const bad = (msg) => { log("scan error", msg); tell({ t: "error", why: "screen", msg }); if (alive(over)) over.webContents.send("scan-marks", [{ t: "tip", s: "Import: couldn't see the screen (" + msg + ")" }]); };
+  // Windows doesn't always say which picture belongs to which monitor: then the order decides
+  const pick = (L, d) => L.find((x) => x.display_id && String(x.display_id) === String(d.id)) || (L.length === 1 ? L[0] : null) || L[screen.getAllDisplays().findIndex((x) => x.id === d.id)] || L[0] || null;
   async function aim() { // the screen the game is on, and where the game is in it
     if (!cfg || !alive(eye) || !rect) return;
     const mine = seq, r = { x: rect[0], y: rect[1], width: rect[2], height: rect[3] }, d = screen.getDisplayMatching(screen.screenToDipRect(null, r)), full = screen.dipToScreenRect(null, d.bounds);
@@ -28,9 +31,10 @@ module.exports = ({ app, BrowserWindow, screen, desktopCapturer, ipcMain, path, 
     let id = null;
     if (d.id !== dispId) {
       const L = await desktopCapturer.getSources({ types: ["screen"], thumbnailSize: { width: 0, height: 0 } });
-      const s = L.find((x) => String(x.display_id) === String(d.id)) || (L.length === 1 ? L[0] : null);
+      const s = pick(L, d);
       if (mine !== seq || !alive(eye)) return;
-      if (!s) { tell({ t: "error", why: "screen" }); return; }
+      log("scan screens", JSON.stringify(L.map((x) => [x.id, x.display_id])), "displays", JSON.stringify(screen.getAllDisplays().map((x) => [x.id, x.bounds, x.scaleFactor])), "game", rect.join(","));
+      if (!s) throw new Error("no screen to look at");
       dispId = d.id; id = s.id;
     }
     eye.webContents.send("scan-aim", { id, screen: [full.width, full.height], game: [r.x - full.x, r.y - full.y, r.width, r.height] });
@@ -45,7 +49,7 @@ module.exports = ({ app, BrowserWindow, screen, desktopCapturer, ipcMain, path, 
     if (line === shownAt) return;
     shownAt = line; rect = n; tell({ t: "game" });
     if (alive(over) && !over.isVisible()) { over.showInactive(); over.setContentProtection(true); over.setAlwaysOnTop(true, "screen-saver"); }
-    aim().catch((e) => { log("scan aim", e && e.message); tell({ t: "error", why: "screen" }); });
+    aim().catch((e) => { bad("aim: " + (e && e.message)); setTimeout(() => { shownAt = ""; }, 2500); });
   }
   function start(sender, c) {
     stop("restart"); owner = sender; cfg = c; dispId = 0; shownAt = "";
@@ -77,7 +81,21 @@ module.exports = ({ app, BrowserWindow, screen, desktopCapturer, ipcMain, path, 
   ipcMain.on("scan-ready", (e) => { // the hidden window loaded: it gets what to do
     if (alive(eye) && e.sender === eye.webContents && cfg) { eye.webContents.send("scan-cfg", cfg); dispId = 0; aim().catch(() => { /* told by the next move */ }); }
   });
-  ipcMain.on("scan-msg", (e, m) => { if (alive(eye) && e.sender === eye.webContents && m && typeof m === "object") tell(m); });
+  ipcMain.on("scan-msg", (e, m) => {
+    if (!alive(eye) || e.sender !== eye.webContents || !m || typeof m !== "object") return;
+    if (m.t === "log") { log("scan", String(m.msg).slice(0, 300)); return; }
+    if (m.t === "error" && m.why === "screen") { bad(String(m.msg).slice(0, 160)); return; }
+    if (m.t === "error") log("scan error", m.why, m.msg);
+    if (m.t === "seeing") { const ov = getOverlay(); if (alive(ov) && owner === ov.webContents && ov.isVisible()) ov.hide(); } // the app's own overlay would cover the game
+    tell(m);
+  });
+  // plan B when Windows refuses the live picture: one still picture of the screen at a time
+  ipcMain.handle("scan-snap", async (e) => {
+    if (!alive(eye) || e.sender !== eye.webContents || !cfg || !rect) return null;
+    const d = screen.getDisplayMatching(screen.screenToDipRect(null, { x: rect[0], y: rect[1], width: rect[2], height: rect[3] })), full = screen.dipToScreenRect(null, d.bounds);
+    const s = pick(await desktopCapturer.getSources({ types: ["screen"], thumbnailSize: { width: full.width, height: full.height } }), d);
+    return s && !s.thumbnail.isEmpty() ? s.thumbnail.toJPEG(95) : null;
+  });
   ipcMain.on("scan-marks", (e, m) => { if (alive(eye) && e.sender === eye.webContents && alive(over)) over.webContents.send("scan-marks", m); });
   return { stop };
 };
