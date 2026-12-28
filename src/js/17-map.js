@@ -123,7 +123,7 @@ function drawMap(){MAP.raf=0;const m=MAP.meta;if(!m||$("#mapWrap").hidden)return
   const x0=MAP.cx-W/2/k,x1=MAP.cx+W/2/k,z0=MAP.cz-H/2/k,z1=MAP.cz+H/2/k;
   const need=new Set(),layer=$("#mapTiles");
   for(let X=Math.floor(x0/S);X<=Math.floor(x1/S);X++)for(let Y=Math.floor(z0/S);Y<=Math.floor(z1/S);Y++){const key=`${L}/${X}/${Y}`;need.add(key);
-    let img=MAP.tiles.get(key);if(!img){img=new Image();img.alt="";img.onerror=()=>img.style.visibility="hidden";img.src=`map/${key}.webp`;MAP.tiles.set(key,img);layer.appendChild(img)}
+    let img=MAP.tiles.get(key);if(!img){img=new Image();img.alt="";img.onerror=()=>img.style.visibility="hidden";img.src=`map/${MSQ.get(key)||key}.webp`;MAP.tiles.set(key,img);layer.appendChild(img)}
     img.style.cssText=`left:${((X*S-MAP.cx)*k+W/2).toFixed(1)}px;top:${((MAP.cz-(Y+1)*S)*k+H/2).toFixed(1)}px;width:${(px+.7).toFixed(1)}px;height:${(px+.7).toFixed(1)}px${img.style.visibility==="hidden"?";visibility:hidden":""}`}
   for(const [key,img] of MAP.tiles)if(!need.has(key)){img.remove();MAP.tiles.delete(key)}
   if(FZ.on&&FZ.m){const z=FZ.m,c=$("#mapZ");c.style.left=((z.x0-MAP.cx)*k+W/2).toFixed(1)+"px";c.style.top=((MAP.cz-z.z0)*k+H/2).toFixed(1)+"px";c.style.width=((z.x1-z.x0)*k).toFixed(1)+"px";c.style.height=((z.z0-z.z1)*k).toFixed(1)+"px";c.style.imageRendering=(z.x1-z.x0)*k/z.w>3?"pixelated":"auto"}

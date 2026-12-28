@@ -53,7 +53,7 @@ Put `bdoct-pack.exe` next to `bdo-data-extractor.exe` and run it.
 
 1. Run `bdoct-pack.exe` (from the BDO-Extrator kit) on a PC with the game installed.
 2. Unzip every `bdoct-pack-N.zip` into one folder.
-3. `python3 tools/prep_game.py <that folder>` — writes `public/game.json`, `public/icons/` and `public/map/`.
+3. `python3 tools/prep_game.py <that folder>` — writes `public/game.json`, `public/icons/` and `public/map/`. Then `python3 tools/dedupe_map.py`, which keeps one of each repeated map square.
 4. `python3 build.py`, commit and push (Cloudflare deploys automatically).
 
 ## Desktop app (Windows and Linux)
