@@ -1,0 +1,19 @@
+# Looks at the published site after a change in the server code (Cloudflare takes about 2 minutes to publish it), or by hand.
+name: Live check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["worker/**", "tests/live.mjs", ".github/workflows/live-check.yml"]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tests }
+      - if: github.event_name == 'push'
+        run: sleep 170
+      - run: node tests/live.mjs

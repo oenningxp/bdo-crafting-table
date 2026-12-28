@@ -24,6 +24,9 @@ Add the questions from "Send log" there when teaching it something new.
 `node tests/accounts.mjs` signs up, logs in and attacks its own copy of the worker: guessing passwords and codes, IPv6 hopping, mass sign-ups,
 other people's data, flooding the visit counter, and look-ups that would read a whole table. Run it after any change in `worker/index.js`.
 
+## The published site (`tests/live.mjs`)
+`node tests/live.mjs` looks at bdocraft.com from outside without changing anything. GitHub runs it by itself after a change in `worker/` (Actions, "Live check").
+
 ## A whole day of visitors (`tests/load/day.mjs`)
 ```
 node tests/load/day.mjs 10000 new         # visitors a day, new|old client, [members %]
