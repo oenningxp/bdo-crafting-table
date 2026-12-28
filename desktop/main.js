@@ -237,7 +237,17 @@ async function serveFile(url) {
   let body = await fs.promises.readFile(file); // async: a big file doesn't freeze the app's windows
   // the app never shows ads: drop the AdSense script the website carries
   if (path.extname(file) === ".html") body = Buffer.from(body.toString("utf8").replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>\s*/g, ""));
-  return new Response(body, { headers: { "content-type": MIME[path.extname(file)] || "application/octet-stream" } });
+  const headers = { "content-type": MIME[path.extname(file)] || "application/octet-stream" };
+  // the site's pages may only run their own scripts, like on the web (public/_headers): text that slipped into a page can't act as code
+  if (path.extname(file) === ".html" && !url.pathname.startsWith("/__")) headers["content-security-policy"] = pageCsp(file, body);
+  return new Response(body, { headers });
+}
+const CSPS = new Map(); // file → [size, policy]: hashing the page's own script once is enough
+function pageCsp(file, body) {
+  const had = CSPS.get(file); if (had && had[0] === body.length) return had[1];
+  const own = [...body.toString("utf8").matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => "'sha256-" + crypto.createHash("sha256").update(m[1]).digest("base64") + "'");
+  const csp = `script-src 'self' ${[...new Set(own)].join(" ")}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'`;
+  CSPS.set(file, [body.length, csp]); return csp;
 }
 
 // ---- auto-update from GitHub releases (downloads in the background, installs on restart)

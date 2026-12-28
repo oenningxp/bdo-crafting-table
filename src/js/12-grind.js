@@ -9,7 +9,7 @@ function linkGG(){for(const it of Object.values(BASE)){if(it.gg)it.gg=null;if(it
     for(const d of sp.d){d.id=GG.g2id[d[0]]||null;if(d.id&&!d[2]){const it=BASE[d.id];(it.gg??=[]).push([sp,d[1]]);if(!it.grind&&!(it.ob||[]).some(o=>/grinding/.test(o))){it.ob=["Drops while grinding — see the grindspots below",...(it.rule?[]:(it.ob||[]))];it.rule=false}}}}}
 /* fresher garmoth averages through the worker (refreshed daily); prices stay from the bundled copy */
 function liveGG(){const c=LS.get("bdoct-gr",null);
-  (c&&c.L&&Date.now()-c.at<6*36e5?Promise.resolve(c.L):getPart("g","/api/grind-rates").then(L=>{if(L&&L.spots)LS.set("bdoct-gr",{at:Date.now(),L});return L}))
+  (c&&Date.now()-c.at<6*36e5?Promise.resolve(c.L):getPart("g","/api/grind-rates").then(L=>{LS.set("bdoct-gr",{at:Date.now(),L:L&&L.spots?L:null});return L}))
   .then(L=>{if(!L||!L.spots)return;let n=0;
   for(const sp of GG.spots){const x=L.spots[sp.id];if(!x)continue;const price={};sp.d.forEach(d=>price[d[0]]=d[3]);
     sp.f=x[0];sp.to=x[1];sp.h=x[2];sp.s=x[3];sp.d=x[4].map(([mk,rate,tr])=>[mk,rate,tr,price[mk]||0]);n++}

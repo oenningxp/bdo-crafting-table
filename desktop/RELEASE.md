@@ -1,3 +1,4 @@
-- Journal import: fixes "Couldn't see the screen". The app now tries other ways to look at the screen, picks the right monitor when there are several, and shows the exact reason if Windows still refuses.
-- Started from the overlay, it hides the overlay by itself so it doesn't cover the game.
-- Journals: Import from the game reads your Adventure Log from the screen and marks what you finished, with green checks over the game. Windows only, game in English, windowed or borderless.
+- Safer: the app's pages can now run only their own code, like on the website.
+- No ad code is loaded on the guide pages opened inside the app.
+- Ancient Adventurer now knows the Journals (which ones give permanent bonuses, goals page by page), the Treasure Codex, lightstone sets by name and where to find every class skill.
+- Journals: the import tells pages that only differ by a number apart (Calamity 1 to 9).
