@@ -61,7 +61,7 @@ function aiMath(raw){let s=raw.replace(/^(quanto (e|eh|da|fica|sao)|calcul[ae]r?
   const v=E();return i===tk.length&&isFinite(v)?v:null}
 
 /* ---- effects (the game's own item text) ---- */
-let AITXT=0;function aiNeedText(){return ITEXT&&LSETS?Promise.resolve():(AITXT||(AITXT=Promise.all([lazyJson("item-text.json"),lazyJson(LIB+"lightstones.json").then(d=>{LSETS=d.s}).catch(()=>{})]).then(([t])=>t).then(t=>{ITEXT=t;for(const k in DB){const x=DB[k];if(x.gid&&!x.d&&t[x.gid])x.d=t[x.gid]}}).catch(()=>{AITXT=0})))}
+let AITXT=0;function aiNeedText(){return ITEXT&&LSETS?Promise.resolve():(AITXT||(AITXT=Promise.all([lazyJson("item-text.json"),lazyJson(LIB+"lightstones.json").then(d=>{LSETS=d.s}).catch(()=>{}),lazyJson(JLIB+"index.json").then(d=>{JX??=d}).catch(()=>{}),lazyJson(JLIB+"find.json").then(d=>{AJF=d}).catch(()=>{})]).then(([t])=>t).then(t=>{ITEXT=t;for(const k in DB){const x=DB[k];if(x.gid&&!x.d&&t[x.gid])x.d=t[x.gid]}}).catch(()=>{AITXT=0})))}
 const aiD=k=>{const x=DB[k];return x?x.d||(ITEXT&&x.gid&&ITEXT[x.gid])||"":""};
 function aiEff(k){const d=aiD(k),m=/(?:^|\n)-?\s*Effects?:\s*\n([\s\S]*?)(?:\n\s*\n|$)/.exec(d);return {fx:m?m[1].split("\n").map(s=>s.trim()).filter(s=>s&&!/^\(/.test(s)):[],dur:(/Duration:\s*([^\n]+)/.exec(d)||[])[1]||"",cd:(/Cooldown:\s*([^\n]+)/.exec(d)||[])[1]||"",about:d.split("\n").map(s=>s.trim()).find(s=>s&&!/^[-※]/.test(s))||"",use:(/Usage[^:]*:\s*([^\n]+)/.exec(d)||[])[1]||""}}
 function aEffect(k,P){const e=aiEff(k),L=[];if(!e.fx.length&&!e.about)return null;const use=e.use&&!/following effect/i.test(e.use)?e.use:"";
@@ -164,7 +164,7 @@ const now0=()=>Date.now();
 function aiMore(q,P){const raw=aiRaw(aiFix(String(q)).trim()===""?q:q),t=aiFix(q).replace(/[^a-z0-9%' ]+/g," ").replace(/\s+/g," ").trim();
   const has=re=>re.test(t),bN=()=>aiBossIn(q);let k;
   {const c=aChat(t,raw,P);if(c)return c}
-  {const c=aiBowl(q,P)||aiLight(q,P);if(c&&c.h!=null)return c}
+  {const c=aiBowl(q,P)||aiJournal(q,P)||aiLightSet(q,P)||aiLight(q,P)||aiCodex(q,P)||aiClass(q,P);if(c&&c.h!=null)return c}
   for(const [re,pt,en] of AIHOW)if(has(re)&&(has(/\b(como|onde|how|where|consigo|posso|can i)\b/)||has(/\bativa\b|hot ?spot|value pack/)))return AIM("howto",null,`<p>${P?pt:en}</p>`);
   /* sums */
   {const m=new RegExp("^(?:tira|tirar|tirando|desconta\\w*|menos|minus|take|subtrai)\\s+(\\d[\\d.,]*)\\s*%\\s+(?:de|do|da|of|off|from)\\s+"+AINUMRE+"$").exec(raw);if(m){const a=aiNum(m[1]),b=aiNum(m[2]),v=b*(1-a/100);if(isFinite(v))return AIM("calc",null,`<p>${aiS(b)} − ${m[1]}% = <b>${aiS(v)}</b> <small>(${P?"saem":"minus"} ${aiS(b-v)})</small></p>`)}}

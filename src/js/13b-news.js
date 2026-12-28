@@ -27,7 +27,6 @@ async function cpnToggle(){if(!("Notification"in window))return;
 const slotTimes=()=>{const s=slotStart(Date.now());return [0,1,2,3,4,5].map(i=>s+i*NSLOT).sort((a,b)=>new Date(a).getHours()-new Date(b).getHours()).map(t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false})).join(", ")};
 const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
 const dDate=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
-const dShort=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short"});
 const activeCoupons=()=>((NEWS&&NEWS.coupons)||[]).filter(c=>!c.exp||c.exp>Date.now());
 /* events going on now. The official site's list (with pictures) when the server could read it; it only gives whole days
    left, so the exact end is taken from the Steam post of the same name when there is one. Else the Steam posts alone */

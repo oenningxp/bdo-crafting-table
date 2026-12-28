@@ -17,7 +17,7 @@ const hasGear=g=>!!(g&&((g.eq&&Object.keys(g.eq).length)||g.life||g.ap||g.dp));
 /* My recipes (★) follow the account: the server list and this browser's list are merged on login */
 function saveFavs(){if(ME)api("favs",{favs:fav.slice(0,300)}).catch(()=>{})}
 function mergeFavs(u){if(!u||!Array.isArray(u.favs))return;const all=[...new Set([...fav,...u.favs])].slice(0,300);const grew=all.length!==u.favs.length;fav=all;LS.set("bdoct-fav",fav);if(grew)saveFavs()}
-function setUser(u,off){ME=u||null;LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);cdUser(ME,off);jnUser(ME,off);
+function setUser(u,off){ME=u||null;if(!off)LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);cdUser(ME,off);jnUser(ME,off);
   if(!ME){setSkills({});MYGEAR={ap:0,dp:0};try{localStorage.removeItem("bdoct-gear")}catch(e){}try{lifeLoad()}catch(e){}(listDirty(),render());return}
   setSkills(ME.skills||{});
   /* the server copy wins; the local copy is kept only if it is this account's and the server has none yet */
@@ -118,15 +118,16 @@ $("#auNickSave").addEventListener("click",async()=>{try{const d=await api("nickn
 $("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{setUser(null);$("#authDlg").classList.remove("open")}));
 $("#authDlg").addEventListener("click",e=>{if(e.target.closest("[data-close-auth]"))$("#authDlg").classList.remove("open")});
 $("#auStats").addEventListener("click",()=>{$("#authDlg").classList.remove("open");location.hash="#stats"});
-/* ---- visit stats: each page shown (after 1.5s) waits in this browser (bdoct-hq, shared with the stand-alone pages, src/pages.js) and
-   the queue goes out in one request: when 10 minutes passed since the last one, or 40 pages wait. When the tab is hidden or closed sooner
-   than that, the rest stays saved and goes with the next visit. A random id this browser keeps; no IP is stored */
+/* ---- visit stats: each page shown (after 1.5s) waits in this browser (bdoct-hq, shared with the stand-alone pages, src/pages.js).
+   Opening the site takes the list along with /api/start (hitBody). Otherwise it goes out on its own when 10 minutes passed since the last
+   time and 8 pages wait (or 40 at any time); fewer stay saved for the next visit. A random id this browser keeps; no IP is stored */
 const HITWAIT=6e5;let hitT=0;function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
-  const h=location.hash.slice(1);if(h==="stats")return;const q=LS.get("bdoct-hq",[]);q.push(h||"tab:"+tab);LS.set("bdoct-hq",q.slice(-80));if(q.length>=40)flushHits(1)},1500)}
-function flushHits(now){const q=LS.get("bdoct-hq",[]);if(!q.length||(now!==1&&Date.now()-LS.get("bdoct-hq-at",0)<HITWAIT))return;
+  const h=location.hash.slice(1);const k=h||"tab:"+tab;if(h==="stats")return;if(k===HIT1){HIT1="";return}const q=LS.get("bdoct-hq",[]);q.push(k);LS.set("bdoct-hq",q.slice(-80));if(q.length>=40)flushHits(1)},1500)}
+function hitBody(first){const q=LS.get("bdoct-hq",[]);if(first)q.push(first);
   let v=LS.get("bdoct-vid","");if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");LS.set("bdoct-vid",v)}
-  LS.set("bdoct-hq",q.slice(50));LS.set("bdoct-hq-at",Date.now());
-  try{fetch("/api/hit",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",keepalive:true,body:JSON.stringify({v,ps:q.slice(0,50),app:!!(window.BDOCT_APP)})}).catch(()=>{})}catch(e){}}
+  LS.set("bdoct-hq",q.slice(50));LS.set("bdoct-hq-at",Date.now());return JSON.stringify({v,ps:q.slice(0,50),app:!!(window.BDOCT_APP)})}
+function flushHits(now){const n=LS.get("bdoct-hq",[]).length;if(!n||(now!==1&&(n<8||Date.now()-LS.get("bdoct-hq-at",0)<HITWAIT)))return;
+  try{fetch("/api/hit",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",keepalive:true,body:hitBody()}).catch(()=>{})}catch(e){}}
 setInterval(flushHits,6e4);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushHits()});addEventListener("pagehide",flushHits);
 let statDays=30;
 async function renderStats(){const v=$("#view");if(!ME||!ME.admin){v.innerHTML=`<h2>Site stats</h2><p class="note">Only the site admin can see this — log in first.</p>`;return}

@@ -27,9 +27,6 @@ function homeEv(){if(!NEWS)return `<div class="hcard"><h3>Events now</h3><p clas
 /* the newest patch notes and Pearl Shop update as two pictures */
 function homePn(){if(!NEWS)return "";const P=latestNews();if(!P.length)return "";
   return `<div class="hcard">${hHead("Latest updates",PEV)}<div class="hnews">${P.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" data-oe="rm">`:""}<span><small class="${x.kind==="Pearl Shop"?"shop":""}">${x.kind==="Pearl Shop"?"Pearl Shop":"Patch notes"}</small><b>${esc(x.title.replace(/^(Patch Notes|Pearl Shop Update)\s*-\s*/i,""))}</b>${x.desc?`<em>${esc(x.desc)}</em>`:""}</span></a>`).join("")}</div></div>`}
-function homeMine(){const F=fav.filter(k=>DB[k]).slice(0,8),R=recent.filter(k=>DB[k]&&!F.includes(k)).slice(0,8);if(!F.length&&!R.length)return "";
-  const chip=k=>`<a class="hchip" href="#${esc(k)}">${slot(k,26)}<span class="n${DB[k].gr||0}">${esc(DB[k].n)}</span></a>`;
-  return `<div class="hcard hwide">${F.length?`<h3><a href="#" data-hgo="${MYR}|">★ My recipes</a></h3><div class="hchips">${F.map(chip).join("")}</div>`:""}${R.length?`<h3>Recently opened</h3><div class="hchips">${R.map(chip).join("")}</div>`:""}</div>`}
 /* the official site's own tools, under the cards: in the app they open in the floating reader, on the site in a new tab. The last one is ours (13g-codex.js) */
 const HTOOLS=[["Central Market","Buy, sell and collect your silver","https://eu-trade.naeu.playblackdesert.com/","vendors",40],
   ["Redeem Coupon Code","Enter a code on your account","https://payment.naeu.playblackdesert.com/en-us/Shop/Coupon/","coupons",45],

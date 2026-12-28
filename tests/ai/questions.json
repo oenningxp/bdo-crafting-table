@@ -4126,5 +4126,425 @@
 "lang": "en",
 "kind": "where",
 "ent": "Crystal of Flavor"
+},
+{
+"q": "which journal gives permanent agris fever?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "is the book of margahan in the permanent rewards tab?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "how do i finish page 1 of book of margahan?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "what does igor bartali's adventures give for AP?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "how much max HP does igor bartali give in total?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "does enhancement chance come from any journal?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "which journal raises max valks cry?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "which permanent journal gives inventory slots?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "which journals give weight limit?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "how much weight does deve's encyclopedia give?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "what does fughar's road to success give?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "does boss storybook calamity 2 give a permanent reward?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "what page unlocks the calamity 1 weight bonus and how?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "what are the event logs permanent rewards?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "what does herald's journal vol 2 give?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "does the junk loot bonus of book of margahan count as a percent?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "when i finish a permanent page does it leave the list?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "how do i import my adventure log from the game?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "can i undo a journal import?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "what does the clearing shadows lightstone set give?",
+"lang": "en",
+"kind": "lightstone",
+"ent": null
+},
+{
+"q": "annihilating shadows lightstone effects?",
+"lang": "en",
+"kind": "lightstone",
+"ent": null
+},
+{
+"q": "which lightstone set gives extra AP against demihumans?",
+"lang": "en",
+"kind": "lightstone",
+"ent": null
+},
+{
+"q": "how many lightstone sets are in the app?",
+"lang": "en",
+"kind": "lightstone",
+"ent": null
+},
+{
+"q": "what does warrior's slash do?",
+"lang": "en",
+"kind": "class",
+"ent": null
+},
+{
+"q": "what is warrior charging slash?",
+"lang": "en",
+"kind": "class",
+"ent": null
+},
+{
+"q": "how many warrior class skills are listed?",
+"lang": "en",
+"kind": "class",
+"ent": null
+},
+{
+"q": "how do i mark a treasure material as owned in the codex?",
+"lang": "en",
+"kind": "codex",
+"ent": null
+},
+{
+"q": "what do i need for la orzeca?",
+"lang": "en",
+"kind": "codex",
+"ent": "La Orzeca"
+},
+{
+"q": "la orzeca left lung drop rate in crypt of resting thoughts?",
+"lang": "en",
+"kind": "codex",
+"ent": "La Orzeca"
+},
+{
+"q": "nouverikant horn drop chance best bundle?",
+"lang": "en",
+"kind": "codex",
+"ent": "Nouverikant"
+},
+{
+"q": "when does nouver spawn on the EU servers on monday?",
+"lang": "en",
+"kind": "bossday",
+"ent": "Nouver"
+},
+{
+"q": "what time does kutum spawn on monday in eu?",
+"lang": "en",
+"kind": "bossday",
+"ent": "Kutum"
+},
+{
+"q": "does the boss timer show times in my time zone?",
+"lang": "en",
+"kind": "boss",
+"ent": null
+},
+{
+"q": "how long is night in game?",
+"lang": "en",
+"kind": "time",
+"ent": null
+},
+{
+"q": "is accuracy enhancer on the market?",
+"lang": "en",
+"kind": "price",
+"ent": "Accuracy Enhancer"
+},
+{
+"q": "does the daily agris fever from margahan stack?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "how many igor bartali pages give a permanent bonus?",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "does the treasure codex have infinite potions?",
+"lang": "en",
+"kind": "codex",
+"ent": null
+},
+{
+"q": "qual livro da agris fever permanente?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "o livro do igor da quanto de AP?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "da pra importar meu diario do jogo?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "como eu termino uma pagina do diario?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "o diario do deve da o que de peso?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "rulupee da enhancement chance permanente?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "herald's journal da valks cry?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "calamidade 2 do storybook da recompensa permanente?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "o que da o livro do fughar?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "qual o bonus do event log 10 anos?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "quantos lightstone set tem no app",
+"lang": "pt",
+"kind": "lightstone",
+"ent": null
+},
+{
+"q": "o que faz o clearing shadows?",
+"lang": "pt",
+"kind": "lightstone",
+"ent": null
+},
+{
+"q": "o slash do warrior faz oq?",
+"lang": "pt",
+"kind": "class",
+"ent": null
+},
+{
+"q": "tem quantas skills do warrior?",
+"lang": "pt",
+"kind": "class",
+"ent": null
+},
+{
+"q": "como marco um item como tenho no codex de tesouros?",
+"lang": "pt",
+"kind": "codex",
+"ent": null
+},
+{
+"q": "o que preciso pro La Orzeca?",
+"lang": "pt",
+"kind": "codex",
+"ent": "La Orzeca"
+},
+{
+"q": "nouverikant chance do chifre? o melhor pacote",
+"lang": "pt",
+"kind": "codex",
+"ent": "Nouverikant"
+},
+{
+"q": "nouver nasce que horas segunda na eu",
+"lang": "pt",
+"kind": "bossday",
+"ent": "Nouver"
+},
+{
+"q": "quanto dura a noite no jogo?",
+"lang": "pt",
+"kind": "time",
+"ent": null
+},
+{
+"q": "accuracy enhancer tem no mercado?",
+"lang": "pt",
+"kind": "price",
+"ent": "Accuracy Enhancer"
+},
+{
+"q": "igor vol 5 page 2",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "herald vol 4 pagina 3",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "which adventure logs should i do first",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "quais journals dar prioridade",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "journal que da ap permanente",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "permanent dp from journals",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "margahan pagina 7",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "how to get infinite hp potion",
+"lang": "en",
+"kind": "codex",
+"ent": "Ornette's Spirit Essence"
+},
+{
+"q": "pocao de mana infinita",
+"lang": "pt",
+"kind": "codex",
+"ent": "Odore's Spirit Essence"
+},
+{
+"q": "algum journal da dr permanente?",
+"lang": "pt",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "does caphras's record journal give anything permanent",
+"lang": "en",
+"kind": "journal",
+"ent": null
+},
+{
+"q": "where is olvia",
+"lang": "en",
+"kind": "place",
+"ent": "Olvia"
 }
 ]

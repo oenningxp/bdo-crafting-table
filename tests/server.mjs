@@ -25,7 +25,7 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/test/mail") { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(MAILS.at(-1) || {})); return; }
   if (u.pathname === "/api/news") { res.writeHead(200, { "content-type": "application/json" }); res.end(fs.readFileSync(path.join(here, "fixtures/news.json"))); return; }
   if (u.pathname === "/api/prices") { const d = JSON.parse(fs.readFileSync(path.join(here, "fixtures/prices.json"))); d.region = "eu"; d.t = Date.now(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(d)); return; }
-  if (u.pathname === "/api/start") { // as start() in worker/index.js, from the fixtures
+  if (u.pathname === "/api/start") { for await (const c of req) void c; // as start() in worker/index.js, from the fixtures
     const w = u.searchParams.get("w") || "", fx = (f) => JSON.parse(fs.readFileSync(path.join(here, "fixtures", f))), d = { in: /(?:^|;\s*)bdoct_s=/.test(req.headers.cookie || "") ? 1 : 0 };
     if (w.includes("p")) d.p = { ...fx("prices.json"), region: "eu", t: Date.now() }; if (w.includes("n")) d.n = fx("news.json");
     res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(d)); return;
@@ -46,7 +46,7 @@ http.createServer(async (req, res) => {
     const r = await A.fetch(new Request(u, { method: req.method, headers: req.headers, body: req.method === "POST" ? body : undefined }));
     const h = {}; r.headers.forEach((v, k) => (h[k] = v)); res.writeHead(r.status, h); res.end(await r.text()); return;
   }
-  let f = path.join(root, decodeURIComponent(u.pathname)); if (!path.extname(f) && fs.existsSync(f + ".html")) f += ".html"; if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, "index.html");
+  let f; try { f = path.join(root, decodeURIComponent(u.pathname)); } catch { res.writeHead(400); res.end(); return; } if (!path.extname(f) && fs.existsSync(f + ".html")) f += ".html"; if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, "index.html");
   const h = { "content-type": types[path.extname(f)] || "application/octet-stream" };
   if (f.endsWith(".html")) { // same security policy as the live site (public/_headers)
     const csp = (fs.readFileSync(path.join(root, "_headers"), "utf8").match(/Content-Security-Policy: (.*)/) || [])[1];

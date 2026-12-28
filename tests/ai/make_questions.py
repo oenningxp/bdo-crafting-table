@@ -255,7 +255,77 @@ en|lightstone||best lightstones for AP
 pt|speed||quero que analise o tick da frequência de craft dos itens de cooking e alchemy e me diga quais são os mais rápidos e que me darão mais craft/min
 en|speed||how many cooking crafts per minute
 pt|speed||qual o tempo de craft de alchemy
-en|where|Crystal of Flavor|where do I get crystal of flavor"""
+en|where|Crystal of Flavor|where do I get crystal of flavor
+en|journal||which journal gives permanent agris fever?
+en|journal||is the book of margahan in the permanent rewards tab?
+en|journal||how do i finish page 1 of book of margahan?
+en|journal||what does igor bartali's adventures give for AP?
+en|journal||how much max HP does igor bartali give in total?
+en|journal||does enhancement chance come from any journal?
+en|journal||which journal raises max valks cry?
+en|journal||which permanent journal gives inventory slots?
+en|journal||which journals give weight limit?
+en|journal||how much weight does deve's encyclopedia give?
+en|journal||what does fughar's road to success give?
+en|journal||does boss storybook calamity 2 give a permanent reward?
+en|journal||what page unlocks the calamity 1 weight bonus and how?
+en|journal||what are the event logs permanent rewards?
+en|journal||what does herald's journal vol 2 give?
+en|journal||does the junk loot bonus of book of margahan count as a percent?
+en|journal||when i finish a permanent page does it leave the list?
+en|journal||how do i import my adventure log from the game?
+en|journal||can i undo a journal import?
+en|lightstone||what does the clearing shadows lightstone set give?
+en|lightstone||annihilating shadows lightstone effects?
+en|lightstone||which lightstone set gives extra AP against demihumans?
+en|lightstone||how many lightstone sets are in the app?
+en|class||what does warrior's slash do?
+en|class||what is warrior charging slash?
+en|class||how many warrior class skills are listed?
+en|codex||how do i mark a treasure material as owned in the codex?
+en|codex|La Orzeca|what do i need for la orzeca?
+en|codex|La Orzeca|la orzeca left lung drop rate in crypt of resting thoughts?
+en|codex|Nouverikant|nouverikant horn drop chance best bundle?
+en|bossday|Nouver|when does nouver spawn on the EU servers on monday?
+en|bossday|Kutum|what time does kutum spawn on monday in eu?
+en|boss||does the boss timer show times in my time zone?
+en|time||how long is night in game?
+en|price|Accuracy Enhancer|is accuracy enhancer on the market?
+en|journal||does the daily agris fever from margahan stack?
+en|journal||how many igor bartali pages give a permanent bonus?
+en|codex||does the treasure codex have infinite potions?
+pt|journal||qual livro da agris fever permanente?
+pt|journal||o livro do igor da quanto de AP?
+pt|journal||da pra importar meu diario do jogo?
+pt|journal||como eu termino uma pagina do diario?
+pt|journal||o diario do deve da o que de peso?
+pt|journal||rulupee da enhancement chance permanente?
+pt|journal||herald's journal da valks cry?
+pt|journal||calamidade 2 do storybook da recompensa permanente?
+pt|journal||o que da o livro do fughar?
+pt|journal||qual o bonus do event log 10 anos?
+pt|lightstone||quantos lightstone set tem no app
+pt|lightstone||o que faz o clearing shadows?
+pt|class||o slash do warrior faz oq?
+pt|class||tem quantas skills do warrior?
+pt|codex||como marco um item como tenho no codex de tesouros?
+pt|codex|La Orzeca|o que preciso pro La Orzeca?
+pt|codex|Nouverikant|nouverikant chance do chifre? o melhor pacote
+pt|bossday|Nouver|nouver nasce que horas segunda na eu
+pt|time||quanto dura a noite no jogo?
+pt|price|Accuracy Enhancer|accuracy enhancer tem no mercado?
+en|journal||igor vol 5 page 2
+pt|journal||herald vol 4 pagina 3
+en|journal||which adventure logs should i do first
+pt|journal||quais journals dar prioridade
+pt|journal||journal que da ap permanente
+en|journal||permanent dp from journals
+pt|journal||margahan pagina 7
+en|codex|Ornette's Spirit Essence|how to get infinite hp potion
+pt|codex|Odore's Spirit Essence|pocao de mana infinita
+pt|journal||algum journal da dr permanente?
+en|journal||does caphras's record journal give anything permanent
+en|place|Olvia|where is olvia"""
 for l in MORE.split("\n"):
     lang, kind, ent, q = l.split("|"); add(q, lang, kind, ent or None)
 

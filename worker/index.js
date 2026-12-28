@@ -18,7 +18,7 @@ const clientIp = (request) => {
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/mcp") return mcp(request, { env, url, news, prices: () => prices(request, env, new URL("/api/prices", url)) });
     if (url.pathname === "/api/ai-chat" && request.method === "POST") return secure(await env.BRAIN.get(env.BRAIN.idFromName("main")).fetch(request));
@@ -28,7 +28,14 @@ export default {
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return stripeWebhook(request, env);
     // no session cookie: not logged in — answered here, without waking the accounts object
     if (url.pathname === "/api/me" && request.method === "GET" && !hasSession(request)) return secure(json({ user: null }));
-    if (url.pathname === "/api/start" && request.method === "GET") return secure(await start(request, env, url));
+    if (url.pathname === "/api/start" && (request.method === "GET" || request.method === "POST")) {
+      if (request.method === "POST") { // the visit count comes along (body as in /api/hit), so opening the site is one request, not two
+        const body = +(request.headers.get("content-length") || 0) <= 4096 ? await request.text() : "", h = new Headers(request.headers);
+        if (request.cf && request.cf.country) h.set("cf-ipcountry", request.cf.country);
+        if (body && body.length <= 4096) ctx.waitUntil(env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main")).fetch(new Request(new URL("/api/hit", url), { method: "POST", headers: h, body })).catch(() => {}));
+      }
+      return secure(await start(request, env, url));
+    }
     if (url.pathname.startsWith("/api/")) {
       if (!ACCOUNT_API.test(url.pathname)) return secure(json({ error: "Not found." }, 404));
       const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main"));
@@ -41,15 +48,15 @@ export default {
 /* everything a page needs when it opens, in one request (a free Worker has 100,000 requests a day):
    /api/start?w=png → {"in":0|1,"p":prices,"n":news,"g":grind rates}. "in": the browser has a session cookie, so it should ask /api/me.
    Each part is the text its own address answers. A price sweep uses nearly all of the 50 outgoing requests one call may make,
-   so when that happens the parts that aren't in the cache are left out and the page asks for them on their own. */
+   so when that happens the other parts are left out and the page asks for them on their own. */
 async function start(request, env, url) {
   const w = url.searchParams.get("w") || "", out = [`"in":${hasSession(request) ? 1 : 0}`];
-  const cached = async (k) => { const r = await caches.default.match(new Request(k)); return r ? r.text() : null; };
+  const cached = async (k) => { try { const r = await caches.default.match(new Request(k)); return r ? r.text() : null; } catch { return null; } };
   let swept = false;
   const add = async (l, key, get) => {
-    if (!w.includes(l)) return;
-    let t = await cached(key);
-    if (!t && !swept) { try { const r = await get(); if (r.ok) t = await r.text(); } catch { /* asked again on its own */ } if (l === "p") swept = true; }
+    if (swept || !w.includes(l)) return;
+    let t = await cached(key); const before = sweeps;
+    if (!t) { try { const r = await get(); if (r.ok) t = await r.text(); } catch { /* asked again on its own */ } if (l === "p" && sweeps !== before) swept = true; }
     if (t) out.push(`"${l}":${t}`);
   };
   await add("p", PRICES_KEY("eu"), () => prices(request, env, new URL("/api/prices", url)));
@@ -126,9 +133,8 @@ async function grindRates() {
 // the site uses the EU Central Market only
 const REGIONS = { eu: "eu-trade.naeu.playblackdesert.com" };
 // several visitors arriving together after the cache expires share one sweep (per Worker instance)
-let pricesBusy = null, pricesMem = null; // pricesMem: this instance's own copy, for addresses without an edge cache (*.workers.dev)
+let sweeps = 0, pricesBusy = null, pricesMem = null; // pricesMem: this instance's own copy, for addresses without an edge cache (*.workers.dev)
 async function prices(request, env, url) {
-  if (pricesMem && pricesMem.end > Date.now()) return new Response(pricesMem.body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
   if (pricesBusy) { const body = await pricesBusy.catch(() => null); if (body) return new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } }); }
   const run = pricesSweep(request, env, url);
   pricesBusy = run.then((r) => r.clone().text());
@@ -140,6 +146,10 @@ async function pricesSweep(request, env, url) {
   const key = new Request(PRICES_KEY(region));
   const hit = await cache.match(key);
   if (hit) return new Response(await hit.text(), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
+  if (pricesMem && pricesMem.end > Date.now()) { // this instance swept a moment ago, for a place whose cache is empty
+    await cache.put(key, new Response(pricesMem.body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=600" } }));
+    return new Response(pricesMem.body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
+  }
   // market-ids.json is written by build.py: just the ids sold on the market (game.json is 3 MB)
   let ids;
   try { ids = (await (await env.ASSETS.fetch(new Request(new URL("/market-ids.json", url)))).json()).map(String); }
@@ -155,7 +165,7 @@ async function pricesSweep(request, env, url) {
   // may make at most 50 outgoing requests, and the cache and the id list use three, so: 120 ids per request, at most 46 requests.
   const chunks = [];
   for (let i = 0; i < ids.length && chunks.length < 46; i += 120) chunks.push(ids.slice(i, i + 120));
-  const failed = [];
+  const failed = []; sweeps++;
   await Promise.all(chunks.map(async (c) => {
     try {
       const r = await fetch(`https://${REGIONS[region]}/Trademarket/GetWorldMarketSearchList`, {
@@ -412,12 +422,10 @@ export class Accounts extends DurableObject {
   mailGate(ip, addr) {
     const H = 3600000, now = Date.now(), until = (k) => { const r = this.one("SELECT until FROM rl WHERE k=?", k); return r && r.until > now; };
     if (until("mh:" + ip) || until("ma:" + addr)) return "Too many e-mails. Try again later.";
-    if (until("mail-day")) return "We can't send more e-mails today. Try again tomorrow.";
     const last = this.one("SELECT start FROM rl WHERE k=?", "mc:" + ip);
     if (last && now - last.start < 60000) return "Wait a minute before asking for a new code.";
     this.sql.exec("INSERT OR REPLACE INTO rl(k,n,start,until) VALUES(?,1,?,0)", "mc:" + ip, now);
     if (!this.gate("mh:" + ip, 3, H, H) || !this.gate("ma:" + addr, 3, H, H)) return "Too many e-mails. Try again later.";
-    this.gate("mail-day", 90, 864e5, 6 * H); // the e-mail service sends 100 a day for free
     return "";
   }
   async sendMail(to, subject, text) {
@@ -431,6 +439,7 @@ export class Accounts extends DurableObject {
   }
   /* 6-digit code by e-mail, valid 15 minutes, 5 tries */
   async mailCode(k, to, data, why) {
+    if (!this.daily("mail", 90)) return false; // the e-mail service sends 100 a day for free; only e-mails really sent count
     const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
     this.sql.exec("DELETE FROM codes WHERE expires<?", Date.now());
     this.sql.exec("INSERT OR REPLACE INTO codes(k,hash,data,expires,tries) VALUES(?,?,?,?,0)", k, await sha256(k + ":" + code), data || "", Date.now() + 15 * 60000);
@@ -465,7 +474,7 @@ export class Accounts extends DurableObject {
     if (/bot|crawl|spider|headless|preview|fetch/i.test(ua)) return;
     const day = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10); // Brasília day
     const src = body.app || request.headers.get("x-bdoct-app") ? "app" : "site", dev = /Mobi|Android|iPhone|iPad/i.test(ua) ? "mobile" : "desktop";
-    const cc = String((request.cf && request.cf.country) || "??").slice(0, 2);
+    const cc = String((request.cf && request.cf.country) || request.headers.get("cf-ipcountry") || "??").slice(0, 2);
     const pages = (Array.isArray(body.ps) ? body.ps : [body.p]).slice(0, 50)
       .map((p) => String(p || "home").replace(/[^\w\-:.]/g, "").slice(0, 80) || "home");
     const B = this.hb || (this.hb = { day: new Map(), page: new Map(), vis: new Map(), seen: new Map() });
@@ -483,7 +492,7 @@ export class Accounts extends DurableObject {
   async alarm() { this.flushHits(); } // alarms set by the old version
   flushHits() {
     const B = this.hb; this.hb = null;
-    if (!B || !this.quick("statrows", STAT_ROWS, 864e5, B.day.size + B.page.size * 2 + B.vis.size * 2)) return;
+    if (!B || !this.daily("statrows", STAT_ROWS, B.day.size + B.page.size * 2 + B.vis.size * 2)) return;
     for (const [k, n] of B.day) { const [day, src] = k.split("|"); this.sql.exec("INSERT INTO st_day(day,src,views) VALUES(?,?,?) ON CONFLICT(day,src) DO UPDATE SET views=views+excluded.views", day, src, n); }
     for (const [k, n] of B.page) { const i = k.indexOf("|"); this.sql.exec("INSERT INTO st_page(day,page,views) VALUES(?,?,?) ON CONFLICT(day,page) DO UPDATE SET views=views+excluded.views", k.slice(0, i), k.slice(i + 1), n); }
     for (const v of B.vis.values()) this.sql.exec(`INSERT INTO st_vis(day,vid,src,cc,dev,uid,views) VALUES(?,?,?,?,?,?,?)
@@ -499,6 +508,12 @@ export class Accounts extends DurableObject {
     const Q = this.qk || (this.qk = new Map()), now = Date.now(); let q = Q.get(name);
     if (!q || q.end <= now) { if (Q.size > 20000) for (const [k, v] of Q) if (v.end <= now) Q.delete(k); Q.set(name, (q = { n: 0, end: now + win })); }
     q.n += n; return q.n <= max;
+  }
+  /* a day's budget for the whole site, kept in the database: it holds even when Cloudflare unloads this object (days start at 00:00 UTC, like the free plan's) */
+  daily(name, max, n = 1) {
+    const day = Math.floor(Date.now() / 864e5), r = this.one("SELECT n, start FROM rl WHERE k=?", "day:" + name), had = r && r.start === day * 864e5 ? r.n : 0;
+    if (had + n > max) return false;
+    this.sql.exec("INSERT OR REPLACE INTO rl(k,n,start,until) VALUES(?,?,?,0)", "day:" + name, had + n, day * 864e5); return true;
   }
   /* 20 batches a minute and 600 pages an hour from one address is far more than a browser sends */
   hitOk(ip, pages) { return this.quick("hit:" + ip, 20, 60000) && this.quick("pages:" + ip, 600, 3600e3, pages); }
@@ -568,7 +583,7 @@ export class Accounts extends DurableObject {
     let body = {};
     if (method === "POST") {
       if (!(request.headers.get("content-type") || "").includes("application/json")) return json({ error: "Expected JSON." }, 415);
-      const max = path === "/api/hit" ? 2048 : 262144; // nothing the site sends is bigger
+      const max = path === "/api/hit" ? 4096 : 262144; // nothing the site sends is bigger
       if (+(request.headers.get("content-length") || 0) > max) return json({ error: "Too big." }, 413);
       const raw = await request.text();
       if (raw.length > max) return json({ error: "Too big." }, 413);
@@ -582,7 +597,7 @@ export class Accounts extends DurableObject {
     if (path === "/api/hit" && method === "POST") { if (this.hitOk(ip, Array.isArray(body.ps) ? Math.min(50, body.ps.length) : 1)) this.hit(body, request, me); return new Response(null, { status: 204 }); }
     if (path === "/api/ai-log" && method === "POST") {
       // anonymous: the question, which tools the AI tried, app/model version — no account, IP only as a hash for the limit
-      if (!this.quick("ail:" + ip, 30, 3600e3) || !this.quick("ail-all", 1500, 864e5)) return json({ error: "Too many logs. Try again later." }, 429);
+      if (!this.quick("ail:" + ip, 30, 3600e3) || !this.daily("ai-log", 1500)) return json({ error: "Too many logs. Try again later." }, 429);
       const q = String(body.q || "").trim().slice(0, 500);
       if (q.length < 2) return json({ error: "Empty question." }, 400);
       const tools = JSON.stringify(Array.isArray(body.tools) ? body.tools.slice(0, 12).map((t) => ({ name: String((t && t.name) || "").slice(0, 40), args: JSON.stringify((t && t.args) || {}).slice(0, 200) })) : []);
@@ -600,7 +615,7 @@ export class Accounts extends DurableObject {
         return json({ total: this.one("SELECT COUNT(*) AS n, SUM(src='rules') AS rules, SUM(src='ai') AS ai, SUM(src='none') AS none, SUM(vote=1) AS up, SUM(vote=-1) AS down FROM ai_shared"), rows: this.sql.exec(`SELECT ${C} FROM ai_shared ORDER BY rowid DESC LIMIT 100`).toArray() });
       }
       // in memory, like the visit counter: nothing about the sender is written
-      if (!this.quick("share:" + ip, 30, 60000) || !this.quick("share-day:" + ip, 400, 864e5) || !this.quick("share-all", 10000, 864e5)) return json({ error: "Too many." }, 429);
+      if (!this.quick("share:" + ip, 30, 60000) || !this.quick("share-day:" + ip, 400, 864e5) || !this.daily("ai-share", 6000)) return json({ error: "Too many." }, 429);
       if (method === "DELETE") { let b = {}; if (+(request.headers.get("content-length") || 1e9) > 8192) return json({ error: "Too big." }, 413); try { b = JSON.parse(await request.text()); } catch { /* nothing to delete */ } for (const id of (Array.isArray(b.ids) ? b.ids : []).slice(0, 200)) if (okId(id)) this.sql.exec("DELETE FROM ai_shared WHERE id=?", id); return json({ ok: true }); }
       if (method === "POST") {
         if (!okId(body.id)) return json({ error: "Bad id." }, 400);

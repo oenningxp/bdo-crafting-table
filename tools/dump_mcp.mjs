@@ -2,6 +2,7 @@
 // Cut in small files, because a free Worker has ~10 ms of CPU per request. The app itself builds the item data, so both say the same.
 //   node tests/server.mjs &   then   node tools/dump_mcp.mjs        (run again after new game data or a new boss schedule)
 import fs from "fs";
+import { norm, slug, shard } from "../worker/mcp.js"; // the connector looks things up with the same rules
 const { chromium } = await import(process.env.PW || "/home/claude/.npm-global/lib/node_modules/@playwright/mcp/node_modules/playwright/index.mjs");
 const b = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome" });
 const p = await b.newPage();
@@ -36,9 +37,6 @@ const out = await p.evaluate(async () => {
 await b.close();
 const dir = new URL("../public/mcp-data/", import.meta.url); fs.mkdirSync(dir, { recursive: true });
 const put = (n, d) => { const s = typeof d === "string" ? d : JSON.stringify(d); fs.writeFileSync(new URL(n, dir), s); return s.length; };
-export const shard = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h % 200; };
-const slug = (n) => n.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); // the same rule as worker/mcp.js
-const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const S = Array.from({ length: 200 }, () => ({})); for (const [k, v] of Object.entries(out.items)) S[shard(k)][k] = v;
 const big = S.map((s, i) => put(`i${i}.json`, s));
 console.log("items", out.index.length, "largest shard", Math.max(...big), "total", big.reduce((a, x) => a + x, 0));

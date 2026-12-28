@@ -184,4 +184,3 @@ function bb(s) {
   return h.replace(/<table>/g, '<div class="evt"><table>').replace(/<\/table>/g, "</table></div>");
 }
 
-export const _test = { bb, period, plain, parseEvents, parseUpdates };
