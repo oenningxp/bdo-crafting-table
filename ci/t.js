@@ -8,9 +8,9 @@ app.whenReady().then(async()=>{const {screen,desktopCapturer}=E,P=__dirname+'/..
  let over=null;app.on('browser-window-created',(e,w)=>{setTimeout(()=>{if(!w.isDestroyed()&&/scan-over/.test(w.webContents.getURL()))over=w},1500)});
  const S=require(D+'/scan.js')({app,BrowserWindow,screen,desktopCapturer,ipcMain,path,getWin:()=>page,getOverlay:()=>null,log:(...a)=>say('LOG',...a)});
  page.webContents.on('console-message',e=>say('MSG',e.message));const v=fs.readdirSync(P+'journal').find(x=>fs.existsSync(P+'journal/'+x+'/scan.json')),js=fs.readdirSync(P).find(x=>/^scan-/.test(x));
- const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const green=im=>{const b=im.toBitmap();let n=0;for(let i=0;i<b.length;i+=4)if(Math.abs(b[i+2]-47)<12&&Math.abs(b[i+1]-158)<12&&Math.abs(b[i]-68)<12)n++;return n};const wait=ms=>new Promise(r=>setTimeout(r,ms));
  say('start',JSON.stringify(await page.webContents.executeJavaScript(`BDOCT_APP.scan.on(m=>console.log(JSON.stringify(m.t==="add"?{...m,ids:m.ids.length}:m)));BDOCT_APP.scan.start({js:${JSON.stringify(js)},lib:"journal/${v}/",done:[]})`)));
- await wait(20000);const shot=async n=>{if(!over)return say('no overlay');say('overlay',n,over.isVisible(),JSON.stringify(over.getBounds()),await over.webContents.executeJavaScript('document.body.children.length+" marks"'));fs.writeFileSync(__dirname+'/over-'+n+'.png',(await over.webContents.capturePage()).toPNG())};
+ await wait(20000);const shot=async n=>{if(!over)return say('no overlay');say('overlay',n,over.isVisible(),JSON.stringify(over.getBounds()),await over.webContents.executeJavaScript('document.body.children.length+" marks"'));const im=await over.webContents.capturePage();const G=(await desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:1920,height:1080}}))[0].thumbnail;say('green on overlay',green(im),'· green in the screen picture',green(G),JSON.stringify(G.getSize()))};
  await shot('a');for(const n of ['b','c']){say('--',n);fs.writeFileSync(__dirname+'/show.txt',n);await wait(7000);await shot(n)}
  const L=await desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:1920,height:1080}});fs.writeFileSync(__dirname+'/screen.png',L[0].thumbnail.toPNG());
  S.stop('user');await wait(500);app.exit(0)}).catch(e=>{say('FAIL',e.stack);app.exit(1)});
