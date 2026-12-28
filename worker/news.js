@@ -14,9 +14,10 @@ const OFFICIAL = "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupCo
 const SLOT = 4 * 36e5, OFF = 3 * 36e5;
 const nextSlot = (t) => Math.floor((t - OFF) / SLOT) * SLOT + OFF + SLOT;
 
+export const NEWS_KEY = "https://cache.bdoct/news-v5";
 export async function news() {
   const cache = caches.default;
-  const key = new Request("https://cache.bdoct/news-v5");
+  const key = new Request(NEWS_KEY);
   const hit = await cache.match(key);
   const head = { "content-type": "application/json", "cache-control": "public, max-age=600" };
   if (hit) return new Response(await hit.text(), { headers: head });

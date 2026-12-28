@@ -2,14 +2,14 @@
 const DEF_BUY=["salt","cooking-honey"];const vendorPrice=id=>{const x=DB[id]&&DB[id].gm;return x&&x.v&&x.bp?x.bp:0};
 const GEAR=new Set(["MainWeapon","SubWeapon","Armor","Accessory"]);
 const gearRecipe=id=>{const r=recipe(id);return !!r&&r.i.some(x=>{const g=DB[x[0]]&&DB[x[0]].gm;return g&&GEAR.has(g.c)})};
-/* Central Market prices (via our Worker, refreshed every 15 min) */
+/* Central Market prices (via our Worker, refreshed every 30 min) */
 let MARKET=null;const mkt=id=>{const g=DB[id]&&DB[id].gid,x=MARKET&&g&&MARKET.p[g];return x&&x[0]?x:null};
 /* grind loot that isn't on the market (Inner Edania junk…) is worth what an NPC pays for it */
 const lootValue=id=>{const it=DB[id],x=it&&it.gm;return x&&x.sv&&!mkt(id)&&(it.gg||it.oz||x.gs)?x.sv:0};
 const autoPrice=id=>vendorPrice(id)||(mkt(id)?mkt(id)[0]:0)||lootValue(id);
 /* prices: the server refreshes them every 30 min; this browser keeps its copy 30 min too (shared by its tabs) */
 let mktAt=0;function loadMarket(){const c=LS.get("bdoct-mkt",null);if(c&&c.d&&Date.now()-c.at<30*60000){mktAt=c.at;MARKET=c.d;listDirty();render();return}
-  mktAt=Date.now();fetch("/api/prices").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MARKET=d;LS.set("bdoct-mkt",{at:Date.now(),d});listDirty();render()}).catch(()=>{mktAt=Date.now()-28*60000})} // failed: keep what we have, try again in 2 min
+  mktAt=Date.now();getPart("p","/api/prices").then(d=>{MARKET=d;LS.set("bdoct-mkt",{at:Date.now(),d});listDirty();render()}).catch(()=>{mktAt=Date.now()-28*60000})} // failed: keep what we have, try again in 2 min
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
 /* Buy or craft? Unless the user ticks it, each sub-material is bought when the market price is
    lower than crafting it (or when its recipe can't be priced), crafted otherwise. */

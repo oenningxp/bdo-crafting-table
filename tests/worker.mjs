@@ -5,7 +5,7 @@ import fs from "fs";
 const src = fs.readFileSync(new URL("../worker/index.js", import.meta.url), "utf8")
   .replace(/import \{ DurableObject \} from "cloudflare:workers";/, "class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}")
   .replace(/import \{ SCHEMA \} from "\.\/schema\.js";/, "const SCHEMA = " + fs.readFileSync(new URL("../shared/schema.json", import.meta.url), "utf8") + ";")
-  .replace(/import \{ news \} from "\.\/news\.js";/, "const news = () => null;")
+  .replace(/import \{ news, NEWS_KEY \} from "\.\/news\.js";/, "const news = () => null, NEWS_KEY = \"\";")
   .replace(/import \{ mcp \} from "\.\/mcp\.js";[^\n]*/, "const mcp = () => null;")
   .replace(/import \{ chat[^\n]*/, "const chat = null, quotaErr = () => false, MODELS = {};")
   .replace(/export default/, "const __default =").replace(/export class/g, "class");

@@ -95,7 +95,3 @@ function lifeSetClick(e){const c=e.target.closest("[data-li]"),id=c&&+c.dataset.
   if(gSetK==="lcr"){const B=lSet();if(B.cr.length<24)B.cr.push(id);lDirty();return}
   if(gSetK==="lls"){const B=lSet();B.ls[lLsSlot]=id;const nx=[0,1,2,3].find(i=>i>lLsSlot&&!B.ls[i]);if(nx!=null)lLsSlot=nx;lDirty()}}
 async function openLifeSet(k){gSetK=k;$("#gSetT").textContent={lpick:"Life gear",lcr:"Life crystals",lls:"Lightstones of Flora",lcons:"Buffs & food",lgb:"Guild buffs",lsum:"All life skills"}[k];const Q=$("#gSetQ");if(Q)Q.value="";$("#gSet").hidden=false;paintLifeSet();await loadLife();paintLifeSet()}
-/* most viewed item pages (all visitors), refreshed every few hours */
-let POP=(LS.get("bdoct-pop",{})||{}).l||null,popT=0;
-function loadPop(){const c=LS.get("bdoct-pop",{});if(popT||(c.t&&Date.now()-c.t<6*3600e3))return;popT=1;
-  api("popular").then(d=>{if(d&&Array.isArray(d.pages)){POP=d.pages;LS.set("bdoct-pop",{t:Date.now(),l:POP});if(!location.hash.slice(1)||!DB[location.hash.slice(1)])(listDirty(),render())}}).catch(()=>{})}

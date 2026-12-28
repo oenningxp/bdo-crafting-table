@@ -3,9 +3,19 @@
 // accounts (username + password, optional TOTP 2FA, e-mail codes), sessions, suggestions, stats and donations.
 import { DurableObject } from "cloudflare:workers";
 import { SCHEMA } from "./schema.js"; // generated from shared/schema.json by build.py
-import { news } from "./news.js";
+import { news, NEWS_KEY } from "./news.js";
 import { mcp } from "./mcp.js"; // the connector for Claude (https://bdocraft.com/mcp)
 import { chat, quotaErr, MODELS } from "./chat.js"; // the free AI of Ancient Adventurer
+
+/* the account object only gets addresses it answers: anything else ends here, without spending its daily requests */
+const ACCOUNT_API = /^\/api\/(me|hit|ai-log|ai-logs|ai-share|stats|skills|favs|journals|codex|gear|class|donate|nickname|register|register\/confirm|login|logout|reset\/start|reset\/finish|email|email\/confirm|2fa\/off|2fa\/on|account\/delete|suggestions|suggestions\/\d{1,9})$/;
+const hasSession = (request) => /(?:^|;\s*)bdoct_s=/.test(request.headers.get("cookie") || "");
+/* who is asking, for the limits: the IPv4 address, or the first half of an IPv6 one (one connection owns all the rest) */
+const clientIp = (request) => {
+  const ip = request.headers.get("CF-Connecting-IP") || "?"; if (!ip.includes(":")) return ip;
+  const [a, b] = ip.toLowerCase().split("::"), h = a ? a.split(":") : [], t = b ? b.split(":") : [];
+  return (b === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t]).slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::";
+};
 
 export default {
   async fetch(request, env) {
@@ -17,24 +27,37 @@ export default {
     if (url.pathname === "/api/news") return news();
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return stripeWebhook(request, env);
     // no session cookie: not logged in — answered here, without waking the accounts object
-    if (url.pathname === "/api/me" && request.method === "GET" && !/(?:^|;\s*)bdoct_s=/.test(request.headers.get("cookie") || ""))
-      return secure(json({ user: null }));
-    // most viewed pages: the same for everyone, kept 1 hour in the edge cache so first visits don't all reach the accounts object
-    if (url.pathname === "/api/popular" && request.method === "GET") {
-      const key = new Request("https://cache.bdoct/popular-v1"), hit = await caches.default.match(key);
-      if (hit) return secure(new Response(await hit.text(), { headers: { "content-type": "application/json" } }));
-      const r = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main")).fetch(new Request(request.url));
-      const body = await r.text();
-      if (r.ok) await caches.default.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } }));
-      return secure(new Response(body, { status: r.status, headers: { "content-type": "application/json" } }));
-    }
+    if (url.pathname === "/api/me" && request.method === "GET" && !hasSession(request)) return secure(json({ user: null }));
+    if (url.pathname === "/api/start" && request.method === "GET") return secure(await start(request, env, url));
     if (url.pathname.startsWith("/api/")) {
+      if (!ACCOUNT_API.test(url.pathname)) return secure(json({ error: "Not found." }, 404));
       const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("main"));
       return secure(await stub.fetch(request));
     }
     return env.ASSETS.fetch(request);
   },
 };
+
+/* everything a page needs when it opens, in one request (a free Worker has 100,000 requests a day):
+   /api/start?w=png → {"in":0|1,"p":prices,"n":news,"g":grind rates}. "in": the browser has a session cookie, so it should ask /api/me.
+   Each part is the text its own address answers. A price sweep uses nearly all of the 50 outgoing requests one call may make,
+   so when that happens the parts that aren't in the cache are left out and the page asks for them on their own. */
+async function start(request, env, url) {
+  const w = url.searchParams.get("w") || "", out = [`"in":${hasSession(request) ? 1 : 0}`];
+  const cached = async (k) => { const r = await caches.default.match(new Request(k)); return r ? r.text() : null; };
+  let swept = false;
+  const add = async (l, key, get) => {
+    if (!w.includes(l)) return;
+    let t = await cached(key);
+    if (!t && !swept) { try { const r = await get(); if (r.ok) t = await r.text(); } catch { /* asked again on its own */ } if (l === "p") swept = true; }
+    if (t) out.push(`"${l}":${t}`);
+  };
+  await add("p", PRICES_KEY("eu"), () => prices(request, env, new URL("/api/prices", url)));
+  await add("n", NEWS_KEY, news);
+  await add("g", RATES_KEY, grindRates);
+  return new Response(`{${out.join(",")}}`, { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+}
+const RATES_KEY = "https://cache.bdoct/grind-rates-v1", PRICES_KEY = (region) => `https://cache.bdoct/prices-${region}-v3`;
 
 // API answers get the same safety headers as the static files (public/_headers)
 function secure(res) {
@@ -76,7 +99,7 @@ async function stripeWebhook(request, env) {
 // the site falls back to the copy bundled in game.json if this fails.
 async function grindRates() {
   const cache = caches.default;
-  const key = new Request("https://cache.bdoct/grind-rates-v1");
+  const key = new Request(RATES_KEY);
   const hit = await cache.match(key);
   if (hit) return new Response(await hit.text(), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } });
   let body = "{}", ok = false;
@@ -103,8 +126,9 @@ async function grindRates() {
 // the site uses the EU Central Market only
 const REGIONS = { eu: "eu-trade.naeu.playblackdesert.com" };
 // several visitors arriving together after the cache expires share one sweep (per Worker instance)
-let pricesBusy = null;
+let pricesBusy = null, pricesMem = null; // pricesMem: this instance's own copy, for addresses without an edge cache (*.workers.dev)
 async function prices(request, env, url) {
+  if (pricesMem && pricesMem.end > Date.now()) return new Response(pricesMem.body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
   if (pricesBusy) { const body = await pricesBusy.catch(() => null); if (body) return new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } }); }
   const run = pricesSweep(request, env, url);
   pricesBusy = run.then((r) => r.clone().text());
@@ -113,7 +137,7 @@ async function prices(request, env, url) {
 async function pricesSweep(request, env, url) {
   const region = REGIONS[url.searchParams.get("region")] ? url.searchParams.get("region") : "eu";
   const cache = caches.default;
-  const key = new Request(`https://cache.bdoct/prices-${region}-v3`);
+  const key = new Request(PRICES_KEY(region));
   const hit = await cache.match(key);
   if (hit) return new Response(await hit.text(), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
   // market-ids.json is written by build.py: just the ids sold on the market (game.json is 3 MB)
@@ -153,6 +177,7 @@ async function pricesSweep(request, env, url) {
   await cache.put(key, res.clone());
   // browsers keep it only a minute; the edge copy above is what saves the market from load
   const body = await res.text();
+  if (Object.keys(out).length && !failed.length) pricesMem = { body, end: Date.now() + 10 * 60000 };
   return new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
 }
 
@@ -160,6 +185,8 @@ const enc = new TextEncoder();
 const ISSUER = "BDO Crafting Table";
 const SESSION_DAYS = 30;
 const LOCK_AFTER = 8, LOCK_MIN = 15;
+const STAT_ROWS = 45000; // rows a day the visit counter may write: the free plan has 100,000 for everything, and accounts must keep saving
+const SAVES = new Set(["/api/skills", "/api/favs", "/api/journals", "/api/codex", "/api/gear", "/api/class", "/api/nickname"]);
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
@@ -347,6 +374,15 @@ const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS ai_shared(id TEXT PRIMARY KEY, day TEXT, q TEXT, lang TEXT, src TEXT, kind TEXT, ent TEXT, tools TEXT, vote INTEGER DEFAULT 0, ver TEXT)`,
   "ALTER TABLE users ADD COLUMN codex TEXT",
   "ALTER TABLE users ADD COLUMN journals TEXT",
+  // look-ups that would otherwise read the whole table (the free plan counts every row read)
+  "CREATE INDEX IF NOT EXISTS sessions_expires ON sessions(expires)",
+  "CREATE INDEX IF NOT EXISTS sessions_uid ON sessions(uid)",
+  "CREATE INDEX IF NOT EXISTS users_email ON users(email)",
+  "CREATE INDEX IF NOT EXISTS users_nick ON users(lower(nick))",
+  "CREATE INDEX IF NOT EXISTS users_pending ON users(created) WHERE active=0",
+  "CREATE INDEX IF NOT EXISTS vis_uid ON st_vis(uid) WHERE uid IS NOT NULL",
+  "CREATE INDEX IF NOT EXISTS sug_uid ON suggestions(uid)",
+  "CREATE INDEX IF NOT EXISTS sug_iph ON suggestions(iph) WHERE iph IS NOT NULL",
 ];
 
 export class Accounts extends DurableObject {
@@ -376,10 +412,12 @@ export class Accounts extends DurableObject {
   mailGate(ip, addr) {
     const H = 3600000, now = Date.now(), until = (k) => { const r = this.one("SELECT until FROM rl WHERE k=?", k); return r && r.until > now; };
     if (until("mh:" + ip) || until("ma:" + addr)) return "Too many e-mails. Try again later.";
+    if (until("mail-day")) return "We can't send more e-mails today. Try again tomorrow.";
     const last = this.one("SELECT start FROM rl WHERE k=?", "mc:" + ip);
     if (last && now - last.start < 60000) return "Wait a minute before asking for a new code.";
     this.sql.exec("INSERT OR REPLACE INTO rl(k,n,start,until) VALUES(?,1,?,0)", "mc:" + ip, now);
     if (!this.gate("mh:" + ip, 3, H, H) || !this.gate("ma:" + addr, 3, H, H)) return "Too many e-mails. Try again later.";
+    this.gate("mail-day", 90, 864e5, 6 * H); // the e-mail service sends 100 a day for free
     return "";
   }
   async sendMail(to, subject, text) {
@@ -416,7 +454,7 @@ export class Accounts extends DurableObject {
     if (uid) this.sql.exec("UPDATE users SET donated=COALESCE(donated,0)+? WHERE id=?", Math.max(1, cents), uid);
     return true;
   }
-  /* visit stats are added up in memory for a few seconds and then written to SQLite in one go, so a busy moment costs a few rows
+  /* visit stats are added up in memory for 15 seconds and then written to SQLite in one go, so a busy moment costs a few rows
      per page and visitor instead of 4 rows per page view. It has to be a timer: Cloudflare unloads an object that is idle for
      about 10 seconds, memory included, unless a timer is pending. (An alarm a minute later, as it was until 26 Dec 2026, woke up
      a new object with nothing to write, and the counts were lost whenever the site was quiet.) */
@@ -440,12 +478,12 @@ export class Accounts extends DurableObject {
     B.day.set(day + "|" + src, (B.day.get(day + "|" + src) || 0) + n);
     for (const pg of pages.slice(0, n)) B.page.set(day + "|" + pg, (B.page.get(day + "|" + pg) || 0) + 1);
     if (me) B.seen.set(me.id, Date.now());
-    if (!this.hbTimer) this.hbTimer = setTimeout(() => { this.hbTimer = null; try { this.flushHits(); } catch (e) { console.error("hits:", e && e.message); } }, 4000);
+    if (!this.hbTimer) this.hbTimer = setTimeout(() => { this.hbTimer = null; try { this.flushHits(); } catch (e) { console.error("hits:", e && e.message); } }, 15000);
   }
   async alarm() { this.flushHits(); } // alarms set by the old version
   flushHits() {
     const B = this.hb; this.hb = null;
-    if (!B) return;
+    if (!B || !this.quick("statrows", STAT_ROWS, 864e5, B.day.size + B.page.size * 2 + B.vis.size * 2)) return;
     for (const [k, n] of B.day) { const [day, src] = k.split("|"); this.sql.exec("INSERT INTO st_day(day,src,views) VALUES(?,?,?) ON CONFLICT(day,src) DO UPDATE SET views=views+excluded.views", day, src, n); }
     for (const [k, n] of B.page) { const i = k.indexOf("|"); this.sql.exec("INSERT INTO st_page(day,page,views) VALUES(?,?,?) ON CONFLICT(day,page) DO UPDATE SET views=views+excluded.views", k.slice(0, i), k.slice(i + 1), n); }
     for (const v of B.vis.values()) this.sql.exec(`INSERT INTO st_vis(day,vid,src,cc,dev,uid,views) VALUES(?,?,?,?,?,?,?)
@@ -456,13 +494,14 @@ export class Accounts extends DurableObject {
       for (const t of ["st_day", "st_vis", "st_page"]) this.sql.exec(`DELETE FROM ${t} WHERE day<?`, old);
     }
   }
-  /* the visit counter's limit per IP is kept in memory: 60 batches a minute is far more than a browser sends */
-  hitOk(ip) {
-    const now = Date.now();
-    if (!this.hitGate || now - this.hitGateAt > 60000) { this.hitGate = new Map(); this.hitGateAt = now; }
-    const n = (this.hitGate.get(ip) || 0) + 1;
-    this.hitGate.set(ip, n); return n <= 60;
+  /* limits kept in memory, so refusing costs no database row: at most max uses of a name per win ms (counted in fixed slots) */
+  quick(name, max, win, n = 1) {
+    const Q = this.qk || (this.qk = new Map()), now = Date.now(); let q = Q.get(name);
+    if (!q || q.end <= now) { if (Q.size > 20000) for (const [k, v] of Q) if (v.end <= now) Q.delete(k); Q.set(name, (q = { n: 0, end: now + win })); }
+    q.n += n; return q.n <= max;
   }
+  /* 20 batches a minute and 600 pages an hour from one address is far more than a browser sends */
+  hitOk(ip, pages) { return this.quick("hit:" + ip, 20, 60000) && this.quick("pages:" + ip, 600, 3600e3, pages); }
   stats(days) {
     this.flushHits(); // include the counts still in memory
     const from = new Date(Date.now() - 3 * 36e5 - (days - 1) * 864e5).toISOString().slice(0, 10);
@@ -479,11 +518,15 @@ export class Accounts extends DurableObject {
       returning: this.one(`SELECT COUNT(*) AS n FROM (SELECT vid FROM st_vis WHERE day>=? GROUP BY vid HAVING COUNT(*)>1)`, from).n,
       donations: this.one("SELECT COUNT(*) AS n, COALESCE(SUM(cents),0) AS cents FROM donations"),
       users: A(`SELECT COALESCE(NULLIF(u.nick,''), u.id) AS name, u.created, u.last_seen, u.active, COALESCE(u.donated,0) AS donated,
-        (SELECT COUNT(*) FROM st_vis v WHERE v.uid=u.id AND v.day>=?) AS days, (SELECT SUM(views) FROM st_vis v WHERE v.uid=u.id AND v.day>=?) AS views
-        FROM users u ORDER BY COALESCE(u.last_seen,0) DESC, u.created DESC LIMIT 500`, from, from),
+        COALESCE(v.days,0) AS days, v.views
+        FROM users u LEFT JOIN (SELECT uid, COUNT(*) AS days, SUM(views) AS views FROM st_vis WHERE uid IS NOT NULL AND day>=? GROUP BY uid) v ON v.uid=u.id
+        ORDER BY COALESCE(u.last_seen,0) DESC, u.created DESC LIMIT 500`, from),
     };
   }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
+  /* wrong tries that add up in a time window and are never forgiven by a right one: a login on another account can't start the count again */
+  blocked(k) { const r = this.one("SELECT until FROM rl WHERE k=?", k); return !!(r && r.until > Date.now()); }
+  miss(k, max) { this.gate(k, max - 1, LOCK_MIN * 60000, LOCK_MIN * 60000); }
   locked(k) { const r = this.one("SELECT n, until FROM fails WHERE k=?", k); return r && r.until > Date.now(); }
   fail(k) {
     const r = this.one("SELECT n FROM fails WHERE k=?", k), n = (r ? r.n : 0) + 1;
@@ -499,18 +542,19 @@ export class Accounts extends DurableObject {
   async user(request) {
     const m = (request.headers.get("cookie") || "").match(/(?:^|;\s*)bdoct_s=([A-Za-z0-9_-]+)/);
     if (!m) return null;
-    const s = this.one("SELECT uid, expires FROM sessions WHERE token=?", await sha256(m[1]));
+    const token = await sha256(m[1]), s = this.one("SELECT uid, expires FROM sessions WHERE token=?", token);
     if (!s || s.expires < Date.now()) return null;
     const u = this.one("SELECT id, name, nick, skills, cls, gear, favs, codex, journals, donated, email, email_ok, totp, salt, hash, last_step FROM users WHERE id=? AND active=1", s.uid);
-    if (u) u.admin = ADMINS.includes(u.id) ? 1 : 0;
+    if (u) { u.admin = ADMINS.includes(u.id) ? 1 : 0; u.token = token; }
     return u;
   }
+  onlyThisDevice(me) { this.sql.exec("DELETE FROM sessions WHERE uid=? AND token<>?", me.id, me.token); }
   nickProblem(nick, uid) {
     if (!validNick(nick)) return "Nickname: 3–24 letters, numbers, spaces, _ or -.";
     const low = nick.toLowerCase();
     if (low === uid) return "Pick a nickname that is different from your login name.";
     const fresh = Date.now() - 30 * 60000;
-    if (this.one("SELECT id FROM users WHERE lower(nick)=? AND id<>? AND (active=1 OR created>?)", low, uid, fresh) || this.one("SELECT id FROM users WHERE id=? AND id<>? AND active=1", low, uid))
+    if (this.one("SELECT id FROM users WHERE lower(nick)=? AND id<>? AND (active=1 OR created>?)", low, uid, fresh))
       return "That nickname is taken.";
     return "";
   }
@@ -520,7 +564,7 @@ export class Accounts extends DurableObject {
   }
   async route(request) {
     const url = new URL(request.url), path = url.pathname, method = request.method;
-    const ip = request.headers.get("CF-Connecting-IP") || "?";
+    const ip = clientIp(request);
     let body = {};
     if (method === "POST") {
       if (!(request.headers.get("content-type") || "").includes("application/json")) return json({ error: "Expected JSON." }, 415);
@@ -531,21 +575,14 @@ export class Accounts extends DurableObject {
       try { body = JSON.parse(raw); } catch { return json({ error: "Bad JSON." }, 400); }
     }
     const me = await this.user(request);
+    // saving the profile, gear, favourites, treasures or journals: far more than a person clicks, far less than a script could
+    if (me && method === "POST" && SAVES.has(path) && !(this.quick("save:" + me.id, 40, 60000) && this.quick("save-day:" + me.id, 1500, 864e5)))
+      return json({ error: "Too many changes at once. Wait a minute." }, 429);
 
-    if (path === "/api/hit" && method === "POST") { if (this.hitOk(ip)) this.hit(body, request, me); return new Response(null, { status: 204 }); }
-    if (path === "/api/popular" && method === "GET") {
-      // most viewed item pages over the last 30 days (no counts, no visitor data) — the home page shows the top ones of each tab
-      if (!this.popCache || Date.now() - this.popCache.t > 3600e3) {
-        const since = new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10);
-        const rows = this.sql.exec("SELECT page, SUM(views) v FROM st_page WHERE day >= ? GROUP BY page ORDER BY v DESC LIMIT 600", since).toArray();
-        const pages = rows.map(r => String(r.page)).filter(p => /^[a-z0-9-]{2,80}$/.test(p) && !/^(grind|boss)-|^(stats|privacy|donate|donate-thanks)$/.test(p)).slice(0, 400);
-        this.popCache = { t: Date.now(), pages };
-      }
-      return json({ pages: this.popCache.pages });
-    }
+    if (path === "/api/hit" && method === "POST") { if (this.hitOk(ip, Array.isArray(body.ps) ? Math.min(50, body.ps.length) : 1)) this.hit(body, request, me); return new Response(null, { status: 204 }); }
     if (path === "/api/ai-log" && method === "POST") {
       // anonymous: the question, which tools the AI tried, app/model version — no account, IP only as a hash for the limit
-      if (!this.gate("ail:" + ip, 30, 3600e3, 3600e3)) return json({ error: "Too many logs. Try again later." }, 429);
+      if (!this.quick("ail:" + ip, 30, 3600e3) || !this.quick("ail-all", 1500, 864e5)) return json({ error: "Too many logs. Try again later." }, 429);
       const q = String(body.q || "").trim().slice(0, 500);
       if (q.length < 2) return json({ error: "Empty question." }, 400);
       const tools = JSON.stringify(Array.isArray(body.tools) ? body.tools.slice(0, 12).map((t) => ({ name: String((t && t.name) || "").slice(0, 40), args: JSON.stringify((t && t.args) || {}).slice(0, 200) })) : []);
@@ -563,9 +600,8 @@ export class Accounts extends DurableObject {
         return json({ total: this.one("SELECT COUNT(*) AS n, SUM(src='rules') AS rules, SUM(src='ai') AS ai, SUM(src='none') AS none, SUM(vote=1) AS up, SUM(vote=-1) AS down FROM ai_shared"), rows: this.sql.exec(`SELECT ${C} FROM ai_shared ORDER BY rowid DESC LIMIT 100`).toArray() });
       }
       // in memory, like the visit counter: nothing about the sender is written
-      if (!this.shGate || Date.now() - this.shGateAt > 60000) { this.shGate = new Map(); this.shGateAt = Date.now(); }
-      const n = (this.shGate.get(ip) || 0) + 1; this.shGate.set(ip, n); if (n > 30) return json({ error: "Too many." }, 429);
-      if (method === "DELETE") { let b = {}; try { b = JSON.parse(await request.text()); } catch { /* nothing to delete */ } for (const id of (Array.isArray(b.ids) ? b.ids : []).slice(0, 200)) if (okId(id)) this.sql.exec("DELETE FROM ai_shared WHERE id=?", id); return json({ ok: true }); }
+      if (!this.quick("share:" + ip, 30, 60000) || !this.quick("share-day:" + ip, 400, 864e5) || !this.quick("share-all", 10000, 864e5)) return json({ error: "Too many." }, 429);
+      if (method === "DELETE") { let b = {}; if (+(request.headers.get("content-length") || 1e9) > 8192) return json({ error: "Too big." }, 413); try { b = JSON.parse(await request.text()); } catch { /* nothing to delete */ } for (const id of (Array.isArray(b.ids) ? b.ids : []).slice(0, 200)) if (okId(id)) this.sql.exec("DELETE FROM ai_shared WHERE id=?", id); return json({ ok: true }); }
       if (method === "POST") {
         if (!okId(body.id)) return json({ error: "Bad id." }, 400);
         if (body.vote !== undefined) { this.sql.exec("UPDATE ai_shared SET vote=? WHERE id=?", body.vote === 1 ? 1 : body.vote === -1 ? -1 : 0, body.id); return json({ ok: true }); }
@@ -662,21 +698,20 @@ export class Accounts extends DurableObject {
     }
 
     if (path === "/api/register" && method === "POST") {
-      const { username, password } = body, nick = cleanNick(body.nickname);
+      if (!this.quick("reg-try:" + ip, 30, 600000)) return json({ error: "Too many tries. Wait 10 minutes." }, 429); // before anything that says whether a name exists
+      const { username, password } = body, nick = cleanNick(body.nickname), email = cleanEmail(body.email);
       if (!validName(username)) return json({ error: "Username: 3–20 letters, numbers or _." }, 400);
       const badNick = this.nickProblem(nick, username.toLowerCase());
       if (badNick) return json({ error: badNick }, 400);
       if (!validPass(password)) return json({ error: "Password: at least 10 characters." }, 400);
-      if (this.locked("reg:" + ip)) return json({ error: "Too many sign-ups from here. Try again later." }, 429);
+      if (email && !validEmail(email)) return json({ error: "That e-mail doesn't look right." }, 400);
       const id = username.toLowerCase();
       const ex = this.one("SELECT active, created FROM users WHERE id=?", id);
       if (ADMINS.includes(id) || (ex && (ex.active || ex.created > Date.now() - 30 * 60000))) return json({ error: "That username is taken." }, 409);
-      this.fail("reg:" + ip); // counts sign-ups per IP (locks after a burst)
+      if (email && this.emailTaken(email, id)) return json({ error: "That e-mail is already used by another account." }, 409);
+      if (!this.gate("reg:" + ip, 5, 3600e3, 3600e3)) return json({ error: "Too many sign-ups from here. Try again later." }, 429); // 5 an hour, then an hour's wait
       this.sql.exec("DELETE FROM users WHERE active=0 AND created<?", Date.now() - 864e5);
       this.sql.exec("DELETE FROM fails WHERE until>0 AND until<?", Date.now());
-      const email = cleanEmail(body.email);
-      if (email && !validEmail(email)) { this.clear("reg:" + ip); return json({ error: "That e-mail doesn't look right." }, 400); }
-      if (email && this.emailTaken(email, id)) { this.clear("reg:" + ip); return json({ error: "That e-mail is already used by another account." }, 409); }
       if (email) { const wait = this.mailGate(ip, email); if (wait) return json({ error: wait }, 429); }
       const twofa = !email || body.twofa !== false; // no e-mail → 2FA is required
       const { salt, hash } = await hashPassword(password);
@@ -696,24 +731,26 @@ export class Accounts extends DurableObject {
       const { username, password, code } = body;
       if (!validName(username) || typeof password !== "string") return json({ error: "Wrong username, password or code." }, 400);
       const id = username.toLowerCase();
-      if (this.locked("ip:" + ip)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429); // by IP only: nobody can lock someone else's account
+      // by address, so nobody can lock someone else's account; wrong 2FA codes with the right password also count per account
+      if (this.blocked("ip:" + ip) || !this.quick("login:" + ip, 40, 600000)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
       const u = this.one("SELECT * FROM users WHERE id=?", id);
       const confirming = path === "/api/register/confirm";
       const ph = (await hashPassword(password, u ? u.salt : "00".repeat(16))).hash;
       const ok = u && (confirming ? !u.active : u.active) && same(ph, u.hash);
       if (ok && !confirming && u.totp && !code) return json({ need2fa: true, error: "Enter the 6-digit code from your authenticator app." }, 401);
+      if (ok && u.totp && this.blocked("code:" + id)) return json({ error: `Too many wrong codes. Wait ${LOCK_MIN} minutes.` }, 429);
       let step = ok ? (u.totp ? await checkTotp(u.totp, String(code || ""), u.last_step) : u.last_step || 1) : 0;
       if (step && confirming && u.email) {
         const got = await this.takeCode("reg:" + id, String(body.ecode || ""));
         if (got === null) step = 0;
         else if (this.emailTaken(u.email, id)) return json({ error: "That e-mail is already used by another account." }, 409);
       }
-      if (!step) { this.fail("ip:" + ip); return json({ error: confirming && u && u.email ? "Wrong code — check the e-mail" + (u.totp ? " and your authenticator app." : ".") : "Wrong username, password or code." }, 401); }
-      this.clear("ip:" + ip);
+      if (!step) { this.miss("ip:" + ip, LOCK_AFTER); if (ok && u.totp) this.miss("code:" + id, LOCK_AFTER); return json({ error: confirming && u && u.email ? "Wrong code — check the e-mail" + (u.totp ? " and your authenticator app." : ".") : "Wrong username, password or code." }, 401); }
       const admin = ADMINS.includes(id) ? 1 : 0;
       this.sql.exec("UPDATE users SET last_step=?, active=1, admin=?" + (confirming && u.email ? ", email_ok=1" : "") + " WHERE id=?", step, admin, id);
       u.email_ok = confirming && u.email ? 1 : u.email_ok;
       this.sql.exec("DELETE FROM sessions WHERE expires<?", Date.now());
+      this.sql.exec("DELETE FROM sessions WHERE uid=? AND token NOT IN (SELECT token FROM sessions WHERE uid=? ORDER BY expires DESC LIMIT 14)", id, id); // at most 15 devices
       return json({ user: pubUser(u, admin) }, 200, { "set-cookie": await this.session(id) });
     }
 
@@ -729,10 +766,10 @@ export class Accounts extends DurableObject {
     }
     if (path === "/api/reset/finish" && method === "POST") {
       const email = cleanEmail(body.email);
-      if (this.locked("ip:" + ip)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
+      if (this.blocked("ip:" + ip)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
       if (!validPass(body.password)) return json({ error: "Password: at least 10 characters." }, 400);
       const uid = await this.takeCode("reset:" + email, String(body.code || ""));
-      if (!uid) { this.fail("ip:" + ip); return json({ error: "Wrong or expired code." }, 401); }
+      if (!uid) { this.miss("ip:" + ip, LOCK_AFTER); return json({ error: "Wrong or expired code." }, 401); }
       const { salt, hash } = await hashPassword(body.password);
       this.sql.exec("UPDATE users SET salt=?, hash=? WHERE id=?", salt, hash, uid);
       this.sql.exec("DELETE FROM sessions WHERE uid=?", uid);
@@ -770,7 +807,7 @@ export class Accounts extends DurableObject {
       if (this.locked("u:" + me.id)) return json({ error: `Too many attempts. Wait ${LOCK_MIN} minutes.` }, 429);
       const step = me.totp ? await checkTotp(me.totp, String(body.code || ""), me.last_step) : 1;
       if (!step) { this.fail("u:" + me.id); return json({ error: "Wrong code." }, 401); }
-      this.sql.exec("UPDATE users SET totp='', last_step=? WHERE id=?", step, me.id);
+      this.sql.exec("UPDATE users SET totp='', last_step=? WHERE id=?", step, me.id); this.onlyThisDevice(me);
       return json({ user: pubUser({ ...me, totp: "" }, me.admin) });
     }
     // 2FA on: a new secret waits until the first code from the app proves it was scanned
@@ -791,7 +828,7 @@ export class Accounts extends DurableObject {
       const step = r && r.expires > Date.now() ? await checkTotp(r.data, String(body.code), 0) : 0;
       if (!step) { this.fail("u:" + me.id); return json({ error: "Wrong code — scan the QR again or wait for the next code." }, 401); }
       this.sql.exec("DELETE FROM codes WHERE k=?", k);
-      this.sql.exec("UPDATE users SET totp=?, last_step=? WHERE id=?", r.data, step, me.id);
+      this.sql.exec("UPDATE users SET totp=?, last_step=? WHERE id=?", r.data, step, me.id); this.onlyThisDevice(me);
       return json({ user: pubUser({ ...me, totp: r.data }, me.admin) });
     }
 
@@ -873,7 +910,7 @@ export class Accounts extends DurableObject {
 
 // ---------------------------------------------------------------- the free AI (chat.js)
 // its own object: the look-ups need more CPU time than a free Worker gets, and it keeps the day's count of what was used
-const AI_DAY = 8500, AI_IP_DAY = 40, AI_IP_MIN = 6; // neurons a day (Cloudflare gives 10,000 for the whole account), questions per address a day and a minute
+const AI_DAY = 8500, AI_IP_DAY = 40, AI_IP_MIN = 6, AI_HOLD = 80; // neurons a day (Cloudflare gives 10,000 for the whole account), questions per address a day and a minute
 export class Brain extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql; this.last = new Map();
@@ -891,19 +928,20 @@ export class Brain extends DurableObject {
     while (M.length && M[0].role !== "user") M.shift();
     if (!M.length || M[M.length - 1].role !== "user") return json({ error: "Empty question." }, 400);
     let tz = "Europe/Berlin"; try { if (typeof b.tz === "string" && b.tz.length < 50) { new Intl.DateTimeFormat("en", { timeZone: b.tz }); tz = b.tz; } } catch { /* unknown zone */ }
-    const who = "ip:" + (await sha256("bdoct:" + day + (request.headers.get("CF-Connecting-IP") || "?"))).slice(0, 16);
+    const who = "ip:" + (await sha256("bdoct:" + day + clientIp(request))).slice(0, 16);
     const t = (this.last.get(who) || []).filter((x) => now - x < 60000);
     if (t.length >= AI_IP_MIN) return json({ error: "slow", why: "slow" }, 429);
     if (this.used(who) >= AI_IP_DAY) return json({ error: "limit", why: "you" }, 429);
     if (this.used("neurons") >= AI_DAY) return json({ error: "limit", why: "day" }, 429);
     this.last.set(who, [...t, now]); this.add(who, 1);
+    this.add("neurons", AI_HOLD); // held until the answer is counted, so many people asking at once can't pass the day's limit together
     const url = new URL(request.url), env = this.env;
     try {
-      const r = await chat({ env, url, news, prices: () => prices(new Request(new URL("/api/prices", url)), env, new URL("/api/prices", url)) }, M, tz, MODELS[b.model] ? b.model : null);
-      this.add("neurons", r.neurons); this.add("answers", 1);
+      const r = await chat({ env, url, news, prices: () => prices(new Request(new URL("/api/prices", url)), env, new URL("/api/prices", url)) }, M, tz, Object.hasOwn(MODELS, b.model) ? b.model : null);
+      this.add("neurons", r.neurons - AI_HOLD); this.add("answers", 1);
       return json({ text: r.text, tools: r.tools, model: r.model, neurons: Math.round(r.neurons), left: Math.max(0, AI_IP_DAY - this.used(who)) });
     } catch (e) {
-      this.add("neurons", quotaErr(e) ? AI_DAY : e.neurons || 0);
+      this.add("neurons", (quotaErr(e) ? AI_DAY : e.neurons || 0) - AI_HOLD);
       return json({ error: "ai", why: quotaErr(e) ? "day" : "ai" }, quotaErr(e) ? 429 : 502);
     }
   }

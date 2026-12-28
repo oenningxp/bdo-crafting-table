@@ -9,10 +9,10 @@ const NSLOT=4*36e5,NOFF=3*36e5,slotStart=t=>Math.floor((t-NOFF)/NSLOT)*NSLOT+NOF
 let newsTry=0;
 const newsStale=()=>!NEWS||newsAt<slotStart(Date.now()-3*6e4)+3*6e4||(!offEvents().length&&Date.now()-newsTry>6e5);
 function loadNews(){if(newsBusy)return newsBusy;if(!newsStale())return Promise.resolve(NEWS);
-  newsTry=Date.now();newsBusy=fetch("/api/news?v=2&s="+slotStart(Date.now()-3*6e4)).then(r=>r.ok?r.json():null).then(j=>{if(j&&(j.coupons||j.events)){cpnNotify(j);NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
+  newsTry=Date.now();newsBusy=getPart("n","/api/news?v=2&s="+slotStart(Date.now()-3*6e4)).then(j=>{if(j&&(j.coupons||j.events)){cpnNotify(j);NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
     renderTabs();if(tab===CPN||tab===PEV){listDirty();render()}}return NEWS}).catch(()=>NEWS).finally(()=>{newsBusy=null});return newsBusy}
 setTimeout(loadNews,2500);
-(function newsTimer(){const n=Date.now(),t=slotStart(n)+NSLOT+3*6e4+Math.random()*12e4;setTimeout(()=>{loadNews();newsTimer()},Math.min(t-n,2**31-1))})();
+(function newsTimer(){const n=Date.now(),t=slotStart(n)+NSLOT+3*6e4+Math.random()*12e4;setTimeout(()=>{if(document.visibilityState==="visible"||cpnOn())loadNews();newsTimer()},Math.min(t-n,2**31-1))})();
 /* new-coupon notifications: only while the site/app is open (no push server) */
 const cpnOn=()=>LS.get("bdoct-cpn-notify",0)===1&&"Notification"in window&&Notification.permission==="granted";
 function cpnNotify(j){const codes=(j.coupons||[]).filter(c=>!c.exp||c.exp>Date.now()).map(c=>c.code),seen=LS.get("bdoct-cpn-seen",null);

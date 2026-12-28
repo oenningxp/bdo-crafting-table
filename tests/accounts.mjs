@@ -1,0 +1,39 @@
+// Accounts and limits, end to end against the real worker on an in-memory database.   node tests/accounts.mjs
+import crypto from "node:crypto"; import { DatabaseSync } from "node:sqlite"; import { loadWorker, assets } from "./local-worker.mjs";
+let NOW = Date.UTC(2026, 11, 28, 12); Date.now = () => NOW; globalThis.setTimeout = () => 0; console.error = () => {};
+const cache = new Map(); globalThis.caches = { default: { match: async (r) => cache.has(r.url) ? new Response(cache.get(r.url)) : undefined, put: async (r, x) => { cache.set(r.url, await x.text()); } } };
+let out = 0; globalThis.fetch = async (u, o) => { out++; if (/Trademarket/.test(u)) return new Response(JSON.stringify({ resultCode: 0, resultMsg: JSON.parse(o.body).searchResult.split(",").map((i) => i + "-5-1000-9").join("|") })); return new Response("{}", { status: 503 }); };
+const M = await loadWorker(), db = new DatabaseSync(":memory:"), sql = { exec: (q, ...a) => { const s = db.prepare(q); if (/^\s*SELECT/i.test(q)) { const r = s.all(...a); return { toArray: () => r, [Symbol.iterator]: () => r[Symbol.iterator]() }; } s.run(...a); return { toArray: () => [] }; } };
+const MAIL = []; M.Accounts.prototype.sendMail = async (to, s) => { MAIL.push([to, /\d{6}/.exec(s)[0]]); return true; };
+const A = new M.Accounts({ storage: { sql } }, {}); let objects = 0;
+const env = { ACCOUNTS: { idFromName: () => 1, get: () => ({ fetch: (r) => (objects++, A.fetch(r)) }) }, ASSETS: assets };
+async function ask(p, body, { ip = "1.1.1.1", cookie, method } = {}) {
+  const r = await M.default.fetch(new Request("https://bdocraft.com/api/" + p, { method: method || (body ? "POST" : "GET"), headers: { "CF-Connecting-IP": ip, "user-agent": "Mozilla/5.0", ...(body ? { "content-type": "application/json" } : {}), ...(cookie ? { cookie } : {}) }, body: body ? JSON.stringify(body) : undefined }), env, {});
+  const t = await r.text(); let d = null; try { d = JSON.parse(t); } catch { /* empty */ } return { s: r.status, d, cookie: (r.headers.get("set-cookie") || "").split(";")[0] };
+}
+let bad = 0; const ok = (name, x, info) => { if (!x) bad++; console.log((x ? "ok    " : "FAIL  ") + name + (x ? "" : " → " + JSON.stringify(info))); };
+const b32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", totp = (s) => { let b = ""; for (const c of s) b += b32.indexOf(c).toString(2).padStart(5, "0"); const k = Buffer.from(b.match(/.{8}/g).map((x) => parseInt(x, 2))), m = Buffer.alloc(8); m.writeBigUInt64BE(BigInt(Math.floor(NOW / 30000))); const h = crypto.createHmac("sha1", k).update(m).digest(), o = h[19] & 15; return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, "0"); };
+const PASS = "correct horse 1"; let n = 0;
+async function join(u, ip = "9.9.9." + ++n) { const r = await ask("register", { username: u, password: PASS, nickname: "Nick " + u }, { ip }); const c = await ask("register/confirm", { username: u, password: PASS, code: totp(r.d.secret) }, { ip }); return { secret: r.d.secret, cookie: c.cookie, r, c }; }
+
+const eve = await join("eve"), vic = await join("victim");
+ok("sign up and confirm with 2FA", eve.cookie && vic.cookie && vic.c.s === 200, vic.c);
+ok("who am I", (await ask("me", null, { cookie: vic.cookie })).d.user.nick === "Nick victim");
+ok("no login name or secret in the answer", !/"victim"|totp|secret|hash|token/.test(JSON.stringify((await ask("me", null, { cookie: vic.cookie })).d)));
+{ let last; for (let i = 0; i < 16; i++) { NOW += 31000; if (i % 7 === 6) await ask("login", { username: "eve", password: PASS, code: totp(eve.secret) }, { ip: "6.6.6.6" }); last = await ask("login", { username: "victim", password: "guess number " + i }, { ip: "6.6.6.6" }); }
+  ok("a login of one's own doesn't restart the count of wrong passwords", last.s === 429, last); }
+{ let last; for (let i = 0; i < 9; i++) last = await ask("login", { username: "victim", password: "guess" + i }, { ip: "2001:db8:1:2:" + i + "::7" }); ok("changing the end of an IPv6 address doesn't help", last.s === 429, last); }
+ok("the owner still gets in from another place", (NOW += 31000, await ask("login", { username: "victim", password: PASS, code: totp(vic.secret) }, { ip: "7.7.7.7" })).s === 200);
+{ let last; for (let i = 0; i < 9; i++) last = await ask("login", { username: "victim", password: PASS, code: "000000" }, { ip: "5.5.5." + i }); ok("wrong 2FA codes count per account, from any address", last.s === 429, last); }
+{ let made = 0; for (let i = 0; i < 20; i++) { if (i % 3 === 2) await ask("register", { username: "bot" + i, password: PASS, nickname: "Bot " + i, email: "x" }, { ip: "4.4.4.4" }); else if ((await ask("register", { username: "bot" + i, password: PASS, nickname: "Bot " + i }, { ip: "4.4.4.4" })).d.secret) made++; } ok("sign-ups per address are limited", made <= 5, made); }
+{ const r = await ask("register", { username: "someone", password: PASS, nickname: "victim" }, { ip: "3.3.3.3" }); ok("a nickname doesn't reveal a login name", r.s === 200, r); }
+{ const c = await ask("suggestions", { text: "a fine idea" }, { cookie: vic.cookie }), id = db.prepare("SELECT MAX(id) i FROM suggestions").get().i; ok("nobody edits another's suggestion", c.s === 200 && (await ask("suggestions/" + id, { delete: 1 }, { cookie: eve.cookie })).s === 403 && (await ask("suggestions/" + id, { status: "done" }, { cookie: eve.cookie })).s === 403); }
+for (const p of ["stats", "ai-logs", "ai-share"]) ok(p + " is for the owner only", (await ask(p, null, { cookie: eve.cookie })).s === 403 && (await ask(p)).s === 403);
+{ let no = 0; for (let i = 0; i < 60; i++) if ((await ask("favs", { favs: ["beer"] }, { cookie: eve.cookie })).s === 429) no++; ok("saving too often is refused", no >= 15 && no < 30, no); NOW += 61000; ok("and works again a minute later", (await ask("favs", { favs: ["beer"] }, { cookie: eve.cookie })).s === 200); }
+{ for (let i = 0; i < 400; i++) { await ask("hit", { v: "attacker" + i, ps: Array.from({ length: 50 }, (_, k) => "junk" + i + "x" + k) }, { ip: "8.8.8.8" }); if (i % 15 === 0) NOW += 61000; } A.flushHits(); const rows = db.prepare("SELECT COUNT(*) n FROM st_page").get().n; ok("one address can't fill the visit counts", rows < 1300, rows); }
+{ const k = objects; ok("unknown addresses stop at the door", (await ask("nope")).s === 404 && (await ask("../api/xyz")).s === 404 && objects === k); }
+{ out = 0; const r = await ask("start?w=png"); ok("start: prices, and never more than 50 outgoing requests", r.d.p && r.d.in === 0 && out <= 46, [Object.keys(r.d), out]); await ask("news"); await ask("grind-rates"); out = 0; const s = await ask("start?w=png", null, { cookie: eve.cookie }); ok("start: everything from the cache", s.d.p && s.d.n && s.d.g && s.d.in === 1 && !out, [Object.keys(s.d), out]); }
+{ const c2 = (NOW += 9e5 + 31000, await ask("login", { username: "eve", password: PASS, code: totp(eve.secret) }, { ip: "7.7.7.8" })).cookie; NOW += 31000; const on = await ask("2fa/on", { password: PASS }, { cookie: c2 }); const s = on.d.secret; const r = await ask("2fa/on", { password: PASS, code: totp(s) }, { cookie: c2 });
+  ok("a new 2FA logs the other devices out", r.s === 200 && (await ask("me", null, { cookie: c2 })).d.user && !(await ask("me", null, { cookie: eve.cookie })).d.user, r); }
+for (const q of ["SELECT id FROM users WHERE email=? AND email_ok=1 AND active=1", "DELETE FROM sessions WHERE expires<?", "SELECT id FROM users WHERE lower(nick)=? AND id<>? AND (active=1 OR created>?)", "SELECT COUNT(*) AS n FROM suggestions WHERE iph=? AND created>?", "DELETE FROM users WHERE active=0 AND created<?"]) { const n = (q.match(/\?/g) || []).length, d = db.prepare("EXPLAIN QUERY PLAN " + q).all(...Array(n).fill(1)).map((x) => x.detail).join(); ok("uses an index: " + q.slice(0, 50), !/SCAN/.test(d), d); }
+console.log(bad ? bad + " failed" : "accounts: all good"); process.exit(bad ? 1 : 0);

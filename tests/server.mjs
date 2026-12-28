@@ -25,6 +25,11 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/test/mail") { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(MAILS.at(-1) || {})); return; }
   if (u.pathname === "/api/news") { res.writeHead(200, { "content-type": "application/json" }); res.end(fs.readFileSync(path.join(here, "fixtures/news.json"))); return; }
   if (u.pathname === "/api/prices") { const d = JSON.parse(fs.readFileSync(path.join(here, "fixtures/prices.json"))); d.region = "eu"; d.t = Date.now(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(d)); return; }
+  if (u.pathname === "/api/start") { // as start() in worker/index.js, from the fixtures
+    const w = u.searchParams.get("w") || "", fx = (f) => JSON.parse(fs.readFileSync(path.join(here, "fixtures", f))), d = { in: /(?:^|;\s*)bdoct_s=/.test(req.headers.cookie || "") ? 1 : 0 };
+    if (w.includes("p")) d.p = { ...fx("prices.json"), region: "eu", t: Date.now() }; if (w.includes("n")) d.n = fx("news.json");
+    res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(d)); return;
+  }
   if (u.pathname === "/mcp") { // the connector for Claude, on the same files and fixtures
     let body = ""; for await (const c of req) body += c; const js = (d) => new Response(JSON.stringify(d));
     const r = await mcp(new Request(u, { method: req.method, headers: req.headers, body: req.method === "POST" ? body : undefined }), { url: u,

@@ -23,7 +23,7 @@ function setUser(u,off){ME=u||null;LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs
   /* the server copy wins; the local copy is kept only if it is this account's and the server has none yet */
   setGear(hasGear(ME.gear)||MYGEAR._u!==ME.key?ME.gear:MYGEAR)}
 /* only a browser that logged in here asks the server who it is (bdoct-in: 1 logged in, 0 not; unknown on the first visit after this change) */
-(LS.get("bdoct-in",null)===0?Promise.resolve({user:null}):api("me")).catch(()=>({user:null,off:1})).then(d=>setUser(d.user,d.off)).catch(()=>{});
+(LS.get("bdoct-in",null)===0?Promise.resolve({user:null}):LS.get("bdoct-in",null)===null?startIn().then(i=>i===0?{user:null}:api("me")):api("me")).catch(()=>({user:null,off:1})).then(d=>setUser(d.user,d.off)).catch(()=>{});
 function setAuthMode(m){authMode=m;pending=null;document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
   const reg=m==="register",rst=m==="reset";document.querySelector('[data-am="reset"]').hidden=!rst;
   $("#auPass2L").hidden=!reg;$("#auNickL").hidden=!reg;$("#auMailL").hidden=!(reg||rst);$("#auQR").hidden=true;$("#auCodeL").hidden=true;$("#auECodeL").hidden=true;$("#auNewPL").hidden=true;
@@ -118,17 +118,19 @@ $("#auNickSave").addEventListener("click",async()=>{try{const d=await api("nickn
 $("#auOut").addEventListener("click",()=>api("logout",{}).finally(()=>{setUser(null);$("#authDlg").classList.remove("open")}));
 $("#authDlg").addEventListener("click",e=>{if(e.target.closest("[data-close-auth]"))$("#authDlg").classList.remove("open")});
 $("#auStats").addEventListener("click",()=>{$("#authDlg").classList.remove("open");location.hash="#stats"});
-/* ---- visit stats: each page shown (after 1.5s) is queued and the queue goes out in one request every 3 minutes,
-   or when the tab is hidden or closed — one request per few minutes instead of one per page. A random id this browser keeps; no IP is stored */
-let hitT=0;const HQ=[];function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
-  const h=location.hash.slice(1);if(h==="stats")return;HQ.push(h||"tab:"+tab);if(HQ.length>=40)flushHits()},1500)}
-function flushHits(){if(!HQ.length)return;
+/* ---- visit stats: each page shown (after 1.5s) waits in this browser (bdoct-hq, shared with the stand-alone pages, src/pages.js) and
+   the queue goes out in one request: when 10 minutes passed since the last one, or 40 pages wait. When the tab is hidden or closed sooner
+   than that, the rest stays saved and goes with the next visit. A random id this browser keeps; no IP is stored */
+const HITWAIT=6e5;let hitT=0;function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
+  const h=location.hash.slice(1);if(h==="stats")return;const q=LS.get("bdoct-hq",[]);q.push(h||"tab:"+tab);LS.set("bdoct-hq",q.slice(-80));if(q.length>=40)flushHits(1)},1500)}
+function flushHits(now){const q=LS.get("bdoct-hq",[]);if(!q.length||(now!==1&&Date.now()-LS.get("bdoct-hq-at",0)<HITWAIT))return;
   let v=LS.get("bdoct-vid","");if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");LS.set("bdoct-vid",v)}
-  try{fetch("/api/hit",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",keepalive:true,body:JSON.stringify({v,ps:HQ.splice(0,50),app:!!(window.BDOCT_APP)})}).catch(()=>{})}catch(e){}}
-setInterval(flushHits,180000);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushHits()});addEventListener("pagehide",flushHits);
+  LS.set("bdoct-hq",q.slice(50));LS.set("bdoct-hq-at",Date.now());
+  try{fetch("/api/hit",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",keepalive:true,body:JSON.stringify({v,ps:q.slice(0,50),app:!!(window.BDOCT_APP)})}).catch(()=>{})}catch(e){}}
+setInterval(flushHits,6e4);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushHits()});addEventListener("pagehide",flushHits);
 let statDays=30;
 async function renderStats(){const v=$("#view");if(!ME||!ME.admin){v.innerHTML=`<h2>Site stats</h2><p class="note">Only the site admin can see this — log in first.</p>`;return}
-  v.innerHTML=`<h2>Site stats</h2><p class="note">Loading…</p>`;let d;flushHits();try{d=await api("stats?days="+statDays)}catch(e){v.innerHTML=`<h2>Site stats</h2><p class="note">${esc(e.message)}</p>`;return}
+  v.innerHTML=`<h2>Site stats</h2><p class="note">Loading…</p>`;let d;flushHits(1);try{d=await api("stats?days="+statDays)}catch(e){v.innerHTML=`<h2>Site stats</h2><p class="note">${esc(e.message)}</p>`;return}
   const T=d.total||{},mx=Math.max(1,...d.daily.map(r=>r.visitors)),flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):"🏳";
   const pname=p=>{if(/^grind-\d+$/.test(p)){const sp=GG&&GG.spots.find(s=>s.id===+p.slice(6));return "⚔ "+(sp?sp.n:p)}if(p.startsWith("tab:"))return "Tab: "+p.slice(4);if(p.startsWith("page:"))return "Page: /"+p.slice(5).replace(/:/g,"/");if(p==="home")return "Home";return DB[p]?nm(p):p};
   const plink=p=>DB[p]||/^grind-\d+$/.test(p)?`<a href="#${esc(p)}">${esc(pname(p))}</a>`:esc(pname(p));

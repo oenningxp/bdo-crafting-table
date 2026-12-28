@@ -82,7 +82,9 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
 
 route();
 fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();listDirty();render();loadMarket()}).catch(e=>{if(e)console.error("game data:",e)});
-setInterval(()=>{if(Date.now()-mktAt>30*60000)loadMarket()},60000);
+/* fresh prices and news only while somebody is looking: a tab left open in the background asks for nothing */
+const freshen=()=>{if(document.visibilityState!=="visible")return;if(mktAt&&Date.now()-mktAt>30*60000)loadMarket();loadNews()};
+setInterval(freshen,60000);addEventListener("visibilitychange",freshen);
 window.BDOCT={db:()=>DB,gen:GEN_IDS,usedIn};
 /* ---- running inside the desktop app ---- */
 const APP=window.BDOCT_APP||null;
