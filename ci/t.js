@@ -1,9 +1,9 @@
-const D=__dirname+'/../desktop',path=require('path'),fs=require('fs');const E=require('electron');const {app,BrowserWindow,protocol,ipcMain}=E;
+const path=require('path'),D=path.resolve(__dirname,'../desktop'),fs=require('fs');const E=require('electron');const {app,BrowserWindow,protocol,ipcMain}=E;
 protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true,stream:true}}]);
 const say=(...a)=>fs.appendFileSync(__dirname+'/out.txt',a.join(' ')+'\n');
 app.whenReady().then(async()=>{const {screen,desktopCapturer}=E,P=__dirname+'/../public/',M={html:'text/html',js:'text/javascript',json:'application/json',txt:'text/plain'};
  protocol.handle('app',async q=>{const n=new URL(q.url).pathname.slice(1),f=n==='__scan'?D+'/scan.html':n==='__scan-over'?D+'/scan-over.html':n.startsWith('__ocr/')?D+'/ocr/'+n.slice(6):P+n;try{return new Response(fs.readFileSync(f),{headers:{'content-type':M[f.split('.').pop()]||'application/octet-stream'}})}catch(e){say('404',n);return new Response('',{status:404})}});
- const page=new BrowserWindow({show:false,webPreferences:{preload:D+'/preload.js',contextIsolation:true,sandbox:true}});ipcMain.on('app-info',e=>{e.returnValue={version:'1.16.0',platform:'windows',overlay:false}});
+ const page=new BrowserWindow({show:false,webPreferences:{preload:path.join(D,'preload.js'),contextIsolation:true,sandbox:true}});ipcMain.on('app-info',e=>{e.returnValue={version:'1.16.0',platform:'windows',overlay:false}});
  say('displays',JSON.stringify(screen.getAllDisplays().map(d=>[d.bounds,d.scaleFactor])));await page.loadURL('app://bdoct/robots.txt');
  let over=null;app.on('browser-window-created',(e,w)=>{setTimeout(()=>{if(!w.isDestroyed()&&/scan-over/.test(w.webContents.getURL()))over=w},1500)});
  const S=require(D+'/scan.js')({app,BrowserWindow,screen,desktopCapturer,ipcMain,path,getWin:()=>page,getOverlay:()=>null,log:(...a)=>say('LOG',...a)});
