@@ -1,7 +1,7 @@
 /* ================= ACCOUNTS (login, register with 2FA, suggestions) ================= */
 %%QR%%
 let ME=null,authMode="login",pending=null;
-const api=(path,body)=>fetch("/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
+const api=(path,body)=>fetch(`/api/${path}`,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw Object.assign(new Error(d.error||"Something went wrong."),{data:d});return d});
 const SCHEMA=%%SCHEMA%%;/* shared/schema.json: the same lists the server checks against */
 const CLASSES=SCHEMA.classes;
