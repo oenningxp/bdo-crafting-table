@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Journal import</title>
+<script src="/__ocr/tesseract.min.js"></script>
+<script>
+// looks at the game's window four times a second and hands the picture to the reader; only the current picture exists, in memory
+let R=null,video=null,stream=null,aim=null,srcId=null,cv=document.createElement("canvas"),last="";
+const send=m=>SCAN.msg(m),fail=(why,e)=>send({t:"error",why,msg:String(e&&e.message||e||"").slice(0,200)});
+SCAN.on("aim",async a=>{aim=a;if(!a){SCAN.marks([]);last="[]";return}if(a.id&&a.id!==srcId){srcId=a.id;try{if(stream)stream.getTracks().forEach(t=>t.stop());
+  const [w,h]=a.screen;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{mandatory:{chromeMediaSource:"desktop",chromeMediaSourceId:a.id,minWidth:w,maxWidth:w,minHeight:h,maxHeight:h,maxFrameRate:8}}});
+  video=document.createElement("video");video.muted=true;video.srcObject=stream;await video.play()}catch(e){srcId=null;video=null;fail("screen",e)}}});
+SCAN.on("cfg",async c=>{try{
+  const base="/"+c.lib,get=async f=>{const r=await fetch(base+f);if(!r.ok)throw new Error(f+" "+r.status);return r.json()},shelves={};
+  await new Promise((ok,no)=>{const s=document.createElement("script");s.src="/"+c.js;s.onload=ok;s.onerror=()=>no(new Error("reader"));document.head.appendChild(s)});
+  const [index,scan]=await Promise.all([get("index.json"),get("scan.json")]);
+  const w=await Tesseract.createWorker("eng",1,{workerPath:"/__ocr/worker.min.js",corePath:"/__ocr/tesseract-core-simd-lstm.wasm.js",langPath:"/__ocr",workerBlobURL:false,cacheMethod:"none"});
+  const PSM={sparse:"11",block:"6",line:"7"};let mode="";
+  const ocr=async(cn,m)=>{if(m!==mode){await w.setParameters({tessedit_pageseg_mode:PSM[m]});mode=m}const {data}=await w.recognize(cn,{},{blocks:true,text:false}),L=[];
+    for(const b of data.blocks||[])for(const p of b.paragraphs)for(const l of p.lines)L.push({text:l.text.trim(),...l.bbox,words:l.words.map(z=>({t:z.text,...z.bbox}))});return L};
+  R=JournalReader.Reader({canvas:(W,H)=>{const x=document.createElement("canvas");x.width=W;x.height=H;return x},ocr,now:()=>performance.now()},{index,scan,shelf:async k=>shelves[k]??=await get(k+".json")},send,new Set(c.done));
+  send({t:"ready"});loop()}catch(e){fail("reader",e)}});
+async function loop(){for(;;){await new Promise(r=>setTimeout(r,250));try{
+  if(!aim||!video||!video.videoWidth)continue;const kx=video.videoWidth/aim.screen[0],ky=video.videoHeight/aim.screen[1],[x,y,w,h]=aim.game,W=Math.round(w*kx),H=Math.round(h*ky);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}cv.getContext("2d",{willReadFrequently:true}).drawImage(video,x*kx,y*ky,w*kx,h*ky,0,0,W,H);
+  const m=await R.look(cv);if(!m)continue;const s=JSON.stringify(m)+!!R.where;if(s!==last){last=s;SCAN.marks(R.where?m:[{t:"tip",s:"Open the Adventure Log (Esc, Adventure, F5)"}])}}catch(e){fail("look",e);await new Promise(r=>setTimeout(r,2000))}}}
+SCAN.ready();
+</script>

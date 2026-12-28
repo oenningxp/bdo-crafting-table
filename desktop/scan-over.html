@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Journal import checks</title>
+<style>
+@font-face{font-family:"Strong Sword";src:local("Strong Sword"),local("StrongSword-Regular")}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;user-select:none}
+i,b{position:absolute;transform:translate(-50%,-50%)}
+i{border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 8px #000a}
+i.ok{background:#2f9e44;border:2px solid #c9f2cf}i.no{background:#4a5263;border:2px solid #aab3c4}
+i.new{animation:in .28s cubic-bezier(.2,1.6,.4,1)}@keyframes in{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+svg{width:62%;height:62%}
+b{white-space:nowrap;font:600 15px "Strong Sword","Noto Sans",system-ui,sans-serif;color:#e9ecf2;background:#171a21ee;border:1px solid #d2ad5e;border-radius:4px;padding:.45em .9em}
+</style><body><script>
+let old=new Set();
+SCAN.on("marks",L=>{const now=new Set(),H=innerHeight;document.body.replaceChildren(...L.map(m=>{let e;
+  if(m.t==="tip"){e=document.createElement("b");e.textContent=m.s;e.style.left="50%";e.style.top="9%";return e}
+  if(m.t==="txt"){e=document.createElement("b");e.textContent=m.s;e.style.fontSize=Math.max(12,15*m.k*H)+"px"}
+  else{e=document.createElement("i");e.className=m.t;const d=Math.max(14,2*m.r*H);e.style.width=e.style.height=d+"px";
+    e.innerHTML=m.t==="ok"?'<svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+    const k=m.t+m.x.toFixed(2)+m.y.toFixed(2);now.add(k);if(!old.has(k))e.classList.add("new")}
+  e.style.left=m.x*100+"%";e.style.top=m.y*100+"%";return e}));old=now});
+</script>

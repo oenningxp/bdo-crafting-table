@@ -35,5 +35,11 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
     get: () => ipcRenderer.invoke("pin-get"), // → {k, q, shown} or null
     on: (fn) => ipcRenderer.on("pin-state", (_e, s) => fn(s)),
   },
+  scan: { // journal import: reads the Adventure Log from the screen (scan.js, 1.16+, Windows)
+    ok: info.platform === "windows",
+    start: (c) => ipcRenderer.invoke("scan-start", c), // {js, lib, done:[ids]} → {ok, why, checks}
+    stop: () => ipcRenderer.invoke("scan-stop"),
+    on: (fn) => ipcRenderer.on("scan", (_e, m) => fn(m)),
+  },
   onNotice: (fn) => ipcRenderer.on("app-notice", (_e, kind, msg) => fn(kind, msg)),
 });
