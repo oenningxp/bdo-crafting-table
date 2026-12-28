@@ -25,3 +25,12 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-lsl],[data
 async function lsUse(s){openAuth();const go=k=>{const b=document.querySelector(`button[data-pt="${k}"]`);if(b)b.click()};
   if(s[4]){await loadLife();go("lgear");lSet().ls=[0,1,2,3].map(i=>s[1][i]||0);gSetK="lls";lDirty();$("#lMsg").textContent=`${s[0]} is in your life artifacts. Press Save to keep it.`}
   else{await loadGear();go("gear");LSS={art1:[s[1][0]||0,s[1][1]||0],art2:[s[1][2]||0,s[1][3]||0]};gDirty();$("#gEqMsg").textContent=`${s[0]} is in your artifacts. Press Save to keep it.`}}
+
+/* in the profile: the way from an artifact to its lightstones, and a list to pick a whole set from (life: the open skill's sets first) */
+const lsGo=()=>`<div class="lsgo"><span>Lightstones go inside your artifacts.</span><button data-lsgo class="pri">Choose your lightstone set here</button></div>`;
+function lsPick(life){if(!LSETS){lazyJson(LIB+"lightstones.json").then(d=>{LSETS=d.s;if(!$("#gSet").hidden&&gSetK===(life?"lls":"ls"))life?paintLifeSet():paintSet()}).catch(()=>{});return ""}
+  const now=(life?lSet().ls:[...LSS.art1,...LSS.art2]).filter(Boolean).slice().sort().join(),L=LSETS.map((s,i)=>[s,i]).filter(([s])=>!!s[4]===!!life).sort((a,b)=>a[0][0].localeCompare(b[0][0])),mine=([s])=>life&&(s[3].includes(LSKN[LIFE.act])||s[3].includes("All life skills"));
+  const opt=([s,i])=>`<option value="${i}"${now&&s[1].slice().sort().join()===now?" selected":""}>${esc(s[0])}: ${esc(s[2].join(", "))}</option>`,A=L.filter(mine),B=L.filter(x=>!mine(x));
+  return `<label class="lsetp">Whole set<select data-lsset="${life?1:0}"><option value="">Pick a set…</option>${A.length?`<optgroup label="For ${esc(LSKN[LIFE.act])}">${A.map(opt).join("")}</optgroup><optgroup label="Other life skills">${B.map(opt).join("")}</optgroup>`:B.map(opt).join("")}</select></label>`}
+document.addEventListener("change",e=>{const x=e.target.closest("[data-lsset]"),s=x&&x.value!==""&&LSETS[+x.value];if(!s)return;const g=i=>s[1][i]||0;
+  if(x.dataset.lsset==="1"){lSet().ls=[0,1,2,3].map(g);lDirty()}else{LSS={art1:[g(0),g(1)],art2:[g(2),g(3)]};gDirty()}});
