@@ -1089,3 +1089,12 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .jimp{margin:12px 0 0;padding:14px 16px;border:1px solid var(--gold);border-radius:4px;background:var(--panel)}.jih{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.jih>b{font-size:17px;color:var(--gold)}.jih>span{flex:1 1 260px;color:#c4cad6}.jih .acts{margin:0}
 .jin1{margin:8px 0 0}.jihow{margin:10px 0 0;padding-left:20px;display:grid;gap:5px;color:#c4cad6;max-width:900px}.jileft,.jilog{display:grid;gap:3px;margin:10px 0 0}.jileft b{color:var(--gold);font-weight:600}.jilog span{color:#9fd08a;font-size:14px}
 .jih code{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere;user-select:text}
+/* Journals: permanent rewards stand out */
+.jst{display:inline-block;width:.95em;height:.95em;margin-right:.45em;vertical-align:-.08em;background:var(--gold);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 61%,81% 98%,50% 76%,19% 98%,30% 61%,0 38%,38% 36%)}
+.jgh{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin:18px 0 9px}.jgh .jgt{margin:0;font-size:17px}.jgh p{margin:0;color:var(--mute);font-size:14px;flex:1 1 240px}.jpa{color:#a9c8f2}
+.jsh.pm{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.jsh.pm a{border-color:#8a733f;background:linear-gradient(#262318,#191b21)}.jsh.pm a:hover{border-color:var(--gold)}
+.jpt{font-style:normal;font-size:13.5px;line-height:1.3;color:#f0d48f}.jpt.d{color:#86c56a}
+.jrb{position:absolute;left:0;right:0;top:9%;padding:5px 6px;text-align:center;font-size:12.5px;line-height:1.2;background:#d2ad5e;color:#15181f;font-weight:600;box-shadow:0 2px 6px #0008}.jrb.d{background:#2c4a2c;color:#c9f2cf}
+.jlist a.pm>span::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.45em;vertical-align:-.05em;background:var(--gold);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 61%,81% 98%,50% 76%,19% 98%,30% 61%,0 38%,38% 36%)}
+.jrew.pm{border-color:var(--gold);background:#2a2517cc}
+.jpd{margin-top:8px;border:1px solid var(--line);border-radius:4px}.jpd summary{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;cursor:pointer;background:#1b1f28}.jpd summary b{color:#f0d48f}.jpd summary span{color:#c4cad6}.jpd .jres{padding:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));grid-auto-rows:1fr}.jpd .jres a{align-content:start}.jpd .jres b{color:#f0d48f}

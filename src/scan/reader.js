@@ -16,7 +16,7 @@ const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
    data: {index: public/journal index.json, shelf(k) → <shelf>.json, scan: scan.json} · emit(message) */
 function Reader(env,data,emit,done){
   const S=data.index.s,ALL=S.map(s=>({s,n:plain(s[1])}));
-  let fr=null,g=null,loc=null,patch=null,busy=false,lost=0,sel=null,listSig="",shelfSig="",pageSig="",prev={},marks={list:[],books:[],page:[]},cur=null,lastTry=-1e9;
+  let fr=null,g=null,loc=null,patch=null,busy=false,lost=0,sel=null,listSig="",shelfSig="",pageSig="",prev={},marks={list:[],books:[],page:[]},cur=null,lastTry=-1e9,tries=0;
   const read=new Map();   // shelf|book → Set of pages read in this session
   const pos=(x,y)=>[loc.x+(x-BASE.T[0])*loc.s,loc.y+(y-BASE.T[1])*loc.s];
   const box=(x0,y0,x1,y1)=>{const a=pos(x0,y0),b=pos(x1,y1),x=Math.max(0,Math.round(a[0])),y=Math.max(0,Math.round(a[1]));return[x,y,Math.max(1,Math.min(fr.width-x,Math.round(b[0]-a[0]))),Math.max(1,Math.min(fr.height-y,Math.round(b[1]-a[1])))]};
@@ -27,7 +27,7 @@ function Reader(env,data,emit,done){
   const diff=(a,b)=>{if(!a||!b)return 255;let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
   function still(k,s){const p=prev[k];prev[k]=s;return diff(p,s)<1.6}
   /* a region, enlarged and with dark text on white, for the text reader */
-  function cut(b,light){const r=box(...b),k=Math.max(1,Math.min(4,2.4/loc.s)),c=env.canvas(Math.round(r[2]*k)+24,Math.round(r[3]*k)+24),x=c.getContext("2d",{willReadFrequently:true});
+  function cut(b,light){const r=box(...b),k=Math.max(1,Math.min(4,[2.4,3.1,2][tries]/loc.s)),c=env.canvas(Math.round(r[2]*k)+24,Math.round(r[3]*k)+24),x=c.getContext("2d",{willReadFrequently:true});
     x.imageSmoothingQuality="high";x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(fr,...r,12,12,c.width-24,c.height-24);
     const d=x.getImageData(12,12,c.width-24,c.height-24),q=d.data,H=new Uint32Array(256);for(let i=0;i<q.length;i+=4){let v=(q[i]*3+q[i+1]*6+q[i+2])/10|0;if(light)v=255-v;q[i]=v;H[v]++}
     const n=q.length/4;let lo=0,hi=255,a=0;while((a+=H[lo])<n*.004&&lo<255)lo++;a=0;while((a+=H[hi])<n*.3&&hi>0)hi--;const f=255/Math.max(24,hi-lo);
@@ -91,32 +91,38 @@ let f=null;for(const e of [0,.015,-.015,.03,-.03,.045,-.045,.06,-.06]){const z=s
     const p=px(830,590,985,770);let rr=0,gr=0;for(let y=0;y<p.h;y++){let a=0,b=0;for(let x=0;x<p.w;x++){const i=(y*p.w+x)*4,R=p.d[i],G=p.d[i+1],B=p.d[i+2];if(R-G>38&&R-B>38)a++;else if(Math.abs(R-B)<26&&R<172&&R>90)b++}if(a/p.w>.6)rr++;if(b/p.w>.6)gr++}
     if(red>=10*loc.s*loc.s||rr>=2)return 1;return gr>=2?0:-1}
   const cand=()=>{const k=sel?S.filter(s=>s===sel.s):S;return k};
-  async function shelfPages(L){const out=[];for(const s of L){const d=await data.shelf(s[0]);const sc=data.scan[s[0]];d.forEach((b,i)=>b.forEach((p,j)=>out.push({s,b:i,p:j,id:p[0],goal:words(p[2].join(" ")),head:sc[i][j][0],body:sc[i][j][1]})))}return out}
+  async function shelfPages(L){const out=[];for(const s of L){const d=await data.shelf(s[0]);const sc=data.scan[s[0]];d.forEach((b,i)=>b.forEach((p,j)=>out.push({s,b:i,p:j,id:p[0],goal:words(p[2].join(" ")),gt:plain(p[2].join(" ")).split(" "),head:sc[i][j][0],body:sc[i][j][1]})))}return out}
   async function ident(){let P=await shelfPages(cand());
-    const a=cut([755,556,1120,706]),G=(await env.ocr(a.c,"block")).map(l=>l.text).join(" "),gw=new Set(words(G.replace(/^.*?goal\s*[:;]?/i,""))),
+    const a=cut([755,556,1120,706]),G=(await env.ocr(a.c,"block")).map(l=>l.text).join(" "),GT=G.replace(/^.*?goal\s*[:;]?/i,""),gw=new Set(words(GT)),GL=plain(GT.replace(/(^|\s)[|lI!](?=\s|$)/g,"$11")).replace(/(\d)([a-z])/g,"$1 $2").split(" "),
       h=cut([360,330,722,362]),HT=(await env.ocr(h.c,"line")).map(l=>l.text).join(" "),hh=plain(HT);
     const HW=hh.split(" "),hs=q=>{const n=q.split(" ").length;let v=0;for(let i=0;i+n<=HW.length;i++)v=Math.max(v,sim(HW.slice(i,i+n).join(" "),q));return Math.max(v,sim(hh,q))};
-    const gs=p=>p.goal.length?p.goal.filter(w=>gw.has(w)).length/p.goal.length:0,rank=L=>L.map(p=>({p,v:gs(p)*.6+(p.head?hs(p.head)*.4:0),g:gs(p),h:p.head?hs(p.head):0})).sort((x,y)=>y.v-x.v);
+    /* a number only counts beside the word it stands beside in the goal: the stamp under it reads as stray numbers ("4 17 2") */
+    const isN=w=>/^\d+$/.test(w),gs=p=>{if(!p.goal.length)return 0;return p.goal.filter(w=>{if(!isN(w))return gw.has(w);const i=p.gt.indexOf(w),a=p.gt[i-1],z=p.gt[i+1];return GL.some((x,j)=>x===w&&((a&&GL[j-1]&&sim(GL[j-1],a)>.6)||(z&&GL[j+1]&&sim(GL[j+1],z)>.6)))}).length/p.goal.length},rank=L=>L.map(p=>({p,v:gs(p)*.6+(p.head?hs(p.head)*.4:0),g:gs(p),h:p.head?hs(p.head):0})).sort((x,y)=>y.v-x.v);
     const quick=L=>{const r=rank(L);return r[0]&&r[0].g>.74&&r[0].h>.86&&(!r[1]||r[0].v-r[1].v>.07)?r[0].p:null};
     let q=quick(P);if(q)return q;
-    const b=cut([355,362,728,764]),W=new Set(words((await env.ocr(b.c,"block")).map(l=>l.text).join(" ")+" "+HT).map(hash));
-    const full=L=>{const r=L.map(p=>({p,v:(p.body.length?p.body.filter(x=>W.has(x)).length/p.body.length:0)+gs(p)*.5+(p.head?hs(p.head)*.15:0)})).sort((x,y)=>y.v-x.v);return r[0]&&r[0].v>.72&&(!r[1]||r[0].v-r[1].v>.2)?r[0].p:null};
+    const b=cut([355,362,728,764]),BT=(await env.ocr(b.c,"block")).map(l=>l.text).join(" ").replace(/(calamity)\s+[|lI!]/gi,"$1 1"),W=new Set(words(BT+" "+HT).map(hash));
+    const full=L=>{const r=L.map(p=>({p,v:(p.body.length?p.body.filter(x=>W.has(x)).length/p.body.length:0)+gs(p)*.5+(p.head?hs(p.head)*.15:0)})).sort((x,y)=>y.v-x.v);if(!r[0]||r[0].v<=.72)return null;if(!r[1]||r[0].v-r[1].v>.2)return r[0].p;
+      /* pages that only differ by a number (Calamity 3, Calamity 4…): the number must be on the left page too */
+      const T=r.filter(x=>r[0].v-x.v<=.2).map(x=>x.p),nn=p=>p.goal.filter(isN);if(T.length>9||!T.every(p=>nn(p).length))return null;
+      const same=p=>p.goal.filter(w=>!isN(w)).join(" ")+"|"+p.head;if(!T.every(p=>same(p)===same(T[0])))return null;
+      let O=T.filter(p=>nn(p).every(w=>W.has(hash(w))));if(!O.length&&cur)O=T.filter(p=>p.s[0]+"|"+p.b===cur.k);   // unreadable number: the book that is still open
+      return O.length===1?O[0]:null};
     q=full(P);if(q||!sel)return q;P=await shelfPages(S.filter(s=>s!==sel.s));return quick(P)||full(P)}
-  async function readPage(){const st=state();if(st<0)return emit({t:"unsure"});const p=await ident();if(!p){emit({t:"unsure"});marks.page=[];return}
+  async function readPage(){const st=state();if(st<0){emit({t:"unsure"});return false}const p=await ident();if(!p){emit({t:"unsure"});marks.page=[];return false}
     const B=p.s[3][p.b],k=p.s[0]+"|"+p.b;if(!read.has(k))read.set(k,new Set());read.get(k).add(p.p);cur={k,p};
     if(st)add([p.id],p.s[1]+", "+B[0]);
     const n=read.get(k).size,N=B[3].length,dn=B[3].filter(x=>done.has(idOf(x))).length;
     marks.page=[{t:st?"ok":"no",x:1090,y:300,r:20},{t:"txt",x:738,y:846,s:n<N?`${n} / ${N} pages read`:dn===N?"Book complete":`Book read, ${dn} of ${N} done`}];
-    emit({t:"page",id:p.id,done:st,shelf:p.s[1],book:B[0],page:p.p+1,read:n,of:N})}
+    emit({t:"page",id:p.id,done:st,shelf:p.s[1],book:B[0],page:p.p+1,read:n,of:N});return true}
   /* ---- one look at the screen. Returns the marks to draw, in the pixels of the picture */
   const out=()=>{if(!loc)return[];const L=cur==="open"||marks.on==="page"?marks.page:[...marks.list,...marks.books];return L.map(m=>{const [x,y]=pos(m.x,m.y);return{...m,x:x/fr.width,y:y/fr.height,r:(m.r||0)*loc.s/fr.height,k:loc.s/fr.height}})};
   async function look(frame){if(busy)return null;busy=true;try{fr=frame;g=fr.getContext("2d",{willReadFrequently:true});
-    if(loc&&!here()){if(++lost<3)return out();loc=null;prev={};listSig=shelfSig=pageSig="";marks={list:[],books:[],page:[]};emit({t:"lost"})}
+    if(loc&&!here()){if(++lost<3)return out();loc=null;cur=null;tries=0;prev={};listSig=shelfSig=pageSig="";marks={list:[],books:[],page:[]};emit({t:"lost"})}
     if(!loc){if(env.now()-lastTry<1200)return[];loc=await locate();lastTry=env.now();if(!loc)return[];lost=0;patch=patches();emit({t:"found",s:loc.s});return out()}
     lost=0;
     if(open()){if(marks.on!=="page"){marks.on="page";marks.page=[];pageSig=""}
-      const s=sig(355,330,1120,700);if(pageSig&&diff(pageSig,s)>3)marks.page=[];if(!still("page",s))return out();if(pageSig&&diff(pageSig,s)<=3)return out();await readPage();pageSig=s;return out()}
-    if(marks.on==="page"){marks.on="";marks.page=[];shelfSig="";listSig="";prev={}}
+      const s=sig(355,330,1120,700);if(pageSig&&diff(pageSig,s)>3)marks.page=[];if(!still("page",s))return out();if(pageSig&&diff(pageSig,s)<=3)return out();if(await readPage()||++tries>2){tries=0;pageSig=s}else pageSig="";return out()}
+    if(marks.on==="page"){cur=null;tries=0;marks.on="";marks.page=[];shelfSig="";listSig="";prev={}}
     const l=sig(306,222,546,888);if(listSig&&diff(listSig,l)>1.6)marks.list=[];
     if(still("list",l)&&!(listSig&&diff(listSig,l)<=1.6)){const s=await readList();if(s){if(!sel||sel.s!==s.s){shelfSig="";marks.books=[]}sel=s}else if(sel&&!(shelfSig&&diff(shelfSig,sig(570,190,1610,940))<=1.6))sel=null;listSig=l;return out()}
     const b=sig(570,190,1610,940);if(shelfSig&&diff(shelfSig,b)>1.6)marks.books=[];

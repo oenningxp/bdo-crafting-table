@@ -56,8 +56,10 @@ raw = (JF / "jb/gamecommondata/binary/quest.dbss").read_bytes(); PIC = {}
 for m in re.finditer(rb"[ -~]{4,}?\.dds", raw, re.I):
     a, b = struct.unpack_from("<HH", raw, m.end() + 8); PIC[f"{a}-{b}"] = m.group().decode().lower()
 RW = rewards(JF / "jb/gamecommondata/binary")
-B = {0: "All AP +{}", 1: "All DP +{}", 2: "Max HP +{}", 4: "Max Stamina +{}", 5: "Weight Limit +{} LT", 6: "Inventory +{}", 7: "All Accuracy +{}", 8: "All Evasion +{}", 9: "Enhancement Chance +{}"}
+B = {0: "All AP +{}", 1: "All DP +{}", 2: "Max HP +{}", 4: "Max Stamina +{}", 5: "Weight Limit +{} LT", 6: "Inventory +{}", 7: "All Accuracy +{}", 8: "All Evasion +{}", 9: "Enhancement Chance +{}", 10: "Max Valks' Cry +{}"}   # 10: Herald's Journal Vol. IV
 BON = {p["quest"]["id"]: B[p["bonus"]["type"]].format(p["bonus"]["value"]) for j in load("adventure_journals.json")["journals"] for b in j["books"] for p in b["pages"] if p.get("bonus") and p["bonus"]["type"] in B}
+# Book of Margahan: its rewards are Agris Fever upgrades, which the files don't list as bonuses (official wiki, Agris Fever page; page 10 completes the 100,000 total)
+BON.update({f"{835 if n > 5 else 834}-{n - 5 if n > 5 else n}": t for n, t in {**{n: "Max Agris Fever +5,000" for n in (1, 2, 3, 6)}, **{n: "Max Agris Fever +10,000" for n in (4, 8, 10)}, 5: "Agris Fever Junk Loot +50%", 7: "Daily Agris Fever +2,500", 9: "Daily Agris Fever +2,500"}.items()})
 # ---- steps from the quest conditions. {12|Name} is an item link
 def item(i, n=1): return f"{{{i}|{IT.get(i, 'item')}}}" + (f" x{n:,}" if n > 1 else "")
 def acq(e):
