@@ -1,2 +1,3 @@
-- Journals: Import from the game. The app reads your Adventure Log from the screen and marks what you finished, with green checks over the game as it goes. Windows only, game in English, windowed or borderless.
-- It only looks at the screen: nothing is saved or sent, and nothing is typed or clicked in the game. Undo takes back the last import.
+- Journal import: fixes "Couldn't see the screen". The app now tries other ways to look at the screen, picks the right monitor when there are several, and shows the exact reason if Windows still refuses.
+- Started from the overlay, it hides the overlay by itself so it doesn't cover the game.
+- Journals: Import from the game reads your Adventure Log from the screen and marks what you finished, with green checks over the game. Windows only, game in English, windowed or borderless.
