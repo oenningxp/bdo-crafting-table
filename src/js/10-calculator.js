@@ -76,16 +76,19 @@ function allPaths(n,path,out){path=(path||"")+"/"+n.id;if(n.kids){out.push(path)
 /* item weight in LT (from the game's item table) */
 const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};
 const fmtLT=n=>(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})+" LT";
-/* how much fits in a weight limit: the most crafts whose materials, and what they make on average, both stay within it */
-function loadOf(id,crafts){const r=recipe(id),q=Math.max(1,Math.floor(crafts*outPer(r)+1e-6)),t=leaves(calc(id,q,new Set()),{});let mat=0,miss=0;for(const k in t){const w=wtOf(k);if(w)mat+=w*t[k];else miss++}
+/* what is in the bag when crafting starts: the recipe's own ingredients (a Lump of Raw Sugar, not the raw sugar it is made of) */
+function bagOf(tree){let w=0,miss=0;for(const k of tree.kids||[]){const x=wtOf(k.id);if(x)w+=x*k.qty;else miss++}return {w,miss}}
+const ltFree=()=>Math.max(0,(settings.lt||0)-(settings.ltc||0));
+/* how much fits in a weight limit: the most crafts whose ingredients, and what they make on average, both stay within it */
+function loadOf(id,crafts){const r=recipe(id),q=Math.max(1,Math.floor(crafts*outPer(r)+1e-6)),{w:mat,miss}=bagOf(calc(id,q,new Set()));
   const P=procOf(r),rare=!r.fx&&P.rc>0?rareOf(id):null;return {crafts,q,mat,miss,out:wtOf(id)*crafts*outPer(r)+(rare?wtOf(rare)*crafts*P.rare:0)}}
-function fitLt(id,lt){const r=recipe(id);if(!r||!(lt>0))return null;const one=loadOf(id,1),ok=x=>Math.max(x.mat,x.out)<=lt+1e-6;if(!one.mat)return {none:1};if(!ok(one))return {over:one};
+function fitLt(id){const r=recipe(id),lt=ltFree();if(!r||!(settings.lt>0))return null;const one=loadOf(id,1),ok=x=>Math.max(x.mat,x.out)<=lt+1e-6;if(!one.mat)return {none:1};if(!ok(one))return {over:one};
   let lo=1,hi=2;while(hi<1e7&&ok(loadOf(id,hi))){lo=hi;hi*=2}while(hi-lo>1){const m=(lo+hi)>>1;ok(loadOf(id,m))?lo=m:hi=m}return loadOf(id,lo)}
 /* a limit was typed: the amount becomes the most that fits */
-function useLt(id){const f=fitLt(id,settings.lt);if(f&&f.q){settings.qty=f.q;LS.set("bdoct-set",settings);const i=$("#cQty");if(i)i.value=f.q}renderCalc(id);pinSync(id)}
-function ltNote(id){const f=fitLt(id,settings.lt);if(!f)return "";if(f.none)return "The game data has no weight for these materials.";
-  if(f.over)return `One craft needs ${fmtLT(Math.max(f.over.mat,f.over.out))}: it doesn't fit in ${fmtLT(settings.lt)}.`;
-  return `<b>${fmtLT(settings.lt)}</b> carries the materials for <b>${fmt(f.crafts)} craft${f.crafts>1?"s":""}</b> (≈${fmt(f.q)} made): ${fmtLT(f.mat)} of materials${f.out>f.mat?`, ${fmtLT(f.out)} once crafted`:""}.${f.miss?` ${f.miss} material${f.miss>1?"s have":" has"} no weight in the game data and ${f.miss>1?"aren't":"isn't"} counted.`:""}${settings.qty!==f.q?` <button data-uselt>Make ${fmt(f.q)}</button>`:""}`}
+function useLt(id){const f=fitLt(id);if(f&&f.q){settings.qty=f.q;LS.set("bdoct-set",settings);const i=$("#cQty");if(i)i.value=f.q}renderCalc(id);pinSync(id)}
+function ltNote(id){const f=fitLt(id),fr=fmtLT(ltFree());if(!f)return "";if(f.none)return "The game data has no weight for these materials.";
+  if(f.over)return `One craft needs ${fmtLT(Math.max(f.over.mat,f.over.out))}: it doesn't fit in ${fr}.`;
+  return `<b>${fr}</b>${settings.ltc?" free":""} carries the ingredients for <b>${fmt(f.crafts)} craft${f.crafts>1?"s":""}</b> (≈${fmt(f.q)} made): ${fmtLT(f.mat)} of ingredients${f.out>f.mat?`, ${fmtLT(f.out)} once crafted`:""}.${f.miss?` ${f.miss} ingredient${f.miss>1?"s have":" has"} no weight in the game data and ${f.miss>1?"aren't":"isn't"} counted.`:""}${settings.qty!==f.q?` <button data-uselt>Make ${fmt(f.q)}</button>`:""}`}
 /* where a material drops while grinding (best community rate first, else the game's own drop list) */
 function farmHint(k){const it=DB[k];if(!it)return "";
   if(it.gg&&it.gg.length){const [sp,rate]=[...it.gg].sort((a,b)=>gRate(b[0],b[1],false)-gRate(a[0],a[1],false))[0],r=gRate(sp,rate,false);
@@ -101,7 +104,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   const made=tree.crafts&&recipe(id)?Math.max(settings.qty,tree.crafts*outPer(recipe(id))):settings.qty;
   const sell=prices[id]||(mkt(id)?mkt(id)[0]:0),tax=settings.vp?.845:.65,rev=sell*made*tax,profit=rev-cost;
   const subs=allPaths(tree,"",[]).length-1;
-  let wIn=0,wMiss=0;for(const k in tot){const w=wtOf(k);if(w)wIn+=w*tot[k];else wMiss++}
+  const {w:wIn,miss:wMiss}=bagOf(tree);let wRaw=0;for(const k in tot)wRaw+=wtOf(k)*tot[k];
   /* weight after crafting as a range: every craft at the lowest proc (1) … every craft at the highest (4, plus 2 of the higher-grade dish) */
   const R0=recipe(id),P0=procOf(R0),cr0=tree.crafts||0,o0=(R0&&R0.o)||1,fixed=!R0||R0.fx||!P0.sk;
   const mkLo=fixed||!cr0?made:cr0*o0,mkHi=fixed||!cr0?made:cr0*o0*4,rareId=!fixed&&cr0&&P0.rc>0?rareOf(id):null,rareHi=rareId?cr0*2:0;
@@ -116,10 +119,10 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   <div class="prow" style="margin-top:12px"><label>Sell price of ${esc(nm(id))} (each)<input type="number" min="0" inputmode="numeric" data-price="${esc(id)}" value="${prices[id]||""}" placeholder="${mkt(id)?fmt(mkt(id)[0]):"market price"}"></label></div>
   <p class="note">${MARKET?`Prices: Central Market EU (base price), updated ${ago(MARKET.t)}. NPC items use the vendor price. Type a price to use your own.`:"Market prices are loading or unavailable here — type prices by hand."}</p>
   <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale of ${fmt(made)} (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
-  <div class="sum"><div><small>Weight before crafting (materials)</small><b>${wIn?fmtLT(wIn):"—"}</b></div><div><small>Weight after crafting (≈${fmt(made)}× ${esc(nm(id))}${rareAvg?` + ≈${r2(rareAvg)}× ${esc(nm(rareId))}`:""})</small><b>${wtOf(id)?fmtLT(wAvg):"—"}</b>${wtOf(id)&&mkLo!==mkHi?`<small>range ${rng(wLo,wHi)}</small>`:""}</div><div><small>Difference</small><b>${wIn&&wtOf(id)?sg(wAvg-wIn):"—"}</b>${wIn&&wtOf(id)&&mkLo!==mkHi?`<small>range ${srng(wLo-wIn,wHi-wIn)}</small>`:""}</div></div>
+  <div class="sum"><div><small>Weight before crafting (ingredients)</small><b>${wIn?fmtLT(wIn):"—"}</b>${wRaw&&Math.abs(wRaw-wIn)>.005?`<small>base materials: ${fmtLT(wRaw)}</small>`:""}</div><div><small>Weight after crafting (≈${fmt(made)}× ${esc(nm(id))}${rareAvg?` + ≈${r2(rareAvg)}× ${esc(nm(rareId))}`:""})</small><b>${wtOf(id)?fmtLT(wAvg):"—"}</b>${wtOf(id)&&mkLo!==mkHi?`<small>range ${rng(wLo,wHi)}</small>`:""}</div><div><small>Difference</small><b>${wIn&&wtOf(id)?sg(wAvg-wIn):"—"}</b>${wIn&&wtOf(id)&&mkLo!==mkHi?`<small>range ${srng(wLo-wIn,wHi-wIn)}</small>`:""}</div></div>
   ${!fixed&&cr0?`<p class="note">${fmt(cr0)} craft${cr0>1?"s":""}: each one gives ${o0>1?o0+"–"+o0*4:"1–4"}${rareId?` and may add 1–2 ${esc(nm(rareId))}`:""} — the weight shown is the average for your mastery, the range is the lowest and highest it can be.</p>`:""}
   ${expHtml}
 
-  ${wMiss?`<p class="note">${wMiss} material${wMiss>1?"s have":" has"} no weight in the game data — the total leaves ${wMiss>1?"them":"it"} out.</p>`:""}
+  ${wMiss?`<p class="note">${wMiss} ingredient${wMiss>1?"s have":" has"} no weight in the game data — the total leaves ${wMiss>1?"them":"it"} out.</p>`:""}
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
