@@ -3,14 +3,14 @@
 // accounts (username + password, optional TOTP 2FA, e-mail codes), sessions, suggestions, stats and donations.
 import { DurableObject } from "cloudflare:workers";
 import { SCHEMA } from "./schema.js"; // generated from shared/schema.json by build.py
-import { news, NEWS_KEY, useEnv } from "./news.js";
+import { news, NEWS_KEY, useEnv, keepOfficial } from "./news.js";
 import { buffs } from "./buffs.js";
 import { PushBase, rulesOf } from "./push.js";
 import { mcp } from "./mcp.js"; // the connector for Claude (https://bdocraft.com/mcp)
 import { chat, quotaErr, MODELS } from "./chat.js"; // the free AI of Ancient Adventurer
 
 /* the account object only gets addresses it answers: anything else ends here, without spending its daily requests */
-const ACCOUNT_API = /^\/api\/(me|hit|ai-log|ai-logs|ai-share|stats|skills|favs|journals|codex|prefs|push|gear|class|donate|nickname|register|register\/confirm|login|logout|reset\/start|reset\/finish|email|email\/confirm|2fa\/off|2fa\/on|account\/delete|suggestions|suggestions\/\d{1,9})$/;
+const ACCOUNT_API = /^\/api\/(me|hit|ai-log|ai-logs|ai-share|stats|skills|favs|journals|codex|prefs|push|news-keep|gear|class|donate|nickname|register|register\/confirm|login|logout|reset\/start|reset\/finish|email|email\/confirm|2fa\/off|2fa\/on|account\/delete|suggestions|suggestions\/\d{1,9})$/;
 const hasSession = (request) => /(?:^|;\s*)bdoct_s=/.test(request.headers.get("cookie") || "");
 /* who is asking, for the limits: the IPv4 address, or the first half of an IPv6 one (one connection owns all the rest) */
 const clientIp = (request) => {
@@ -204,7 +204,7 @@ const ISSUER = "BDO Crafting Table";
 const SESSION_DAYS = 30;
 const LOCK_AFTER = 8, LOCK_MIN = 15;
 const STAT_ROWS = 45000; // rows a day the visit counter may write: the free plan has 100,000 for everything, and accounts must keep saving
-const SAVES = new Set(["/api/skills", "/api/favs", "/api/journals", "/api/codex", "/api/prefs", "/api/push", "/api/gear", "/api/class", "/api/nickname"]);
+const SAVES = new Set(["/api/skills", "/api/favs", "/api/journals", "/api/codex", "/api/prefs", "/api/push", "/api/news-keep", "/api/gear", "/api/class", "/api/nickname"]);
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
@@ -709,6 +709,10 @@ export class Accounts extends DurableObject {
       return json({ codex: c });
     }
 
+    if (path === "/api/news-keep" && method === "POST") { // the owner's browser still has the official list and the server was refused
+      if (!me || !me.admin) return json({ error: "Not allowed." }, 403);
+      useEnv(this.env); return json({ ok: await keepOfficial(body) });
+    }
     if (path === "/api/push") { // notifications with the site closed (push.js): GET → our public key; POST {sub} this device on, {off: its address} off
       if (!me) return json({ error: "Log in first." }, 401);
       if (!this.env.PUSH) return json({ error: "Not available here." }, 503);

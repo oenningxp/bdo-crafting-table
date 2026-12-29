@@ -5,7 +5,7 @@ import fs from "fs";
 const src = fs.readFileSync(new URL("../worker/index.js", import.meta.url), "utf8")
   .replace(/import \{ DurableObject \} from "cloudflare:workers";/, "class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}")
   .replace(/import \{ SCHEMA \} from "\.\/schema\.js";/, "const SCHEMA = " + fs.readFileSync(new URL("../shared/schema.json", import.meta.url), "utf8") + ";")
-  .replace(/import \{ news, NEWS_KEY, useEnv \} from "\.\/news\.js";/, "const news = () => null, NEWS_KEY = \"\", useEnv = () => {};")
+  .replace(/import \{ news, NEWS_KEY, useEnv, keepOfficial \} from "\.\/news\.js";/, "const news = () => null, NEWS_KEY = \"\", useEnv = () => {}, keepOfficial = async () => false;")
   .replace(/import \{ mcp \} from "\.\/mcp\.js";[^\n]*/, "const mcp = () => null;")
   .replace(/import \{ PushBase[^\n]*/, "const PushBase = (B) => B, rulesOf = () => ({});")
   .replace(/import \{ buffs \}[^\n]*/, "const buffs = () => null;")

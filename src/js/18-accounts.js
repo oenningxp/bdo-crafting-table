@@ -17,7 +17,7 @@ const hasGear=g=>!!(g&&((g.eq&&Object.keys(g.eq).length)||g.life||g.ap||g.dp));
 /* My recipes (★) follow the account: the server list and this browser's list are merged on login */
 function saveFavs(){if(ME)api("favs",{favs:fav.slice(0,300)}).catch(()=>{})}
 function mergeFavs(u){if(!u||!Array.isArray(u.favs))return;const all=[...new Set([...fav,...u.favs])].slice(0,300);const grew=all.length!==u.favs.length;fav=all;LS.set("bdoct-fav",fav);if(grew)saveFavs()}
-function setUser(u,off){ME=u||null;if(!off)LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);cdUser(ME,off);jnUser(ME,off);pfUser(ME,off);
+function setUser(u,off){ME=u||null;setTimeout(offGive,500);if(!off)LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);cdUser(ME,off);jnUser(ME,off);pfUser(ME,off);
   if(!ME){setSkills({});MYGEAR={ap:0,dp:0};try{localStorage.removeItem("bdoct-gear")}catch(e){}try{lifeLoad()}catch(e){}(listDirty(),render());return}
   setSkills(ME.skills||{});
   /* the server copy wins; the local copy is kept only if it is this account's and the server has none yet */

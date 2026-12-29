@@ -43,17 +43,18 @@ export function read(L, title) {
   return { out, miss: L.filter((l) => /^(all )?life( skill)? (exp|mastery)/i.test(l) && l.length < 60 && !used.has(l)).slice(0, 5) };
 }
 // The official site is asked as little as possible: each event page once in 3 days for the whole world (kept in one place, see keep in news.js),
-// two new pages per call, and nothing at all for 6 hours after it refuses one.
+// one new page every half hour, and nothing at all for a day after it refuses one.
 async function page(P, no, url, title, may) {
   const c = P[no], now = Date.now(); if (c && now - c.t < 3 * 864e5) return c;
   if (!may()) return c || null;
+  P.at = now;
   const r = await fetch(url, { headers: UA }), L = lines(await r.text()); if (!r.ok || L.length < 40) { P.stop = now; P.new = 1; return c || null; }
   P.new = 1; return P[no] = { t: now, end: endOf(L), ...read(L, title) };
 }
 export async function buffs(why) {
   const key = new Request(KEY + (why ? "-why" : "")), hit = await caches.default.match(key); if (hit) return hit;
-  const N = await (await news()).json(), E = ((N.official && N.official.events) || []).slice(0, 40), now = Date.now(), by = new Map(), seen = [], P = (await recall("evpages")) || {}; let left = 2, wait = 0;
-  const may = () => !(N.official.saved || now - (P.stop || 0) < 6 * 36e5) && left-- > 0;
+  const N = await (await news()).json(), E = ((N.official && N.official.events) || []).slice(0, 40), now = Date.now(), by = new Map(), seen = [], P = (await recall("evpages")) || {}; let left = 1, wait = 0;
+  const may = () => !(N.official.saved || now - (P.stop || 0) < 24 * 36e5 || now - (P.at || 0) < 18e5) && left-- > 0;
   for (const e of E) { let p; try { p = await page(P, e.no, e.url, e.title, may); } catch (x) { seen.push({ no: e.no, err: String(x.message || x) }); continue; } if (!p) { wait++; continue; }
     const end = p.end || (e.days != null ? now + e.days * 864e5 : 0); seen.push({ no: e.no, title: e.title, end, got: p.out.length, miss: p.miss });
     if (end <= now) continue; // no end date: it could stay here forever
@@ -62,7 +63,7 @@ export async function buffs(why) {
   const off = !E.length, L = [...by.values()], old = (await recall("buffs")) || [];
   for (const b of old) if (b.end > now && (off || wait) && !L.some((x) => (x.hot ? x.no === b.no : nameKey(x.name) === nameKey(b.name)))) L.push(b);
   if (!wait && !off && JSON.stringify(L) !== JSON.stringify(old)) await keep("buffs", L);
-  if (P.new) { delete P.new; for (const k in P) if (k !== "stop" && !E.some((e) => String(e.no) === k)) delete P[k]; await keep("evpages", P); }
+  if (P.new) { delete P.new; for (const k in P) if (k !== "stop" && k !== "at" && !E.some((e) => String(e.no) === k)) delete P[k]; await keep("evpages", P); }
   const body = { at: now, wait: wait || (off ? 1 : 0), L, ...(why ? { off: N.official && N.official.error, seen } : {}) };
   const res = new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": `public, max-age=${wait || off ? 900 : 3600}` } });
   await caches.default.put(key, res.clone()); return res;

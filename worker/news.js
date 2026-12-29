@@ -21,12 +21,24 @@ const box = () => ENV && ENV.PUSH && ENV.PUSH.get(ENV.PUSH.idFromName("main"));
 export async function recall(k) { try { const b = box(); return b ? await b.recall(k) : null; } catch { return null; } }
 export async function keep(k, v) { try { const b = box(); if (b) await b.keep(k, v); } catch (e) { console.error("keep:", e && e.message); } }
 async function officialOrLast() {
+  // refused a moment ago, in any city: nobody asks again for 20 minutes
+  const stop = await recall("offstop"); if (stop && Date.now() - stop < 12e5) return (await lastOfficial()) || { error: "refused, waiting" };
   try { const o = await getOfficial(); if (o.patch && o.events.length) await keep("official", { t: Date.now(), o }); return o; }
-  catch (e) { return (await lastOfficial()) || { error: String(e.message || e) }; }
+  catch (e) { await keep("offstop", Date.now()); return (await lastOfficial()) || { error: String(e.message || e) }; }
 }
 async function lastOfficial() {
   const L = await recall("official"), gone = L ? Math.floor((Date.now() - L.t) / 864e5) : 99; if (gone > 6) return null;
   return { ...L.o, saved: L.t, events: L.o.events.map((x) => (x.days == null ? x : { ...x, days: x.days - gone })).filter((x) => x.days == null || x.days >= 0) };
+}
+
+/* a copy the owner's browser still had from a good reading (13b-news.js): only known fields, official addresses and plain text */
+export async function keepOfficial(b) {
+  const now = Date.now(), t = Math.min(now, Math.floor(+b.t || 0)), o = b.o || {}, S = (x, n) => String(x == null ? "" : x).replace(/[<>]/g, "").slice(0, n);
+  const url = (u) => (/^https:\/\/www\.naeu\.playblackdesert\.com\/[^\s"'<>]{1,300}$/.test(u) ? u : ""), img = (u) => (/^https:\/\/[a-z0-9-]+\.pearlcdn\.com\/[^\s"'<>]{1,300}$/.test(u) ? u : "");
+  const one = (x) => (x && x.no > 0 && url(x.url) ? { no: Math.floor(+x.no), url: x.url, title: S(x.title, 200), desc: S(x.desc, 200), img: img(x.img) } : null);
+  const events = (Array.isArray(o.events) ? o.events : []).slice(0, 60).map((x) => { const e = one(x); if (!e) return null; delete e.desc; return { ...e, days: Number.isFinite(x.days) ? Math.floor(x.days) : null, tag: S(x.tag, 8) }; }).filter(Boolean);
+  if (now - t > 6 * 864e5 || !events.length) return false; const L = await recall("official"); if (L && L.t >= t) return false;
+  await keep("official", { t, o: { patch: one(o.patch), shop: one(o.shop), events } }); return true;
 }
 
 export const NEWS_KEY = "https://cache.bdoct/news-v6";

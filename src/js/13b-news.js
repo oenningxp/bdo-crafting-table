@@ -8,8 +8,15 @@ const NSLOT=4*36e5,NOFF=3*36e5,slotStart=t=>Math.floor((t-NOFF)/NSLOT)*NSLOT+NOF
 /* a saved copy without the official site's list (older version, or the site did not answer) is fetched again, at most every 10 min */
 let newsTry=0;
 const newsStale=()=>!NEWS||newsAt<slotStart(Date.now()-3*6e4)+3*6e4||(!offEvents().length&&Date.now()-newsTry>6e5);
+/* the official site didn't let the server read it: the list this browser already had (pictures too) stays, for up to 6 days. The owner's browser also
+   gives it back to the server, for everyone */
+let offBack=null;
+function offKeep(j){const o=NEWS&&NEWS.official;if(j.official&&j.official.events&&j.official.events.length||!o||!o.events||!o.events.length)return;
+  const mine=o.events[0].d0!==undefined,t=mine?o.saved:NEWS.at||newsAt,raw=o.events.map(e=>({...e,days:e.d0!==undefined?e.d0:e.days})),gone=Math.floor((Date.now()-t)/864e5);if(!(gone<=6))return;
+  j.official={...o,saved:t,events:raw.map(e=>({...e,d0:e.days,days:e.days==null?null:e.days-gone})).filter(e=>e.days==null||e.days>=0)};if(!o.saved||mine){offBack={t,o:{patch:o.patch,shop:o.shop,events:raw}};offGive()}}
+function offGive(){if(!offBack||!ME||!ME.admin)return;const b=offBack;offBack=null;api("news-keep",b).catch(()=>{})}
 function loadNews(){if(newsBusy)return newsBusy;if(!newsStale())return Promise.resolve(NEWS);
-  newsTry=Date.now();newsBusy=getPart("n","/api/news?v=2&s="+slotStart(Date.now()-3*6e4)).then(j=>{if(j&&(j.coupons||j.events)){cpnNotify(j);NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
+  newsTry=Date.now();newsBusy=getPart("n","/api/news?v=2&s="+slotStart(Date.now()-3*6e4)).then(j=>{if(j&&(j.coupons||j.events)){cpnNotify(j);offKeep(j);NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
     renderTabs();if(tab===CPN||tab===PEV){listDirty();render()}}return NEWS}).catch(()=>NEWS).finally(()=>{newsBusy=null});return newsBusy}
 setTimeout(loadNews,2500);
 (function newsTimer(){const n=Date.now(),t=slotStart(n)+NSLOT+3*6e4+Math.random()*12e4;setTimeout(()=>{if(document.visibilityState==="visible"||cpnOn())loadNews();newsTimer()},Math.min(t-n,2**31-1))})();
