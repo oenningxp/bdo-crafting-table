@@ -9,15 +9,17 @@ const PINCSS=`*{box-sizing:border-box}
 #pin{width:210px;min-height:120px;padding:8px 10px 9px;border:1px solid #4a5263;background:#15181f;color:#e6eaf2;font:12.5px/1.25 "Strong Sword","Noto Sans",system-ui,sans-serif}
 #pin.two{width:400px}#pin.two .l{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
 .h{display:flex;gap:8px;align-items:center;padding-bottom:7px;margin-bottom:3px;border-bottom:1px solid #d2ad5e}
-.h div{min-width:0;flex:1}.h b{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}small{color:#a9b1c1;font-size:11px}
+.h div{min-width:0;flex:1}.h b{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}small{color:#a9b1c1;font-size:11px}.w{display:block;color:#f0d48f}
 .r{display:flex;gap:7px;align-items:center;padding:4px 0;border-bottom:1px solid #262b36}.r:last-child{border-bottom:0}
 .r span{flex:1;min-width:0;overflow-wrap:anywhere}.r p{margin:0;text-align:right;white-space:nowrap}.r p b{display:block;color:#f0d48f;font-size:14px;font-weight:600}
 img,i{width:24px;height:24px;flex:none;border:1px solid #3d4453;background:#0f1218}.h img,.h i{width:30px;height:30px}
 .n0{color:#d9d9d9}.n1{color:#79c35a}.n2{color:#6aaef0}.n3{color:#e6c14e}.n4{color:#ee8450}`;
+/* where it is made: the same materials in the wrong window just fail */
+const pinHow=r=>{const h=r.pt&&/^Processing/.test(r.t||"")?`Processing (L): ${r.pt}`:!r.pt&&r.sk==="Cooking"?"Cooking Utensil":!r.pt&&r.sk==="Alchemy"?"Alchemy Tool":"";return h?`<small class="w">${esc(h)}</small>`:""};
 function pinData(id){const r=recipe(id);if(!r)return null;const t=calc(id,settings.qty,new Set()),n=t.crafts||1;
   const ic=k=>{const s=iconSrcs(DB[k]||{})[0];return s?`<img src="${/^icons\//.test(s)?"/"+s:esc(s)}" alt="">`:"<i></i>"},gr=k=>"n"+((DB[k]||{}).gr||0),ex=r.sk==="Exchange"?"exchange":"craft";
   const rows=r.i.map((x,i)=>{const k=t.kids[i].id;return `<div class="r">${ic(k)}<span class="${gr(k)}">${x.en?`+${x.en} `:""}${esc(nm(k))}</span><p><b>${fmt(t.kids[i].qty)}</b>${n>1?`<small>${fmt(x[1])} / craft</small>`:""}</p></div>`}).join("");
-  return {k:String(id),q:settings.qty,css:PINCSS,html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small></div></div><div class="l">${rows}</div>`}}
+  return {k:String(id),q:settings.qty,css:PINCSS,html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small>${pinHow(r)}</div></div><div class="l">${rows}</div>`}}
 /* the quantity or the recipe variant changed on the page of the pinned item: the window follows */
 function pinSync(id){if(PINAPP&&PIN&&PIN.k===String(id)){const d=pinData(id);if(d)PINAPP.set(d)}}
 function pinDraw(){const b=$("#pinBtn");if(b)b.outerHTML=pinBtn(b.dataset.pin)}

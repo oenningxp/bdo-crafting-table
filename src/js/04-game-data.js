@@ -88,9 +88,10 @@ function mergeGame(g){
     if(mem.length)GMEM[gid]={label,mem}}
   window.GMEM=GMEM;
   /* in cooking and alchemy the game takes any item of a substitution group (bdocodex "Possible substitution"): a recipe that
-     names one cabbage / one blood / one meat… gets the group, keeping the named item as the default */
+     names one cabbage / one blood / one meat… gets the group, keeping the named item as the default. Not for what is made in the
+     Processing window (Simple Cooking, Simple Alchemy, boxes): there only the exact item works (Citron Tea fails with Pistachio) */
   const BLG={};for(const g in GMEM)GMEM[g].mem.forEach(m=>BLG[m]??=g);
-  for(const id in BASE)(BASE[id].r||[]).forEach(r=>{if(!/^(Cooking|Alchemy)$/.test(r.sk))return;
+  for(const id in BASE)(BASE[id].r||[]).forEach(r=>{if(r.pt||!/^(Cooking|Alchemy)$/.test(r.sk))return;
     r.i.forEach(x=>{const g=BLG[x[0]];if(!g||x.grp||GMEM[x[0]])return;x[2]=[x[0],...(x[2]||[])];x[0]=g})});
   for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{const G=GMEM[x[0]];if(!G)return;
     const hint=(x[2]||[]).find(a=>G.mem.includes(a));x.grp=x[0];x.def=hint||G.mem[0];x[0]=x.def;x[2]=G.mem.filter(m=>m!==x[0])}));

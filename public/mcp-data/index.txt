@@ -275,6 +275,7 @@ imperfect lightstone of earth	Imperfect Lightstone of Earth		766105	Lightstone o
 purified lightstone of fire	Purified Lightstone of Fire		766001	Lightstone	1
 imperfect lightstone of fire	Imperfect Lightstone of Fire		766104	Lightstone of Fire	
 black stone armor	Black Stone (Armor)		16002	Black Stone	1
+glorious perfume of courage	Glorious Perfume of Courage	prime-perfume-of-courage	861	Perfume	1
 vitality tonic	Vitality Tonic		45104	Potion	
 immortal perfume of courage	Immortal: Perfume of Courage		1167	Perfume	1
 bottle of river water	Bottle of River Water		6653	Water	
@@ -1000,6 +1001,7 @@ unbridled celerity draught	Unbridled Celerity Draught		797	Functional Elixir	1
 armor draught	Armor Draught		798	Defensive Elixir	1
 elixir of indignation	Elixir of Indignation		799	Offensive Elixir	1
 viridian draught	Viridian Draught		800	Functional Elixir	1
+glorious giants draught	Glorious Giant's Draught		869	Material	1
 perfume of bracing spirits	Perfume of Bracing Spirits		872	Offensive Elixir	1
 immortal elixir of indignation	Immortal: Elixir of Indignation		873	Offensive Elixir	1
 immortal perfume of insight	Immortal: Perfume of Insight		874	Offensive Elixir	1
@@ -1724,6 +1726,7 @@ cup of tragic nightfall	Cup of Tragic Nightfall		8182	Upgrade	1
 melody of the stars	Melody of the Stars		8196	Material	1
 cup of earths sorrows	Cup of Earth's Sorrows		8417	Upgrade	1
 blessed soul fragment	Blessed Soul Fragment		8421	Upgrade	1
+scorching sun gemstone	Scorching Sun Gemstone		8430	Material	1
 exalted soul fragment	Exalted Soul Fragment		8432	Upgrade	1
 dried mudskipper	Dried Mudskipper		8501	Seafood	1
 dried tuna	Dried Tuna		8502	Seafood	1
@@ -2015,6 +2018,7 @@ oquilla wave meal	Oquilla Wave Meal		9649	Food	1
 seafood cron meal	Seafood Cron Meal		9691	Food	1
 simple cron meal	Simple Cron Meal		9692	Food	1
 exquisite cron meal	Exquisite Cron Meal		9693	Food	1
+savory cron meal	Savory Cron Meal		9695	Dish	1
 dish with poorly prepared ingredients	Dish with Poorly Prepared Ingredients		9709	Material	
 strongly seasoned dish	Strongly Seasoned Dish		9710	Material	
 taken out food	Taken Out Food		9711	Material	
@@ -3188,6 +3192,9 @@ jin dawn crystal black spirits rage	JIN Dawn Crystal - Black Spirit's Rage		1526
 jin dawn crystal accuracy	JIN Dawn Crystal - Accuracy		15267	Attack Crystal	1
 jin dawn crystal damage reduction	JIN Dawn Crystal - Damage Reduction		15270	Defense Crystal	1
 jin dawn crystal evasion	JIN Dawn Crystal - Evasion		15273	Defense Crystal	1
+jin dawn crystal life exp	JIN Dawn Crystal - Life EXP		15276	Material	1
+bon dawn crystal life exp	BON Dawn Crystal - Life EXP		15277	Material	1
+won dawn crystal life exp	WON Dawn Crystal - Life EXP		15278	Material	1
 crystal of void ahkrad	Crystal of Void - Ah'krad		15279	Attack Crystal	1
 crystal of void destruction	Crystal of Void Destruction		15280	Attack Crystal	1
 han dawn crystal all ap	HAN Dawn Crystal - All AP		15281	Magic Crystal	1
@@ -3263,6 +3270,7 @@ bon magic crystal addis	BON Magic Crystal - Addis		15817	Attack Crystal	1
 won magic crystal addis	WON Magic Crystal - Addis		15818	Attack Crystal	1
 kydicts crystal adventure	Kydict's Crystal - Adventure		15851	Magic Crystal	1
 kydicts crystal giant	Kydict's Crystal - Giant		15852	Magic Crystal	1
+crystal extraction tool	Crystal Extraction Tool		16000	Material	1
 concentrated magical black stone	Concentrated Magical Black Stone		16004	Black Stone	1
 concentrated magical black stone armor	Concentrated Magical Black Stone (Armor)		16005	Black Stone	1
 lumbering axe	Lumbering Axe		16105	Material	1
@@ -4195,6 +4203,8 @@ elixir of fond memories	Elixir of Fond Memories		42413	Special	1
 eye of desolation	Eye of Desolation		43780	Special	1
 yonas fragment	Yona's Fragment		44350	Material	1
 mutant loah flower neutralizer	Mutant Loah Flower Neutralizer		44449	Material	1
+flame of despair	Flame of Despair		44462	Misc.	1
+flame of frost	Flame of Frost		44497	Misc.	1
 fragment of honor	Fragment of Honor		45106	Material	1
 khans heart destruction	Khan's Heart: Destruction		45503	Destruction	1
 graphite ingot for upgrade	Graphite Ingot for Upgrade		45508	Mount, Ship & Wagon	1
@@ -4598,6 +4608,7 @@ panokseon cheonguns enhanced figurehead	Panokseon: Cheongun's Enhanced Figurehea
 panokseon cheonguns enhanced plating	Panokseon: Cheongun's Enhanced Plating		59472	Mount, Ship & Wagon	1
 breath of omua	Breath of Omua		65212	Misc.	1
 flame of hongik	Flame of Hongik		65266	Misc.	1
+flame of resonance	Flame of Resonance		65317	Misc.	1
 origin of dark hunger	Origin of Dark Hunger		65319	Black Stone	1
 florchestra acoustic guitar	Florchestra Acoustic Guitar		65917	Special	1
 florchestra flute	Florchestra Flute		65918	Special	1
@@ -4606,6 +4617,7 @@ florchestra harp	Florchestra Harp		65921	Special	1
 florchestra piano	Florchestra Piano		65922	Special	1
 florchestra violin	Florchestra Violin		65923	Special	1
 florchestra handpan	Florchestra Handpan		65924	Special	1
+talibres tear	Talibre's Tear		66012	Material	1
 wings of ascension	Wings of Ascension		66192	Material	1
 florchestra contrabass	Florchestra Contrabass		66250	Special	1
 marnibass	Marnibass		66253	Special	1
@@ -5002,6 +5014,7 @@ event cacao chocolate	[Event] Cacao Chocolate		750040	Special	1
 flawless magical black stone	Flawless Magical Black Stone		752021	Black Stone	1
 flawless chaotic black stone	Flawless Chaotic Black Stone		752022	Black Stone	1
 mass of pure magic	Mass of Pure Magic		752023	Black Stone	1
+black caphras stone	Black Caphras Stone		752072	Special	1
 event chocolates full o love	[Event] Chocolates Full O' Love		752401	Special	1
 event rare crescent moon box	[Event] Rare Crescent Moon Box		752439	Special	
 karlstein hat box	Karlstein Hat Box		754079	Pearl Item	1
@@ -5014,10 +5027,38 @@ sunset tidal black stone	Sunset Tidal Black Stone		756007	Black Stone	1
 mythical powder	Mythical Powder		757005	Material	1
 old moon censer	Old Moon Censer		757007	Material	1
 mythical censer	Mythical Censer		757008	Material	1
+gale black stone	Gale Black Stone		757029	Black Stone	1
 fiery celerity draught	Fiery Celerity Draught		757031	Functional Elixir	1
+unstable nouver core	Unstable Nouver Core		757222	Special	1
 bloodstorm black stone	Bloodstorm Black Stone		757224	Special	1
+amplified lightstone of fire rage	Amplified Lightstone of Fire: Rage		758201	Lightstone of Fire	1
+amplified lightstone of fire marked	Amplified Lightstone of Fire: Marked		758202	Lightstone of Fire	1
+amplified lightstone of fire predation	Amplified Lightstone of Fire: Predation		758203	Lightstone of Fire	1
+amplified lightstone of fire blight	Amplified Lightstone of Fire: Blight		758204	Lightstone of Fire	1
+amplified lightstone of fire roar	Amplified Lightstone of Fire: Roar		758205	Lightstone of Fire	1
+amplified lightstone of fire fallen	Amplified Lightstone of Fire: Fallen		758206	Lightstone of Fire	1
+amplified lightstone of fire frenzy	Amplified Lightstone of Fire: Frenzy		758207	Lightstone of Fire	1
+amplified lightstone of fire ground	Amplified Lightstone of Fire: Ground		758208	Lightstone of Fire	1
+amplified lightstone of fire aerial	Amplified Lightstone of Fire: Aerial		758209	Lightstone of Fire	1
+amplified lightstone of fire shadows	Amplified Lightstone of Fire: Shadows		758210	Lightstone of Fire	1
+amplified lightstone of fire strike	Amplified Lightstone of Fire: Strike		758211	Lightstone of Fire	1
+amplified lightstone of fire zeal	Amplified Lightstone of Fire: Zeal		758217	Lightstone of Fire	1
+amplified lightstone of fire rush	Amplified Lightstone of Fire: Rush		758218	Lightstone of Fire	1
+amplified lightstone of fire claws	Amplified Lightstone of Fire: Claws		758219	Lightstone of Fire	1
+amplified lightstone of fire blade	Amplified Lightstone of Fire: Blade		758220	Lightstone of Fire	1
+amplified lightstone of fire twisted	Amplified Lightstone of Fire: Twisted		758221	Lightstone of Fire	1
+amplified lightstone of earth iron wall	Amplified Lightstone of Earth: Iron Wall		760201	Lightstone of Earth	1
+amplified lightstone of earth waves	Amplified Lightstone of Earth: Waves		760202	Lightstone of Earth	1
+amplified lightstone of earth fitted	Amplified Lightstone of Earth: Fitted		760203	Lightstone of Earth	1
+amplified lightstone of earth veil	Amplified Lightstone of Earth: Veil		760204	Lightstone of Earth	1
+amplified lightstone of earth mountain	Amplified Lightstone of Earth: Mountain		760206	Lightstone of Earth	1
+amplified lightstone of earth swamp	Amplified Lightstone of Earth: Swamp		760207	Lightstone of Earth	1
+amplified lightstone of earth boulder	Amplified Lightstone of Earth: Boulder		760209	Lightstone of Earth	1
+amplified lightstone of earth roots	Amplified Lightstone of Earth: Roots		760210	Lightstone of Earth	1
 manos sailing log	Manos Sailing Log		760943	Other Tools	1
 event choc full of love	[Event] Choc-full of Love		761641	Special	1
+distorted crystal of origin	Distorted Crystal of Origin		761802	Misc.	1
+silent crystal of origin	Silent Crystal of Origin		761803	Misc.	1
 resplendent vells heart	Resplendent Vell's Heart		761839	Material	1
 splendid vells heart	Splendid Vell's Heart		761840	Material	1
 shining vells heart	Shining Vell's Heart		761841	Material	1
@@ -5033,6 +5074,13 @@ shining khans heart life	Shining Khan's Heart: Life		761850	Material	1
 behelits heart	Behelit's Heart		761869	Material	1
 behelits heart	Behelit's Heart	behelits-heart-761870	761870	Material	1
 behelits heart	Behelit's Heart	behelits-heart-761871	761871	Material	1
+amplified lightstone of wind heart	Amplified Lightstone of Wind: Heart		762201	Lightstone of Wind	1
+amplified lightstone of wind mind	Amplified Lightstone of Wind: Mind		762202	Lightstone of Wind	1
+amplified lightstone of wind lungs	Amplified Lightstone of Wind: Lungs		762203	Lightstone of Wind	1
+amplified lightstone of wind alert combat	Amplified Lightstone of Wind: Alert (Combat)		762204	Lightstone of Wind	1
+amplified lightstone of wind alert skill	Amplified Lightstone of Wind: Alert (Skill)		762205	Lightstone of Wind	1
+amplified lightstone of wind feather	Amplified Lightstone of Wind: Feather		762206	Lightstone of Wind	1
+amplified lightstone of wind fortune	Amplified Lightstone of Wind: Fortune		762207	Lightstone of Wind	1
 flame of the primordial	Flame of the Primordial		767076	Material	1
 gem of twilight	Gem of Twilight		767077	Material	1
 crimson primordial pigment sovereign	Crimson Primordial Pigment - Sovereign		767293	Effect	1
@@ -5048,6 +5096,44 @@ sunset primordial pigment edana	Sunset Primordial Pigment - Edana		767353	Effect
 tidal draught	Tidal Draught		767693	Functional Elixir	1
 blue tidal draught	Blue Tidal Draught		767694	Functional Elixir	1
 deep blue tidal draught	Deep Blue Tidal Draught		767695	Functional Elixir	1
+blessing of mystic beasts all ap	Blessing of Mystic Beasts - All AP		767969	Other Consumables	1
+blessing of mystic beasts accuracy	Blessing of Mystic Beasts - Accuracy		767970	Other Consumables	1
+blessing of mystic beasts damage reduction	Blessing of Mystic Beasts - Damage Reduction		767971	Other Consumables	1
+blessing of mystic beasts evasion	Blessing of Mystic Beasts - Evasion		767972	Other Consumables	1
+blessing of mystic beasts max hp	Blessing of Mystic Beasts - Max HP		767973	Other Consumables	1
+manos processing stone	Manos Processing Stone		768086	Other Tools	1
+awakened spirits crystal	Awakened Spirit's Crystal	awakened-spirits-crystal-768809	768809	Magic Crystal	1
+black magic crystal harphia	Black Magic Crystal - Harphia	black-magic-crystal-harphia-768810	768810	Magic Crystal	1
+black magic crystal cobelinus	Black Magic Crystal - Cobelinus	black-magic-crystal-cobelinus-768811	768811	Magic Crystal	1
+black magic crystal viper	Black Magic Crystal - Viper	black-magic-crystal-viper-768812	768812	Magic Crystal	1
+black magic crystal hystria	Black Magic Crystal - Hystria	black-magic-crystal-hystria-768813	768813	Magic Crystal	1
+black magic crystal carmae	Black Magic Crystal - Carmae	black-magic-crystal-carmae-768814	768814	Magic Crystal	1
+red spirit crystal	Red Spirit Crystal	red-spirit-crystal-768815	768815	Magic Crystal	1
+red battlefield crystal harphia	Red Battlefield Crystal: Harphia	red-battlefield-crystal-harphia-768816	768816	Magic Crystal	1
+red battlefield crystal cobelinus	Red Battlefield Crystal: Cobelinus	red-battlefield-crystal-cobelinus-768817	768817	Magic Crystal	1
+red battlefield crystal viper	Red Battlefield Crystal: Viper	red-battlefield-crystal-viper-768818	768818	Magic Crystal	1
+red battlefield crystal hystria	Red Battlefield Crystal: Hystria	red-battlefield-crystal-hystria-768819	768819	Magic Crystal	1
+red battlefield crystal carmae	Red Battlefield Crystal: Carmae	red-battlefield-crystal-carmae-768820	768820	Magic Crystal	1
+red battlefield crystal power	Red Battlefield Crystal: Power	red-battlefield-crystal-power-768821	768821	Magic Crystal	1
+red battlefield crystal adamantine	Red Battlefield Crystal: Adamantine	red-battlefield-crystal-adamantine-768822	768822	Material	1
+black magic crystal addis	Black Magic Crystal - Addis	black-magic-crystal-addis-768824	768824	Magic Crystal	1
+red battlefield crystal addis	Red Battlefield Crystal: Addis	red-battlefield-crystal-addis-768825	768825	Magic Crystal	1
+dark red fang crystal valor	Dark Red Fang Crystal - Valor	dark-red-fang-crystal-valor-768833	768833	Magic Crystal	1
+dark red fang crystal armor	Dark Red Fang Crystal - Armor	dark-red-fang-crystal-armor-768834	768834	Magic Crystal	1
+corrupted magic crystal	Corrupted Magic Crystal	corrupted-magic-crystal-768835	768835	Magic Crystal	1
+crystal of elkarr	Crystal of Elkarr	crystal-of-elkarr-768836	768836	Magic Crystal	1
+ahkrad crystal	Ah'krad Crystal	ahkrad-crystal-768837	768837	Magic Crystal	1
+olucas crystal	Olucas' Crystal	olucas-crystal-768838	768838	Magic Crystal	1
+rebellious spirit crystal	Rebellious Spirit Crystal	rebellious-spirit-crystal-768839	768839	Magic Crystal	1
+glorious crystal of gallantry ahkrad	Glorious Crystal of Gallantry - Ah'krad	glorious-crystal-of-gallantry-ahkrad-768843	768843	Magic Crystal	1
+glorious crystal of gallantry olucas	Glorious Crystal of Gallantry - Olucas	glorious-crystal-of-gallantry-olucas-768844	768844	Magic Crystal	1
+olucas crystal ignore knockback resistance	Olucas' Crystal - Ignore Knockback Resistance		768857	Material	1
+olucas crystal ignore knockdown resistance	Olucas' Crystal - Ignore Knockdown Resistance		768858	Material	1
+olucas crystal ignore grapple resistance	Olucas' Crystal - Ignore Grapple Resistance		768859	Material	1
+olucas crystal ignore stun resistance	Olucas' Crystal - Ignore Stun Resistance		768860	Material	1
+red battlefield crystal fighting spirit	Red Battlefield Crystal: Fighting Spirit		768864	Material	1
+red battlefield crystal sturdiness	Red Battlefield Crystal: Sturdiness		768865	Material	1
+red battlefield crystal giant	Red Battlefield Crystal: Giant		768866	Material	1
 dehkias lantern tier 1	Dehkia's Lantern Tier 1		790584	Special	1
 dehkias lantern tier 2	Dehkia's Lantern Tier 2		790585	Special	1
 packaged dried butterflyfish	Packaged Dried Butterflyfish	packaged-dried-butterflyfish-810001	810001	Special	1
@@ -5254,11 +5340,79 @@ essence of dawn evasion	Essence of Dawn - Evasion		820983	Misc.	1
 dawn black stone	Dawn Black Stone		820984	Black Stone	1
 origin of rusalka	Origin of Rusalka		821169	Material	1
 gem of void	Gem of Void		821182	Misc.	1
+bountiful delotia seed	Bountiful Delotia Seed		821184	Material	1
+bountiful citron seed	Bountiful Citron Seed		821185	Material	1
+bountiful pepper seed	Bountiful Pepper Seed		821186	Material	1
+bountiful garlic seed	Bountiful Garlic Seed		821187	Material	1
+bountiful onion seed	Bountiful Onion Seed		821188	Material	1
+bountiful hot pepper seed	Bountiful Hot Pepper Seed		821189	Material	1
+bountiful pumpkin seed	Bountiful Pumpkin Seed		821190	Material	1
+bountiful carrot seed	Bountiful Carrot Seed		821191	Material	1
+bountiful strawberry seed	Bountiful Strawberry Seed		821192	Material	1
+bountiful grape seed	Bountiful Grape Seed		821193	Material	1
+bountiful sunflower seed	Bountiful Sunflower Seed		821194	Material	1
+bountiful olive seed	Bountiful Olive Seed		821195	Material	1
+bountiful tomato seed	Bountiful Tomato Seed		821196	Material	1
+bountiful paprika seed	Bountiful Paprika Seed		821197	Material	1
+bountiful seed potato	Bountiful Seed Potato		821198	Material	1
+bountiful barley seed	Bountiful Barley Seed		821199	Material	1
+bountiful wheat seed	Bountiful Wheat Seed		821200	Material	1
+bountiful corn seed	Bountiful Corn Seed		821201	Material	1
+bountiful seed sweet potato	Bountiful Seed Sweet Potato		821202	Material	1
+bountiful sunrise herb seed	Bountiful Sunrise Herb Seed		821208	Material	1
+bountiful silver azalea seed	Bountiful Silver Azalea Seed		821209	Material	1
+bountiful fire flake flower seed	Bountiful Fire Flake Flower Seed		821210	Material	1
+bountiful dry mane grass seed	Bountiful Dry Mane Grass Seed		821211	Material	1
+bountiful silk honey grass seed	Bountiful Silk Honey Grass Seed		821212	Material	1
+bountiful everlasting herb seed	Bountiful Everlasting Herb Seed		821213	Material	1
+bountiful fortune teller mushroom hypha	Bountiful Fortune Teller Mushroom Hypha		821214	Material	1
+bountiful arrow mushroom hypha	Bountiful Arrow Mushroom Hypha		821215	Material	1
+bountiful dwarf mushroom hypha	Bountiful Dwarf Mushroom Hypha		821216	Material	1
+bountiful cloud mushroom hypha	Bountiful Cloud Mushroom Hypha		821217	Material	1
+bountiful sky mushroom hypha	Bountiful Sky Mushroom Hypha		821218	Material	1
+bountiful tiger mushroom hypha	Bountiful Tiger Mushroom Hypha		821219	Material	1
+bountiful emperor mushroom hypha	Bountiful Emperor Mushroom Hypha		821220	Material	1
+bountiful ghost mushroom hypha	Bountiful Ghost Mushroom Hypha		821221	Material	1
+bountiful fog mushroom hypha	Bountiful Fog Mushroom Hypha		821222	Material	1
+bountiful hump mushroom hypha	Bountiful Hump Mushroom Hypha		821223	Material	1
+bountiful bluffer mushroom hypha	Bountiful Bluffer Mushroom Hypha		821224	Material	1
+bountiful ancient mushroom hypha	Bountiful Ancient Mushroom Hypha		821225	Material	1
+bountiful amanita mushroom hypha	Bountiful Amanita Mushroom Hypha		821226	Material	1
+bountiful truffle mushroom hypha	Bountiful Truffle Mushroom Hypha		821227	Material	1
+bountiful nolina seed	Bountiful Nolina Seed		821228	Material	1
+bountiful penestraria seed	Bountiful Penestraria Seed		821229	Material	1
+bountiful dalvenia alrea seed	Bountiful Dalvenia Alrea Seed		821230	Material	1
+bountiful bouquet mushroom hypha	Bountiful Bouquet Mushroom Hypha		821231	Material	1
+bountiful leccinum hypha	Bountiful Leccinum Hypha		821232	Material	1
+bountiful purple mushroom hypha	Bountiful Purple Mushroom Hypha		821233	Material	1
+bountiful pie mushroom hypha	Bountiful Pie Mushroom Hypha		821234	Material	1
+bountiful acacia seed	Bountiful Acacia Seed		821235	Material	1
+bountiful chicken feed	Bountiful Chicken Feed		821236	Material	1
+bountiful haystack	Bountiful Haystack		821237	Material	1
+bountiful chanterelle hypha	Bountiful Chanterelle Hypha		821238	Material	1
+bountiful red spotted amanita hypha	Bountiful Red-spotted Amanita Hypha		821239	Material	1
+bountiful mesima hypha	Bountiful Mesima Hypha		821240	Material	1
+bountiful dictyophora hypha	Bountiful Dictyophora Hypha		821241	Material	1
+bountiful napa cabbage seed	Bountiful Napa Cabbage Seed		821242	Material	1
+bountiful radish seed	Bountiful Radish Seed		821243	Material	1
+bountiful perilla seed	Bountiful Perilla Seed		821244	Material	1
+bountiful rice seed	Bountiful Rice Seed		821245	Material	1
 gem of the primordial	Gem of the Primordial		821247	Material	1
 piece of edana	Piece of Edana		821248	Material	1
 edanas black stone	Edana's Black Stone		821249	Black Stone	1
 flawless heralds crystal	Flawless Herald's Crystal		821251	Upgrade	1
 crystallized energy of endtimes	Crystallized Energy of Endtimes		821252	Misc.	1
+han reforge stone all ap	HAN Reforge Stone - All AP		821260	Reforge	1
+han reforge stone all accuracy	HAN Reforge Stone - All Accuracy		821261	Reforge	1
+han reforge stone all damage reduction	HAN Reforge Stone - All Damage Reduction		821262	Reforge	1
+han reforge stone all evasion	HAN Reforge Stone - All Evasion		821263	Reforge	1
+han reforge stone max hp	HAN Reforge Stone - Max HP		821264	Reforge	1
+han reforge stone critical hit rate	HAN Reforge Stone - Critical Hit Rate		821265	Reforge	1
+han reforge stone back attack extra damage	HAN Reforge Stone - Back Attack Extra Damage		821266	Reforge	1
+han reforge stone down attack extra damage	HAN Reforge Stone - Down Attack Extra Damage		821267	Reforge	1
+han reforge stone air attack extra damage	HAN Reforge Stone - Air Attack Extra Damage		821268	Reforge	1
+han reforge stone critical hit extra damage	HAN Reforge Stone - Critical Hit Extra Damage		821269	Reforge	1
+han reforge stone black spirits rage recovery	HAN Reforge Stone - Black Spirit's Rage Recovery		821270	Reforge	1
 dried leaffish	Dried Leaffish		821296	Seafood	1
 dried hatchetfish	Dried Hatchetfish		821297	Seafood	1
 dried silver prochilodus	Dried Silver Prochilodus		821298	Seafood	1
@@ -5346,6 +5500,7 @@ agent serendian formal suit	[Agent] Serendian Formal Suit		933408	Crafted Clothe
 agent valencian travel wear	[Agent] Valencian Travel Wear		933409	Crafted Clothes	1
 agent shroud knight armor	[Agent] Shroud Knight Armor		933410	Crafted Clothes	1
 agent serendian smith garb	[Agent] Serendian Smith Garb		933420	Crafted Clothes	1
+margahans artifact	Margahan's Artifact		933501	Artifact	1
 evergreen orb	Evergreen Orb		933601	Other Tools	1
 divine coin	Divine Coin		980170	Material	1
 silver	Silver		1	Special	
@@ -5361,11 +5516,14 @@ mp potion beginner	MP Potion (Beginner)		503	Special
 melee ap enhancer	Melee AP Enhancer		504	Potion	
 ranged ap enhancer	Ranged AP Enhancer		505	Potion	
 magic ap enhancer	Magic AP Enhancer		506	Potion	
+melee damage reducer	Melee Damage Reducer		507	Defensive Elixir	
 ranged damage reducer	Ranged Damage Reducer		508	Potion	
+magic damage reducer	Magic Damage Reducer		509	Defensive Elixir	
 instant hp potion small	Instant HP Potion (Small)		513	Potion	
 instant hp potion medium	Instant HP Potion (Medium)		514	Potion	
 instant mp potion small	Instant MP Potion (Small)		515	Potion	
 instant mp potion medium	Instant MP Potion (Medium)		516	Potion	
+accuracy enhancer	Accuracy Enhancer		523	Offensive Elixir	
 instant hp potion large	Instant HP Potion (Large)		528	Potion	
 instant hp potion extra large	Instant HP Potion (Extra Large)		529	Potion	
 instant mp potion large	Instant MP Potion (Large)		531	Potion	
@@ -5374,6 +5532,9 @@ battlefield instant hp potion xl	[Battlefield] Instant HP Potion (XL)		580	Potio
 battlefield instant mp potion xl	[Battlefield] Instant MP Potion (XL)		581	Potion	
 battlefield highly concentrated herbal juice	[Battlefield] Highly Concentrated Herbal Juice		582	Potion	
 battlefield mp potion xl	[Battlefield] MP Potion (XL)		584	Potion	
+energy potion small	Energy Potion (Small)		586	Potion	
+energy potion medium	Energy Potion (Medium)		587	Potion	
+energy potion large	Energy Potion (Large)		588	Potion	
 energy potion extra large	Energy Potion (Extra Large)		589	Potion	
 wp potion small	WP Potion (Small)		591	Potion	
 sp potion small	SP Potion (Small)		595	Potion	
@@ -5451,6 +5612,45 @@ chair with armrests	Chair with Armrests		2343	Material
 rocking chair	Rocking Chair		2344	Material	
 odraxxia small chair	O'draxxia Small Chair		2385	Furniture	
 odraxxia fragrant chair	O'draxxia Fragrant Chair		2386	Furniture	
+handcrafted eastern balenos ecology bookcase	Handcrafted Eastern Balenos Ecology Bookcase		2408	Wardrobe/Bookshelf	
+handcrafted serendia ecology bookshelf	Handcrafted Serendia Ecology Bookshelf		2409	Wardrobe/Bookshelf	
+handcrafted calpheon ecology bookshelf	Handcrafted Calpheon Ecology Bookshelf		2410	Wardrobe/Bookshelf	
+bookshelf with knowledge on beast monsters balenos	Bookshelf with Knowledge on Beast Monsters (Balenos)		2501	Wardrobe/Bookshelf	
+bookshelf with knowledge on imps balenos	Bookshelf with Knowledge on Imps (Balenos)		2502	Wardrobe/Bookshelf	
+bookshelf with knowledge on goblins	Bookshelf with Knowledge on Goblins		2503	Wardrobe/Bookshelf	
+bookshelf with knowledge on the exiles of mediah	Bookshelf with Knowledge on the Exiles of Mediah		2504	Wardrobe/Bookshelf	
+bookshelf with knowledge on beast monsters serendia	Bookshelf with Knowledge on Beast Monsters (Serendia)		2505	Wardrobe/Bookshelf	
+bookshelf with knowledge on plant monsters serendia	Bookshelf with Knowledge on Plant Monsters (Serendia)		2506	Wardrobe/Bookshelf	
+bookshelf with knowledge on insect monsters serendia	Bookshelf with Knowledge on Insect Monsters (Serendia)		2507	Wardrobe/Bookshelf	
+bookshelf with knowledge on bandits	Bookshelf with Knowledge on Bandits		2508	Wardrobe/Bookshelf	
+bookshelf with knowledge on imps serendia	Bookshelf with Knowledge on Imps (Serendia)		2509	Wardrobe/Bookshelf	
+bookshelf with knowledge on fogans	Bookshelf with Knowledge on Fogans		2510	Wardrobe/Bookshelf	
+bookshelf with knowledge on nagas	Bookshelf with Knowledge on Nagas		2511	Wardrobe/Bookshelf	
+bookshelf with knowledge on red orcs	Bookshelf with Knowledge on Red Orcs		2512	Wardrobe/Bookshelf	
+bookshelf with knowledge on the al rhundi rebels	Bookshelf with Knowledge on the Al Rhundi Rebels		2513	Wardrobe/Bookshelf	
+bookshelf with knowledge on cultists	Bookshelf with Knowledge on Cultists		2514	Wardrobe/Bookshelf	
+bookshelf with knowledge on the followers of kzarka	Bookshelf with Knowledge on the Followers of Kzarka		2515	Wardrobe/Bookshelf	
+bookshelf with knowledge on beast monsters calpheon	Bookshelf with Knowledge on Beast Monsters (Calpheon)		2516	Wardrobe/Bookshelf	
+bookshelf with knowledge on plant monsters calpheon	Bookshelf with Knowledge on Plant Monsters (Calpheon)		2517	Wardrobe/Bookshelf	
+bookshelf with knowledge on khurutos	Bookshelf with Knowledge on Khurutos		2518	Wardrobe/Bookshelf	
+bookshelf with knowledge on monsters of the quint hill	Bookshelf with Knowledge on Monsters of the Quint Hill		2519	Wardrobe/Bookshelf	
+bookshelf with knowledge on monsters at marnis house	Bookshelf with Knowledge on Monsters at Marni's House		2520	Wardrobe/Bookshelf	
+bookshelf with knowledge on saunils	Bookshelf with Knowledge on Saunils		2521	Wardrobe/Bookshelf	
+bookshelf with knowledge on monsters of the mansha forest	Bookshelf with Knowledge on Monsters of the Mansha Forest		2522	Wardrobe/Bookshelf	
+bookshelf with knowledge on rhutums	Bookshelf with Knowledge on Rhutums		2523	Wardrobe/Bookshelf	
+bookshelf with knowledge on monsters of lake kaia	Bookshelf with Knowledge on Monsters of Lake Kaia		2524	Wardrobe/Bookshelf	
+bookshelf with knowledge on monsters of hexe sanctuary	Bookshelf with Knowledge on Monsters of Hexe Sanctuary		2525	Wardrobe/Bookshelf	
+bookshelf with knowledge on monsters of the ruins	Bookshelf with Knowledge on Monsters of the Ruins		2526	Wardrobe/Bookshelf	
+bookshelf with knowledge on the secret societies	Bookshelf with Knowledge on the Secret Societies		2527	Wardrobe/Bookshelf	
+bookshelf with knowledge on harpies	Bookshelf with Knowledge on Harpies		2528	Wardrobe/Bookshelf	
+bookshelf with knowledge on giants	Bookshelf with Knowledge on Giants		2529	Wardrobe/Bookshelf	
+bookshelf with knowledge on creatures of calpheon	Bookshelf with Knowledge on Creatures of Calpheon		2530	Wardrobe/Bookshelf	
+bookshelf with knowledge on monsters of the quarry	Bookshelf with Knowledge on Monsters of the Quarry		2531	Wardrobe/Bookshelf	
+bookshelf with knowledge on monsters of the refugee camp	Bookshelf with Knowledge on Monsters of the Refugee Camp		2532	Wardrobe/Bookshelf	
+bookshelf with knowledge on the steppes kamasylvia	Bookshelf with knowledge on the Steppes (Kamasylvia)		2533	Wardrobe/Bookshelf	
+falasis bookshelf with knowledge on sailing	Falasi's Bookshelf with Knowledge on Sailing		2534	Wardrobe/Bookshelf	
+falasis bookshelf with knowledge on excavation	Falasi's Bookshelf with Knowledge on Excavation		2535	Wardrobe/Bookshelf	
+falasis bookshelf with knowledge on hunting	Falasi's Bookshelf with Knowledge on Hunting		2536	Wardrobe/Bookshelf	
 heidelian bed	Heidelian Bed		2701	Material	
 velian bed	Velian Bed		2703	Material	
 calpheon bed	Calpheon Bed		2705	Material	
@@ -5458,9 +5658,11 @@ valencian bed	Valencian Bed		2709	Material
 xian workshop chandelier fluorescent	Xian Workshop Chandelier (Fluorescent)		2801	Material	
 serendian chandelier fluorescent	Serendian Chandelier (Fluorescent)		2802	Material	
 valley lily workshop chandelier fluorescent	Valley Lily Workshop Chandelier (Fluorescent)		2807	Material	
+xian workshop chandelier white	Xian Workshop Chandelier (White)		2814	Chandelier	
 kris chandelier fluorescent	Kris' Chandelier (Fluorescent)		2831	Material	
 ambrokes chandelier fluorescent	Ambroke's Chandelier (Fluorescent)		2836	Material	
 bianstimis chandelier fluorescent	Bianstimi's Chandelier (Fluorescent)		2841	Material	
+velian stone wall	Velian Stone Wall		2901	Wall/Curtain	
 stuffed bear head	Stuffed Bear Head		3002	Decoration	
 bear hide carpet	Bear Hide Carpet		3003	Floor/Carpet	
 stuffed fox head	Stuffed Fox Head		3006	Decoration	
@@ -5471,7 +5673,9 @@ stuffed gray wolf head	Stuffed Gray Wolf Head		3018	Decoration
 stuffed wolf head	Stuffed Wolf Head		3019	Decoration	
 statue of blind faith ornament	Statue of Blind Faith Ornament		3020	Decoration	
 grotesque flag ornament	Grotesque Flag Ornament		3021	Decoration	
+knights greatsword ornament	Knight's Greatsword Ornament		3022	Decoration	
 jack o lantern ornament	Jack-O'-Lantern Ornament		3023	Decoration	
+scary mask ornament	Scary Mask Ornament		3024	Decoration	
 halberd of the swamp ornament	Halberd of the Swamp Ornament		3025	Decoration	
 scrappers gloves ornament	Scrapper's Gloves Ornament		3026	Decoration	
 bhegs shining helmet	Bheg's Shining Helmet		3037	Decoration	
@@ -5501,6 +5705,7 @@ stuffed feather wolf head	Stuffed Feather Wolf Head		3081	Decoration
 stuffed phnyl head	Stuffed Phnyl Head		3082	Decoration	
 stuffed ferrica head	Stuffed Ferrica Head		3083	Decoration	
 stuffed ferrina head	Stuffed Ferrina Head		3084	Decoration	
+griffon chandelier	Griffon Chandelier		3085	Chandelier	
 stuffed kamasylvia weasel	Stuffed Kamasylvia Weasel		3086	Decoration	
 manor traditional muntin outdoor chair	[Manor] Traditional Muntin Outdoor Chair		3112	Furniture	
 manor traditional muntin chair	[Manor] Traditional Muntin Chair		3113	Furniture	
@@ -5566,6 +5771,7 @@ manor maple tree	[Manor] Maple Tree		3233	Furniture
 manor a frame carrier loaded with straw mats	[Manor] A-frame Carrier Loaded with Straw Mats		3241	Furniture	
 manor a frame carrier loaded with straw	[Manor] A-frame Carrier Loaded with Straw		3242	Furniture	
 blue mist flower vase	Blue Mist Flower Vase		3244	Furniture	
+well kept two tiered closed shelf	Well-kept Two-tiered Closed Shelf		3252	Wardrobe/Bookshelf	
 manor well managed village mugunghwa	[Manor] Well-managed Village Mugunghwa		3255	Furniture	
 manor small tangerine tree	[Manor] Small Tangerine Tree		3256	Furniture	
 manor red camellia tree	[Manor] Red Camellia Tree		3257	Furniture	
@@ -5574,6 +5780,8 @@ stuffed verdure buck	Stuffed Verdure Buck		3541	Decoration
 stuffed verdure doe	Stuffed Verdure Doe		3542	Decoration	
 stuffed shadow wolf head	Stuffed Shadow Wolf Head		3543	Decoration	
 stuffed shadow lion head	Stuffed Shadow Lion Head		3544	Decoration	
+manor a breezy day at the manor	[Manor] A Breezy Day at the Manor		3588	Others	
+manor glory of serendia wall decor	[Manor] Glory of Serendia Wall Decor		3589	Decoration	
 manor olvian table	[Manor] Olvian Table		3606	Furniture	
 manor olvian bedside table	[Manor] Olvian Bedside Table		3608	Furniture	
 manor olvian chair	[Manor] Olvian Chair		3609	Furniture	
@@ -5583,6 +5791,8 @@ manor circular turf large	[Manor] Circular Turf (Large)		3615	Furniture
 manor crescent turf	[Manor] Crescent Turf		3616	Furniture	
 manor circular turf small	[Manor] Circular Turf (Small)		3617	Furniture	
 manor breaking wave chair	[Manor] Breaking Wave Chair		3623	Furniture	
+manor laurus nobilis trophy	[Manor] Laurus Nobilis Trophy		3625	Decoration	
+manor fountain of blessed springs	[Manor] Fountain of Blessed Springs		3628	Others	
 manor long maze shrub	[Manor] Long Maze Shrub		3630	Furniture	
 manor maze corner shrub	[Manor] Maze Corner Shrub		3632	Furniture	
 manor maze arch shrub	[Manor] Maze Arch Shrub		3633	Furniture	
@@ -5612,6 +5822,8 @@ magnetite ore	Magnetite Ore		4017	Ore/Gem
 rough obsidian ore	Rough Obsidian Ore		4207	Ore/Gem	
 rough jade	Rough Jade		4414	Ore/Gem	
 olivine ore	Olivine Ore		4415	Ore/Gem	
+precious blue crystal	Precious Blue Crystal		4487	Ore/Gem	
+precious violet crystal	Precious Violet Crystal		4489	Ore/Gem	
 cactus rind	Cactus Rind		4612	Plants	
 old tree branch	Old Tree Branch		4613	Plants	
 thuja timber	Thuja Timber		4616	Plants	
@@ -5682,6 +5894,8 @@ fruit of perfection	Fruit of Perfection		5213	Seed
 fruit of destruction	Fruit of Destruction		5215	Seed	
 pile of sunrise herbs	Pile of Sunrise Herbs		5421	Plants	
 bunch of silver azaleas	Bunch of Silver Azaleas		5422	Plants	
+bunch of fire flake flowers	Bunch of Fire Flake Flowers		5423	Plants	
+bunch of dry mane grass	Bunch of Dry Mane Grass		5424	Plants	
 bunch of silk honey grass	Bunch of Silk Honey Grass		5425	Plants	
 big fortune teller mushroom	Big Fortune Teller Mushroom		5426	Plants	
 big arrow mushroom	Big Arrow Mushroom		5427	Plants	
@@ -5691,6 +5905,11 @@ big sky mushroom	Big Sky Mushroom		5430	Plants
 big tiger mushroom	Big Tiger Mushroom		5431	Plants	
 big emperor mushroom	Big Emperor Mushroom		5432	Plants	
 big ghost mushroom	Big Ghost Mushroom		5433	Plants	
+big fog mushroom	Big Fog Mushroom		5434	Plants	
+big hump mushroom	Big Hump Mushroom		5435	Plants	
+big bluffer mushroom	Big Bluffer Mushroom		5436	Plants	
+big ancient mushroom	Big Ancient Mushroom		5437	Plants	
+big amanita mushroom	Big Amanita Mushroom		5438	Plants	
 high quality sunrise herb	High-quality Sunrise Herb		5444	Plants	
 high quality silver azalea	High-quality Silver Azalea		5445	Plants	
 high quality fire flake flower	High-quality Fire Flake Flower		5446	Plants	
@@ -5734,10 +5953,14 @@ special truffle mushroom	Special Truffle Mushroom		5483	Wood
 nolina	Nolina		5484	Plants	
 penestraria	Penestraria		5485	Plants	
 dalvenia alrea	Dalvenia Alrea		5486	Plants	
+toxic watermelon	Toxic Watermelon		5487	Plants	
+glossy bone piece	Glossy Bone Piece		5488	Plants	
 bouquet mushroom	Bouquet Mushroom		5489	Plants	
 leccinum	Leccinum		5490	Plants	
 purple mushroom	Purple Mushroom		5491	Plants	
 pie mushroom	Pie Mushroom		5492	Plants	
+eyelash cup	Eyelash Cup		5493	Plants	
+star anise mushroom	Star Anise Mushroom		5494	Plants	
 desert herb	Desert Herb		5495	Plants	
 high quality nolina	High-quality Nolina		5496	Plants	
 high quality penestraria	High-quality Penestraria		5497	Plants	
@@ -5760,7 +5983,11 @@ white flower mushroom	White Flower Mushroom		5521	Plants
 vedelona	Vedelona		5522	Plants	
 purple pink flower	Purple Pink Flower		5523	Plants	
 yellow flower	Yellow Flower		5524	Plants	
+blue flower	Blue Flower		5527	Plants	
 audria	Audria		5528	Plants	
+saffron	Saffron		5529	Plants	
+hazel tree fruit	Hazel Tree Fruit		5530	Plants	
+mimosa stalk	Mimosa Stalk		5531	Plants	
 high quality delotia	High-quality Delotia		5536	Plants	
 special delotia	Special Delotia		5537	Plants	
 high quality chanterelle	High-quality Chanterelle		5552	Plants	
@@ -5897,13 +6124,29 @@ griffon leather	Griffon Leather		6031	Hide
 snow leopard hide	Snow Leopard Hide		6038	Hide	
 tiger hide	Tiger Hide		6039	Hide	
 rhino blood	Rhino Blood		6204	Blood	
+ox blood	Ox Blood		6206	Blood	
 worm blood	Worm Blood		6209	Blood	
+raccoon blood	Raccoon Blood		6210	Blood	
+monkey blood	Monkey Blood		6211	Blood	
 weasel blood	Weasel Blood		6212	Blood	
 waragon blood	Waragon Blood		6215	Blood	
+kuku bird blood	Kuku Bird Blood		6217	Blood	
+flamingo blood	Flamingo Blood		6218	Blood	
+bat blood	Bat Blood		6219	Blood	
 troll blood	Troll Blood		6220	Blood	
+ogre blood	Ogre Blood		6221	Blood	
+cobra blood	Cobra Blood		6222	Blood	
 lion blood	Lion Blood		6223	Blood	
+scorpion blood	Scorpion Blood		6224	Blood	
+yak blood	Yak Blood		6225	Blood	
+marmot blood	Marmot Blood		6226	Blood	
+llama blood	Llama Blood		6227	Blood	
+goat blood	Goat Blood		6228	Blood	
+tiger blood	Tiger Blood		6356	Blood	
 kzarkas bloodstone	Kzarka's Bloodstone		6357	Material	
 karandas talon	Karanda's Talon		6358	Material	
+rock elephant blood	Rock Elephant Blood		6359	Blood	
+khalk blood	Khalk Blood		6360	Blood	
 ancient kutums fragment	Ancient Kutum's Fragment		6391	Material	
 nouvers hide	Nouver's Hide		6392	Material	
 elkarr	Elkarr		6393	Material	
@@ -5917,6 +6160,7 @@ diamond starfish	Diamond Starfish		6514	Fish
 roe	Roe		6517	Fish	
 abalone	Abalone		6518	Fish	
 ocean hermit crab	Ocean Hermit Crab		6519	Fish	
+tridana giant clam shellfish	Tridana Giant Clam Shellfish		6535	Seafood	
 pepper seed	Pepper Seed		6701	Seed	
 garlic seed	Garlic Seed		6702	Seed	
 onion seed	Onion Seed		6703	Seed	
@@ -5924,13 +6168,142 @@ strawberry seed	Strawberry Seed		6704	Seed
 hot pepper seed	Hot Pepper Seed		6705	Seed	
 pumpkin seed	Pumpkin Seed		6706	Seed	
 carrot seed	Carrot Seed		6707	Seed	
+high quality strawberry seed	High-quality Strawberry Seed		6708	Seed	
+special strawberry seed	Special Strawberry Seed		6709	Seed	
+high quality pepper seed	High-quality Pepper Seed		6710	Seed	
+high quality garlic seed	High-quality Garlic Seed		6711	Seed	
+high quality onion seed	High-quality Onion Seed		6712	Seed	
+high quality hot pepper seed	High-quality Hot Pepper Seed		6714	Seed	
+high quality pumpkin seed	High-quality Pumpkin Seed		6715	Seed	
+high quality carrot seed	High-quality Carrot Seed		6716	Seed	
+special pepper seed	Special Pepper Seed		6717	Seed	
+special garlic seed	Special Garlic Seed		6718	Seed	
+special onion seed	Special Onion Seed		6719	Seed	
+special hot pepper seed	Special Hot Pepper Seed		6721	Seed	
+special pumpkin seed	Special Pumpkin Seed		6722	Seed	
+special carrot seed	Special Carrot Seed		6723	Seed	
+flax seed	Flax Seed		6724	Seed	
+delotia seed	Delotia Seed		6728	Seed	
+high quality delotia seed	High-quality Delotia Seed		6729	Seed	
+special delotia seed	Special Delotia Seed		6730	Seed	
+magical delotia seed	Magical Delotia Seed		6732	Seed	
+citron seed	Citron Seed		6733	Seed	
+high quality citron seed	High-quality Citron Seed		6734	Seed	
+special citron seed	Special Citron Seed		6735	Seed	
+magical citron seed	Magical Citron Seed		6737	Seed	
+magical pepper seed	Magical Pepper Seed		6751	Seed	
+magical garlic seed	Magical Garlic Seed		6752	Seed	
+magical onion seed	Magical Onion Seed		6753	Seed	
+magical hot pepper seed	Magical Hot Pepper Seed		6754	Seed	
+magical pumpkin seed	Magical Pumpkin Seed		6755	Seed	
+magical carrot seed	Magical Carrot Seed		6756	Seed	
+magical strawberry seed	Magical Strawberry Seed		6757	Seed	
+magical grape seed	Magical Grape Seed		6758	Seed	
+magical sunflower seed	Magical Sunflower Seed		6759	Seed	
+magical olive seed	Magical Olive Seed		6760	Seed	
+magical tomato seed	Magical Tomato Seed		6761	Seed	
+magical paprika seed	Magical Paprika Seed		6762	Seed	
+magical seed potato	Magical Seed Potato		6763	Seed	
+magical barley seed	Magical Barley Seed		6764	Seed	
+magical wheat seed	Magical Wheat Seed		6765	Seed	
+magical corn seed	Magical Corn Seed		6766	Seed	
+magical seed sweet potato	Magical Seed Sweet Potato		6767	Seed	
+magical sunrise herb seed	Magical Sunrise Herb Seed		6773	Seed	
+magical silver azalea seed	Magical Silver Azalea Seed		6774	Seed	
+magical fire flake flower seed	Magical Fire Flake Flower Seed		6775	Seed	
+magical dry mane grass seed	Magical Dry Mane Grass Seed		6776	Seed	
+magical silk honey grass seed	Magical Silk Honey Grass Seed		6777	Seed	
+magical everlasting herb seed	Magical Everlasting Herb Seed		6778	Seed	
+magical fortune teller mushroom hypha	Magical Fortune Teller Mushroom Hypha		6779	Seed	
+magical arrow mushroom hypha	Magical Arrow Mushroom Hypha		6780	Seed	
+magical dwarf mushroom hypha	Magical Dwarf Mushroom Hypha		6781	Seed	
+magical cloud mushroom hypha	Magical Cloud Mushroom Hypha		6782	Seed	
+magical sky mushroom hypha	Magical Sky Mushroom Hypha		6783	Seed	
+magical tiger mushroom hypha	Magical Tiger Mushroom Hypha		6784	Seed	
+magical emperor mushroom hypha	Magical Emperor Mushroom Hypha		6785	Seed	
+magical ghost mushroom hypha	Magical Ghost Mushroom Hypha		6786	Seed	
+magical fog mushroom hypha	Magical Fog Mushroom Hypha		6787	Seed	
+magical hump mushroom hypha	Magical Hump Mushroom Hypha		6788	Seed	
+magical bluffer mushroom hypha	Magical Bluffer Mushroom Hypha		6789	Seed	
+magical ancient mushroom hypha	Magical Ancient Mushroom Hypha		6790	Seed	
+magical amanita mushroom hypha	Magical Amanita Mushroom Hypha		6791	Seed	
+magical truffle mushroom hypha	Magical Truffle Mushroom Hypha		6792	Seed	
+magical nolina seed	Magical Nolina Seed		6793	Seed	
+magical penestraria seed	Magical Penestraria Seed		6794	Seed	
+magical dalvenia alrea seed	Magical Dalvenia Alrea Seed		6795	Seed	
+magical bouquet mushroom hypha	Magical Bouquet Mushroom Hypha		6796	Seed	
+magical leccinum hypha	Magical Leccinum Hypha		6797	Seed	
+magical purple mushroom hypha	Magical Purple Mushroom Hypha		6798	Seed	
+magical pie mushroom hypha	Magical Pie Mushroom Hypha		6799	Seed	
+magical acacia seed	Magical Acacia Seed		6800	Seed	
 grape seed	Grape Seed		6801	Seed	
 sunflower seed	Sunflower Seed		6802	Seed	
 olive seed	Olive Seed		6803	Seed	
+tomato seed	Tomato Seed		6804	Seed	
+paprika seed	Paprika Seed		6805	Seed	
+seed potato	Seed Potato		6806	Seed	
+barley seed	Barley Seed		6807	Seed	
+wheat seed	Wheat Seed		6808	Seed	
+corn seed	Corn Seed		6809	Seed	
+seed sweet potato	Seed Sweet Potato		6810	Seed	
+high quality grape seed	High-quality Grape Seed		6811	Seed	
+high quality sunflower seed	High-quality Sunflower Seed		6812	Seed	
+high quality olive seed	High-quality Olive Seed		6813	Seed	
+high quality tomato seed	High-quality Tomato Seed		6814	Seed	
+high quality paprika seed	High-quality Paprika Seed		6815	Seed	
+high quality seed potato	High-quality Seed Potato		6816	Seed	
+high quality barley seed	High-quality Barley Seed		6817	Seed	
+high quality wheat seed	High-quality Wheat Seed		6818	Seed	
+high quality corn seed	High-quality Corn Seed		6819	Seed	
+high quality seed sweet potato	High-quality Seed Sweet Potato		6820	Seed	
+special grape seed	Special Grape Seed		6821	Seed	
+special sunflower seed	Special Sunflower Seed		6822	Seed	
+special olive seed	Special Olive Seed		6823	Seed	
+special tomato seed	Special Tomato Seed		6824	Seed	
+special paprika seed	Special Paprika Seed		6825	Seed	
+special seed potato	Special Seed Potato		6826	Seed	
+special barley seed	Special Barley Seed		6827	Seed	
+special wheat seed	Special Wheat Seed		6828	Seed	
+special corn seed	Special Corn Seed		6829	Seed	
+special seed sweet potato	Special Seed Sweet Potato		6830	Seed	
+sunrise herb seed	Sunrise Herb Seed		6901	Seed	
+silver azalea seed	Silver Azalea Seed		6902	Seed	
+fire flake flower seed	Fire Flake Flower Seed		6903	Seed	
+dry mane grass seed	Dry Mane Grass Seed		6904	Seed	
+silk honey grass seed	Silk Honey Grass Seed		6905	Seed	
+fortune teller mushroom hypha	Fortune Teller Mushroom Hypha		6907	Seed	
+arrow mushroom hypha	Arrow Mushroom Hypha		6908	Seed	
+dwarf mushroom hypha	Dwarf Mushroom Hypha		6909	Seed	
+cloud mushroom hypha	Cloud Mushroom Hypha		6910	Seed	
+sky mushroom hypha	Sky Mushroom Hypha		6911	Seed	
+tiger mushroom hypha	Tiger Mushroom Hypha		6912	Seed	
+emperor mushroom hypha	Emperor Mushroom Hypha		6913	Seed	
+ghost mushroom hypha	Ghost Mushroom Hypha		6914	Seed	
+fog mushroom hypha	Fog Mushroom Hypha		6915	Seed	
+hump mushroom hypha	Hump Mushroom Hypha		6916	Seed	
+bluffer mushroom hypha	Bluffer Mushroom Hypha		6917	Seed	
+ancient mushroom hypha	Ancient Mushroom Hypha		6918	Seed	
+amanita mushroom hypha	Amanita Mushroom Hypha		6919	Seed	
 withered wheat seed	Withered Wheat Seed		6921	Seed	
 withered grape seed	Withered Grape Seed		6922	Seed	
 withered sunrise herb seed	Withered Sunrise Herb Seed		6923	Seed	
+nolina seed	Nolina Seed		6924	Seed	
+penestraria seed	Penestraria Seed		6925	Seed	
+dalvenia alrea seed	Dalvenia Alrea Seed		6926	Seed	
+bouquet mushroom hypha	Bouquet Mushroom Hypha		6927	Seed	
+leccinum hypha	Leccinum Hypha		6928	Seed	
+purple mushroom hypha	Purple Mushroom Hypha		6929	Seed	
+pie mushroom hypha	Pie Mushroom Hypha		6930	Seed	
+high quality nolina seed	High-quality Nolina Seed		6931	Seed	
+high quality penestraria seed	High-quality Penestraria Seed		6932	Seed	
+high quality dalvenia alrea seed	High-quality Dalvenia Alrea Seed		6933	Seed	
+high quality bouquet mushroom hypha	High-quality Bouquet Mushroom Hypha		6934	Seed	
+high quality leccinum mushroom hypha	High-quality Leccinum Mushroom Hypha		6935	Seed	
+high quality purple mushroom hypha	High-quality Purple Mushroom Hypha		6936	Seed	
+high quality pie mushroom hypha	High-quality Pie Mushroom Hypha		6937	Seed	
 withered acacia seed	Withered Acacia Seed		6938	Seed	
+acacia seed	Acacia Seed		6939	Seed	
+warm seed	Warm Seed		6940	Seed	
 glossy seed	Glossy Seed		6941	Seed	
 dried up seed	Dried-Up Seed		6942	Seed	
 shelled seed	Shelled Seed		6943	Seed	
@@ -5941,6 +6314,51 @@ half moon seed	Half-Moon Seed		6947	Seed
 bumpy seed	Bumpy Seed		6948	Seed	
 contorted seed	Contorted Seed		6949	Seed	
 black seed	Black Seed		6950	Seed	
+high quality sunrise herb seed	High-quality Sunrise Herb Seed		6952	Seed	
+high quality silver azalea seed	High-quality Silver Azalea Seed		6953	Seed	
+high quality fire flake flower seed	High-quality Fire Flake Flower Seed		6954	Seed	
+high quality dry mane grass seed	High-quality Dry Mane Grass Seed		6955	Seed	
+high quality silk honey grass seed	High-quality Silk Honey Grass Seed		6956	Seed	
+high quality fortune teller mushroom hypha	High-quality Fortune Teller Mushroom Hypha		6958	Seed	
+high quality arrow mushroom hypha	High-quality Arrow Mushroom Hypha		6959	Seed	
+high quality dwarf mushroom hypha	High-quality Dwarf Mushroom Hypha		6960	Seed	
+high quality cloud mushroom hypha	High-quality Cloud Mushroom Hypha		6961	Seed	
+high quality sky mushroom hypha	High-quality Sky Mushroom Hypha		6962	Seed	
+high quality tiger mushroom hypha	High-quality Tiger Mushroom Hypha		6963	Seed	
+high quality emperor mushroom hypha	High-quality Emperor Mushroom Hypha		6964	Seed	
+high quality ghost mushroom hypha	High-quality Ghost Mushroom Hypha		6965	Seed	
+high quality fog mushroom hypha	High-quality Fog Mushroom Hypha		6966	Seed	
+high quality hump mushroom hypha	High-quality Hump Mushroom Hypha		6967	Seed	
+high quality bluffer mushroom hypha	High-quality Bluffer Mushroom Hypha		6968	Seed	
+high quality ancient mushroom hypha	High-quality Ancient Mushroom Hypha		6969	Seed	
+high quality amanita mushroom hypha	High-quality Amanita Mushroom Hypha		6970	Seed	
+special sunrise herb seed	Special Sunrise Herb Seed		6972	Seed	
+special silver azalea seed	Special Silver Azalea Seed		6973	Seed	
+special fire flake flower seed	Special Fire Flake Flower Seed		6974	Seed	
+special dry mane grass seed	Special Dry Mane Grass Seed		6975	Seed	
+special silk honey grass seed	Special Silk Honey Grass Seed		6976	Seed	
+special fortune teller mushroom hypha	Special Fortune Teller Mushroom Hypha		6978	Seed	
+special arrow mushroom hypha	Special Arrow Mushroom Hypha		6979	Seed	
+special dwarf mushroom hypha	Special Dwarf Mushroom Hypha		6980	Seed	
+special cloud mushroom hypha	Special Cloud Mushroom Hypha		6981	Seed	
+special sky mushroom hypha	Special Sky Mushroom Hypha		6982	Seed	
+special tiger mushroom hypha	Special Tiger Mushroom Hypha		6983	Seed	
+special emperor mushroom hypha	Special Emperor Mushroom Hypha		6984	Seed	
+special ghost mushroom hypha	Special Ghost Mushroom Hypha		6985	Seed	
+special fog mushroom hypha	Special Fog Mushroom Hypha		6986	Seed	
+special hump mushroom hypha	Special Hump Mushroom Hypha		6987	Seed	
+special bluffer mushroom hypha	Special Bluffer Mushroom Hypha		6988	Seed	
+special ancient mushroom hypha	Special Ancient Mushroom Hypha		6989	Seed	
+special amanita mushroom hypha	Special Amanita Mushroom Hypha		6990	Seed	
+special nolina seed	Special Nolina Seed		6992	Seed	
+special penestraria seed	Special Penestraria Seed		6993	Seed	
+special dalvenia alrea seed	Special Dalvenia Alrea Seed		6994	Seed	
+special bouquet mushroom hypha	Special Bouquet Mushroom Hypha		6995	Seed	
+special leccinum hypha	Special Leccinum Hypha		6996	Seed	
+special purple mushroom hypha	Special Purple Mushroom Hypha		6997	Seed	
+special pie mushroom hypha	Special Pie Mushroom Hypha		6998	Seed	
+high quality acacia seed	High-quality Acacia Seed		6999	Seed	
+special acacia seed	Special Acacia Seed		7000	Seed	
 high quality wheat	High-quality Wheat		7006	Grain	
 high quality barley	High-quality Barley		7007	Grain	
 high quality potato	High-quality Potato		7008	Grain	
@@ -5951,6 +6369,12 @@ special barley	Special Barley		7012	Grain
 special potato	Special Potato		7013	Grain	
 special sweet potato	Special Sweet Potato		7014	Grain	
 special corn	Special Corn		7015	Grain	
+high quality haystack	High-quality Haystack		7024	Seed	
+special haystack	Special Haystack		7025	Seed	
+good chicken feed	Good Chicken Feed		7029	Seed	
+special chicken feed	Special Chicken Feed		7030	Seed	
+magical chicken feed	Magical Chicken Feed		7032	Seed	
+magical haystack	Magical Haystack		7033	Seed	
 strawberry	Strawberry		7304	Fruit	
 pumpkin	Pumpkin		7306	Vegetable	
 grape	Grape		7307	Fruit	
@@ -5960,7 +6384,9 @@ tomato	Tomato		7311	Vegetable
 cherry	Cherry		7314	Seed	
 pear	Pear		7315	Seed	
 banana	Banana		7316	Seed	
+pineapple	Pineapple		7317	Fruit	
 rose	Rose		7319	Plants	
+tulip	Tulip		7320	Plants	
 high quality strawberry	High-quality Strawberry		7321	Fruit	
 special strawberry	Special Strawberry		7322	Fruit	
 high quality pepper	High-quality Pepper		7323	Plants	
@@ -6006,8 +6432,12 @@ ragged five color ferri feather	Ragged Five-Color Ferri Feather		7769	Material
 intact five color ferri feather	Intact Five-Color Ferri Feather		7770	Material	
 full five color ferri feather	Full Five-Color Ferri Feather		7771	Material	
 gazelle meat	Gazelle Meat		7925	Meat	
+unidentifiable fish	Unidentifiable Fish		7952	Meat	
 bird meat	Bird Meat		7953	Meat	
+goat meat	Goat Meat		7957	Meat	
 tiger meat	Tiger Meat		7959	Meat	
+sea lion meat	Sea Lion Meat		7960	Meat	
+rabbit meat	Rabbit Meat		7961	Meat	
 rock elephant meat	Rock Elephant Meat		7962	Meat	
 violent sea monsters bone	Violent Sea Monster's Bone		8008	Material	
 violent sea monsters scale	Violent Sea Monster's Scale		8009	Material	
@@ -6346,6 +6776,26 @@ dried grass carp	Dried Grass Carp		8656	Seafood
 dried dark chub	Dried Dark Chub		8659	Seafood	
 contained boss aura	Contained Boss Aura		8917	Special	
 fiery black ore	Fiery Black Ore		8933	Material	
+chanterelle hypha	Chanterelle Hypha		8934	Seed	
+high quality chanterelle hypha	High-quality Chanterelle Hypha		8935	Seed	
+special chanterelle hypha	Special Chanterelle Hypha		8936	Seed	
+magical chanterelle hypha	Magical Chanterelle Hypha		8937	Seed	
+red spotted amanita hypha	Red-spotted Amanita Hypha		8939	Seed	
+high quality red spotted amanita hypha	High-quality Red-spotted Amanita Hypha		8940	Seed	
+special red spotted amanita hypha	Special Red-spotted Amanita Hypha		8941	Seed	
+magical red spotted amanita hypha	Magical Red-spotted Amanita Hypha		8942	Seed	
+mesima hypha	Mesima Hypha		8944	Seed	
+high quality mesima hypha	High-quality Mesima Hypha		8945	Seed	
+special mesima hypha	Special Mesima Hypha		8946	Seed	
+magical mesima hypha	Magical Mesima Hypha		8947	Seed	
+dictyophora hypha	Dictyophora Hypha		8949	Seed	
+high quality dictyophora hypha	High-quality Dictyophora Hypha		8950	Seed	
+special dictyophora hypha	Special Dictyophora Hypha		8951	Seed	
+magical dictyophora hypha	Magical Dictyophora Hypha		8952	Seed	
+heavenly essence ignore knockback resistance	Heavenly Essence - Ignore Knockback Resistance		8956	Material	
+heavenly essence ignore knockdown resistance	Heavenly Essence - Ignore Knockdown Resistance		8957	Material	
+heavenly essence ignore grapple resistance	Heavenly Essence - Ignore Grapple Resistance		8958	Material	
+heavenly essence ignore stun resistance	Heavenly Essence - Ignore Stun Resistance		8959	Material	
 cooking oil	Cooking Oil		9007	Material	
 ancient cron spice	Ancient Cron Spice		9019	Material	
 soybean oil	Soybean Oil		9020	Material	
@@ -6445,6 +6895,9 @@ design garnier troupe garb dark knight	Design: Garnier Troupe Garb - Dark Knight
 design serendian smith garb dark knight	Design: Serendian Smith Garb - Dark Knight		9598	Special	
 design orwens travel wear dark knight	Design: Orwen's Travel Wear - Dark Knight		9599	Special	
 design jarettes armor dark knight	Design: Jarette's Armor - Dark Knight		9600	Special	
+energizing cron meal	Energizing Cron Meal		9694	Dish	
+paste bait	Paste Bait		9701	Other Consumables	
+high quality paste bait	High-quality Paste Bait		9702	Other Consumables	
 mutant plant	Mutant Plant		9719	Material	
 premature fruit	Premature Fruit		9720	Material	
 seed half eaten by a bird	Seed Half Eaten by a Bird		9721	Material	
@@ -6487,6 +6940,7 @@ dragon slayer patraca blueprint	Dragon Slayer Patraca Blueprint		9790	Material
 starlit jades breath	Starlit Jade's Breath		9792	Misc.	
 heart of kutum	Heart of Kutum		9793	Upgrade	
 dragon slayer trion blueprint	Dragon Slayer Trion Blueprint		9794	Material	
+blush leaf	Blush Leaf		9795	Material	
 dragon slayer soul tome blueprint	Dragon Slayer Soul Tome Blueprint		9797	Material	
 dragon slayer foxtail fans blueprint	Dragon Slayer Foxtail Fans Blueprint		9800	Material	
 guild galley blueprint piece	[Guild] Galley Blueprint Piece		9906	Material	
@@ -6535,32 +6989,64 @@ guild cadria elephant food	[Guild] Cadria Elephant Food		9989	Material
 guild shakatu exotic silk	[Guild] Shakatu Exotic Silk		9990	Material	
 guild shakatu exotic steel	[Guild] Shakatu Exotic Steel		9991	Material	
 militia longsword	Militia Longsword		10002	Weapon	
+elsh longsword	Elsh Longsword		10003	Longsword	
 liverto longsword	Liverto Longsword		10009	Weapon	
+kzarka longsword	Kzarka Longsword		10010	Longsword	
 rosar longsword	Rosar Longsword		10057	Longsword	
+styd longsword	Styd Longsword		10071	Longsword	
+ultimate styd longsword	Ultimate Styd Longsword		10072	Longsword	
 delphad castillions carnage longsword	Delphad Castillion's Carnage Longsword		10082	Longsword	
+offin tetts radiant longsword	Offin Tett's Radiant Longsword		10086	Longsword	
 militia shield	Militia Shield		10104	Sub-weapon	
 rosar shield	Rosar Shield		10125	Shield	
+nouver shield	Nouver Shield		10138	Shield	
+kutum shield	Kutum Shield		10140	Shield	
 militia longbow	Militia Longbow		10202	Weapon	
+elsh longbow	Elsh Longbow		10203	Longbow	
 liverto longbow	Liverto Longbow		10209	Weapon	
+kzarka longbow	Kzarka Longbow		10210	Longbow	
 rosar longbow	Rosar Longbow		10257	Longbow	
+styd longbow	Styd Longbow		10271	Longbow	
+ultimate styd longbow	Ultimate Styd Longbow		10272	Longbow	
 delphad castillions carnage longbow	Delphad Castillion's Carnage Longbow		10282	Longbow	
+offin tetts radiant longbow	Offin Tett's Radiant Longbow		10286	Longbow	
 militia dagger	Militia Dagger		10302	Sub-weapon	
 rosar dagger	Rosar Dagger		10325	Dagger	
+nouver dagger	Nouver Dagger		10338	Dagger	
+kutum dagger	Kutum Dagger		10340	Dagger	
 militia amulet	Militia Amulet		10402	Weapon	
+elsh amulet	Elsh Amulet		10403	Amulet	
 liverto amulet	Liverto Amulet		10409	Weapon	
+kzarka amulet	Kzarka Amulet		10410	Amulet	
 rosar amulet	Rosar Amulet		10457	Amulet	
+styd amulet	Styd Amulet		10471	Amulet	
+ultimate styd amulet	Ultimate Styd Amulet		10472	Amulet	
 delphad castillions carnage amulet	Delphad Castillion's Carnage Amulet		10482	Amulet	
+offin tetts radiant amulet	Offin Tett's Radiant Amulet		10486	Amulet	
 militia talisman	Militia Talisman		10502	Sub-weapon	
 rosar talisman	Rosar Talisman		10525	Talisman	
+nouver talisman	Nouver Talisman		10538	Talisman	
+kutum talisman	Kutum Talisman		10540	Talisman	
 militia axe	Militia Axe		10602	Weapon	
+elsh axe	Elsh Axe		10603	Axe	
 liverto axe	Liverto Axe		10609	Weapon	
+kzarka axe	Kzarka Axe		10610	Axe	
 rosar axe	Rosar Axe		10657	Axe	
+styd axe	Styd Axe		10671	Axe	
+ultimate styd axe	Ultimate Styd Axe		10672	Axe	
 delphad castillions carnage axe	Delphad Castillion's Carnage Axe		10682	Axe	
+offin tetts radiant axe	Offin Tett's Radiant Axe		10686	Axe	
 rosar ornamental knot	Rosar Ornamental Knot		10725	Ornamental Knot	
+nouver ornamental knot	Nouver Ornamental Knot		10738	Ornamental Knot	
+kutum ornamental knot	Kutum Ornamental Knot		10740	Ornamental Knot	
 taritas helmet	Taritas Helmet		10813	Helmet	
 taritas armor	Taritas Armor		10814	Armor	
 taritas gloves	Taritas Gloves		10815	Gloves	
 taritas shoes	Taritas Shoes		10816	Shoes	
+dobart helmet	Dobart Helmet		10889	Helmet	
+dobart armor	Dobart Armor		10890	Armor	
+dobart gloves	Dobart Gloves		10891	Gloves	
+dobart shoes	Dobart Shoes		10892	Shoes	
 rocaba helmet	Rocaba Helmet		10937	Helmet	
 rocaba armor	Rocaba Armor		10938	Armor	
 rocaba gloves	Rocaba Gloves		10939	Gloves	
@@ -6583,16 +7069,33 @@ fortunas luck shoes	Fortuna's Luck Shoes		11012	Shoes
 giaths helmet	Giath's Helmet		11013	Armor	
 red noses armor	Red Nose's Armor		11014	Armor	
 bhegs gloves	Bheg's Gloves		11015	Armor	
+muskans shoes	Muskan's Shoes		11016	Shoes	
 dim tree spirits armor	Dim Tree Spirit's Armor		11017	Armor	
 lemoria helmet	Lemoria Helmet		11070	Helmet	
 lemoria armor	Lemoria Armor		11071	Armor	
 lemoria gloves	Lemoria Gloves		11072	Gloves	
 lemoria shoes	Lemoria Shoes		11073	Shoes	
+leeburs gloves	Leebur's Gloves		11102	Gloves	
+urugons shoes	Urugon's Shoes		11103	Shoes	
+elsh gauntlet	Elsh Gauntlet		11203	Gauntlet	
+liverto gauntlet	Liverto Gauntlet		11209	Gauntlet	
+kzarka gauntlet	Kzarka Gauntlet		11210	Gauntlet	
 rosar gauntlet	Rosar Gauntlet		11221	Gauntlet	
+styd gauntlet	Styd Gauntlet		11222	Gauntlet	
+ultimate styd gauntlet	Ultimate Styd Gauntlet		11223	Gauntlet	
 delphad castillions carnage gauntlet	Delphad Castillion's Carnage Gauntlet		11282	Gauntlet	
+offin tetts radiant gauntlet	Offin Tett's Radiant Gauntlet		11287	Gauntlet	
 rosar vambrace	Rosar Vambrace		11325	Vambrace	
+nouver vambrace	Nouver Vambrace		11338	Vambrace	
+kutum vambrace	Kutum Vambrace		11340	Vambrace	
+elsh kriegsmesser	Elsh Kriegsmesser		11353	Kriegsmesser	
+liverto kriegsmesser	Liverto Kriegsmesser		11359	Kriegsmesser	
+kzarka kriegsmesser	Kzarka Kriegsmesser		11360	Kriegsmesser	
 rosar kriegsmesser	Rosar Kriegsmesser		11371	Kriegsmesser	
+styd kriegsmesser	Styd Kriegsmesser		11372	Kriegsmesser	
+ultimate styd kriegsmesser	Ultimate Styd Kriegsmesser		11373	Kriegsmesser	
 delphad castillions carnage kriegsmesser	Delphad Castillion's Carnage Kriegsmesser		11432	Kriegsmesser	
+offin tetts radiant kriegsmesser	Offin Tett's Radiant Kriegsmesser		11436	Kriegsmesser	
 yuria necklace	Yuria Necklace		11601	Necklace	
 bares necklace	Bares Necklace		11602	Necklace	
 hesus necklace	Hesus Necklace		11603	Necklace	
@@ -6611,6 +7114,7 @@ asulas crimson eye necklace	Asula's Crimson Eye Necklace		11640	Necklace
 deboreka necklace	Deboreka Necklace		11653	Necklace	
 revived river necklace	Revived River Necklace		11662	Necklace	
 revived lunar necklace	Revived Lunar Necklace		11663	Necklace	
+asadal necklace	Asadal Necklace		11688	Necklace	
 apeiron necklace	Apeiron Necklace		11733	Necklace	
 yuria earring	Yuria Earring		11801	Earring	
 bares earring	Bares Earring		11802	Earring	
@@ -6646,6 +7150,7 @@ nert ring	Nert Ring		12011	Ring
 outlaws ring	Outlaw's Ring		12012	Ring	
 blue coral ring	Blue Coral Ring		12017	Ring	
 red coral ring	Red Coral Ring		12018	Ring	
+rich merchants ring	Rich Merchant's Ring		12034	Material	
 forest ronaros ring	Forest Ronaros Ring		12042	Ring	
 asulas crimson eye ring	Asula's Crimson Eye Ring		12044	Ring	
 rainbow coral ring	Rainbow Coral Ring		12045	Ring	
@@ -6676,6 +7181,7 @@ treant spirits hope belt	Treant Spirit's Hope Belt		12243	Belt
 orkinrads belt	Orkinrad's Belt		12251	Belt	
 turos belt	Turo's Belt		12257	Belt	
 deboreka belt	Deboreka Belt		12276	Belt	
+asadal belt	Asadal Belt		12285	Belt	
 apeiron belt	Apeiron Belt		12298	Belt	
 warrior serendian smith garb costume	[Warrior] Serendian Smith Garb (Costume)		12513	Armor	
 berserker serendian smith garb costume	[Berserker] Serendian Smith Garb (Costume)		12514	Armor	
@@ -6862,21 +7368,43 @@ maegu black leopard armor costume	[Maegu] Black Leopard Armor (Costume)		12981	A
 maegu shroud knight armor costume	[Maegu] Shroud Knight Armor (Costume)		12982	Armor	
 triple trinket	Triple Trinket		13002	Sub-weapon	
 rosar trinket	Rosar Trinket		13025	Trinket	
+nouver trinket	Nouver Trinket		13038	Trinket	
+kutum trinket	Kutum Trinket		13040	Trinket	
 black horn bow	Black Horn Bow		13102	Sub-weapon	
 rosar horn bow	Rosar Horn Bow		13125	Horn Bow	
+nouver horn bow	Nouver Horn Bow		13138	Horn Bow	
+kutum horn bow	Kutum Horn Bow		13140	Horn Bow	
 militia shortsword	Militia Shortsword		13202	Weapon	
+elsh shortsword	Elsh Shortsword		13203	Shortsword	
 liverto shortsword	Liverto Shortsword		13209	Weapon	
+kzarka shortsword	Kzarka Shortsword		13210	Shortsword	
 rosar shortsword	Rosar Shortsword		13257	Shortsword	
+styd shortsword	Styd Shortsword		13271	Shortsword	
+ultimate styd shortsword	Ultimate Styd Shortsword		13272	Shortsword	
 delphad castillions carnage shortsword	Delphad Castillion's Carnage Shortsword		13282	Shortsword	
+offin tetts radiant shortsword	Offin Tett's Radiant Shortsword		13286	Shortsword	
 wukong calpheon noble suit costume	[Wukong] Calpheon Noble Suit (Costume)		13299	Armor	
 wukong garnier troupe garb costume	[Wukong] Garnier Troupe Garb (Costume)		13300	Armor	
 militia blade	Militia Blade		13302	Weapon	
+elsh blade	Elsh Blade		13303	Blade	
 liverto blade	Liverto Blade		13309	Weapon	
+kzarka blade	Kzarka Blade		13310	Blade	
 rosar blade	Rosar Blade		13357	Blade	
+styd blade	Styd Blade		13371	Blade	
+ultimate styd blade	Ultimate Styd Blade		13372	Blade	
 delphad castillions carnage blade	Delphad Castillion's Carnage Blade		13382	Blade	
+offin tetts radiant blade	Offin Tett's Radiant Blade		13386	Blade	
+elsh crescent pendulum	Elsh Crescent Pendulum		13403	Crescent Pendulum	
+liverto crescent pendulum	Liverto Crescent Pendulum		13409	Crescent Pendulum	
+kzarka crescent pendulum	Kzarka Crescent Pendulum		13410	Crescent Pendulum	
 rosar crescent pendulum	Rosar Crescent Pendulum		13421	Crescent Pendulum	
+styd crescent pendulum	Styd Crescent Pendulum		13422	Crescent Pendulum	
+ultimate styd crescent pendulum	Ultimate Styd Crescent Pendulum		13423	Crescent Pendulum	
 delphad castillions carnage crescent pendulum	Delphad Castillion's Carnage Crescent Pendulum		13482	Crescent Pendulum	
+offin tetts radiant crescent pendulum	Offin Tett's Radiant Crescent Pendulum		13487	Crescent Pendulum	
 rosar noble sword	Rosar Noble Sword		13525	Noble Sword	
+nouver noble sword	Nouver Noble Sword		13538	Noble Sword	
+kutum noble sword	Kutum Noble Sword		13540	Noble Sword	
 dosa calpheon noble suit costume	[Dosa] Calpheon Noble Suit (Costume)		13662	Armor	
 dosa garnier troupe garb costume	[Dosa] Garnier Troupe Garb (Costume)		13663	Armor	
 dosa delphe knight armor costume	[Dosa] Delphe Knight Armor (Costume)		13664	Armor	
@@ -6895,9 +7423,20 @@ wukong serendian formal suit costume	[Wukong] Serendian Formal Suit (Costume)		1
 wukong valencian travel wear costume	[Wukong] Valencian Travel Wear (Costume)		13688	Armor	
 wukong shroud knight armor costume	[Wukong] Shroud Knight Armor (Costume)		13689	Armor	
 wukong serendian smith garb costume	[Wukong] Serendian Smith Garb (Costume)		13691	Armor	
+elsh crossbow	Elsh Crossbow		13703	Crossbow	
+liverto crossbow	Liverto Crossbow		13709	Crossbow	
+kzarka crossbow	Kzarka Crossbow		13710	Crossbow	
 rosar crossbow	Rosar Crossbow		13757	Crossbow	
+styd crossbow	Styd Crossbow		13771	Crossbow	
+ultimate styd crossbow	Ultimate Styd Crossbow		13772	Crossbow	
 delphad castillions carnage crossbow	Delphad Castillion's Carnage Crossbow		13782	Crossbow	
+offin tetts radiant crossbow	Offin Tett's Radiant Crossbow		13786	Crossbow	
 rosar raghon	Rosar Ra'ghon		13825	Ra'ghon	
+nouver raghon	Nouver Ra'ghon		13838	Ra'ghon	
+kutum raghon	Kutum Ra'ghon		13840	Ra'ghon	
+greatbow of fate	Greatbow of Fate		13901	Greatbow	
+saiphir greatbow	Saiphir Greatbow		13902	Greatbow	
+dandelion greatbow	Dandelion Greatbow		13903	Greatbow	
 delphad castillions carnage greatbow	Delphad Castillion's Carnage Greatbow		13913	Weapon	
 alchemists clothes	Alchemist's Clothes		14001	Armor	
 craftsmans clothes	Craftsman's Clothes		14004	Armor	
@@ -6936,20 +7475,67 @@ ninja garnier troupe garb costume	[Ninja] Garnier Troupe Garb (Costume)		14344	A
 dark knight calpheon noble dress costume	[Dark Knight] Calpheon Noble Dress (Costume)		14347	Armor	
 dark knight garnier troupe garb costume	[Dark Knight] Garnier Troupe Garb (Costume)		14348	Armor	
 strong staff	Strong Staff		14402	Weapon	
+elsh staff	Elsh Staff		14403	Staff	
 liverto staff	Liverto Staff		14409	Weapon	
+kzarka staff	Kzarka Staff		14410	Staff	
 rosar staff	Rosar Staff		14457	Staff	
+styd staff	Styd Staff		14471	Staff	
+ultimate styd staff	Ultimate Styd Staff		14472	Staff	
 delphad castillions carnage staff	Delphad Castillion's Carnage Staff		14482	Staff	
+offin tetts radiant staff	Offin Tett's Radiant Staff		14486	Staff	
 triple kunai	Triple Kunai		14502	Sub-weapon	
 rosar kunai	Rosar Kunai		14525	Kunai	
+nouver kunai	Nouver Kunai		14538	Kunai	
+kutum kunai	Kutum Kunai		14540	Kunai	
 militia shuriken	Militia Shuriken		14602	Sub-weapon	
 rosar shuriken	Rosar Shuriken		14625	Shuriken	
+nouver shuriken	Nouver Shuriken		14638	Shuriken	
+kutum shuriken	Kutum Shuriken		14640	Shuriken	
 mercenarys steel greatsword	Mercenary's Steel Greatsword		14701	Weapon	
+dandelion greatsword	Dandelion Greatsword		14702	Greatsword	
 mercenarys greatsword	Mercenary's Greatsword		14703	Weapon	
 spell of seduction scythe	Spell of Seduction Scythe		14711	Weapon	
+dandelion scythe	Dandelion Scythe		14712	Scythe	
+scythe of seduction	Scythe of Seduction		14713	Scythe	
 upgraded iron buster	Upgraded Iron Buster		14721	Weapon	
+dandelion iron buster	Dandelion Iron Buster		14722	Iron Buster	
+rough iron buster	Rough Iron Buster		14723	Iron Buster	
 heiresss kamasylven sword	Heiress's Kamasylven Sword		14731	Weapon	
+dandelion kamasylven sword	Dandelion Kamasylven Sword		14732	Kamasylven Sword	
+small tree spirits kamasylven sword	Small Tree Spirit's Kamasylven Sword		14733	Kamasylven Sword	
 azure thunder celestial bo staff	Azure Thunder Celestial Bo Staff		14741	Weapon	
+dandelion celestial bo staff	Dandelion Celestial Bo Staff		14742	Celestial Bo Staff	
 practice celestial bo staff	Practice Celestial Bo Staff		14743	Weapon	
+piece of purification lancia	Piece of Purification Lancia		14751	Lancia	
+dandelion lancia	Dandelion Lancia		14752	Lancia	
+schzeriel lancia	Schzeriel Lancia		14753	Lancia	
+immaculate crescent blade	Immaculate Crescent Blade		14761	Crescent Blade	
+dandelion crescent blade	Dandelion Crescent Blade		14762	Crescent Blade	
+iron crescent blade	Iron Crescent Blade		14763	Crescent Blade	
+frosty cloud kerispear	Frosty Cloud Kerispear		14771	Kerispear	
+dandelion kerispear	Dandelion Kerispear		14772	Kerispear	
+sundo kerispear	Sundo Kerispear		14773	Kerispear	
+yagakmu sura katana	Yagakmu Sura Katana		14781	Sura Katana	
+dandelion sura katana	Dandelion Sura Katana		14782	Sura Katana	
+tempest sura katana	Tempest Sura Katana		14783	Sura Katana	
+oekis sah chakram	Oeki's Sah Chakram		14791	Sah Chakram	
+dandelion sah chakram	Dandelion Sah Chakram		14792	Sah Chakram	
+sonan sah chakram	Sonan Sah Chakram		14793	Sah Chakram	
+alloria aad sphera	Alloria Aad Sphera		14801	Aad Sphera	
+dandelion aad sphera	Dandelion Aad Sphera		14802	Aad Sphera	
+pri aad sphera	Pri Aad Sphera		14803	Aad Sphera	
+lord godr sphera	Lord Godr Sphera		14811	Godr Sphera	
+dandelion godr sphera	Dandelion Godr Sphera		14812	Godr Sphera	
+tati godr sphera	Tati Godr Sphera		14813	Godr Sphera	
+light swallowing vediant	Light-Swallowing Vediant		14816	Vediant	
+dandelion vediant	Dandelion Vediant		14817	Vediant	
+thorn tree vediant	Thorn Tree Vediant		14818	Vediant	
+backflow gardbrace	Backflow Gardbrace		14821	Gardbrace	
+dandelion gardbrace	Dandelion Gardbrace		14822	Gardbrace	
+iron chain gardbrace	Iron Chain Gardbrace		14823	Gardbrace	
+baconaua cestus	Baconaua Cestus		14829	Cestus	
+dandelion cestus	Dandelion Cestus		14830	Cestus	
+kamalam cestus	Kamalam Cestus		14831	Cestus	
 warrior serendian soldier armor costume	[Warrior] Serendian Soldier Armor (Costume)		14941	Armor	
 berserker serendian soldier armor costume	[Berserker] Serendian Soldier Armor (Costume)		14942	Armor	
 sorceress serendian smith garb costume	[Sorceress] Serendian Smith Garb (Costume)		14943	Armor	
@@ -7003,6 +7589,7 @@ magic crystal of crimson flame carnage	Magic Crystal of Crimson Flame - Carnage	
 magic crystal of crimson flame carnage	Magic Crystal of Crimson Flame - Carnage	magic-crystal-of-crimson-flame-carnage-15005	15005	Magic Crystal	
 magic crystal of perfection	Magic Crystal of Perfection		15021	Functional Crystal	
 magic crystal of the sun ensnare	Magic Crystal of the Sun - Ensnare		15029	Magic Crystal	
+dim magic crystal life	Dim Magic Crystal: Life		15046	Functional Crystal	
 black magic crystal precision	Black Magic Crystal - Precision		15201	Attack Crystal	
 black magic crystal power	Black Magic Crystal - Power		15202	Attack Crystal	
 black magic crystal armor	Black Magic Crystal - Armor		15206	Defense Crystal	
@@ -7073,6 +7660,7 @@ combined magic crystal gervish	Combined Magic Crystal - Gervish		15662	Combined 
 combined magic crystal macalod	Combined Magic Crystal - Macalod		15663	Combined Crystal	
 combined magic crystal hoom	Combined Magic Crystal - Hoom		15664	Combined Crystal	
 ancient magic crystal of nature fighting spirit	Ancient Magic Crystal of Nature - Fighting Spirit		15712	Defense Crystal	
+ancient magic crystal of nature sturdiness	Ancient Magic Crystal of Nature - Sturdiness		15713	Material	
 ancient magic crystal of nature giant	Ancient Magic Crystal of Nature - Giant		15714	Defense Crystal	
 bonghwangs fragment	Bonghwang's Fragment		15729	Combined Crystal	
 haetaes fragment	Haetae's Fragment		15731	Combined Crystal	
@@ -7086,7 +7674,9 @@ black stone bundle 5	Black Stone Bundle: 5		15945	Pearl Item
 black stone bundle 3	Black Stone Bundle: 3	black-stone-bundle-3-15946	15946	Pearl Item	
 black stone bundle 5	Black Stone Bundle: 5	black-stone-bundle-5-15947	15947	Pearl Item	
 black spirits claw	Black Spirit's Claw		16008	Special	
+lafi bedmountains upgraded compass	Lafi Bedmountain's Upgraded Compass		16016	Special	
 travelers map	Traveler's Map		16017	Other Consumables	
+archaeologists map	Archaeologist's Map		16019	Special	
 cron stone	Cron Stone		16080	Special	
 lumbering axe	Lumbering Axe	lumbering-axe-16133	16133	Material	
 fluid collector	Fluid Collector	fluid-collector-16134	16134	Material	
@@ -7095,10 +7685,16 @@ butcher knife	Butcher Knife	butcher-knife-16136	16136	Material
 tanning knife	Tanning Knife	tanning-knife-16137	16137	Material	
 pickaxe	Pickaxe	pickaxe-16138	16138	Material	
 shabby shovel	Shabby Shovel		16139	Material	
+triple float fishing rod	Triple-Float Fishing Rod		16153	Fishing Tools	
+florin fishing rod	Florin Fishing Rod		16166	Fishing Tools	
 oil for lantern	Oil for Lantern		16174	Material	
+sealed golden treasure chest	Sealed Golden Treasure Chest		16242	Other Consumables	
+combat trina lead bullet	[Combat] Trina Lead Bullet		16380	Siege Items	
+dostter steel hoe	Dostter Steel Hoe		16540	Hoe	
 event perfume of courage	[Event] Perfume of Courage		16653	Potion	
 event perfume of deep sea	[Event] Perfume of Deep Sea		16990	Potion	
 event perfume of khalk	[Event] Perfume of Khalk		16997	Potion	
+jukebox conch shell	[Jukebox] Conch Shell		24001	Others	
 straw basket	Straw Basket		24101	Material	
 straw prop	Straw Prop		24103	Material	
 straw container	Straw Container		24104	Material	
@@ -7122,9 +7718,25 @@ can monsters be safely controlled	Can Monsters Be Safely Controlled??		24125	Mat
 black death	Black Death		24126	Material	
 handled brass candlestick	Handled Brass Candlestick		24127	Material	
 short tin candlestick	Short Tin Candlestick		24131	Material	
+cheese	Cheese	cheese-24142	24142	Decoration	
+pan with a fried egg	Pan with a Fried Egg		24144	Decoration	
+plate of fish	Plate of Fish		24145	Decoration	
+plate of assorted fruits	Plate of Assorted Fruits		24146	Decoration	
+plate of big chunk of meat	Plate of Big Chunk of Meat		24147	Decoration	
+plate of chopped meat	Plate of Chopped Meat		24148	Decoration	
+plate of soup	Plate of Soup		24149	Decoration	
+pot of soup	Pot of Soup		24151	Decoration	
+plate of turkey	Plate of Turkey		24153	Decoration	
+standing beer keg	Standing Beer Keg		24155	Decoration	
+velian wine	Velian Wine		24157	Decoration	
+long neck vase	Long Neck Vase		24160	Decoration	
+reading desk with an opened map	Reading Desk with an Opened Map		24188	Decoration	
+map cabinet	Map Cabinet		24189	Decoration	
 flower pot	Flower Pot		24195	Material	
 flower pot	Flower Pot	flower-pot-24196	24196	Material	
 flower pot	Flower Pot	flower-pot-24197	24197	Material	
+sack	Sack		24199	Decoration	
+pile of sacks	Pile of Sacks		24200	Decoration	
 ancient artifact china	Ancient Artifact China		24213	Decoration	
 ancient artifact pot	Ancient Artifact Pot		24214	Decoration	
 small flower pot basket	Small Flower Pot Basket		24250	Furniture	
@@ -7132,12 +7744,21 @@ multipurpose vase	Multipurpose Vase		24258	Furniture
 manor vatus outdoor chair	[Manor] Vatu's Outdoor Chair		24528	Furniture	
 plain wall tapestry	Plain Wall Tapestry		24601	Material	
 cupboard	Cupboard		24604	Material	
+cupboard	Cupboard	cupboard-24605	24605	Decoration	
+cupboard	Cupboard	cupboard-24606	24606	Decoration	
 dish rack	Dish Rack		24607	Material	
+cauldron on a holder	Cauldron on a Holder		24610	Decoration	
 landscape painting of demi river	Landscape Painting of Demi River		24611	Material	
 landscape painting of foggy serendia	Landscape Painting of Foggy Serendia		24612	Material	
 landscape painting of a windmill	Landscape Painting of a Windmill		24613	Material	
 landscape painting of a tree	Landscape Painting of a Tree		24614	Material	
 landscape painting of serendia prairie	Landscape Painting of Serendia Prairie		24615	Material	
+bunch of dried roses	Bunch of Dried Roses		24619	Decoration	
+tulip lantern	Tulip Lantern		24620	Decoration	
+bunch of garlic	Bunch of Garlic		24621	Decoration	
+giant fish bone wall ornament	Giant Fish Bone Wall Ornament		24622	Wall/Curtain	
+sunflower wall ornament	Sunflower Wall Ornament		24624	Wall/Curtain	
+king clam wall ornament	King Clam Wall Ornament		24626	Wall/Curtain	
 calpheon scenery	Calpheon Scenery		24628	Material	
 cron castle landscape	Cron Castle Landscape		24629	Material	
 dark shadow of the shrine	Dark Shadow of the Shrine		24630	Material	
@@ -7145,6 +7766,7 @@ costa farm landscape	Costa Farm Landscape		24631	Material
 velia watchtower and cron castle landscape	Velia Watchtower and Cron Castle Landscape		24632	Material	
 painting of wizards tower	Painting of Wizard's Tower		24633	Material	
 ancient slate ornament	Ancient Slate Ornament		24634	Wall/Curtain	
+single display stand	Single Display Stand		24801	Decoration	
 basket	Basket		24805	Material	
 basket	Basket	basket-24806	24806	Material	
 basket	Basket	basket-24807	24807	Material	
@@ -7152,9 +7774,25 @@ basket	Basket	basket-24808	24808	Material
 plain carpet	Plain Carpet		24810	Material	
 floor carpet	Floor Carpet	floor-carpet-24811	24811	Material	
 bright carpet	Bright Carpet		24812	Material	
+vase	Vase		24823	Decoration	
+tripod cauldron	Tripod Cauldron		24824	Decoration	
+barrel	Barrel		24825	Decoration	
+red rose vase	Red Rose Vase		24829	Decoration	
+yellow tulip pot	Yellow Tulip Pot		24830	Decoration	
+sunflower vase	Sunflower Vase		24831	Decoration	
+strawberry basket	Strawberry Basket		24832	Decoration	
+olive tree pot	Olive Tree Pot		24833	Decoration	
+oddly shaped pumpkin	Oddly Shaped Pumpkin		24834	Decoration	
+pickled onion	Pickled Onion		24835	Decoration	
+giant fish bone	Giant Fish Bone		24836	Decoration	
+bronze goblet	Bronze Goblet		24837	Decoration	
+cron castle gold coin	Cron Castle Gold Coin		24838	Decoration	
+king clam	King Clam		24839	Decoration	
+turban shell	Turban Shell		24840	Decoration	
 ancient kamel statue	Ancient Kamel Statue		24841	Decoration	
 odraxxia carpet	O'draxxia Carpet		24879	Furniture	
 odraxxia comb patterned carpet	O'draxxia Comb Patterned Carpet		24880	Furniture	
+caged owl	Caged Owl		25002	Others	
 stuffed winter bear head	Stuffed Winter Bear Head		25101	Decoration	
 stuffed snowfield yak head	Stuffed Snowfield Yak Head		25102	Decoration	
 stuffed black snowfield yak head	Stuffed Black Snowfield Yak Head		25103	Decoration	
@@ -7176,6 +7814,10 @@ manor stuffed rock elephant	[Manor] Stuffed Rock Elephant		25224	Decoration
 manor stuffed golden leaf snake	[Manor] Stuffed Golden Leaf Snake		25225	Decoration	
 manor stuffed cliffside mountain sheep	[Manor] Stuffed Cliffside Mountain Sheep		25226	Decoration	
 manor stuffed coral stoneback crab	[Manor] Stuffed Coral Stoneback Crab		25227	Decoration	
+open curtain	Open Curtain		25602	Wall/Curtain	
+cotton curtain	Cotton Curtain		25604	Wall/Curtain	
+silk curtain	Silk Curtain		25605	Wall/Curtain	
+wool curtain	Wool Curtain		25606	Wall/Curtain	
 masterpiece remitaronsoms lumaloft lamp	Masterpiece: Remitaronsom's Lumaloft Lamp		31650	Furniture	
 masterpiece star of nostos	Masterpiece: Star of Nostos		31651	Furniture	
 masterpiece ataniss shining bowl	Masterpiece: Atanis's Shining Bowl		31652	Furniture	
@@ -7271,12 +7913,34 @@ ancient narcs crimson tear	Ancient Narc's Crimson Tear		40708	Special
 ancient rons tintinnabulum	Ancient Ron's Tintinnabulum		40709	Special	
 ancient ash halfmoon kagtunak	Ancient Ash Halfmoon Kagtunak		40710	Special	
 ancient markthanans gland	Ancient Markthanan's Gland		40711	Special	
+musical spirits sound stone	Musical Spirit's Sound Stone		40714	Special	
+night crows dawn stone	Night Crow's Dawn Stone		40715	Special	
+gayaks courage stone	Gayak's Courage Stone		40716	Special	
+krogdalos protection stone	Krogdalo's Protection Stone		40717	Special	
+everlasting water	Everlasting Water		40745	Material	
+dawnwish petal	Dawnwish Petal		40746	Special	
 katzvariaks venom	Katzvariak's Venom		40752	Special	
+markthanans greed	Markthanan's Greed		40753	Special	
 valtarras memory	Valtarra's Memory		40754	Special	
+valtarras nail	Valtarra's Nail		40755	Special	
 narcs solace	Narc's Solace		40756	Special	
+narcs tear	Narc's Tear		40757	Special	
 tranquil tinniolum	Tranquil Tinniolum		40758	Special	
+forests whisper	Forest's Whisper		40759	Special	
 blood wolfs oath	Blood Wolf's Oath		40760	Special	
+crimson breath of resentment	Crimson Breath of Resentment		40761	Special	
 dragons fang	Dragon's Fang		40762	Special	
+dragons roar	Dragon's Roar		40763	Special	
+sherekhans panacea	Sherekhan's Panacea		40764	Special	
+valtarras clairvoyance	Valtarra's Clairvoyance		40765	Special	
+narcs crimson tear	Narc's Crimson Tear		40766	Special	
+rons tintinnabulum	Ron's Tintinnabulum		40767	Special	
+ash halfmoon kagtunak	Ash Halfmoon Kagtunak		40768	Special	
+markthanans gland	Markthanan's Gland		40769	Special	
+ornettes spirit essence	Ornette's Spirit Essence		40770	Potion	
+odores spirit essence	Odore's Spirit Essence		40771	Potion	
+blessed spirit essence	Blessed Spirit Essence		40772	Potion	
+greater blessed spirit essence	Greater Blessed Spirit Essence		40775	Potion	
 dew of tranquil forest	Dew of Tranquil Forest		40968	Material	
 guild essence of fury	[Guild] Essence of Fury		42073	Material	
 chenga crystal of wisdom	Chenga Crystal of Wisdom		42094	Material	
@@ -7315,6 +7979,8 @@ black dirt	Black Dirt		44118	Material
 viscous liquid	Viscous Liquid		44126	Material	
 ancient artifact	Ancient Artifact		44138	Material	
 contaminated tooth	Contaminated Tooth		44141	Material	
+gold key	Gold Key		44164	Other Consumables	
+silver key	Silver Key		44165	Other Consumables	
 hard timber fragment	Hard Timber Fragment		44169	Material	
 broken shackles	Broken Shackles		44172	Material	
 useful coin pouch	Useful Coin Pouch		44174	Material	
@@ -7359,6 +8025,7 @@ lafi bedmountains upgraded compass parts	Lafi Bedmountain's Upgraded Compass Par
 soiled sicils necklace	Soiled Sicil's Necklace		44284	Material	
 sicils shattered necklace	Sicil's Shattered Necklace		44285	Material	
 part for explorers compass	Part for Explorer's Compass		44286	Item Parts	
+peridot leaf	Peridot Leaf		44295	Material	
 wind spirit stone fragment	Wind Spirit Stone Fragment		44304	Material	
 earth spirit stone fragment	Earth Spirit Stone Fragment		44305	Material	
 water spirit stone fragment	Water Spirit Stone Fragment		44306	Material	
@@ -7366,6 +8033,7 @@ gazelle fur	Gazelle Fur		44310	Material
 tree spirit stone fragment	Tree Spirit Stone Fragment		44311	Material	
 mushroom hypha	Mushroom Hypha		44322	Material	
 atanis sheet music	Atanis Sheet Music		44327	Material	
+vells concentrated magic	Vell's Concentrated Magic		44335	Misc.	
 alchemy stone shard	Alchemy Stone Shard		44336	Misc.	
 mysterious seed	Mysterious Seed		44337	Material	
 elixir of gentle scent	Elixir of Gentle Scent		44348	Material	
@@ -7408,7 +8076,6 @@ broken horn fragment	Broken Horn Fragment		44454	Material
 old warriors horn decoration	Old Warrior's Horn Decoration		44455	Material	
 golems heart fragment	Golem's Heart Fragment		44456	Material	
 purple floating stone fragment	Purple Floating Stone Fragment		44458	Material	
-flame of despair	Flame of Despair		44462	Misc.	
 embers of despair	Embers of Despair		44475	Misc.	
 shard of the vengeful undead	Shard of the Vengeful Undead		44477	Material	
 oily orange mushroom	Oily Orange Mushroom		44482	Material	
@@ -7421,7 +8088,6 @@ proof of blind faith	Proof of Blind Faith		44489	Material
 starlit jade powder	Starlit Jade Powder		44490	Material	
 evergrowing scale	Evergrowing Scale		44495	Material	
 winter tree snow crystal	Winter Tree Snow Crystal		44496	Material	
-flame of frost	Flame of Frost		44497	Misc.	
 embers of frost	Embers of Frost		44498	Misc.	
 murrowak crystal carapace	Murrowak Crystal Carapace		44501	Material	
 bronze fragment of delusion	Bronze Fragment of Delusion		44516	Material	
@@ -7449,20 +8115,31 @@ sharp bone fragment	Sharp Bone Fragment		44852	Material
 armor fragment	Armor Fragment	armor-fragment-44858	44858	Material	
 quturans left lung	Quturan's Left Lung		45013	Special	
 quturans right lung	Quturan's Right Lung		45014	Special	
+la orzeca helmet box	La Orzeca Helmet Box		45015	Pearl Item	
+la orzeca armor box	La Orzeca Armor Box		45016	Pearl Item	
 quturans black leaf	Quturan's Black Leaf		45017	Special	
 quturans ashen leaf	Quturan's Ashen Leaf		45018	Special	
+js hammer of precision	J's Hammer of Precision		45078	Special	
 essence of honor	Essence of Honor		45105	Material	
 essence of gallantry	Essence of Gallantry		45107	Material	
+sealed nouverikant helmet	Sealed Nouverikant Helmet		45143	Pearl Item	
+sealed nouverikant armor	Sealed Nouverikant Armor		45144	Pearl Item	
 golden galley figurine	Golden Galley Figurine		45151	Material	
 elaborate pearl necklace	Elaborate Pearl Necklace		45152	Material	
 obsidian crystal bracelet	Obsidian Crystal Bracelet		45153	Material	
 old moon alchemy catalyst	Old Moon Alchemy Catalyst		45162	Material	
+sturdy alchemy stone of destruction	Sturdy Alchemy Stone of Destruction		45216	Destruction	
+sharp alchemy stone of destruction	Sharp Alchemy Stone of Destruction		45220	Destruction	
 resplendent alchemy stone of destruction	Resplendent Alchemy Stone of Destruction		45224	Destruction	
 splendid alchemy stone of destruction	Splendid Alchemy Stone of Destruction		45228	Destruction	
 shining alchemy stone of destruction	Shining Alchemy Stone of Destruction		45232	Destruction	
+sturdy alchemy stone of protection	Sturdy Alchemy Stone of Protection		45248	Protection	
+sharp alchemy stone of protection	Sharp Alchemy Stone of Protection		45252	Protection	
 resplendent alchemy stone of protection	Resplendent Alchemy Stone of Protection		45256	Protection	
 splendid alchemy stone of protection	Splendid Alchemy Stone of Protection		45260	Protection	
 shining alchemy stone of protection	Shining Alchemy Stone of Protection		45264	Protection	
+sturdy alchemy stone of life	Sturdy Alchemy Stone of Life		45280	Life	
+sharp alchemy stone of life	Sharp Alchemy Stone of Life		45284	Life	
 resplendent alchemy stone of life	Resplendent Alchemy Stone of Life		45288	Life	
 splendid alchemy stone of life	Splendid Alchemy Stone of Life		45292	Life	
 shining alchemy stone of life	Shining Alchemy Stone of Life		45296	Life	
@@ -7485,6 +8162,22 @@ centaurus mane	Centaurus Mane	centaurus-mane-45988	45988	Material
 warders token piece	Warder's Token Piece	warders-token-piece-45989	45989	Material	
 sulfur fragment	Sulfur Fragment	sulfur-fragment-45990	45990	Material	
 ship license srulks humble fishing boat	Ship License: Srulk's Humble Fishing Boat		49020	Mount, Ship & Wagon	
+ship license epheria carrack advance	Ship License: Epheria Carrack - Advance		49029	License	
+ship license epheria carrack balance	Ship License: Epheria Carrack - Balance		49030	License	
+ship license epheria carrack volante	Ship License: Epheria Carrack - Volante		49031	License	
+ship license epheria carrack valor	Ship License: Epheria Carrack - Valor		49032	License	
+fishing boat cargo container of abundance	Fishing Boat Cargo Container of Abundance		49205	Cargo	
+valencia rowboat cargo container	Valencia Rowboat Cargo Container		49206	Cargo	
+kaia fishing boat cargo container	Kaia Fishing Boat Cargo Container		49210	Cargo	
+kaia rowboat cargo container	Kaia Rowboat Cargo Container		49211	Cargo	
+fishing boat prow of abundance	Fishing Boat Prow of Abundance		49306	Prow	
+valencia rowboat prow	Valencia Rowboat Prow		49307	Prow	
+kaia fishing boat prow	Kaia Fishing Boat Prow		49310	Prow	
+kaia rowboat prow	Kaia Rowboat Prow		49311	Prow	
+fishing boat decoration of abundance	Fishing Boat Decoration of Abundance		49405	Decoration	
+valencia rowboat decoration	Valencia Rowboat Decoration		49406	Decoration	
+kaia fishing boat decoration	Kaia Fishing Boat Decoration		49410	Decoration	
+kaia rowboat decoration	Kaia Rowboat Decoration		49411	Decoration	
 epheria caravel verisha cannon	Epheria Caravel: Verisha Cannon		49651	Mount, Ship & Wagon	
 epheria caravel white wind sail	Epheria Caravel: White Wind Sail		49652	Mount, Ship & Wagon	
 epheria caravel brass figurehead	Epheria Caravel: Brass Figurehead		49653	Mount, Ship & Wagon	
@@ -7497,23 +8190,54 @@ epheria carrack toro cannon	Epheria Carrack: Toro Cannon		49742	Mount, Ship & Wa
 epheria carrack toro sail	Epheria Carrack: Toro Sail		49743	Mount, Ship & Wagon	
 epheria carrack toro figurehead	Epheria Carrack: Toro Figurehead		49744	Mount, Ship & Wagon	
 epheria carrack toro plating	Epheria Carrack: Toro Plating		49745	Mount, Ship & Wagon	
+old moon camping shop contract	Old Moon Camping Shop Contract		49805	Other Tools	
 old moon camping container contract	Old Moon Camping Container Contract		49807	Pearl Item	
 ship upgrade permit epheria sailboat	Ship Upgrade Permit: Epheria Sailboat		49950	Mount, Ship & Wagon	
 horse emblem beginners brown horse	Horse Emblem: Beginner's Brown Horse		50001	Mount, Ship & Wagon	
 horse emblem beginners gray horse	Horse Emblem: Beginner's Gray Horse		50003	Mount, Ship & Wagon	
+registration light brown camel	Registration: Light Brown Camel		50006	Registration	
 donkey emblem gray donkey	Donkey Emblem: Gray Donkey		50008	Mount, Ship & Wagon	
 donkey emblem healthy gray donkey	Donkey Emblem: Healthy Gray Donkey		50010	Mount, Ship & Wagon	
 donkey emblem strong black donkey	Donkey Emblem: Strong Black Donkey		50011	Mount, Ship & Wagon	
 donkey emblem brown donkey	Donkey Emblem: Brown Donkey		50015	Mount, Ship & Wagon	
 donkey emblem black donkey	Donkey Emblem: Black Donkey		50016	Mount, Ship & Wagon	
+registration deep brown camel	Registration: Deep Brown Camel		50018	Registration	
 swaying wind shard	Swaying Wind Shard		50802	Courser Training	
 rumbling earth shard	Rumbling Earth Shard		50803	Courser Training	
+spirit pouch of ferocious beast	Spirit Pouch of Ferocious Beast		50806	Courser Training	
 pure forest breath	Pure Forest Breath		50807	Courser Training	
+rainbow gem fruit	Rainbow Gem Fruit		50808	Courser Training	
+breezy conch seaweed	Breezy Conch Seaweed		50809	Courser Training	
+deep blue hoof root	Deep Blue Hoof Root		50810	Courser Training	
 white plume champron	White Plume Champron		52501	Mount, Ship & Wagon	
+steel champron of fighting spirit	Steel Champron of Fighting Spirit		52505	Champron	
+donkey light red plumed champron	[Donkey] Light Red Plumed Champron		52519	Mount, Ship & Wagon	
 shabby leather barding	Shabby Leather Barding		52601	Mount, Ship & Wagon	
+leather barding of storm	Leather Barding of Storm		52604	Barding	
+steel barding of fighting spirit	Steel Barding of Fighting Spirit		52605	Barding	
+donkey shabby leather barding	[Donkey] Shabby Leather Barding		52619	Mount, Ship & Wagon	
 shabby leather saddle	Shabby Leather Saddle		52701	Mount, Ship & Wagon	
+leather saddle of storm	Leather Saddle of Storm		52704	Saddle	
+leather saddle of fighting spirit	Leather Saddle of Fighting Spirit		52705	Saddle	
+donkey shabby leather saddle	[Donkey] Shabby Leather Saddle		52719	Mount, Ship & Wagon	
 shabby hide stirrups	Shabby Hide Stirrups		52801	Mount, Ship & Wagon	
+leather stirrups of storm	Leather Stirrups of Storm		52804	Stirrups	
+leather stirrups of fighting spirit	Leather Stirrups of Fighting Spirit		52805	Stirrups	
+donkey shabby leather stirrups	[Donkey] Shabby Leather Stirrups		52819	Mount, Ship & Wagon	
 weak iron horseshoe	Weak Iron Horseshoe		52901	Mount, Ship & Wagon	
+steel horseshoe of storm	Steel Horseshoe of Storm		52904	Horseshoe	
+steel horseshoe of fighting spirit	Steel Horseshoe of Fighting Spirit		52905	Horseshoe	
+donkey weak iron horseshoe	[Donkey] Weak Iron Horseshoe		52919	Horseshoe	
+high quality merchant wagon wheel	High-quality Merchant Wagon Wheel		53408	Wheel	
+high quality noble wagon wheel	High-quality Noble Wagon Wheel		53409	Wheel	
+high quality merchant wagon cover	High-quality Merchant Wagon Cover		53508	Cover	
+high quality noble wagon cover	High-quality Noble Wagon Cover		53509	Cover	
+high quality four wheeled wagon badge	High-quality Four-wheeled Wagon Badge		53710	Emblem	
+wagon lamp	Wagon Lamp		53801	Lamp	
+large wagon lamp	Large Wagon Lamp		53802	Lamp	
+remitaronsoms lumaloft lamp	Remitaronsom's Lumaloft Lamp		53803	Mount, Ship & Wagon	
+faelight fragment	Faelight Fragment		53804	Material	
+lumentrace	Lumentrace		53805	Material	
 wagon horse	Wagon Horse		53901	Mount, Ship & Wagon	
 first grade wagon horse	First-grade Wagon Horse		53902	Mount, Ship & Wagon	
 carrot	Carrot		54001	Feed	
@@ -7523,8 +8247,18 @@ high quality wagon repair kit	High-quality Wagon Repair Kit		54009	Mount, Ship &
 dried briar	Dried Briar		54012	Mount, Ship & Wagon	
 cheap feed	Cheap Feed		54016	Mount, Ship & Wagon	
 acacia leaf	Acacia Leaf		54020	Mount, Ship & Wagon	
+high quality acacia leaf	High-quality Acacia Leaf		54021	Feed	
+special acacia leaf	Special Acacia Leaf		54022	Feed	
 guild breezy crystal	[Guild] Breezy Crystal		54024	Material	
 old totem of the sea	Old Totem of the Sea		54201	Mount, Ship & Wagon	
+old totem of the sea	Old Totem of the Sea	old-totem-of-the-sea-54202	54202	Totem	
+old totem of the sea	Old Totem of the Sea	old-totem-of-the-sea-54203	54203	Totem	
+plain totem of the sea	Plain Totem of the Sea		54205	Totem	
+plain totem of the sea	Plain Totem of the Sea	plain-totem-of-the-sea-54206	54206	Totem	
+plain totem of the sea	Plain Totem of the Sea	plain-totem-of-the-sea-54207	54207	Totem	
+plain totem of the sea	Plain Totem of the Sea	plain-totem-of-the-sea-54208	54208	Totem	
+hard totem of the sea	Hard Totem of the Sea		54209	Totem	
+hard totem of the sea	Hard Totem of the Sea	hard-totem-of-the-sea-54210	54210	Totem	
 old totem of the sea beltfish	Old Totem of the Sea [Beltfish]		54225	Mount, Ship & Wagon	
 old totem of the sea ray	Old Totem of the Sea [Ray]		54249	Mount, Ship & Wagon	
 old totem of the sea amberjack	Old Totem of the Sea [Amberjack]		54273	Mount, Ship & Wagon	
@@ -7582,7 +8316,9 @@ epheria carrack parts upgrade permit advance	Epheria Carrack Parts Upgrade Permi
 epheria carrack parts upgrade permit balance	Epheria Carrack Parts Upgrade Permit: Balance		59317	Material	
 epheria carrack parts upgrade permit volante	Epheria Carrack Parts Upgrade Permit: Volante		59318	Material	
 epheria carrack parts upgrade permit valor	Epheria Carrack Parts Upgrade Permit: Valor		59319	Material	
+symbol engraved nol	Symbol-Engraved Nol		59320	Special	
 ebenruths nol	Ebenruth's Nol		59321	Mount, Ship & Wagon	
+ebenruth	Ebenruth		59324	Material	
 ravinias moss remover	Ravinia's Moss Remover		59329	Material	
 growth reagent	Growth Reagent		59378	Material	
 panokseon haemos cannon	Panokseon: Haemo's Cannon		59402	Mount, Ship & Wagon	
@@ -7590,6 +8326,7 @@ panokseon haemos sail	Panokseon: Haemo's Sail		59403	Mount, Ship & Wagon
 panokseon haemos figurehead	Panokseon: Haemo's Figurehead		59404	Mount, Ship & Wagon	
 panokseon haemos plating	Panokseon: Haemo's Plating		59405	Mount, Ship & Wagon	
 panokseon enhancement parts upgrade permit	Panokseon Enhancement Parts Upgrade Permit		59414	Material	
+krogdalos sanctuary	Krogdalo's Sanctuary		59418	Mount, Ship & Wagon	
 guild improved galley parts upgrade permit enhanced dragon figurehead	[Guild] Improved Galley Parts Upgrade Permit: Enhanced Dragon Figurehead		59430	Material	
 guild improved galley parts upgrade permit enhanced obsidian plating	[Guild] Improved Galley Parts Upgrade Permit: Enhanced Obsidian Plating		59431	Material	
 guild improved galley parts upgrade permit sophia cannon	[Guild] Improved Galley Parts Upgrade Permit: Sophia Cannon		59432	Material	
@@ -7599,6 +8336,14 @@ falasis epheria carrack parts upgrade permit balance	Falasi's Epheria Carrack Pa
 falasis epheria carrack parts upgrade permit volante	Falasi's Epheria Carrack Parts Upgrade Permit: Volante		59466	Material	
 falasis epheria carrack parts upgrade permit valor	Falasi's Epheria Carrack Parts Upgrade Permit: Valor		59467	Material	
 cheonguns panokseon parts upgrade permit	Cheongun's Panokseon Parts Upgrade Permit		59468	Material	
+granverre feather faceguard	Granverre Feather Faceguard		59487	Champron	
+granverre leather saddle	Granverre Leather Saddle	granverre-leather-saddle-59488	59488	Saddle	
+granverre leather stirrups	Granverre Leather Stirrups	granverre-leather-stirrups-59489	59489	Stirrups	
+granverre metal greaves	Granverre Metal Greaves		59490	Horseshoe	
+krogdalos faceguard	Krogdalo's Faceguard		59491	Champron	
+krogdalos saddle	Krogdalo's Saddle		59492	Saddle	
+krogdalos stirrups	Krogdalo's Stirrups		59493	Stirrups	
+krogdalos greaves	Krogdalo's Greaves		59494	Horseshoe	
 gnawing rhutum fang	Gnawing Rhutum Fang		59797	Material	
 fiery troll hide	Fiery Troll Hide		59798	Material	
 scornful spear	Scornful Spear		59799	Material	
@@ -7864,7 +8609,7 @@ employment contract kadier valencia	Employment Contract: Kadier (Valencia)		6453
 employment contract sateeshi sand grain bazaar	Employment Contract: Sateeshi (Sand Grain Bazaar)		64538	Special	
 embers of hongik	Embers of Hongik		65267	Material	
 protty fin	Protty Fin	protty-fin-65282	65282	Material	
-flame of resonance	Flame of Resonance		65317	Misc.	
+lafi bedmountains upgraded telescope	Lafi Bedmountain's Upgraded Telescope		65299	Special	
 embers of resonance	Embers of Resonance		65318	Misc.	
 essence of devouring	Essence of Devouring		65323	Black Stone	
 lafi bedmountains upgraded telescope parts	Lafi Bedmountain's Upgraded Telescope Parts		65327	Material	
@@ -7880,6 +8625,8 @@ tainted ruins fragment	Tainted Ruins Fragment		65397	Material
 tainted sulfur fragment	Tainted Sulfur Fragment		65398	Material	
 tainted token piece	Tainted Token Piece		65399	Material	
 tainted aakmans token	Tainted Aakman's Token		65400	Material	
+cantarnias crystal	Cantarnia's Crystal		65596	Material	
+la orzecas orb	La Orzeca's Orb		65755	Material	
 venomous night fang	Venomous Night Fang		65770	Material	
 al rhundis secret orders	Al Rhundi's Secret Orders		65778	Special	
 crimson bell	Crimson Bell		65780	Special	
@@ -7917,40 +8664,252 @@ adventurers matchlock	Adventurer's Matchlock		66758	Weapon
 sticky honey	Sticky Honey		66792	Special	
 fortunate golden pig king summon scroll	Fortunate Golden Pig King Summon Scroll		66945	Special	
 golden pig king summon scroll	Golden Pig King Summon Scroll		66946	Special	
+crimson glaives of the sage	Crimson Glaives of the Sage		550501	Crimson Glaives	
+dandelion crimson glaives	Dandelion Crimson Glaives		550502	Crimson Glaives	
+enneadread crimson glaives	Enneadread Crimson Glaives		550503	Crimson Glaives	
 ring of crescent guardian	Ring of Crescent Guardian	ring-of-crescent-guardian-550801	550801	Ring	
 narc ear accessory	Narc Ear Accessory	narc-ear-accessory-550802	550802	Earring	
 tungrad earring	Tungrad Earring	tungrad-earring-550803	550803	Earring	
+la orzeca armor	La Orzeca Armor		601602	Pearl Item	
+elsh battle axe	Elsh Battle Axe		690506	Battle Axe	
+liverto battle axe	Liverto Battle Axe		690512	Battle Axe	
+kzarka battle axe	Kzarka Battle Axe		690513	Battle Axe	
 rosar battle axe	Rosar Battle Axe		690519	Battle Axe	
+styd battle axe	Styd Battle Axe		690520	Battle Axe	
+ultimate styd battle axe	Ultimate Styd Battle Axe		690521	Battle Axe	
 delphad castillions carnage battle axe	Delphad Castillion's Carnage Battle Axe		690537	Battle Axe	
+offin tetts radiant battle axe	Offin Tett's Radiant Battle Axe		690541	Battle Axe	
+blackstar battle axe	Blackstar Battle Axe		690563	Battle Axe	
+frost iron jordun	Frost Iron Jordun		691502	Jordun	
+dandelion jordun	Dandelion Jordun		691503	Jordun	
+frost jordun	Frost Jordun		691504	Jordun	
+elsh shamshir	Elsh Shamshir		692004	Shamshir	
+liverto shamshir	Liverto Shamshir		692010	Shamshir	
+kzarka shamshir	Kzarka Shamshir		692011	Shamshir	
 rosar shamshir	Rosar Shamshir		692017	Shamshir	
+styd shamshir	Styd Shamshir		692018	Shamshir	
+ultimate styd shamshir	Ultimate Styd Shamshir		692019	Shamshir	
 delphad castillions carnage shamshir	Delphad Castillion's Carnage Shamshir		692035	Shamshir	
+offin tetts radiant shamshir	Offin Tett's Radiant Shamshir		692039	Shamshir	
+blackstar shamshir	Blackstar Shamshir		692045	Shamshir	
 rosar haladie	Rosar Haladie		692511	Haladie	
+nouver haladie	Nouver Haladie		692514	Haladie	
+kutum haladie	Kutum Haladie		692516	Haladie	
+baharom dual glaives	Baharom Dual Glaives		692801	Dual Glaives	
+dandelion dual glaives	Dandelion Dual Glaives		692802	Dual Glaives	
+sahmarin dual glaives	Sahmarin Dual Glaives		692803	Dual Glaives	
 akum helmet	Akum Helmet		701011	Helmet	
 akum armor	Akum Armor		701012	Armor	
 akum gloves	Akum Gloves		701013	Gloves	
 akum shoes	Akum Shoes		701014	Shoes	
+crio fishers clothes	Crio Fisher's Clothes		705074	Functional Clothes	
+srulk sailors clothes	Srulk Sailor's Clothes		705075	Functional Clothes	
+robeau hunters clothes	Robeau Hunter's Clothes		705076	Functional Clothes	
+gorgath alchemists clothes	Gorgath Alchemist's Clothes		705081	Functional Clothes	
+roroju cooks clothes	Roroju Cook's Clothes		705086	Functional Clothes	
+loggia fishers clothes	Loggia Fisher's Clothes		705107	Functional Clothes	
+loggia sailors clothes	Loggia Sailor's Clothes		705108	Functional Clothes	
+loggia hunters clothes	Loggia Hunter's Clothes		705109	Functional Clothes	
+loggia alchemists clothes	Loggia Alchemist's Clothes		705114	Functional Clothes	
+loggia cooks clothes	Loggia Cook's Clothes		705119	Functional Clothes	
+loggia trainers clothes	Loggia Trainer's Clothes		705148	Functional Clothes	
+izaro trainers clothes	Izaro Trainer's Clothes		705153	Functional Clothes	
+loggia riding crop	Loggia Riding Crop		705154	Other Tools	
+izaro riding crop	Izaro Riding Crop		705155	Other Tools	
+loggia necklace	Loggia Necklace		705501	Necklace	
+loggia earring	Loggia Earring		705502	Earring	
+loggia ring	Loggia Ring		705503	Ring	
+loggia belt	Loggia Belt		705504	Belt	
+geranoa necklace	Geranoa Necklace		705505	Necklace	
+geranoa earring	Geranoa Earring		705506	Earring	
+geranoa ring	Geranoa Ring		705507	Ring	
+geranoa belt	Geranoa Belt		705508	Belt	
+loggia gatherers clothes	Loggia Gatherer's Clothes		705513	Functional Clothes	
+loggia craftsmans clothes	Loggia Craftsman's Clothes		705514	Functional Clothes	
+carta gatherers clothes	Carta Gatherer's Clothes		705515	Functional Clothes	
+carta craftsmans clothes	Carta Craftsman's Clothes		705516	Functional Clothes	
+preonne necklace	Preonne Necklace		705533	Necklace	
+preonne earring	Preonne Earring		705534	Earring	
+preonne ring	Preonne Ring		705535	Ring	
+preonne belt	Preonne Belt		705536	Belt	
+loggia fishing chair	Loggia Fishing Chair		705537	Other Tools	
+crio fishers chair	Crio Fisher's Chair		705538	Other Tools	
+loggia hunting bag	Loggia Hunting Bag		705540	Other Tools	
+robeau hunting bag	Robeau Hunting Bag		705541	Other Tools	
+loggia ladle	Loggia Ladle		705543	Other Tools	
+roroju ladle	Roroju Ladle		705544	Other Tools	
+loggia flask	Loggia Flask		705546	Other Tools	
+gorgath flask	Gorgath Flask		705547	Other Tools	
+blackstar longsword	Blackstar Longsword		715001	Longsword	
+blackstar longbow	Blackstar Longbow		715003	Longbow	
+blackstar amulet	Blackstar Amulet		715005	Amulet	
+blackstar axe	Blackstar Axe		715007	Axe	
+blackstar shortsword	Blackstar Shortsword		715009	Shortsword	
+blackstar blade	Blackstar Blade		715011	Blade	
+blackstar staff	Blackstar Staff		715013	Staff	
+blackstar kriegsmesser	Blackstar Kriegsmesser		715016	Kriegsmesser	
+blackstar gauntlet	Blackstar Gauntlet		715017	Gauntlet	
+blackstar crescent pendulum	Blackstar Crescent Pendulum		715019	Crescent Pendulum	
+blackstar crossbow	Blackstar Crossbow		715021	Crossbow	
+elsh florang	Elsh Florang		718503	Florang	
+liverto florang	Liverto Florang		718509	Florang	
+kzarka florang	Kzarka Florang		718510	Florang	
 rosar florang	Rosar Florang		718521	Florang	
+styd florang	Styd Florang		718522	Florang	
+ultimate styd florang	Ultimate Styd Florang		718523	Florang	
 delphad castillions carnage florang	Delphad Castillion's Carnage Florang		718582	Florang	
+offin tetts radiant florang	Offin Tett's Radiant Florang		718586	Florang	
+blackstar florang	Blackstar Florang		718616	Florang	
 rosar vitclari	Rosar Vitclari		719025	Vitclari	
+nouver vitclari	Nouver Vitclari		719038	Vitclari	
+kutum vitclari	Kutum Vitclari		719040	Vitclari	
 shai kannas naga disguise costume	[Shai] Kanna's Naga Disguise (Costume)		719526	Armor	
 shai florin cooks clothes costume	[Shai] Florin Cook's Clothes (Costume)		719548	Armor	
 shai florin herb gatherer clothes costume	[Shai] Florin Herb Gatherer Clothes (Costume)		719549	Armor	
 shai drieghanese winter clothes costume	[Shai] Drieghanese Winter Clothes (Costume)		719550	Armor	
 shai descendant of sherekhan outfit	[Shai] Descendant of Sherekhan Outfit	shai-descendant-of-sherekhan-outfit-719551	719551	Armor	
+labreskas helmet	Labreska's Helmet		719897	Helmet	
+fallen gods armor	Fallen God's Armor		719898	Armor	
+dahns gloves	Dahn's Gloves		719899	Gloves	
+ators shoes	Ator's Shoes		719900	Shoes	
+blackstar helmet	Blackstar Helmet		719901	Helmet	
+blackstar armor	Blackstar Armor		719902	Armor	
+blackstar gloves	Blackstar Gloves		719903	Gloves	
+blackstar shoes	Blackstar Shoes		719904	Shoes	
+dahns gloves	Dahn's Gloves	dahns-gloves-719955	719955	Gloves	
+ators shoes	Ator's Shoes	ators-shoes-719956	719956	Shoes	
+manos processing stone lake	Manos Processing Stone - Lake		720501	Material	
+manos processing stone vitality	Manos Processing Stone - Vitality		720502	Material	
+manos processing stone energy	Manos Processing Stone - Energy		720503	Material	
+manos processing stone sun	Manos Processing Stone - Sun		720504	Material	
+manos processing stone wind	Manos Processing Stone - Wind		720505	Material	
+manos processing stone lava	Manos Processing Stone - Lava		720506	Material	
+dostter steel lumbering axe	Dostter Steel Lumbering Axe		720508	Lumbering Axe	
+dostter steel fluid collector	Dostter Steel Fluid Collector		720509	Fluid Collector	
+dostter steel tanning knife	Dostter Steel Tanning Knife		720510	Tanning Knife	
+dostter steel butcher knife	Dostter Steel Butcher Knife		720511	Butcher Knife	
+dostter steel pickaxe	Dostter Steel Pickaxe		720512	Pickaxe	
+techthon processing stone lake	Techthon Processing Stone - Lake		720513	Material	
+techthon processing stone vitality	Techthon Processing Stone - Vitality		720514	Material	
+techthon processing stone energy	Techthon Processing Stone - Energy		720515	Material	
+techthon processing stone sun	Techthon Processing Stone - Sun		720516	Material	
+techthon processing stone wind	Techthon Processing Stone - Wind		720517	Material	
+techthon processing stone lava	Techthon Processing Stone - Lava		720518	Material	
+loggia hoe	Loggia Hoe		720519	Hoe	
+loggia lumbering axe	Loggia Lumbering Axe		720520	Lumbering Axe	
+loggia fluid collector	Loggia Fluid Collector		720521	Fluid Collector	
+loggia tanning knife	Loggia Tanning Knife		720522	Tanning Knife	
+loggia butcher knife	Loggia Butcher Knife		720523	Butcher Knife	
+loggia pickaxe	Loggia Pickaxe		720524	Pickaxe	
+loggia processing stone lake	Loggia Processing Stone - Lake		720525	Material	
+loggia processing stone vitality	Loggia Processing Stone - Vitality		720526	Material	
+loggia processing stone energy	Loggia Processing Stone - Energy		720527	Material	
+loggia processing stone sun	Loggia Processing Stone - Sun		720528	Material	
+loggia processing stone wind	Loggia Processing Stone - Wind		720529	Material	
+loggia processing stone lava	Loggia Processing Stone - Lava		720530	Material	
 ancient spirit dust	Ancient Spirit Dust		721002	Special	
 stabilized magical black stone	Stabilized Magical Black Stone		721009	Black Stone	
 cleansed magical black stone	Cleansed Magical Black Stone		721010	Black Stone	
 atanis firefly	Atanis Firefly		721012	Material	
 specters energy	Specter's Energy		721044	Black Stone	
+elsh morning star	Elsh Morning Star		730504	Morning Star	
+liverto morning star	Liverto Morning Star		730510	Morning Star	
+kzarka morning star	Kzarka Morning Star		730511	Morning Star	
 rosar morning star	Rosar Morning Star		730517	Morning Star	
+styd morning star	Styd Morning Star		730518	Morning Star	
+ultimate styd morning star	Ultimate Styd Morning Star		730519	Morning Star	
 delphad castillions carnage morning star	Delphad Castillion's Carnage Morning Star		730535	Morning Star	
+offin tetts radiant morning star	Offin Tett's Radiant Morning Star		730539	Morning Star	
+blackstar morning star	Blackstar Morning Star		730564	Morning Star	
 rosar quoratum	Rosar Quoratum		730711	Quoratum	
+nouver quoratum	Nouver Quoratum		730714	Quoratum	
+kutum quoratum	Kutum Quoratum		730716	Quoratum	
+dark thorn sting	Dark Thorn Sting		730902	Sting	
+dandelion sting	Dandelion Sting		730903	Sting	
+crimson thorn sting	Crimson Thorn Sting		730904	Sting	
+blackstar greatsword	Blackstar Greatsword		731101	Greatsword	
+blackstar scythe	Blackstar Scythe		731102	Scythe	
+blackstar iron buster	Blackstar Iron Buster		731103	Iron Buster	
+blackstar kamasylven sword	Blackstar Kamasylven Sword		731104	Kamasylven Sword	
+blackstar celestial bo staff	Blackstar Celestial Bo Staff		731105	Celestial Bo Staff	
+blackstar lancia	Blackstar Lancia		731106	Lancia	
+blackstar crescent blade	Blackstar Crescent Blade		731107	Crescent Blade	
+blackstar kerispear	Blackstar Kerispear		731108	Kerispear	
+blackstar sura katana	Blackstar Sura Katana		731109	Sura Katana	
+blackstar sah chakram	Blackstar Sah Chakram		731110	Sah Chakram	
+blackstar aad sphera	Blackstar Aad Sphera		731111	Aad Sphera	
+blackstar godr sphera	Blackstar Godr Sphera		731112	Godr Sphera	
+blackstar vediant	Blackstar Vediant		731113	Vediant	
+blackstar gardbrace	Blackstar Gardbrace		731114	Gardbrace	
+blackstar cestus	Blackstar Cestus		731115	Cestus	
+blackstar greatbow	Blackstar Greatbow		731116	Greatbow	
+blackstar crimson glaives	Blackstar Crimson Glaives		731117	Crimson Glaives	
+blackstar jordun	Blackstar Jordun		731118	Jordun	
+blackstar dual glaives	Blackstar Dual Glaives		731119	Dual Glaives	
+blackstar sting	Blackstar Sting		731120	Sting	
+blackstar kibelius	Blackstar Kibelius		731121	Kibelius	
+blackstar patraca	Blackstar Patraca		731122	Patraca	
+blackstar trion	Blackstar Trion		731123	Trion	
+blackstar soul tome	Blackstar Soul Tome		731124	Soul Tome	
+blackstar foxtail fans	Blackstar Foxtail Fans		731125	Foxtail Fans	
+blackstar sledgehammer	Blackstar Sledgehammer		731126	Sledgehammer	
+blackstar enlightened blade	Blackstar Enlightened Blade		731127	Enlightened Blade	
+blackstar lil devil	Blackstar Lil' Devil		731128	Lil' Devil	
+blackstar jade pillar	Blackstar Jade Pillar		731129	Jade Pillar	
+blackstar purgatum	Blackstar Purgatum		731130	Purgatum	
+blackstar wraith scythe	Blackstar Wraith Scythe		731131	Wraith Scythe	
 burning valtarras jordun	Burning Valtarra's Jordun		731619	Weapon	
+elsh kyve	Elsh Kyve		732253	Kyve	
+liverto kyve	Liverto Kyve		732259	Kyve	
+kzarka kyve	Kzarka Kyve		732260	Kyve	
 rosar kyve	Rosar Kyve		732266	Kyve	
+styd kyve	Styd Kyve		732267	Kyve	
+ultimate styd kyve	Ultimate Styd Kyve		732268	Kyve	
 delphad castillions carnage kyve	Delphad Castillion's Carnage Kyve		732284	Kyve	
+offin tetts radiant kyve	Offin Tett's Radiant Kyve		732288	Kyve	
+blackstar kyve	Blackstar Kyve		732313	Kyve	
+stura kibelius	Stura Kibelius		732651	Kibelius	
+dandelion kibelius	Dandelion Kibelius		732652	Kibelius	
+abahn kibelius	Abahn Kibelius		732653	Kibelius	
+elsh serenaca	Elsh Serenaca		733003	Serenaca	
+liverto serenaca	Liverto Serenaca		733009	Serenaca	
+kzarka serenaca	Kzarka Serenaca		733010	Serenaca	
 rosar serenaca	Rosar Serenaca		733016	Serenaca	
+styd serenaca	Styd Serenaca		733017	Serenaca	
+ultimate styd serenaca	Ultimate Styd Serenaca		733018	Serenaca	
 delphad castillions carnage serenaca	Delphad Castillion's Carnage Serenaca		733034	Serenaca	
+offin tetts radiant serenaca	Offin Tett's Radiant Serenaca		733038	Serenaca	
+blackstar serenaca	Blackstar Serenaca		733063	Serenaca	
 rosar mareca	Rosar Mareca		733210	Mareca	
+nouver mareca	Nouver Mareca		733213	Mareca	
+kutum mareca	Kutum Mareca		733215	Mareca	
+lunario patraca	Lunario Patraca		733401	Patraca	
+dandelion patraca	Dandelion Patraca		733402	Patraca	
+solaris patraca	Solaris Patraca		733403	Patraca	
+blackstar shield	Blackstar Shield		735001	Shield	
+blackstar dagger	Blackstar Dagger		735002	Dagger	
+blackstar talisman	Blackstar Talisman		735003	Talisman	
+blackstar ornamental knot	Blackstar Ornamental Knot		735004	Ornamental Knot	
+blackstar trinket	Blackstar Trinket		735005	Trinket	
+blackstar horn bow	Blackstar Horn Bow		735006	Horn Bow	
+blackstar kunai	Blackstar Kunai		735007	Kunai	
+blackstar shuriken	Blackstar Shuriken		735008	Shuriken	
+blackstar vambrace	Blackstar Vambrace		735009	Vambrace	
+blackstar noble sword	Blackstar Noble Sword		735010	Noble Sword	
+blackstar raghon	Blackstar Ra'ghon		735011	Ra'ghon	
+blackstar vitclari	Blackstar Vitclari		735012	Vitclari	
+blackstar haladie	Blackstar Haladie		735013	Haladie	
+blackstar quoratum	Blackstar Quoratum		735014	Quoratum	
+blackstar mareca	Blackstar Mareca		735015	Mareca	
+blackstar shard	Blackstar Shard		735016	Shard	
+blackstar do stave	Blackstar Do Stave		735017	Do Stave	
+blackstar binyeo knife	Blackstar Binyeo Knife		735018	Binyeo Knife	
+blackstar gravity cores	Blackstar Gravity Cores		735019	Gravity Cores	
+blackstar gombangdae	Blackstar Gombangdae		735020	Gombangdae	
+blackstar shotgun	Blackstar Shotgun		735021	Shotgun	
+blackstar gourd bottle	Blackstar Gourd Bottle		735022	Gourd Bottle	
+blackstar clavis	Blackstar Clavis		735023	Clavis	
+blackstar hexround	Blackstar Hexround		735024	Hexround	
 marshs artifact melee ap	Marsh's Artifact - Melee AP		735201	Artifact	
 marshs artifact ranged ap	Marsh's Artifact - Ranged AP		735202	Artifact	
 marshs artifact magic ap	Marsh's Artifact - Magic AP		735203	Artifact	
@@ -7970,19 +8929,67 @@ leshas artifact monster damage reduction	Lesha's Artifact - Monster Damage Reduc
 kehelles artifact max hp	Kehelle's Artifact - Max HP		735301	Artifact	
 kehelles artifact max stamina	Kehelle's Artifact - Max Stamina		735302	Artifact	
 kehelles artifact black spirits rage max increase	Kehelle's Artifact - Black Spirit's Rage Max Increase		735303	Artifact	
+elsh slayer	Elsh Slayer		735403	Slayer	
+liverto slayer	Liverto Slayer		735409	Slayer	
+kzarka slayer	Kzarka Slayer		735410	Slayer	
 rosar slayer	Rosar Slayer		735416	Slayer	
+styd slayer	Styd Slayer		735417	Slayer	
+ultimate styd slayer	Ultimate Styd Slayer		735418	Slayer	
 delphad castillions carnage slayer	Delphad Castillion's Carnage Slayer		735434	Slayer	
+offin tetts radiant slayer	Offin Tett's Radiant Slayer		735438	Slayer	
+blackstar slayer	Blackstar Slayer		735463	Slayer	
 rosar shard	Rosar Shard		735610	Shard	
+nouver shard	Nouver Shard		735613	Shard	
+kutum shard	Kutum Shard		735615	Shard	
+khalath trion	Kha'lath Trion		735801	Trion	
+dandelion trion	Dandelion Trion		735802	Trion	
+ka yithka trion	Ka Yith'ka Trion		735803	Trion	
+elsh swallowtail fan	Elsh Swallowtail Fan		739403	Swallowtail Fan	
+liverto swallowtail fan	Liverto Swallowtail Fan		739409	Swallowtail Fan	
+kzarka swallowtail fan	Kzarka Swallowtail Fan		739410	Swallowtail Fan	
 rosar swallowtail fan	Rosar Swallowtail Fan		739416	Swallowtail Fan	
+styd swallowtail fan	Styd Swallowtail Fan		739417	Swallowtail Fan	
+ultimate styd swallowtail fan	Ultimate Styd Swallowtail Fan		739418	Swallowtail Fan	
 delphad castillions carnage swallowtail fan	Delphad Castillion's Carnage Swallowtail Fan		739434	Swallowtail Fan	
+offin tetts radiant swallowtail fan	Offin Tett's Radiant Swallowtail Fan		739438	Swallowtail Fan	
+blackstar swallowtail fan	Blackstar Swallowtail Fan		739463	Swallowtail Fan	
 rosar do stave	Rosar Do Stave		739911	Do Stave	
+nouver do stave	Nouver Do Stave		739914	Do Stave	
+kutum do stave	Kutum Do Stave		739916	Do Stave	
+moonlit soul tome	Moonlit Soul Tome		740401	Soul Tome	
+dandelion soul tome	Dandelion Soul Tome		740402	Soul Tome	
+starlit soul tome	Starlit Soul Tome		740403	Soul Tome	
+elsh foxspirit charm	Elsh Foxspirit Charm		740703	Foxspirit Charm	
+liverto foxspirit charm	Liverto Foxspirit Charm		740709	Foxspirit Charm	
+kzarka foxspirit charm	Kzarka Foxspirit Charm		740710	Foxspirit Charm	
 rosar foxspirit charm	Rosar Foxspirit Charm		740716	Foxspirit Charm	
+styd foxspirit charm	Styd Foxspirit Charm		740717	Foxspirit Charm	
+ultimate styd foxspirit charm	Ultimate Styd Foxspirit Charm		740718	Foxspirit Charm	
 delphad castillions carnage foxspirit charm	Delphad Castillion's Carnage Foxspirit Charm		740734	Foxspirit Charm	
+offin tetts radiant foxspirit charm	Offin Tett's Radiant Foxspirit Charm		740738	Foxspirit Charm	
+blackstar foxspirit charm	Blackstar Foxspirit Charm		740763	Foxspirit Charm	
 rosar binyeo knife	Rosar Binyeo Knife		741010	Binyeo Knife	
+nouver binyeo knife	Nouver Binyeo Knife		741013	Binyeo Knife	
+kutum binyeo knife	Kutum Binyeo Knife		741015	Binyeo Knife	
+baharom foxtail fans	Baharom Foxtail Fans		741701	Foxtail Fans	
+dandelion foxtail fans	Dandelion Foxtail Fans		741702	Foxtail Fans	
+sahmarin foxtail fans	Sahmarin Foxtail Fans		741703	Foxtail Fans	
 kabuas artifact	Kabua's Artifact		742269	Artifact	
+elsh hammers	Elsh Hammers		742303	Hammers	
+liverto hammers	Liverto Hammers		742309	Hammers	
+kzarka hammers	Kzarka Hammers		742310	Hammers	
 rosar hammers	Rosar Hammers		742316	Hammers	
+styd hammers	Styd Hammers		742317	Hammers	
+ultimate styd hammers	Ultimate Styd Hammers		742318	Hammers	
 delphad castillions carnage hammers	Delphad Castillion's Carnage Hammers		742334	Hammers	
+offin tetts radiant hammers	Offin Tett's Radiant Hammers		742338	Hammers	
+blackstar hammers	Blackstar Hammers		742363	Hammers	
 rosar gravity cores	Rosar Gravity Cores		742510	Gravity Cores	
+nouver gravity cores	Nouver Gravity Cores		742513	Gravity Cores	
+kutum gravity cores	Kutum Gravity Cores		742515	Gravity Cores	
+sledgehammer of fusion	Sledgehammer of Fusion		742701	Sledgehammer	
+dandelion sledgehammer	Dandelion Sledgehammer		742702	Sledgehammer	
+sledgehammer of fission	Sledgehammer of Fission		742703	Sledgehammer	
 scholar calpheon noble dress costume	[Scholar] Calpheon Noble Dress (Costume)		745013	Armor	
 scholar garnier troupe garb costume	[Scholar] Garnier Troupe Garb (Costume)		745014	Armor	
 scholar serendian smith garb costume	[Scholar] Serendian Smith Garb (Costume)		745015	Armor	
@@ -8016,17 +9023,53 @@ seraph jarettes armor costume	[Seraph] Jarette's Armor (Costume)		745066	Armor
 seraph ahon kiruss armor costume	[Seraph] Ahon Kirus's Armor (Costume)		745067	Armor	
 seraph black leopard armor costume	[Seraph] Black Leopard Armor (Costume)		745068	Armor	
 seraph shroud knight armor costume	[Seraph] Shroud Knight Armor (Costume)		745069	Armor	
+elsh hwando	Elsh Hwando		746603	Hwando	
+liverto hwando	Liverto Hwando		746609	Hwando	
+kzarka hwando	Kzarka Hwando		746610	Hwando	
 rosar hwando	Rosar Hwando		746616	Hwando	
+styd hwando	Styd Hwando		746617	Hwando	
+ultimate styd hwando	Ultimate Styd Hwando		746618	Hwando	
 delphad castillions carnage hwando	Delphad Castillion's Carnage Hwando		746634	Hwando	
+offin tetts radiant hwando	Offin Tett's Radiant Hwando		746638	Hwando	
+blackstar hwando	Blackstar Hwando		746661	Hwando	
 rosar gombangdae	Rosar Gombangdae		746810	Gombangdae	
+nouver gombangdae	Nouver Gombangdae		746813	Gombangdae	
+kutum gombangdae	Kutum Gombangdae		746815	Gombangdae	
+enlightened blade of balance	Enlightened Blade of Balance		747001	Enlightened Blade	
+dandelion enlightened blade	Dandelion Enlightened Blade		747002	Enlightened Blade	
+enlightened blade of harmony	Enlightened Blade of Harmony		747003	Enlightened Blade	
 dehkias artifact all damage reduction	Dehkia's Artifact - All Damage Reduction		748021	Artifact	
 dehkias artifact all evasion	Dehkia's Artifact - All Evasion		748022	Artifact	
+elsh revolvers	Elsh Revolvers		749203	Revolvers	
+liverto revolvers	Liverto Revolvers		749209	Revolvers	
+kzarka revolvers	Kzarka Revolvers		749210	Revolvers	
 rosar revolvers	Rosar Revolvers		749216	Revolvers	
+styd revolvers	Styd Revolvers		749217	Revolvers	
+ultimate styd revolvers	Ultimate Styd Revolvers		749218	Revolvers	
 delphad castillions carnage revolvers	Delphad Castillion's Carnage Revolvers		749234	Revolvers	
+offin tetts radiant revolvers	Offin Tett's Radiant Revolvers		749238	Revolvers	
+blackstar revolvers	Blackstar Revolvers		749261	Revolvers	
 rosar shotgun	Rosar Shotgun		749410	Shotgun	
+nouver shotgun	Nouver Shotgun		749413	Shotgun	
+kutum shotgun	Kutum Shotgun		749415	Shotgun	
+tormente lil devil	Tormente Lil' Devil		749601	Lil' Devil	
+dandelion lil devil	Dandelion Lil' Devil		749602	Lil' Devil	
+mueri lil devil	Mueri Lil' Devil		749603	Lil' Devil	
+elsh power pole	Elsh Power Pole		749639	Power Pole	
+liverto power pole	Liverto Power Pole		749645	Power Pole	
+kzarka power pole	Kzarka Power Pole		749646	Power Pole	
 rosar power pole	Rosar Power Pole		749652	Power Pole	
+styd power pole	Styd Power Pole		749653	Power Pole	
+ultimate styd power pole	Ultimate Styd Power Pole		749654	Power Pole	
 delphad castillions carnage power pole	Delphad Castillion's Carnage Power Pole		749670	Power Pole	
+offin tetts radiant power pole	Offin Tett's Radiant Power Pole		749674	Power Pole	
+blackstar power pole	Blackstar Power Pole		749697	Power Pole	
+iron jade pillar	Iron Jade Pillar		749728	Jade Pillar	
+dandelion jade pillar	Dandelion Jade Pillar		749729	Jade Pillar	
+bronze jade pillar	Bronze Jade Pillar		749730	Jade Pillar	
 rosar gourd bottle	Rosar Gourd Bottle		749773	Gourd Bottle	
+nouver gourd bottle	Nouver Gourd Bottle		749776	Gourd Bottle	
+kutum gourd bottle	Kutum Gourd Bottle		749778	Gourd Bottle	
 event cacao	[Event] Cacao		750039	Seed	
 event beasts draught	[Event] Beast's Draught		750114	Potion	
 event giants draught	[Event] Giant's Draught		750115	Potion	
@@ -8340,8 +9383,14 @@ flower of oblivion	Flower of Oblivion		757003	Material
 royal fern root	Royal Fern Root		757004	Material	
 old moon censer mold	Old Moon Censer Mold		757006	Material	
 mythical feather	Mythical Feather		757010	Courser Training	
+wind dew	Wind Dew		757028	Black Stone	
 stonetail tonic	Stonetail Tonic		757030	Material	
+stonetail winds meal	Stonetail Wind's Meal		757032	Food	
+bloodstorm nouvers split horn	Bloodstorm Nouver's Split Horn		757220	Special	
+bloodstorm nouvers ragged wing	Bloodstorm Nouver's Ragged Wing		757221	Special	
 bloodlit eye of the desert	Bloodlit Eye of the Desert		757223	Special	
+dormant nouverikant helmet	Dormant Nouverikant Helmet		757225	Armor	
+dormant nouverikant armor	Dormant Nouverikant Armor		757226	Armor	
 bares main weapon box	Bares Main Weapon Box		757451	Special	
 yuria main weapon box	Yuria Main Weapon Box		757452	Special	
 krea main weapon box	Krea Main Weapon Box		757453	Special	
@@ -8364,6 +9413,32 @@ offensive sub weapon box	Offensive Sub-weapon Box		757475	Special
 defensive sub weapon box	Defensive Sub-weapon Box		757476	Special	
 black stone bundle	Black Stone Bundle		757477	Special	
 reliable adventurers earring box	Reliable Adventurer's Earring Box		757480	Special	
+lightstone of fire rage	Lightstone of Fire: Rage		758001	Lightstone of Fire	
+lightstone of fire marked	Lightstone of Fire: Marked		758002	Lightstone of Fire	
+lightstone of fire predation	Lightstone of Fire: Predation		758003	Lightstone of Fire	
+lightstone of fire blight	Lightstone of Fire: Blight		758004	Lightstone of Fire	
+lightstone of fire roar	Lightstone of Fire: Roar		758005	Lightstone of Fire	
+lightstone of fire fallen	Lightstone of Fire: Fallen		758006	Lightstone of Fire	
+lightstone of fire frenzy	Lightstone of Fire: Frenzy		758007	Lightstone of Fire	
+lightstone of fire ground	Lightstone of Fire: Ground		758008	Lightstone of Fire	
+lightstone of fire aerial	Lightstone of Fire: Aerial		758009	Lightstone of Fire	
+lightstone of fire shadows	Lightstone of Fire: Shadows		758010	Lightstone of Fire	
+lightstone of fire strike	Lightstone of Fire: Strike		758011	Lightstone of Fire	
+lightstone of fire zeal	Lightstone of Fire: Zeal		758017	Lightstone of Fire	
+lightstone of fire rush	Lightstone of Fire: Rush		758018	Lightstone of Fire	
+lightstone of fire claws	Lightstone of Fire: Claws		758019	Lightstone of Fire	
+lightstone of fire blade	Lightstone of Fire: Blade		758020	Lightstone of Fire	
+lightstone of fire twisted	Lightstone of Fire: Twisted		758021	Lightstone of Fire	
+lightstone of earth iron wall	Lightstone of Earth: Iron Wall		760001	Lightstone of Earth	
+lightstone of earth waves	Lightstone of Earth: Waves		760002	Lightstone of Earth	
+lightstone of earth fitted	Lightstone of Earth: Fitted		760003	Lightstone of Earth	
+lightstone of earth veil	Lightstone of Earth: Veil		760004	Lightstone of Earth	
+lightstone of earth mountain	Lightstone of Earth: Mountain		760006	Lightstone of Earth	
+lightstone of earth swamp	Lightstone of Earth: Swamp		760007	Lightstone of Earth	
+lightstone of earth boulder	Lightstone of Earth: Boulder		760009	Lightstone of Earth	
+lightstone of earth roots	Lightstone of Earth: Roots		760010	Lightstone of Earth	
+loggia sailing log	Loggia Sailing Log		760941	Other Tools	
+srulk sailing log	Srulk Sailing Log		760942	Other Tools	
 behelits heart	Behelit's Heart	behelits-heart-761075	761075	Material	
 mornings gratitude token	Morning's Gratitude Token		761321	Special	
 essence of ascent accessory	Essence of Ascent - Accessory		761392	Black Stone	
@@ -8385,11 +9460,39 @@ tungrad ruins paint	Tungrad Ruins Paint		761724	Pearl Item
 darkseekers retreat paint	Darkseekers' Retreat Paint		761725	Pearl Item	
 gavinya coastal cliff paint	Gavinya Coastal Cliff Paint		761726	Pearl Item	
 la orzeca paint	La Orzeca Paint		761727	Pearl Item	
-distorted crystal of origin	Distorted Crystal of Origin		761802	Misc.	
-silent crystal of origin	Silent Crystal of Origin		761803	Misc.	
+lightstone of wind heart	Lightstone of Wind: Heart		762001	Lightstone of Wind	
+lightstone of wind mind	Lightstone of Wind: Mind		762002	Lightstone of Wind	
+lightstone of wind lungs	Lightstone of Wind: Lungs		762003	Lightstone of Wind	
+lightstone of wind alert combat	Lightstone of Wind: Alert (Combat)		762004	Lightstone of Wind	
+lightstone of wind alert skill	Lightstone of Wind: Alert (Skill)		762005	Lightstone of Wind	
+lightstone of wind feather	Lightstone of Wind: Feather		762006	Lightstone of Wind	
+lightstone of wind fortune	Lightstone of Wind: Fortune		762007	Lightstone of Wind	
+lightstone of flora wildlife	Lightstone of Flora: Wildlife		764001	Lightstone of Flora	
+lightstone of flora paradise	Lightstone of Flora: Paradise		764002	Lightstone of Flora	
+lightstone of flora forest	Lightstone of Flora: Forest		764003	Lightstone of Flora	
+lightstone of flora patience	Lightstone of Flora: Patience		764004	Lightstone of Flora	
+lightstone of flora track	Lightstone of Flora: Track		764005	Lightstone of Flora	
+lightstone of flora stir	Lightstone of Flora: Stir		764006	Lightstone of Flora	
+lightstone of flora synthesis	Lightstone of Flora: Synthesis		764007	Lightstone of Flora	
+lightstone of flora deft	Lightstone of Flora: Deft		764008	Lightstone of Flora	
+lightstone of flora steed	Lightstone of Flora: Steed		764009	Lightstone of Flora	
+lightstone of flora blue	Lightstone of Flora: Blue		764010	Lightstone of Flora	
+lightstone of flora plains	Lightstone of Flora: Plains		764011	Lightstone of Flora	
+lightstone of flora bite	Lightstone of Flora: Bite		764012	Lightstone of Flora	
+lightstone of flora trap	Lightstone of Flora: Trap		764013	Lightstone of Flora	
+lightstone of flora secret	Lightstone of Flora: Secret		764014	Lightstone of Flora	
+lightstone of flora time	Lightstone of Flora: Time		764015	Lightstone of Flora	
+lightstone of flora tool	Lightstone of Flora: Tool		764016	Lightstone of Flora	
+lightstone of flora gallop	Lightstone of Flora: Gallop		764017	Lightstone of Flora	
+lightstone of flora wagon	Lightstone of Flora: Wagon		764018	Lightstone of Flora	
+lightstone of flora harvest	Lightstone of Flora: Harvest		764019	Lightstone of Flora	
+lightstone of flora uncharted	Lightstone of Flora: Uncharted		764020	Lightstone of Flora	
+lightstone of flora haggler	Lightstone of Flora: Haggler		764021	Lightstone of Flora	
+purified lightstone	Purified Lightstone		766042	Special Lightstone	
 iridescent lightstone	Iridescent Lightstone		766101	Special Lightstone	
 embers of the primordial	Embers of the Primordial		767079	Material	
 dehkias fragment	Dehkia's Fragment		767091	Misc.	
+faint origin of dark hunger	Faint Origin of Dark Hunger		767102	Black Stone	
 breath of resentment	Breath of Resentment		767105	Material	
 chilled soul piece	Chilled Soul Piece		767244	Material	
 contaminated coral piece	Contaminated Coral Piece		767245	Material	
@@ -8400,18 +9503,23 @@ cliffside mountain sheep horn	Cliffside Mountain Sheep Horn		767254	Material
 golden leaf snake scale	Golden Leaf Snake Scale		767255	Material	
 rock elephant tusk	Rock Elephant Tusk		767256	Material	
 breath of the endtimes	Breath of the Endtimes		767257	Misc.	
+star of nostos	Star of Nostos		767290	Mount, Ship & Wagon	
 refined essence of devouring	Refined Essence of Devouring		767338	Black Stone	
 sycrids scale piece	Sycrid's Scale Piece		767339	Material	
 resplendent essence of devouring	Resplendent Essence of Devouring		767347	Black Stone	
 tainted armor fragment	Tainted Armor Fragment		767348	Material	
 faded dark energy	Faded Dark Energy		767349	Material	
 sulfur golem fragment	Sulfur Golem Fragment		767350	Material	
+margahans fragment	Margahan's Fragment		767359	Misc.	
 essence of tides	Essence of Tides		767696	Material	
+techthon processing stone	Techthon Processing Stone		768087	Other Tools	
+loggia processing stone	Loggia Processing Stone		768088	Other Tools	
 sealed black magic crystal	Sealed Black Magic Crystal		768160	Combined Crystal	
 event girins crystal	[Event] Girin's Crystal		768964	Magic Crystal	
 void tainted whispers	Void Tainted Whispers		790694	Material	
 resplendently lit gemstone	Resplendently-lit Gemstone		790699	Material	
 torn buccaneer lapel	Torn Buccaneer Lapel		790700	Material	
+blessing of mystic beasts life skill mastery	Blessing of Mystic Beasts - Life Skill Mastery		790781	Other Consumables	
 distorted black stone of origin	Distorted Black Stone of Origin		790909	Black Stone	
 level 1 dried blue rose	[Level 1] Dried Blue Rose		800001	Special	
 level 1 giant fish bone	[Level 1] Giant Fish Bone		800002	Special	
@@ -8558,16 +9666,23 @@ live meat	Live Meat		820139	Material
 strange and beautiful rice	Strange and Beautiful Rice		820140	Material	
 iridescent maehwa	Iridescent Maehwa		820141	Material	
 strange and beautiful herb	Strange and Beautiful Herb		820143	Material	
+bamboo sprout	Bamboo Sprout		820145	Plants	
+millennial wild ginseng	Millennial Wild Ginseng		820152	Other Consumables	
 supreme boar hide	Supreme Boar Hide		820157	Hide	
 supreme bear hide	Supreme Bear Hide		820158	Hide	
 supreme hawk hide	Supreme Hawk Hide		820159	Hide	
 supreme tiger hide	Supreme Tiger Hide		820160	Hide	
 napa cabbage seed	Napa Cabbage Seed		820301	Seed	
+high quality napa cabbage seed	High-quality Napa Cabbage Seed		820302	Seed	
 special napa cabbage seed	Special Napa Cabbage Seed		820303	Seed	
 radish seed	Radish Seed		820306	Seed	
+high quality radish seed	High-quality Radish Seed		820307	Seed	
 special radish seed	Special Radish Seed		820308	Seed	
 perilla seed	Perilla Seed		820311	Seed	
+high quality perilla seed	High-quality Perilla Seed		820312	Seed	
 special perilla seed	Special Perilla Seed		820313	Seed	
+rice seed	Rice Seed		820316	Seed	
+high quality rice seed	High-quality Rice Seed		820317	Seed	
 special rice seed	Special Rice Seed		820318	Seed	
 morning river goby	Morning River Goby		820502	Fish	
 rapid goby	Rapid Goby		820503	Fish	
@@ -8597,6 +9712,7 @@ design elegant hexagonal gazebo	Design: Elegant Hexagonal Gazebo		820902	Materia
 design elegant square belfry	Design: Elegant Square Belfry		820903	Material	
 design royal throne	Design: Royal Throne		820904	Material	
 guild old moon reagent	[Guild] Old Moon Reagent		820907	Material	
+white truffle mushroom	White Truffle Mushroom		820909	Plants	
 unknown seed	Unknown Seed		820910	Misc.	
 design calpheon noble dress scholar	Design: Calpheon Noble Dress - Scholar		820912	Special	
 design garnier troupe garb scholar	Design: Garnier Troupe Garb - Scholar		820913	Special	
@@ -8620,6 +9736,17 @@ design valencian travel wear dosa	Design: Valencian Travel Wear - Dosa		820930	S
 design shroud knight armor dosa	Design: Shroud Knight Armor - Dosa		820931	Special	
 design serendian smith garb dosa	Design: Serendian Smith Garb - Dosa		820932	Special	
 primordial crystal	Primordial Crystal		820935	Black Stone	
+reforge stone all ap	Reforge Stone - All AP		820953	Reforge	
+reforge stone all accuracy	Reforge Stone - All Accuracy		820954	Reforge	
+reforge stone all damage reduction	Reforge Stone - All Damage Reduction		820955	Reforge	
+reforge stone all evasion	Reforge Stone - All Evasion		820956	Reforge	
+reforge stone max hp	Reforge Stone - Max HP		820957	Reforge	
+reforge stone critical hit rate	Reforge Stone - Critical Hit Rate		820958	Reforge	
+reforge stone back attack extra damage	Reforge Stone - Back Attack Extra Damage		820959	Reforge	
+reforge stone down attack extra damage	Reforge Stone - Down Attack Extra Damage		820960	Reforge	
+reforge stone air attack extra damage	Reforge Stone - Air Attack Extra Damage		820961	Reforge	
+reforge stone critical hit extra damage	Reforge Stone - Critical Hit Extra Damage		820962	Reforge	
+reforge stone black spirits rage recovery	Reforge Stone - Black Spirit's Rage Recovery		820963	Reforge	
 blood red fire aura	Blood-red Fire Aura		820970	Material	
 gentle moon aura	Gentle Moon Aura		820971	Material	
 dragon slayer enlightened blade blueprint	Dragon Slayer Enlightened Blade Blueprint		820973	Material	
@@ -8703,6 +9830,7 @@ design serendian formal suit wukong	Design: Serendian Formal Suit - Wukong		8211
 design valencian travel wear wukong	Design: Valencian Travel Wear - Wukong		821179	Special	
 design shroud knight armor wukong	Design: Shroud Knight Armor - Wukong		821180	Special	
 design serendian smith garb wukong	Design: Serendian Smith Garb - Wukong		821181	Special	
+remnants of mystic beasts	Remnants of Mystic Beasts		821183	Material	
 primordial fragment	Primordial Fragment		821246	Material	
 heralds crystal	Herald's Crystal		821250	Misc.	
 leaffish	Leaffish		821274	Fish	
@@ -8744,6 +9872,7 @@ design shroud knight armor seraph	Design: Shroud Knight Armor - Seraph		821340	S
 crimson primordial luster sovereign	Crimson Primordial Luster - Sovereign		821341	Misc.	
 violet primordial luster sovereign	Violet Primordial Luster - Sovereign		821342	Misc.	
 violet primordial luster edana	Violet Primordial Luster - Edana		821343	Misc.	
+gilded leaf	Gilded Leaf		821345	Misc.	
 nymphamares song	Nymphamaré's Song	nymphamares-song	821346	Misc.	
 withered wood chip	Withered Wood Chip		821348	Misc.	
 thin essence of life	Thin Essence of Life		821349	Misc.	
@@ -8800,11 +9929,28 @@ condensed twilight echo i	Condensed Twilight Echo I		890106	Material
 condensed twilight echo ii	Condensed Twilight Echo II		890107	Material	
 condensed twilight echo iii	Condensed Twilight Echo III		890108	Material	
 ataniss shining bowl	Atanis's Shining Bowl		890566	Material	
-ornettes spirit essence	Ornette's Spirit Essence		890588	Potion	
-odores spirit essence	Odore's Spirit Essence		890589	Potion	
+ornettes spirit essence	Ornette's Spirit Essence	ornettes-spirit-essence-890588	890588	Potion	
+odores spirit essence	Odore's Spirit Essence	odores-spirit-essence-890589	890589	Potion	
+elsh sacramentum	Elsh Sacramentum		931703	Sacramentum	
+liverto sacramentum	Liverto Sacramentum		931709	Sacramentum	
+kzarka sacramentum	Kzarka Sacramentum		931710	Sacramentum	
 rosar sacramentum	Rosar Sacramentum		931716	Sacramentum	
+styd sacramentum	Styd Sacramentum		931717	Sacramentum	
+ultimate styd sacramentum	Ultimate Styd Sacramentum		931718	Sacramentum	
+offin tetts radiant sacramentum	Offin Tett's Radiant Sacramentum		931738	Sacramentum	
+blackstar sacramentum	Blackstar Sacramentum		931761	Sacramentum	
 rosar clavis	Rosar Clavis		931801	Clavis	
+nouver clavis	Nouver Clavis		931804	Clavis	
+kutum clavis	Kutum Clavis		931806	Clavis	
+vindictae purgatum	Vindictae Purgatum		931852	Purgatum	
+dandelion purgatum	Dandelion Purgatum		931853	Purgatum	
+maeroris purgatum	Maeroris Purgatum		931854	Purgatum	
 rosar hexround	Rosar Hexround		933010	Hexround	
+nouver hexround	Nouver Hexround		933013	Hexround	
+kutum hexround	Kutum Hexround		933015	Hexround	
+wailing wraith scythe	Wailing Wraith Scythe		933201	Wraith Scythe	
+dandelion wraith scythe	Dandelion Wraith Scythe		933202	Wraith Scythe	
+whispering wraith scythe	Whispering Wraith Scythe		933203	Wraith Scythe	
 agent calpheon noble suit costume	[Agent] Calpheon Noble Suit (Costume)		933411	Armor	
 agent garnier troupe garb costume	[Agent] Garnier Troupe Garb (Costume)		933412	Armor	
 agent delphe knight armor costume	[Agent] Delphe Knight Armor (Costume)		933413	Armor	

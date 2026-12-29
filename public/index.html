@@ -2101,9 +2101,10 @@ function mergeGame(g){
     if(mem.length)GMEM[gid]={label,mem}}
   window.GMEM=GMEM;
   /* in cooking and alchemy the game takes any item of a substitution group (bdocodex "Possible substitution"): a recipe that
-     names one cabbage / one blood / one meat… gets the group, keeping the named item as the default */
+     names one cabbage / one blood / one meat… gets the group, keeping the named item as the default. Not for what is made in the
+     Processing window (Simple Cooking, Simple Alchemy, boxes): there only the exact item works (Citron Tea fails with Pistachio) */
   const BLG={};for(const g in GMEM)GMEM[g].mem.forEach(m=>BLG[m]??=g);
-  for(const id in BASE)(BASE[id].r||[]).forEach(r=>{if(!/^(Cooking|Alchemy)$/.test(r.sk))return;
+  for(const id in BASE)(BASE[id].r||[]).forEach(r=>{if(r.pt||!/^(Cooking|Alchemy)$/.test(r.sk))return;
     r.i.forEach(x=>{const g=BLG[x[0]];if(!g||x.grp||GMEM[x[0]])return;x[2]=[x[0],...(x[2]||[])];x[0]=g})});
   for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{const G=GMEM[x[0]];if(!G)return;
     const hint=(x[2]||[]).find(a=>G.mem.includes(a));x.grp=x[0];x.def=hint||G.mem[0];x[0]=x.def;x[2]=G.mem.filter(m=>m!==x[0])}));
@@ -3268,7 +3269,7 @@ if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*play
    Recipe pages, Guides, About, Contact, "Use with Claude" are separate pages of the site. In the app a new tab doesn't exist, so
    they open in a floating window like the official pages (13e-reader.js): the text of the page, without its header and scripts. */
 /* the packed page can be older than the site, or missing: /pa holds the current ones as data the app can download (build.py) */
-const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.61139bf7.json","/guide/archaeologists-map":"guide-archaeologists-map.3115aa0f.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.18c9b0ef.json","/guide/cooking":"guide-cooking.05129329.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.45ba3fb0.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.d9560500.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.67be9720.json","/guide/la-orzeca":"guide-la-orzeca.9b16d670.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.5b1b0802.json","/guide/nouverikant":"guide-nouverikant.5d8a26db.json","/guide/odores-spirit-essence":"guide-odores-spirit-essence.ff9f465f.json","/guide/ornettes-spirit-essence":"guide-ornettes-spirit-essence.770f7b33.json","/guide/processing":"guide-processing.b80a7adb.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.aaeef7c0.json","/guide/star-of-nostos":"guide-star-of-nostos.00c4ce63.json","/guide/upgraded-compass":"guide-upgraded-compass.0175b008.json","/guide/upgraded-telescope":"guide-upgraded-telescope.dc5e3b8a.json","/guide/vendor-ingredients":"guide-vendor-ingredients.0fd967bf.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.415f0ed9.json","/guides":"guides.ba43b7ca.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fcfc220a.json"};
+const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.1b52d874.json","/guide/archaeologists-map":"guide-archaeologists-map.3115aa0f.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.18c9b0ef.json","/guide/cooking":"guide-cooking.05129329.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.45ba3fb0.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.d9e4f4c0.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.67be9720.json","/guide/la-orzeca":"guide-la-orzeca.9b16d670.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.5b1b0802.json","/guide/nouverikant":"guide-nouverikant.5d8a26db.json","/guide/odores-spirit-essence":"guide-odores-spirit-essence.ff9f465f.json","/guide/ornettes-spirit-essence":"guide-ornettes-spirit-essence.770f7b33.json","/guide/processing":"guide-processing.b80a7adb.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.aaeef7c0.json","/guide/star-of-nostos":"guide-star-of-nostos.00c4ce63.json","/guide/upgraded-compass":"guide-upgraded-compass.0175b008.json","/guide/upgraded-telescope":"guide-upgraded-telescope.dc5e3b8a.json","/guide/vendor-ingredients":"guide-vendor-ingredients.0fd967bf.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.415f0ed9.json","/guides":"guides.ba43b7ca.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fcfc220a.json"};
 if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recipes|guides|about|contact|claude|privacy|recipe\/[\w%'.-]+|guide\/[\w-]+)$/;
   const shut=()=>{if(!box)return;box.remove();box=null;hist=[];if(last&&last.isConnected)last.focus({preventScroll:true})};
   const top=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px"};
@@ -3385,15 +3386,17 @@ const PINCSS=`*{box-sizing:border-box}
 #pin{width:210px;min-height:120px;padding:8px 10px 9px;border:1px solid #4a5263;background:#15181f;color:#e6eaf2;font:12.5px/1.25 "Strong Sword","Noto Sans",system-ui,sans-serif}
 #pin.two{width:400px}#pin.two .l{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
 .h{display:flex;gap:8px;align-items:center;padding-bottom:7px;margin-bottom:3px;border-bottom:1px solid #d2ad5e}
-.h div{min-width:0;flex:1}.h b{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}small{color:#a9b1c1;font-size:11px}
+.h div{min-width:0;flex:1}.h b{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}small{color:#a9b1c1;font-size:11px}.w{display:block;color:#f0d48f}
 .r{display:flex;gap:7px;align-items:center;padding:4px 0;border-bottom:1px solid #262b36}.r:last-child{border-bottom:0}
 .r span{flex:1;min-width:0;overflow-wrap:anywhere}.r p{margin:0;text-align:right;white-space:nowrap}.r p b{display:block;color:#f0d48f;font-size:14px;font-weight:600}
 img,i{width:24px;height:24px;flex:none;border:1px solid #3d4453;background:#0f1218}.h img,.h i{width:30px;height:30px}
 .n0{color:#d9d9d9}.n1{color:#79c35a}.n2{color:#6aaef0}.n3{color:#e6c14e}.n4{color:#ee8450}`;
+/* where it is made: the same materials in the wrong window just fail */
+const pinHow=r=>{const h=r.pt&&/^Processing/.test(r.t||"")?`Processing (L): ${r.pt}`:!r.pt&&r.sk==="Cooking"?"Cooking Utensil":!r.pt&&r.sk==="Alchemy"?"Alchemy Tool":"";return h?`<small class="w">${esc(h)}</small>`:""};
 function pinData(id){const r=recipe(id);if(!r)return null;const t=calc(id,settings.qty,new Set()),n=t.crafts||1;
   const ic=k=>{const s=iconSrcs(DB[k]||{})[0];return s?`<img src="${/^icons\//.test(s)?"/"+s:esc(s)}" alt="">`:"<i></i>"},gr=k=>"n"+((DB[k]||{}).gr||0),ex=r.sk==="Exchange"?"exchange":"craft";
   const rows=r.i.map((x,i)=>{const k=t.kids[i].id;return `<div class="r">${ic(k)}<span class="${gr(k)}">${x.en?`+${x.en} `:""}${esc(nm(k))}</span><p><b>${fmt(t.kids[i].qty)}</b>${n>1?`<small>${fmt(x[1])} / craft</small>`:""}</p></div>`}).join("");
-  return {k:String(id),q:settings.qty,css:PINCSS,html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small></div></div><div class="l">${rows}</div>`}}
+  return {k:String(id),q:settings.qty,css:PINCSS,html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small>${pinHow(r)}</div></div><div class="l">${rows}</div>`}}
 /* the quantity or the recipe variant changed on the page of the pinned item: the window follows */
 function pinSync(id){if(PINAPP&&PIN&&PIN.k===String(id)){const d=pinData(id);if(d)PINAPP.set(d)}}
 function pinDraw(){const b=$("#pinBtn");if(b)b.outerHTML=pinBtn(b.dataset.pin)}
