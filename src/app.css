@@ -1168,3 +1168,5 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 @media(max-width:800px){body.homeapp:not(.electron) #rBtn{width:42px;height:42px;padding:0;margin-left:auto}body.homeapp:not(.electron) #qBtn{margin-left:0}}
 @media(max-width:389px){body.homeapp:not(.electron) .bar h1{flex:1 1 0!important;min-width:0!important;white-space:normal!important;line-height:1.1;font-size:13px!important}}
 .bar h1 .logo{flex:none}
+/* no picture from the official site: our own instead of an empty frame */
+.evpic:empty{background:url(/hero/patch-events.webp) 70% 40%/cover}.hnews a:not(:has(img)){background:url(/hero/patch-events.webp) 70% 40%/cover}.hnews a:not(:has(img))+a:not(:has(img)){background-image:url(/hero/treasures.webp)}
