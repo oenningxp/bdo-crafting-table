@@ -5,7 +5,7 @@ let stock = 0, codes = ["AAAA-1111"], gone = false; const SENT = [], cache = new
 globalThis.caches = { default: { match: async (r) => { const c = cache.get(r.url || r); return c ? new Response(c) : undefined; }, put: async () => {} } };
 globalThis.fetch = async (u, o) => { u = String(u.url || u); if (/Trademarket/.test(u)) return new Response(JSON.stringify({ resultCode: 0, resultMsg: JSON.parse(o.body).searchResult.split(",").map((i) => `${i}-${stock}-1000-9`).join("|") }));
   if (/push/.test(u) || /fcm/.test(u)) { SENT.push({ u, h: o.headers, b: Buffer.from(o.body) }); return new Response("", { status: gone ? 410 : 201 }); } return new Response("{}", { status: 503 }); };
-const news = () => cache.set("https://cache.bdoct/news-v5", JSON.stringify({ coupons: codes.map((code) => ({ code, exp: 0 })) })); news();
+const news = () => cache.set("https://cache.bdoct/news-v6", JSON.stringify({ coupons: codes.map((code) => ({ code, exp: 0 })) })); news();
 const M = await loadWorker(), mk = () => { const db = new DatabaseSync(":memory:"); return { db, sql: { exec: (q, ...a) => { const s = db.prepare(q); if (/^\s*SELECT/i.test(q)) { const r = s.all(...a); return { toArray: () => r }; } s.run(...a); return { toArray: () => [] }; } } }; };
 let bad = 0; const ok = (n, x, i) => { if (!x) bad++; console.log((x ? "ok    " : "FAIL  ") + n + (x ? "" : " " + JSON.stringify(i))); };
 const st = mk(); let ALARM = 0; const P = new M.Push({ storage: { sql: st.sql, setAlarm: async (t) => { ALARM = t; }, deleteAlarm: async () => { ALARM = 0; } } }, { ASSETS: assets });

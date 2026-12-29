@@ -3,7 +3,7 @@
 // accounts (username + password, optional TOTP 2FA, e-mail codes), sessions, suggestions, stats and donations.
 import { DurableObject } from "cloudflare:workers";
 import { SCHEMA } from "./schema.js"; // generated from shared/schema.json by build.py
-import { news, NEWS_KEY } from "./news.js";
+import { news, NEWS_KEY, useEnv } from "./news.js";
 import { buffs } from "./buffs.js";
 import { PushBase, rulesOf } from "./push.js";
 import { mcp } from "./mcp.js"; // the connector for Claude (https://bdocraft.com/mcp)
@@ -24,7 +24,7 @@ const clientIp = (request) => {
 const CHECKED = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>BDO Crafting Table</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1116;color:#e6eaf2;font:18px system-ui,sans-serif;text-align:center}</style><p>All good, thank you. You can close this tab.</p><script>try{new BroadcastChannel("bdoct-check").postMessage(1)}catch(e){}setTimeout(function(){close()},1200)</script></html>`;
 export default {
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
+    const url = new URL(request.url); useEnv(env);
     if (url.pathname === "/mcp") return mcp(request, { env, url, news, prices: () => prices(request, env, new URL("/api/prices", url)) });
     if (url.pathname === "/api/ai-chat" && request.method === "POST") return secure(await env.BRAIN.get(env.BRAIN.idFromName("main")).fetch(request));
     if (url.pathname === "/api/prices") return prices(request, env, url);
@@ -983,7 +983,7 @@ export class Accounts extends DurableObject {
 const AI_DAY = 8500, AI_IP_DAY = 40, AI_IP_MIN = 6, AI_HOLD = 80; // neurons a day (Cloudflare gives 10,000 for the whole account), questions per address a day and a minute
 export class Brain extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.sql = ctx.storage.sql; this.last = new Map();
+    super(ctx, env); useEnv(env); this.sql = ctx.storage.sql; this.last = new Map();
     this.sql.exec("CREATE TABLE IF NOT EXISTS used(day TEXT, k TEXT, n REAL, PRIMARY KEY(day,k))");
   }
   used(k) { const r = this.sql.exec("SELECT n FROM used WHERE day=? AND k=?", this.day, k).toArray()[0]; return r ? r.n : 0; }

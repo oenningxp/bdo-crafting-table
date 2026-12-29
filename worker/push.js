@@ -4,7 +4,7 @@
 //   rules — per account: b = boss ids, w = { page: { n: wanted stock, g: game id, t: name } }, c = coupons on/off
 //   q     — messages still to send: a free Worker makes at most 50 outgoing requests per call, so 30 go at a time
 import { spawns } from "./mcp.js";
-import { news } from "./news.js";
+import { news, useEnv } from "./news.js";
 const te = new TextEncoder(), EC = { name: "ECDSA", namedCurve: "P-256" }, DH = { name: "ECDH", namedCurve: "P-256" };
 const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const un64 = (s) => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
@@ -36,7 +36,7 @@ const list = (L) => (L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " a
 
 export const PushBase = (Base) => class extends Base {
   constructor(ctx, env) {
-    super(ctx, env); this.st = ctx.storage; this.sql = ctx.storage.sql; this.vapid = null; this.jwt = new Map();
+    super(ctx, env); useEnv(env); this.st = ctx.storage; this.sql = ctx.storage.sql; this.vapid = null; this.jwt = new Map();
     for (const q of ["kv(k TEXT PRIMARY KEY, v TEXT)", "subs(ep TEXT PRIMARY KEY, uid TEXT, p256 TEXT, auth TEXT, made INTEGER)", "rules(uid TEXT PRIMARY KEY, b TEXT, w TEXT, c INTEGER)", "fired(uid TEXT, k TEXT, f INTEGER, PRIMARY KEY(uid,k))", "q(id INTEGER PRIMARY KEY AUTOINCREMENT, ep TEXT, body TEXT, until INTEGER)"]) this.sql.exec("CREATE TABLE IF NOT EXISTS " + q);
     this.sql.exec("CREATE INDEX IF NOT EXISTS subs_uid ON subs(uid)");
   }
@@ -74,6 +74,9 @@ export const PushBase = (Base) => class extends Base {
     for (const k in w0) if (!w[k]) this.sql.exec("DELETE FROM fired WHERE uid=? AND k=?", uid, k);
     const b = JSON.stringify(R.b), ws = JSON.stringify(w); if (!old || old.b !== b || old.w !== ws || old.c !== R.c) this.sql.exec("INSERT OR REPLACE INTO rules(uid,b,w,c) VALUES(?,?,?,?)", uid, b, ws, R.c);
   }
+  /* a small shelf for the last good reading of pages that sometimes refuse (news.js, buffs.js) */
+  async recall(k) { return this.get("keep:" + k); }
+  async keep(k, v) { this.set("keep:" + k, v); }
   /* ---- when to wake up, and what to do then */
   put(eps, m, ttl) { const body = JSON.stringify(m), until = Date.now() + ttl; for (const ep of eps) this.sql.exec("INSERT INTO q(ep,body,until) VALUES(?,?,?)", ep, body, until); }
   tell(uid, m, ttl) { this.put(this.all("SELECT ep FROM subs WHERE uid=?", uid).map((x) => x.ep), m, ttl); }

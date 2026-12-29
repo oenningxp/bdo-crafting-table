@@ -14,7 +14,21 @@ const OFFICIAL = "https://www.naeu.playblackdesert.com/en-US/News/Detail?groupCo
 const SLOT = 4 * 36e5, OFF = 3 * 36e5;
 const nextSlot = (t) => Math.floor((t - OFF) / SLOT) * SLOT + OFF + SLOT;
 
-export const NEWS_KEY = "https://cache.bdoct/news-v5";
+/* The official site refuses to be read now and then, and each Cloudflare city asks on its own: the last good reading of any of them is kept in one
+   place (the Push object, push.js) and used meanwhile, so the pictures and the full event list don't vanish. useEnv is called on every request. */
+let ENV = null; export const useEnv = (e) => { ENV = e; };
+const box = () => ENV && ENV.PUSH && ENV.PUSH.get(ENV.PUSH.idFromName("main"));
+export async function recall(k) { try { const b = box(); return b ? await b.recall(k) : null; } catch { return null; } }
+export async function keep(k, v) { try { const b = box(); if (b) await b.keep(k, v); } catch (e) { console.error("keep:", e && e.message); } }
+async function officialOrLast() {
+  try { const o = await getOfficial(); if (o.patch && o.events.length) await keep("official", { t: Date.now(), o }); return o; }
+  catch (e) {
+    const L = await recall("official"), gone = L ? Math.floor((Date.now() - L.t) / 864e5) : 99; if (gone > 6) return { error: String(e.message || e) };
+    return { ...L.o, saved: L.t, events: L.o.events.map((x) => (x.days == null ? x : { ...x, days: x.days - gone })).filter((x) => x.days == null || x.days >= 0) };
+  }
+}
+
+export const NEWS_KEY = "https://cache.bdoct/news-v6";
 export async function news() {
   const cache = caches.default;
   const key = new Request(NEWS_KEY);
@@ -22,10 +36,10 @@ export async function news() {
   const head = { "content-type": "application/json", "cache-control": "public, max-age=600" };
   if (hit) return new Response(await hit.text(), { headers: head });
   const [coupons, patches, events, official] = await Promise.all([getCoupons().catch(() => null), getPatches().catch(() => null), getEvents().catch(() => null),
-    getOfficial().catch((e) => ({ error: String(e.message || e) }))]);
+    officialOrLast()]);
   const ok = !!(coupons || patches || events);
   const body = JSON.stringify({ at: Date.now(), coupons: coupons || [], patches: patches || [], events: events || [], official });
-  await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${coupons && events && official && !official.error ? Math.max(60, Math.round((nextSlot(Date.now()) - Date.now()) / 1000) + 60) : 600}` } }));
+  await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${coupons && events && official && !official.error && !official.saved ? Math.max(60, Math.round((nextSlot(Date.now()) - Date.now()) / 1000) + 60) : official.saved ? 1800 : 600}` } }));
   return new Response(body, { headers: head, status: ok ? 200 : 502 });
 }
 
