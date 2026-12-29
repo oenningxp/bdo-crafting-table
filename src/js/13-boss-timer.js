@@ -43,7 +43,8 @@ async function bNotify(title,body,tag){try{const A=window.BDOCT_APP;if(A&&A.noti
   const reg="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
   if(reg)reg.showNotification(title,{body,tag,icon:"icon-192.png",badge:"icon-192.png"});else new Notification(title,{body,tag,icon:"icon-192.png"})}catch(e){}}
 async function toggleBell(id){const b=BBY[id];if(!b)return;
-  if(BBELL.has(id))BBELL.delete(id);else{
+  const ask=BBELL.has(id)&&!window.BDOCT_APP&&"Notification"in window&&Notification.permission==="default"; // turned on on another device: this one still has to allow it
+  if(BBELL.has(id)&&!ask)BBELL.delete(id);else{
     if(!("Notification" in window)){alert("This browser can't show notifications. On iPhone, add the site to your Home Screen first.");return}
     if(Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}
     if(Notification.permission!=="granted"){alert("Notifications are blocked for this site. Allow them in your browser's site settings, then try again.");return}

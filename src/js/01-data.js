@@ -17,25 +17,30 @@ const COOKING=`
 `;
 /* Generic ingredient groups (any item of the group works) */
 const GENERIC={"Meat":"Meat (any)","Fish":"Fish (any)","Dried Fish":"Dried Fish (any)","Seafood":"Seafood (any)","Fruits":"Fruits (any)","Vegetables":"Vegetables (any)","Cereals":"Cereals (any)","Bird Meat":"Bird Meat (any)","Reptile Meat":"Reptile Meat (any)","Mushrooms":"Mushrooms (any)","Plants":"Plants (any)","Flour":"Flour (any)","Dough":"Dough (any)"};
-const GEN_INFO={"Meat (any)":"Any meat of the matching group (e.g. Pork, Beef, Chicken)","Fish (any)":"Any fresh fish","Dried Fish (any)":"Any dried fish (1 fresh = 2 dried)","Seafood (any)":"Any seafood (Clam, Starfish, Hermit Crab…)","Fruits (any)":"Any fruit (Strawberry is the cheapest)","Vegetables (any)":"Any vegetable (Paprika works for all)","Cereals (any)":"Any grain (Wheat, Barley, Corn, Potato, Sweet Potato)","Bird Meat (any)":"Any bird meat","Reptile Meat (any)":"Any reptile meat","Mushrooms (any)":"Any edible mushroom","Plants (any)":"Any herb/plant","Flour (any)":"Any flour (Wheat, Barley, Corn, Potato, Sweet Potato)","Dough (any)":"Any dough","Plywood (any)":"Any plywood (Ash, Pine, Maple…)","Coral (any)":"Any coral (Red, Blue, Golden, Green, White)"};
+const GEN_INFO={"Meat (any)":"Any red meat (Pork, Beef, Lamb, Deer…). Bird and reptile meat don't work","Fish (any)":"Any green-grade fresh fish","Dried Fish (any)":"Dried fish","Seafood (any)":"Any seafood (Squid, Cuttlefish, Crab, Octopus…)","Fruits (any)":"Apple, Strawberry, Grape, Banana, Cherry, Pear or Pineapple","Vegetables (any)":"Cabbage, Paprika, Pumpkin, Olive or Tomato","Cereals (any)":"Wheat, Barley, Corn, Potato or Sweet Potato","Bird Meat (any)":"Any bird meat (Chicken, Flamingo, Kuku Bird)","Reptile Meat (any)":"Any reptile meat (Lizard, Worm, Dinosaur, Waragon, Cheetah Dragon)","Mushrooms (any)":"Any mushroom of the group","Plants (any)":"Rose, Sunflower or Tulip","Flour (any)":"Wheat, Barley, Corn, Potato or Sweet Potato Flour","Dough (any)":"Wheat, Barley, Corn, Potato or Sweet Potato Dough","Plywood (any)":"Any plywood (Ash, Pine, Maple…)","Coral (any)":"Any coral (Red, Blue, Golden, Green, White)"};
 
-/* real items behind each "any …" ingredient; the first one found is the default pick */
-const GROUPS={"Cereals (any)":["any grain",["Wheat","Barley","Corn","Potato","Sweet Potato","Rice","Teff","Freekeh"]],
-  "Flour (any)":["any flour",["Wheat Flour","Barley Flour","Corn Flour","Potato Flour","Sweet Potato Flour","Rice Flour","Teff Flour","Freekeh Flour"]],
-  "Dough (any)":["any dough",["Wheat Dough","Barley Dough","Corn Dough","Potato Dough","Sweet Potato Dough","Rice Dough","Teff Flour Dough","Freekeh Flour Dough"]],
-  "Vegetables (any)":["any vegetable",["Paprika","Pumpkin","Cabbage","Olive","Tomato","Napa Cabbage","Radish"]],
-  "Fruits (any)":["any fruit",["Strawberry","Grape","Apple","Citron","Wild Berry","Persimmon","Fig","Date Palm","Pistachio","Coconut"]],
-  "Meat (any)":["any meat",["Pork","Beef","Lamb Meat","Deer Meat","Fox Meat","Raccoon Meat","Weasel Meat","Bear Meat","Wolf Meat","Cheetah Dragon Meat","Gazelle Meat","Yak Meat","Marmot Meat","Llama Meat","Lion Meat","Tiger Meat"]],
-  "Bird Meat (any)":["any bird meat",["Chicken Meat","Flamingo Meat","Kuku Bird Meat","Waragon Meat","Bird Meat","Ground Bird Meat"]],
-  "Reptile Meat (any)":["any reptile meat",["Lizard Meat","Rhino Meat","Worm Meat","Snake Meat","Scorpion Meat","Crocodile Meat","Dinosaur Meat"]],
-  "Seafood (any)":["any seafood",["Starfish","Oyster","Shrimp","Clam","Hermit Crab","Sea Urchin","Sea Cucumber"]],
-  /* alchemy bloods: the game treats each group as one ingredient (grumpygreen.cricket alchemy substitutions, bdocodex item groups) */
+/* What can really replace what in Cooking and Alchemy. Every group is a BDO Codex item group; the first member is the one the game's own
+   recipes name, the one that counts least, so the same amount of any other member works too. A member that counts less is left out
+   (Lion Blood, white fish). A group is used only where our checked recipe list says "any …" AND the game names that first member
+   (04-game-data.js): Meat Pie takes any of the five doughs, Citron Tea or Ghormeh Sabzi's Yak Meat take nothing else.
+   Never in a group: Rice, Teff and Freekeh (grain, flour, dough), Napa Cabbage, Radish, Citron, Fig, Date Palm, Coconut, Pistachio. */
+const GROUPS={"Cereals (any)":["any grain",["Wheat","Barley","Corn","Potato","Sweet Potato"]],
+  "Flour (any)":["any flour",["Wheat Flour","Barley Flour","Corn Flour","Potato Flour","Sweet Potato Flour"]],
+  "Dough (any)":["any dough",["Wheat Dough","Barley Dough","Corn Dough","Potato Dough","Sweet Potato Dough"]],
+  "Vegetables (any)":["any vegetable",["Cabbage","Paprika","Pumpkin","Olive","Tomato"]],
+  "Fruits (any)":["any fruit",["Apple","Strawberry","Grape","Banana","Cherry","Pear","Pineapple"]],
+  "Plants (any)":["any flower",["Rose","Sunflower","Tulip"]],
+  "Mushrooms (any)":["any mushroom",["Fortune Teller Mushroom","Arrow Mushroom","Tiger Mushroom","Dwarf Mushroom","Cloud Mushroom","Sky Mushroom","Ghost Mushroom","Fog Mushroom","Hump Mushroom","Bluffer Mushroom","Amanita Mushroom","Ancient Mushroom","Emperor Mushroom","Truffle Mushroom"]],
+  "Meat (any)":["any red meat",["Pork","Beef","Lamb Meat","Deer Meat","Fox Meat","Raccoon Meat","Weasel Meat","Bear Meat","Wolf Meat","Gazelle Meat","Rhino Meat","Goat Meat","Rabbit Meat","Sea Lion Meat","Rock Elephant Meat"]],
+  "Bird Meat (any)":["any bird meat",["Chicken Meat","Flamingo Meat","Kuku Bird Meat","Bird Meat"]],
+  "Reptile Meat (any)":["any reptile meat",["Lizard Meat","Worm Meat","Dinosaur Meat","Waragon Meat","Cheetah Dragon Meat"]],
+  "Seafood (any)":["any seafood",["Squid","Cuttlefish","Terrapin","Jellyfish","Crawfish","Crab","Octopus","Starfish","Shellfish","Seahorse"]],
   "Blood Group 1":["any blood of group 1",["Wolf Blood","Flamingo Blood","Rhino Blood","Cheetah Dragon Blood"]],
-  "Blood Group 2":["any blood of group 2",["Deer Blood","Sheep Blood","Pig Blood","Waragon Blood","Ox Blood","Llama Blood","Goat Blood"]],
-  "Blood Group 3":["any blood of group 3",["Weasel Blood","Fox Blood","Raccoon Blood","Scorpion Blood","Marmot Blood"]],
-  "Blood Group 4":["any blood of group 4",["Troll Blood","Bear Blood","Ogre Blood","Dinosaur Blood","Yak Blood","Lion Blood"]],
-  "Blood Group 5":["any blood of group 5",["Worm Blood","Lizard Blood","Bat Blood","Kuku Bird Blood","Cobra Blood"]],
-  "Dried Fish (any)":["any dried fish",null],"Fish (any)":["any fresh fish",null]};
+  "Blood Group 2":["any blood of group 2",["Pig Blood","Deer Blood","Sheep Blood","Waragon Blood","Ox Blood","Llama Blood","Goat Blood"]],
+  "Blood Group 3":["any blood of group 3",["Fox Blood","Weasel Blood","Raccoon Blood","Scorpion Blood","Marmot Blood","Monkey Blood"]],
+  "Blood Group 4":["any blood of group 4",["Bear Blood","Troll Blood","Ogre Blood","Dinosaur Blood","Yak Blood"]],
+  "Blood Group 5":["any blood of group 5",["Lizard Blood","Worm Blood","Bat Blood","Kuku Bird Blood","Cobra Blood"]],
+  "Fish (any)":["any green fresh fish",null]};
 let GROUP_PICK={};
 function applyGroups(){const G=window.GMEM||{};for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{if(!x.grp)return;
   const all=[x.def,...G[x.grp].mem.filter(m=>m!==x.def)],pick=GROUP_PICK[x.grp];const cur=pick&&all.includes(pick)?pick:x.def;x[0]=cur;x[2]=all.filter(m=>m!==cur)}))}

@@ -1,6 +1,6 @@
 /* ================= CRAFT TIME (calculator), AFK PLANNER (#afk) AND STOCK ALERTS ================= */
 const AFSK=["alchemy","cooking","processing"],AFN={alchemy:SK_ALC,cooking:SK_COOK,processing:SK_PRO};
-let AF=Object.assign({sk:"alchemy",h:8,sort:"profit",have:{},mk:0,bf:0,loss:0,big:1,deep:1},LS.get("bdoct-afk",{}));
+const newAF=o=>Object.assign({sk:"alchemy",h:8,sort:"profit",have:{},mk:0,bf:0,loss:0,big:1,deep:1},o);let AF=newAF(LS.get("bdoct-afk",{}));
 settings.sec=settings.sec||{};
 const saveSet=()=>LS.set("bdoct-set",settings),afSave=()=>LS.set("bdoct-afk",AF);
 const secTxt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h${m?` ${m} min`:""}`:m?`${m} min`:`${s} s`};
@@ -84,12 +84,12 @@ let WATCH=LS.get("bdoct-watch",{});const wSave=()=>LS.set("bdoct-watch",WATCH),w
 function watchBtn(k){const w=WATCH[k],m=mkt(k),n=m?m[1]:0;if(!w)return `<span class="wat" data-w="${esc(k)}"><button data-watch="${esc(k)}">🔕 Stock alert</button></span>`;
   return `<span class="wat on" data-w="${esc(k)}"><button data-watch="${esc(k)}" title="Turn this alert off">🔔 Alert on</button><label>when at least <input type="number" min="1" data-wmin="${esc(k)}" value="${w.n}"> for sale</label><small>${n>=w.n?`${fmt(n)} for sale now`:`now ${fmt(n)}`}</small></span>`}
 function watchDraw(k){document.querySelectorAll(`[data-w="${CSS.escape(k)}"]`).forEach(x=>x.outerHTML=watchBtn(k));paintWatch()}
-async function toggleWatch(k){if(WATCH[k])delete WATCH[k];else{const A=window.BDOCT_APP;
+async function toggleWatch(k){const ask=WATCH[k]&&!window.BDOCT_APP&&"Notification"in window&&Notification.permission==="default";if(WATCH[k]&&!ask)delete WATCH[k];else{const A=window.BDOCT_APP;
     if(!(A&&A.notify)){if(!("Notification"in window)){alert("This browser can't show notifications. On iPhone, add the site to your Home Screen first.");return}
       if(Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}
       if(Notification.permission!=="granted"){alert("Notifications are blocked for this site. Allow them in your browser's site settings, then try again.");return}
       try{if("serviceWorker"in navigator&&!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register("sw.js")}catch(e){}}
-    const m=mkt(k);WATCH[k]={n:1,f:m&&m[1]>=1?1:0}}
+    const m=mkt(k);if(!ask)WATCH[k]={n:1,f:m&&m[1]>=1?1:0}}
   wSave();watchDraw(k)}
 /* after every price update: one notice each time the stock goes from under the wanted amount to it */
 function watchCheck(){WATCH=LS.get("bdoct-watch",{});let ch=0;const hit=[];for(const k in WATCH){const w=WATCH[k],m=mkt(k);if(!m)continue;if(m[1]>=w.n){if(!w.f){w.f=1;ch=1;hit.push([k,m])}}else if(w.f){w.f=0;ch=1}}

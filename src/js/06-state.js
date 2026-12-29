@@ -3,7 +3,7 @@ const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering
 /* tabs that share one place in the row; the menu opens under it */
 const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List"]};
 const LST="Lightstones",SKL="Class Skills",JNL="Journals",AFT="AFK Planner",SLT="Shopping List",LIBTABS=[LST,SKL,JNL,AFT,SLT];
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{const t=JSON.stringify(v),ch=localStorage.getItem(k)!==t;localStorage.setItem(k,t);if(ch)syncMark(k)}catch(e){}}}; // syncMark (13l-list.js): what a player sets goes to the account
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),have=LS.get("bdoct-have",{}),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
 let tab=location.hash.length>1?LS.get("bdoct-tab","Alchemy"):"Home"; // the app opens on Home; a link to a page keeps its tab
 let DB={};

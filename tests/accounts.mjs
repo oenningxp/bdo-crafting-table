@@ -32,6 +32,10 @@ ok("the owner still gets in from another place", (NOW += 31000, await ask("login
 { const P = { b: { goal: "exp", off: { r1: 1, "<x>": 1 }, on: { vp: 1 }, pick: { ltalchemy: { meal: "Seafood Cron Meal" }, bad: 1 }, calc: 1, m: 5 }, l: { i: { beer: 100, "BAD KEY": 3, tea: -1 }, town: "Heidel", m: 6 }, junk: "x".repeat(50) };
   const s = await ask("prefs", { prefs: P }, { cookie: vic.cookie }), g = (await ask("me", null, { cookie: vic.cookie })).d.user.prefs;
   ok("buffs and shopping list are kept in the account, cleaned", s.s === 200 && g.b.goal === "exp" && g.b.calc === 1 && !("<x>" in g.b.off) && g.b.pick.ltalchemy.meal === "Seafood Cron Meal" && JSON.stringify(g.l.i) === '{"beer":100}' && !g.junk, g);
+  await ask("prefs", { prefs: { d: { have: { v: { "wheat-dough": 50, "<b>": 1 }, m: 10 }, set: { v: { lt: 2000, vp: true, sec: { alchemy: 1.6 } }, m: 10 }, evil: { v: 1, m: 10 }, fgr: { v: '"><img>', m: 10 } } } }, { cookie: vic.cookie });
+  await ask("prefs", { prefs: { d: { have: { v: { old: 1 }, m: 9 }, "cpn-notify": { v: 1, m: 11 } } } }, { cookie: vic.cookie });
+  const d = (await ask("me", null, { cookie: vic.cookie })).d.user.prefs;
+  ok("every setting is kept in the account; old ones don't overwrite newer ones", JSON.stringify(d.d.have) === '{"v":{"wheat-dough":50},"m":10}' && d.d.set.v.sec.alchemy === 1.6 && d.d["cpn-notify"].v === 1 && !d.d.evil && !d.d.fgr && d.l.i.beer === 100, d);
   ok("and nobody saves them without logging in", (await ask("prefs", { prefs: P })).s === 401); }
 for (const p of ["stats", "ai-logs", "ai-share"]) ok(p + " is for the owner only", (await ask(p, null, { cookie: eve.cookie })).s === 403 && (await ask(p)).s === 403);
 { let no = 0; for (let i = 0; i < 60; i++) if ((await ask("favs", { favs: ["beer"] }, { cookie: eve.cookie })).s === 429) no++; ok("saving too often is refused", no >= 15 && no < 30, no); NOW += 61000; ok("and works again a minute later", (await ask("favs", { favs: ["beer"] }, { cookie: eve.cookie })).s === 200); }

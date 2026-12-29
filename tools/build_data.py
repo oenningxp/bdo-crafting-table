@@ -20,6 +20,7 @@ STEPS = [
     "prep_exchanges.py", # NPC exchanges as recipes (Divine Coin…)
     "prep_reforge.py",   # Reforge Stones and their recipes
     "prep_market.py",    # market items without a recipe, recipes written only in descriptions
+    "prep_crystals.py",  # Magic Crystals of Infinity: amounts from the description
     "drop_gone.py",      # items that left the game
     "split_text.py",     # descriptions -> item-text.json (last)
 ]

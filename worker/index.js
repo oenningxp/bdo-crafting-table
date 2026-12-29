@@ -362,8 +362,22 @@ const parsePrefs = (t) => {
     const i = {}; if (L.i && typeof L.i === "object") for (const [k, v] of Object.entries(L.i).slice(0, 100)) if (/^[a-z0-9-]{1,120}$/.test(k) && v >= 1 && v <= 1e8) i[k] = Math.floor(v);
     out.l = { i, town: typeof L.town === "string" ? L.town.slice(0, 40) : "", m: tm(L.m) };
   }
+  // every other setting: only known keys, only plain values, no text that could carry HTML
+  const txt = (x) => x.length <= 120 && !/[<>"`]/.test(x), plain = (x, deep) => {
+    if (typeof x === "boolean" || (typeof x === "number" && Number.isFinite(x)) || (typeof x === "string" && txt(x))) return x;
+    if (!x || typeof x !== "object" || deep > 2) return undefined;
+    if (Array.isArray(x)) return x.slice(0, 500).map((y) => plain(y, deep + 1)).filter((y) => y !== undefined);
+    const r = {}; for (const [k, y] of Object.entries(x).slice(0, 1500)) { const z = txt(k) && k !== "__proto__" ? plain(y, deep + 1) : undefined; if (z !== undefined) r[k] = z; } return r; };
+  if (a.d && typeof a.d === "object") { const d = {};
+    for (const k of SCHEMA.sync) { const e = Object.hasOwn(a.d, k) ? a.d[k] : null, v = e && typeof e === "object" ? plain(e.v, 0) : undefined; if (v !== undefined && JSON.stringify(v).length <= 40000) d[k] = { v, m: tm(e.m) }; }
+    if (Object.keys(d).length) out.d = d; }
   return out;
 };
+// of each part the newest one stays, so a device that was left open can't bring old settings back
+const joinPrefs = (old, neu) => { const r = { ...old }, d = { ...old.d }, newer = (a, b) => !a || (b.m || 0) >= (a.m || 0);
+  for (const k of ["b", "l"]) if (neu[k] && newer(old[k], neu[k])) r[k] = neu[k];
+  for (const k in neu.d || {}) if (newer(d[k], neu.d[k])) d[k] = neu.d[k];
+  if (Object.keys(d).length) r.d = d; return r; };
 const pubUser = (u, admin) => ({ key: ukey(u.id), nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear), favs: parseFavs(u.favs), codex: parseCodex(u.codex), journals: parseJournal(u.journals), prefs: parsePrefs(u.prefs),
   donor: (u.donated || 0) > 0, email: u.email || "", emailOk: !!u.email_ok, twofa: !!u.totp });
 
@@ -686,9 +700,9 @@ export class Accounts extends DurableObject {
       return json({ codex: c });
     }
 
-    if (path === "/api/prefs" && method === "POST") { // recommended buffs, shopping list
+    if (path === "/api/prefs" && method === "POST") { // everything the player sets on the site
       if (!me) return json({ error: "Log in first." }, 401);
-      this.sql.exec("UPDATE users SET prefs=? WHERE id=?", JSON.stringify(parsePrefs(JSON.stringify(body.prefs || {}))), me.id);
+      this.sql.exec("UPDATE users SET prefs=? WHERE id=?", JSON.stringify(joinPrefs(parsePrefs(me.prefs), parsePrefs(JSON.stringify(body.prefs || {})))), me.id);
       return json({ ok: true });
     }
 

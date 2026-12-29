@@ -49,14 +49,47 @@ function slPinData(){const R=slRun(),ic=k=>{const s=iconSrcs(DB[k]||{})[0];retur
   return {k:"list",q:1,css:PINCSS+"#pin{width:240px}#pin.two{width:470px}#pin.two .l{display:block;columns:2;column-gap:14px}.r{break-inside:avoid}.g{padding:7px 0 3px;border-bottom:1px solid #6d5c33;break-after:avoid;break-inside:avoid}.g b{color:#f0d48f;font-weight:600}.g small{display:block}",html:`<div class="h"><div><b>Shopping list</b><small>${slKeys().map(k=>esc(nm(k))).join(", ")}</small></div></div><div class="l">${h||`<div class="r"><span>You have everything.</span></div>`}</div>`}}
 function slPin(){if(PINAPP&&PIN&&PIN.k==="list")PINAPP.set(slKeys().length?slPinData():null).then(s=>{PIN=s})}
 
-/* ================= BUFFS AND LIST IN THE ACCOUNT ================= */
-let pfT=0,PFU=LS.get("bdoct-prefs-u","");const pfBody=()=>JSON.stringify({prefs:{b:BF,l:SL}});
-function pfPush(){if(!ME)return;clearTimeout(pfT);pfT=setTimeout(()=>{pfT=0;api("prefs",JSON.parse(pfBody())).catch(()=>{})},1500)}
+/* ================= EVERYTHING THE PLAYER SETS, IN THE ACCOUNT =================
+   Buffs (b) and the shopping list (l) carry their own time (m). Every other setting is one localStorage key of SCHEMA.sync, sent as
+   d[key]={v,m}; the times are kept in bdoct-sync. LS.set marks a changed key by itself, so a new setting only needs its key in
+   shared/schema.json and a line in SYL. For each part the newest one wins, here and on the server. */
+let pfT=0,PFU=LS.get("bdoct-prefs-u","");const PFD=new Set(),SYT=()=>LS.get("bdoct-sync",{}),syRaw=(k,v)=>{try{localStorage.setItem("bdoct-"+k,JSON.stringify(v))}catch(e){}};
+const newBF=o=>Object.assign({goal:"lt",off:{},on:{},pick:{}},o),newSL=o=>Object.assign({i:{},town:"Heidel"},o);
+const syMap=(k,id)=>v=>{MAP[k]=v;$(id).checked=v;if(MAP.meta){buildMarks();redraw()}};
+/* puts a value into the running page; no value = as on a new device */
+const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rsel=v||{},grp:v=>{GROUP_PICK=v||{};applyGroups();rebuild()},
+  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>AF=newAF(v),watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),"cpn-notify":()=>{},
+  grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},"codex-sel":()=>{},
+  fzones:v=>{if(MAP.meta)setZones(!!v);else FZ.on=!!v},mapothers:v=>syMap("others","#mapOthers")(!!v),mapcities:v=>syMap("cities","#mapCities")(v!==false),mapnodes:v=>syMap("nodes","#mapNodes")(v!==false),
+  mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
+const syLoad=k=>{try{const v=LS.get("bdoct-"+k,null);SYL[k](v===null?undefined:v)}catch(e){}};
+const pfBody=()=>{const d={},t=SYT();for(const k of PFD){const v=LS.get("bdoct-"+k,null);if(v!==null)d[k]={v,m:t[k]||Date.now()}}return JSON.stringify({prefs:{b:BF,l:SL,d}})};
+function syncMark(key){const k=key.slice(6);if(!SCHEMA.sync.includes(k))return;const t=SYT();t[k]=Date.now();localStorage.setItem("bdoct-sync",JSON.stringify(t));PFD.add(k);pfPush()}
+function pfPush(){if(!ME)return;clearTimeout(pfT);pfT=setTimeout(()=>{pfT=0;const b=JSON.parse(pfBody());PFD.clear();api("prefs",b).catch(()=>{for(const k in b.prefs.d)PFD.add(k)})},2000)}
 addEventListener("pagehide",()=>{if(pfT&&ME){clearTimeout(pfT);pfT=0;try{fetch("/api/prefs",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:pfBody()})}catch(e){}}});
-/* login: of the buffs and of the list, the newest wins (this device or the account); logout: an account's choices leave the device */
-function pfUser(u,off){const clean=()=>{BF={goal:"lt",off:{},on:{},pick:{}};SL={i:{},town:"Heidel"}},keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);LS.set("bdoct-prefs-u",PFU);BFX={}};
-  if(!u){if(PFU&&!off){PFU="";clean();keep()}return}
-  if(PFU&&PFU!==u.key)clean();PFU=u.key;const P=u.prefs||{};let up=0;
-  if(P.b&&(P.b.m||0)>(BF.m||0))BF=Object.assign({goal:"lt",off:{},on:{},pick:{}},P.b);else if((BF.m||0)>((P.b||{}).m||0))up=1;
-  if(P.l&&(P.l.m||0)>(SL.m||0))SL=Object.assign({i:{},town:"Heidel"},P.l);else if((SL.m||0)>((P.l||{}).m||0))up=1;keep();if(up)pfPush()}
-addEventListener("storage",e=>{if(e.key==="bdoct-list"){SL=Object.assign({i:{},town:"Heidel"},LS.get("bdoct-list",{}));slRe()}else if(e.key==="bdoct-buff"){BF=Object.assign({goal:"lt",off:{},on:{},pick:{}},LS.get("bdoct-buff",{}));BFX={}}});
+/* login: what was set here before joins the account (the account wins where both have the same thing); later the newest wins.
+   Logout: an account's choices leave the device. Returns whether something on the page changed */
+function pfUser(u,off){const keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);LS.set("bdoct-prefs-u",PFU);BFX={}},
+    clean=()=>{BF=newBF();SL=newSL();PFD.clear();for(const k of SCHEMA.sync){try{localStorage.removeItem("bdoct-"+k)}catch(e){}syLoad(k)}LS.set("bdoct-sync",{})};
+  if(!u){if(PFU&&!off){PFU="";clean();keep()}return 0}
+  if(PFU&&PFU!==u.key)clean();const first=PFU!==u.key;PFU=u.key;const P=u.prefs||{},pb=P.b||{},pl=P.l||{},D=P.d||{},t=SYT();let up=0,ch=0;
+  if(P.b&&(first||(pb.m||0)>(BF.m||0))){ch|=(pb.m||0)!==(BF.m||0);BF=newBF(pb)}else if((BF.m||0)>(pb.m||0))up=1;
+  if(P.l&&first&&Object.keys(SL.i).some(k=>!(k in pl.i))){SL=newSL({...pl,i:{...SL.i,...pl.i},m:Date.now()});up=ch=1}
+  else if(P.l&&(first||(pl.m||0)>(SL.m||0))){ch|=(pl.m||0)!==(SL.m||0);SL=newSL(pl)}else if((SL.m||0)>(pl.m||0))up=1;
+  for(const k of SCHEMA.sync){const s=D[k],v=LS.get("bdoct-"+k,null),m=t[k]||0;let n;
+    if(!s){if(v!==null){t[k]=m||Date.now();PFD.add(k);up=1}continue}
+    if(v===null)n=s.v;
+    else if(first||!m)n=Array.isArray(v)&&Array.isArray(s.v)?[...new Set([...s.v,...v])]:v&&s.v&&typeof v==="object"&&typeof s.v==="object"?{...v,...s.v}:s.v;
+    else if(s.m>m)n=s.v;else{if(m>s.m){PFD.add(k);up=1}continue}
+    if(sySame(n,s.v))t[k]=s.m;else{t[k]=Date.now();PFD.add(k);up=1}
+    if(!sySame(n,v)){syRaw(k,n);syLoad(k);ch=1}}
+  LS.set("bdoct-sync",t);keep();if(up)pfPush();return ch}
+/* the same content, whatever the order of the keys */
+const syStr=x=>x&&typeof x==="object"&&!Array.isArray(x)?"{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+syStr(x[k]))+"}":Array.isArray(x)?"["+x.map(syStr)+"]":JSON.stringify(x);
+const sySame=(a,b)=>syStr(a)===syStr(b);
+/* another window of this device changed something; back after 5+ minutes away: maybe another device did */
+let syT=0,syAway=0;const syDraw=()=>{clearTimeout(syT);syT=setTimeout(()=>{const v=$("#view"),y=v.scrollTop;listDirty();render();v.scrollTop=y},200)};
+addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-list"){SL=newSL(LS.get("bdoct-list",{}));slRe()}else if(e.key==="bdoct-buff"){BF=newBF(LS.get("bdoct-buff",{}));BFX={}}
+  else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex/.test(k))syDraw()}});
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){syAway=Date.now();return}if(!ME||!syAway||Date.now()-syAway<3e5)return;syAway=0;
+  api("me").then(d=>{if(d.user&&ME&&d.user.key===ME.key&&pfUser(d.user))syDraw()}).catch(()=>{})});

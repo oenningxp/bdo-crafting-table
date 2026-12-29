@@ -417,7 +417,7 @@
    "kids": 2
   },
   "citron-juice": {
-   "cost": 2527,
+   "cost": 7814,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -489,7 +489,7 @@
    "kids": 3
   },
   "crispy-honeycomb-cookie": {
-   "cost": 52721,
+   "cost": 53105,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -537,7 +537,7 @@
    "kids": 5
   },
   "delotia-juice": {
-   "cost": 12325,
+   "cost": 13464,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -953,7 +953,7 @@
    "kids": 2
   },
   "fruit-pie": {
-   "cost": 12134,
+   "cost": 13102,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -1417,8 +1417,8 @@
    "kids": 3
   },
   "jumbo-king-of-jungle-hamburg": {
-   "cost": 33736,
-   "buy": false,
+   "cost": 134351,
+   "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
    "exp": "{\"Cooking\":24000}",
@@ -1649,7 +1649,7 @@
    "kids": 5
   },
   "magic-crystal-of-infinity-carnage-15104": {
-   "cost": 0,
+   "cost": 196922,
    "buy": false,
    "per": 2.828536,
    "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
@@ -1657,7 +1657,7 @@
    "kids": 5
   },
   "magic-crystal-of-infinity-intimidation": {
-   "cost": 0,
+   "cost": 153153,
    "buy": false,
    "per": 2.828536,
    "proc": "{\"n\":2.828536,\"rare\":0,\"sk\":\"Alchemy\",\"m\":600,\"c\":0.219024}",
@@ -1953,7 +1953,7 @@
    "kids": 2
   },
   "nutritious-chanterelle-and-potato-stew": {
-   "cost": 7542,
+   "cost": 12577,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -1985,11 +1985,11 @@
    "kids": 4
   },
   "oquilla-wave-meal": {
-   "cost": 20192471,
+   "cost": 20201273,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Cooking\":706000}",
+   "exp": "{\"Cooking\":677000}",
    "kids": 4
   },
   "oros-ornamental-knot-of-temptation": {
@@ -2521,8 +2521,8 @@
    "kids": 3
   },
   "soybean-jjigae": {
-   "cost": 26480,
-   "buy": false,
+   "cost": 37528,
+   "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
    "exp": "{\"Cooking\":27300}",
@@ -2545,11 +2545,11 @@
    "kids": 2
   },
   "special-eilton-specialty-meal": {
-   "cost": 10348,
+   "cost": 13319,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{\"Cooking\":144500}",
+   "exp": "{\"Cooking\":108600}",
    "kids": 4
   },
   "special-ghost-mushroom-crate": {
@@ -2561,7 +2561,7 @@
    "kids": 2
   },
   "special-meat-soup": {
-   "cost": 41919,
+   "cost": 64473,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -2593,11 +2593,11 @@
    "kids": 2
   },
   "special-valencia-meal": {
-   "cost": 23270,
+   "cost": 62722,
    "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
-   "exp": "{\"Cooking\":159400}",
+   "exp": "{\"Cooking\":104600}",
    "kids": 5
   },
   "splendid-khans-heart-life": {
@@ -2753,7 +2753,7 @@
    "kids": 3
   },
   "tea-with-strong-scent": {
-   "cost": 25672,
+   "cost": 16759,
    "buy": true,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
@@ -3859,9 +3859,9 @@
   ]
  },
  "views": {
-  "#chowder": "64083f894ba6",
-  "#beer": "94b8eedc6dcd",
-  "#black-stone-weapon": "9b17889fa979",
+  "#chowder": "c8088dee96f2",
+  "#beer": "a7c00d49c78b",
+  "#black-stone-weapon": "b0073378490a",
   "#essence-of-dawn-black-spirits-rage": "02695fbf83a2",
   "#shining-powder": "52ac4acb30cf",
   "#melody-of-the-stars": "a4d1b5609be3",

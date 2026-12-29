@@ -466,8 +466,8 @@ meat soup	Meat Soup		9424	Dish	1
 meat stew	Meat Stew		9414	Dish	1
 seafood grilled with butter	Seafood Grilled with Butter		9421	Dish	1
 seafood mushroom salad	Seafood Mushroom Salad		9419	Dish	1
-mushrooms any	Mushrooms (any)		0	Ingredient Group	
 steamed fish	Steamed Fish		9409	Dish	1
+dried fish any	Dried Fish (any)		0	Ingredient Group	
 stir fried seafood	Stir-Fried Seafood		9420	Dish	1
 stir fried vegetables	Stir-Fried Vegetables		9241	Dish	1
 teff flour	Teff Flour		7106	Cooking Ingredient	1
@@ -498,7 +498,6 @@ steamed bird	Steamed Bird		9405	Dish	1
 steamed seafood	Steamed Seafood		9411	Dish	1
 stir fried meat	Stir-Fried Meat		9426	Dish	1
 tea with fine scent	Tea With Fine Scent		9270	Drink	1
-plants any	Plants (any)		0	Ingredient Group	
 butter roasted lobster	Butter-roasted Lobster		9477	Dish	1
 lobster	Lobster		6511	Seafood	
 coconut cocktail	Coconut Cocktail		9307	Drink	1

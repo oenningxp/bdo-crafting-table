@@ -22,7 +22,7 @@ function cpnNotify(j){const codes=(j.coupons||[]).filter(c=>!c.exp||c.exp>Date.n
   try{const n=new Notification(fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon",{body:fresh.join(" · "),icon:"icon-192.png",tag:"bdoct-cpn"});
     n.onclick=()=>{window.focus();openTab(CPN);n.close()}}catch(e){}}
 async function cpnToggle(){if(!("Notification"in window))return;
-  if(cpnOn()){LS.set("bdoct-cpn-notify",0)}else{const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();LS.set("bdoct-cpn-notify",p==="granted"?1:0)}
+  if(cpnOn()){LS.set("bdoct-cpn-notify",0)}else{const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();if(p==="granted")LS.set("bdoct-cpn-notify",1)}
   if(tab===CPN)render()}
 const slotTimes=()=>{const s=slotStart(Date.now());return [0,1,2,3,4,5].map(i=>s+i*NSLOT).sort((a,b)=>new Date(a).getHours()-new Date(b).getHours()).map(t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false})).join(", ")};
 const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};

@@ -1955,25 +1955,30 @@ Valencia Meal|Meal|Professional 6|2400|1 Teff Sandwich; 1 King of Jungle Hamburg
 `;
 /* Generic ingredient groups (any item of the group works) */
 const GENERIC={"Meat":"Meat (any)","Fish":"Fish (any)","Dried Fish":"Dried Fish (any)","Seafood":"Seafood (any)","Fruits":"Fruits (any)","Vegetables":"Vegetables (any)","Cereals":"Cereals (any)","Bird Meat":"Bird Meat (any)","Reptile Meat":"Reptile Meat (any)","Mushrooms":"Mushrooms (any)","Plants":"Plants (any)","Flour":"Flour (any)","Dough":"Dough (any)"};
-const GEN_INFO={"Meat (any)":"Any meat of the matching group (e.g. Pork, Beef, Chicken)","Fish (any)":"Any fresh fish","Dried Fish (any)":"Any dried fish (1 fresh = 2 dried)","Seafood (any)":"Any seafood (Clam, Starfish, Hermit Crab…)","Fruits (any)":"Any fruit (Strawberry is the cheapest)","Vegetables (any)":"Any vegetable (Paprika works for all)","Cereals (any)":"Any grain (Wheat, Barley, Corn, Potato, Sweet Potato)","Bird Meat (any)":"Any bird meat","Reptile Meat (any)":"Any reptile meat","Mushrooms (any)":"Any edible mushroom","Plants (any)":"Any herb/plant","Flour (any)":"Any flour (Wheat, Barley, Corn, Potato, Sweet Potato)","Dough (any)":"Any dough","Plywood (any)":"Any plywood (Ash, Pine, Maple…)","Coral (any)":"Any coral (Red, Blue, Golden, Green, White)"};
+const GEN_INFO={"Meat (any)":"Any red meat (Pork, Beef, Lamb, Deer…). Bird and reptile meat don't work","Fish (any)":"Any green-grade fresh fish","Dried Fish (any)":"Dried fish","Seafood (any)":"Any seafood (Squid, Cuttlefish, Crab, Octopus…)","Fruits (any)":"Apple, Strawberry, Grape, Banana, Cherry, Pear or Pineapple","Vegetables (any)":"Cabbage, Paprika, Pumpkin, Olive or Tomato","Cereals (any)":"Wheat, Barley, Corn, Potato or Sweet Potato","Bird Meat (any)":"Any bird meat (Chicken, Flamingo, Kuku Bird)","Reptile Meat (any)":"Any reptile meat (Lizard, Worm, Dinosaur, Waragon, Cheetah Dragon)","Mushrooms (any)":"Any mushroom of the group","Plants (any)":"Rose, Sunflower or Tulip","Flour (any)":"Wheat, Barley, Corn, Potato or Sweet Potato Flour","Dough (any)":"Wheat, Barley, Corn, Potato or Sweet Potato Dough","Plywood (any)":"Any plywood (Ash, Pine, Maple…)","Coral (any)":"Any coral (Red, Blue, Golden, Green, White)"};
 
-/* real items behind each "any …" ingredient; the first one found is the default pick */
-const GROUPS={"Cereals (any)":["any grain",["Wheat","Barley","Corn","Potato","Sweet Potato","Rice","Teff","Freekeh"]],
-  "Flour (any)":["any flour",["Wheat Flour","Barley Flour","Corn Flour","Potato Flour","Sweet Potato Flour","Rice Flour","Teff Flour","Freekeh Flour"]],
-  "Dough (any)":["any dough",["Wheat Dough","Barley Dough","Corn Dough","Potato Dough","Sweet Potato Dough","Rice Dough","Teff Flour Dough","Freekeh Flour Dough"]],
-  "Vegetables (any)":["any vegetable",["Paprika","Pumpkin","Cabbage","Olive","Tomato","Napa Cabbage","Radish"]],
-  "Fruits (any)":["any fruit",["Strawberry","Grape","Apple","Citron","Wild Berry","Persimmon","Fig","Date Palm","Pistachio","Coconut"]],
-  "Meat (any)":["any meat",["Pork","Beef","Lamb Meat","Deer Meat","Fox Meat","Raccoon Meat","Weasel Meat","Bear Meat","Wolf Meat","Cheetah Dragon Meat","Gazelle Meat","Yak Meat","Marmot Meat","Llama Meat","Lion Meat","Tiger Meat"]],
-  "Bird Meat (any)":["any bird meat",["Chicken Meat","Flamingo Meat","Kuku Bird Meat","Waragon Meat","Bird Meat","Ground Bird Meat"]],
-  "Reptile Meat (any)":["any reptile meat",["Lizard Meat","Rhino Meat","Worm Meat","Snake Meat","Scorpion Meat","Crocodile Meat","Dinosaur Meat"]],
-  "Seafood (any)":["any seafood",["Starfish","Oyster","Shrimp","Clam","Hermit Crab","Sea Urchin","Sea Cucumber"]],
-  /* alchemy bloods: the game treats each group as one ingredient (grumpygreen.cricket alchemy substitutions, bdocodex item groups) */
+/* What can really replace what in Cooking and Alchemy. Every group is a BDO Codex item group; the first member is the one the game's own
+   recipes name, the one that counts least, so the same amount of any other member works too. A member that counts less is left out
+   (Lion Blood, white fish). A group is used only where our checked recipe list says "any …" AND the game names that first member
+   (04-game-data.js): Meat Pie takes any of the five doughs, Citron Tea or Ghormeh Sabzi's Yak Meat take nothing else.
+   Never in a group: Rice, Teff and Freekeh (grain, flour, dough), Napa Cabbage, Radish, Citron, Fig, Date Palm, Coconut, Pistachio. */
+const GROUPS={"Cereals (any)":["any grain",["Wheat","Barley","Corn","Potato","Sweet Potato"]],
+  "Flour (any)":["any flour",["Wheat Flour","Barley Flour","Corn Flour","Potato Flour","Sweet Potato Flour"]],
+  "Dough (any)":["any dough",["Wheat Dough","Barley Dough","Corn Dough","Potato Dough","Sweet Potato Dough"]],
+  "Vegetables (any)":["any vegetable",["Cabbage","Paprika","Pumpkin","Olive","Tomato"]],
+  "Fruits (any)":["any fruit",["Apple","Strawberry","Grape","Banana","Cherry","Pear","Pineapple"]],
+  "Plants (any)":["any flower",["Rose","Sunflower","Tulip"]],
+  "Mushrooms (any)":["any mushroom",["Fortune Teller Mushroom","Arrow Mushroom","Tiger Mushroom","Dwarf Mushroom","Cloud Mushroom","Sky Mushroom","Ghost Mushroom","Fog Mushroom","Hump Mushroom","Bluffer Mushroom","Amanita Mushroom","Ancient Mushroom","Emperor Mushroom","Truffle Mushroom"]],
+  "Meat (any)":["any red meat",["Pork","Beef","Lamb Meat","Deer Meat","Fox Meat","Raccoon Meat","Weasel Meat","Bear Meat","Wolf Meat","Gazelle Meat","Rhino Meat","Goat Meat","Rabbit Meat","Sea Lion Meat","Rock Elephant Meat"]],
+  "Bird Meat (any)":["any bird meat",["Chicken Meat","Flamingo Meat","Kuku Bird Meat","Bird Meat"]],
+  "Reptile Meat (any)":["any reptile meat",["Lizard Meat","Worm Meat","Dinosaur Meat","Waragon Meat","Cheetah Dragon Meat"]],
+  "Seafood (any)":["any seafood",["Squid","Cuttlefish","Terrapin","Jellyfish","Crawfish","Crab","Octopus","Starfish","Shellfish","Seahorse"]],
   "Blood Group 1":["any blood of group 1",["Wolf Blood","Flamingo Blood","Rhino Blood","Cheetah Dragon Blood"]],
-  "Blood Group 2":["any blood of group 2",["Deer Blood","Sheep Blood","Pig Blood","Waragon Blood","Ox Blood","Llama Blood","Goat Blood"]],
-  "Blood Group 3":["any blood of group 3",["Weasel Blood","Fox Blood","Raccoon Blood","Scorpion Blood","Marmot Blood"]],
-  "Blood Group 4":["any blood of group 4",["Troll Blood","Bear Blood","Ogre Blood","Dinosaur Blood","Yak Blood","Lion Blood"]],
-  "Blood Group 5":["any blood of group 5",["Worm Blood","Lizard Blood","Bat Blood","Kuku Bird Blood","Cobra Blood"]],
-  "Dried Fish (any)":["any dried fish",null],"Fish (any)":["any fresh fish",null]};
+  "Blood Group 2":["any blood of group 2",["Pig Blood","Deer Blood","Sheep Blood","Waragon Blood","Ox Blood","Llama Blood","Goat Blood"]],
+  "Blood Group 3":["any blood of group 3",["Fox Blood","Weasel Blood","Raccoon Blood","Scorpion Blood","Marmot Blood","Monkey Blood"]],
+  "Blood Group 4":["any blood of group 4",["Bear Blood","Troll Blood","Ogre Blood","Dinosaur Blood","Yak Blood"]],
+  "Blood Group 5":["any blood of group 5",["Lizard Blood","Worm Blood","Bat Blood","Kuku Bird Blood","Cobra Blood"]],
+  "Fish (any)":["any green fresh fish",null]};
 let GROUP_PICK={};
 function applyGroups(){const G=window.GMEM||{};for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{if(!x.grp)return;
   const all=[x.def,...G[x.grp].mem.filter(m=>m!==x.def)],pick=GROUP_PICK[x.grp];const cur=pick&&all.includes(pick)?pick:x.def;x[0]=cur;x[2]=all.filter(m=>m!==cur)}))}
@@ -2063,11 +2068,8 @@ const GT={ALCHEMY:["Alchemy","","Alchemy (Alchemy Tool in a residence)"],SIMPLE_
 const GCAT={Potion:"Potion",Cook:"Dish",Etc:"Material",Mine:"Ore",Wood:"Wood",Fish:"Fish",Leather:"Hide & Leather",Seed:"Seed",Jewel:"Magic Crystal",SpecialGoods:"Special",Housing:"Furniture",Vehicle:"Mount, Ship & Wagon",Armor:"Armor",MainWeapon:"Weapon",SubWeapon:"Sub-weapon",Accessory:"Accessory",PearlGoods:"Pearl Item",BlackStone:"Black Stone"};
 const GEN_IDS=new Set([...Object.values(GENERIC),"Plywood (any)","Coral (any)"].map(slug));
 let GAME=null;const NODES={},NODE_ITEMS={};let GG=null,VNPC={},GSRC={},GZ=[],BISL={},QPIN={};
-/* keep the "any meat / any cereal" groups from our checked recipes: the game file only names one example item */
-function transplant(ins,cur){const used=new Set();
-  ins.forEach(m=>{const k=cur.i.findIndex((c,ix)=>!used.has(ix)&&c[0]===m[0]);if(k>=0){used.add(k);m.ok=1}});
-  ins.forEach(m=>{if(m.ok){delete m.ok;return}const k=cur.i.findIndex((c,ix)=>!used.has(ix)&&c[1]===m[1]&&GEN_IDS.has(c[0]));
-    if(k>=0){used.add(k);const rep=m[0];m[0]=cur.i[k][0];m[2]=[...new Set([rep,...(m[2]||[])])]}})}
+/* which ingredients of our checked recipe are "any …": the names of the groups (one fresh green fish does the job of two dried ones) */
+const genOf=cur=>new Set(cur.i.map(c=>c[0]==="dried-fish-any"?"fish-any":c[0]).filter(k=>GEN_IDS.has(k)));
 const RSK={Alchemy:0,Cooking:0,Processing:1,"Craft House":2};
 function sortR(it){if(!it.r)return;const main=it.r[0]&&it.r[0].sk;
   const bad=r=>r.i.reduce((s,x)=>s+((x[2]||[]).length>20?1:0),0);
@@ -2096,6 +2098,7 @@ function mergeGame(g){
   /* enhanced gear keeps its level in the top byte of the id; an item missing from the pack still shows, by its id */
   const ref=(a,keep)=>{const b=a%16777216;if(G2ID[a]||G2ID[b])return G2ID[a]||G2ID[b];if(!keep)return null;
     const id="item-"+b;BASE[id]??={n:`Item #${b} (not in the game data yet)`,c:"Other",s:"v",ob:[],gid:b,noic:true,gm:{n:"",c:""}};return G2ID[b]=id};
+  const ANYSIG={}; /* the better version of a dish (Lean Meat Pie) has the same ingredients as the dish: it follows its rules */
   const GR={};for(const [o,t,s,ins,q,f] of g.recipes)(GR[o]??=[]).push([t,s,ins,q,f]);
   for(const [gs,list] of Object.entries(GR)){const id=G2ID[gs];if(!id)continue;const it=BASE[id];
     if(list.length>40&&list.every(x=>/^(COOK|ALCHEMY)$/.test(x[0]))){it.fail=1;continue}
@@ -2105,8 +2108,8 @@ function mergeGame(g){
     for(const [t,s,ins,q,f] of list){const [sk,pt0,txt]=GT[t]||["Processing",t];const pt=pt0===null?s:pt0;sks.add(sk);
       const cur=old.find(r=>r.sk===sk&&(r.pt||"")===pt);
       const i=ins.map(([a,q,alts])=>{const m=[ref(a,true),q];if(a>=16777216)m.en=Math.floor(a/16777216);if(alts&&alts.length)m.push(alts.map(x=>ref(x)).filter(Boolean));return m});
-      if(cur)transplant(i,cur);
-      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:!!f,i,g:1,by:cur&&cur.by?cur.by.slice():undefined,self:i.some(m=>m[0]===id)?1:0})}
+      const any=cur?genOf(cur):null,sg=sk+i.map(m=>m[0]+":"+m[1]).sort().join();if(any)ANYSIG[sg]=any;
+      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:!!f,i,g:1,any,sg,by:cur&&cur.by?cur.by.slice():undefined,self:i.some(m=>m[0]===id)?1:0})}
     const sig=r=>r.i.map(x=>x[0]+":"+x[1]).sort().join(),have=new Set(nr.map(sig));
     it.r=[...nr,...old.filter(r=>!sks.has(r.sk)&&!have.has(sig(r)))];sortR(it)}
   /* byproducts, vendors, gathering, nodes */
@@ -2136,23 +2139,18 @@ function mergeGame(g){
   if(g.gg&&g.gg.spots){GG=g.gg;for(const sp of GG.spots){sp.bs=sp.b>=0&&g.grind?g.grind[sp.b]:null;if(sp.bs&&sp.mt&&!sp.lo)sp.bs.mt=sp.mt;sp.f=GG.from;sp.to=GG.to}GG.g2id=G2ID;linkGG();liveGG()}
   /* "Mining", "Farming"… → "Mining · <nearby town node>" */
   for(const n of Object.values(NODES))if(!n.main){const p=(n.l||[]).map(k=>NODES[k]).find(q=>q&&q.main);if(p)n.n=p.n+" · "+n.n}
-  /* "any …" ingredients become real items with a swap button */
+  /* "any …" ingredients: real items with a swap button. Only where the game names the group's first member and our checked recipe says "any" */
   const byN={};for(const id in BASE)if(BASE[id].gm)byN[BASE[id].n]??=id;
-  const GMEM={};
-  for(const [gname,[label,names]] of Object.entries(GROUPS)){const gid=slug(gname);let mem;
-    if(names)mem=names.map(n=>byN[n]).filter(Boolean);
-    else if(gname==="Dried Fish (any)")mem=Object.keys(BASE).filter(id=>BASE[id].gm&&/^Dried /.test(BASE[id].n)&&BASE[id].gm.ms==="Seafood").sort((a,b)=>BASE[a].n.localeCompare(BASE[b].n));
-    else mem=Object.keys(BASE).filter(id=>BASE[id].fish&&(BASE[id].gr||0)<=1).sort((a,b)=>BASE[a].n.localeCompare(BASE[b].n));
-    if(mem.length)GMEM[gid]={label,mem}}
+  const GMEM={},LEAD={};
+  for(const [gname,[label,names]] of Object.entries(GROUPS)){const gid=slug(gname),sea=GROUPS["Seafood (any)"][1];
+    const mem=names?names.map(n=>byN[n]).filter(Boolean):[byN.Mudskipper,...Object.keys(BASE).filter(id=>BASE[id].fish&&BASE[id].gr===1&&BASE[id].n!=="Mudskipper"&&!sea.includes(BASE[id].n)).sort((a,b)=>BASE[a].n.localeCompare(BASE[b].n))].filter(Boolean);
+    if(mem.length>1){GMEM[gid]={label,mem};LEAD[mem[0]]=gid}}
   window.GMEM=GMEM;
-  /* in cooking and alchemy the game takes any item of a substitution group (bdocodex "Possible substitution"): a recipe that
-     names one cabbage / one blood / one meat… gets the group, keeping the named item as the default. Not for what is made in the
-     Processing window (Simple Cooking, Simple Alchemy, boxes): there only the exact item works (Citron Tea fails with Pistachio) */
-  const BLG={};for(const g in GMEM)GMEM[g].mem.forEach(m=>BLG[m]??=g);
-  for(const id in BASE)(BASE[id].r||[]).forEach(r=>{if(r.pt||!/^(Cooking|Alchemy)$/.test(r.sk))return;
-    r.i.forEach(x=>{const g=BLG[x[0]];if(!g||x.grp||GMEM[x[0]])return;x[2]=[x[0],...(x[2]||[])];x[0]=g})});
-  for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{const G=GMEM[x[0]];if(!G)return;
-    const hint=(x[2]||[]).find(a=>G.mem.includes(a));x.grp=x[0];x.def=hint||G.mem[0];x[0]=x.def;x[2]=G.mem.filter(m=>m!==x[0])}));
+  for(const id in BASE)(BASE[id].r||[]).forEach(r=>{const any=r.any||ANYSIG[r.sg]||null;delete r.any;delete r.sg;
+    /* not for what is made in the Processing window (Simple Cooking, boxes): there only the exact item works */
+    if(r.pt||!/^(Cooking|Alchemy)$/.test(r.sk))return;
+    const blood=r.sk==="Alchemy"||/Dark Pudding$/.test(BASE[id].n);
+    r.i.forEach(x=>{const g=LEAD[x[0]];if(!g||!(/^blood-/.test(g)?blood:any&&any.has(g)))return;x.grp=g;x.def=x[0];x[2]=[...new Set([...(x[2]||[]),...GMEM[g].mem])].filter(m=>m!==x[0])})});
   GROUP_PICK=LS.get("bdoct-grp",{});applyGroups();
   /* anything that is not in the game files (old guesses, removed items) goes away,
      except the "any meat / any cereal" groups; recipes that need a removed item go too */
@@ -2209,7 +2207,7 @@ const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering
 /* tabs that share one place in the row; the menu opens under it */
 const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List"]};
 const LST="Lightstones",SKL="Class Skills",JNL="Journals",AFT="AFK Planner",SLT="Shopping List",LIBTABS=[LST,SKL,JNL,AFT,SLT];
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{const t=JSON.stringify(v),ch=localStorage.getItem(k)!==t;localStorage.setItem(k,t);if(ch)syncMark(k)}catch(e){}}}; // syncMark (13l-list.js): what a player sets goes to the account
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),have=LS.get("bdoct-have",{}),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
 let tab=location.hash.length>1?LS.get("bdoct-tab","Alchemy"):"Home"; // the app opens on Home; a link to a page keeps its tab
 let DB={};
@@ -3090,7 +3088,8 @@ async function bNotify(title,body,tag){try{const A=window.BDOCT_APP;if(A&&A.noti
   const reg="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
   if(reg)reg.showNotification(title,{body,tag,icon:"icon-192.png",badge:"icon-192.png"});else new Notification(title,{body,tag,icon:"icon-192.png"})}catch(e){}}
 async function toggleBell(id){const b=BBY[id];if(!b)return;
-  if(BBELL.has(id))BBELL.delete(id);else{
+  const ask=BBELL.has(id)&&!window.BDOCT_APP&&"Notification"in window&&Notification.permission==="default"; // turned on on another device: this one still has to allow it
+  if(BBELL.has(id)&&!ask)BBELL.delete(id);else{
     if(!("Notification" in window)){alert("This browser can't show notifications. On iPhone, add the site to your Home Screen first.");return}
     if(Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}
     if(Notification.permission!=="granted"){alert("Notifications are blocked for this site. Allow them in your browser's site settings, then try again.");return}
@@ -3181,7 +3180,7 @@ function cpnNotify(j){const codes=(j.coupons||[]).filter(c=>!c.exp||c.exp>Date.n
   try{const n=new Notification(fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon",{body:fresh.join(" · "),icon:"icon-192.png",tag:"bdoct-cpn"});
     n.onclick=()=>{window.focus();openTab(CPN);n.close()}}catch(e){}}
 async function cpnToggle(){if(!("Notification"in window))return;
-  if(cpnOn()){LS.set("bdoct-cpn-notify",0)}else{const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();LS.set("bdoct-cpn-notify",p==="granted"?1:0)}
+  if(cpnOn()){LS.set("bdoct-cpn-notify",0)}else{const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();if(p==="granted")LS.set("bdoct-cpn-notify",1)}
   if(tab===CPN)render()}
 const slotTimes=()=>{const s=slotStart(Date.now());return [0,1,2,3,4,5].map(i=>s+i*NSLOT).sort((a,b)=>new Date(a).getHours()-new Date(b).getHours()).map(t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false})).join(", ")};
 const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
@@ -3395,7 +3394,7 @@ if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*play
    Recipe pages, Guides, About, Contact, "Use with Claude" are separate pages of the site. In the app a new tab doesn't exist, so
    they open in a floating window like the official pages (13e-reader.js): the text of the page, without its header and scripts. */
 /* the packed page can be older than the site, or missing: /pa holds the current ones as data the app can download (build.py) */
-const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.1b52d874.json","/guide/archaeologists-map":"guide-archaeologists-map.3115aa0f.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.18c9b0ef.json","/guide/cooking":"guide-cooking.05129329.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.45ba3fb0.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.d9e4f4c0.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.67be9720.json","/guide/la-orzeca":"guide-la-orzeca.9b16d670.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.5b1b0802.json","/guide/nouverikant":"guide-nouverikant.5d8a26db.json","/guide/odores-spirit-essence":"guide-odores-spirit-essence.ff9f465f.json","/guide/ornettes-spirit-essence":"guide-ornettes-spirit-essence.770f7b33.json","/guide/processing":"guide-processing.b80a7adb.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.aaeef7c0.json","/guide/star-of-nostos":"guide-star-of-nostos.00c4ce63.json","/guide/upgraded-compass":"guide-upgraded-compass.0175b008.json","/guide/upgraded-telescope":"guide-upgraded-telescope.dc5e3b8a.json","/guide/vendor-ingredients":"guide-vendor-ingredients.0fd967bf.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.415f0ed9.json","/guides":"guides.ba43b7ca.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.6e1f00a0.json"};
+const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.b65bb2a2.json","/guide/archaeologists-map":"guide-archaeologists-map.3115aa0f.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.18c9b0ef.json","/guide/cooking":"guide-cooking.c8dd3284.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.45ba3fb0.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.1fb4b19f.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.67be9720.json","/guide/la-orzeca":"guide-la-orzeca.9b16d670.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.5b1b0802.json","/guide/nouverikant":"guide-nouverikant.5d8a26db.json","/guide/odores-spirit-essence":"guide-odores-spirit-essence.ff9f465f.json","/guide/ornettes-spirit-essence":"guide-ornettes-spirit-essence.770f7b33.json","/guide/processing":"guide-processing.b80a7adb.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.aaeef7c0.json","/guide/star-of-nostos":"guide-star-of-nostos.00c4ce63.json","/guide/upgraded-compass":"guide-upgraded-compass.0175b008.json","/guide/upgraded-telescope":"guide-upgraded-telescope.dc5e3b8a.json","/guide/vendor-ingredients":"guide-vendor-ingredients.be554a2a.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.b110fdb4.json","/guides":"guides.ba43b7ca.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.5551e9f4.json"};
 if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recipes|guides|about|contact|claude|privacy|recipe\/[\w%'.-]+|guide\/[\w-]+)$/;
   const shut=()=>{if(!box)return;box.remove();box=null;hist=[];if(last&&last.isConnected)last.focus({preventScroll:true})};
   const top=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px"};
@@ -3543,7 +3542,7 @@ const pinPos=v=>{$("#pinPos").innerHTML=[["tl","Top left"],["t","Top"],["tr","To
 function pinSet(st){if(!PINAPP)return;$("#pinSet").hidden=$("#scPinL").hidden=false;$("#scPin").value=st.shortcuts.pin||"";pinPos(st.pinPos||"r")}
 /* ================= CRAFT TIME (calculator), AFK PLANNER (#afk) AND STOCK ALERTS ================= */
 const AFSK=["alchemy","cooking","processing"],AFN={alchemy:SK_ALC,cooking:SK_COOK,processing:SK_PRO};
-let AF=Object.assign({sk:"alchemy",h:8,sort:"profit",have:{},mk:0,bf:0,loss:0,big:1,deep:1},LS.get("bdoct-afk",{}));
+const newAF=o=>Object.assign({sk:"alchemy",h:8,sort:"profit",have:{},mk:0,bf:0,loss:0,big:1,deep:1},o);let AF=newAF(LS.get("bdoct-afk",{}));
 settings.sec=settings.sec||{};
 const saveSet=()=>LS.set("bdoct-set",settings),afSave=()=>LS.set("bdoct-afk",AF);
 const secTxt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h${m?` ${m} min`:""}`:m?`${m} min`:`${s} s`};
@@ -3627,12 +3626,12 @@ let WATCH=LS.get("bdoct-watch",{});const wSave=()=>LS.set("bdoct-watch",WATCH),w
 function watchBtn(k){const w=WATCH[k],m=mkt(k),n=m?m[1]:0;if(!w)return `<span class="wat" data-w="${esc(k)}"><button data-watch="${esc(k)}">🔕 Stock alert</button></span>`;
   return `<span class="wat on" data-w="${esc(k)}"><button data-watch="${esc(k)}" title="Turn this alert off">🔔 Alert on</button><label>when at least <input type="number" min="1" data-wmin="${esc(k)}" value="${w.n}"> for sale</label><small>${n>=w.n?`${fmt(n)} for sale now`:`now ${fmt(n)}`}</small></span>`}
 function watchDraw(k){document.querySelectorAll(`[data-w="${CSS.escape(k)}"]`).forEach(x=>x.outerHTML=watchBtn(k));paintWatch()}
-async function toggleWatch(k){if(WATCH[k])delete WATCH[k];else{const A=window.BDOCT_APP;
+async function toggleWatch(k){const ask=WATCH[k]&&!window.BDOCT_APP&&"Notification"in window&&Notification.permission==="default";if(WATCH[k]&&!ask)delete WATCH[k];else{const A=window.BDOCT_APP;
     if(!(A&&A.notify)){if(!("Notification"in window)){alert("This browser can't show notifications. On iPhone, add the site to your Home Screen first.");return}
       if(Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}
       if(Notification.permission!=="granted"){alert("Notifications are blocked for this site. Allow them in your browser's site settings, then try again.");return}
       try{if("serviceWorker"in navigator&&!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register("sw.js")}catch(e){}}
-    const m=mkt(k);WATCH[k]={n:1,f:m&&m[1]>=1?1:0}}
+    const m=mkt(k);if(!ask)WATCH[k]={n:1,f:m&&m[1]>=1?1:0}}
   wSave();watchDraw(k)}
 /* after every price update: one notice each time the stock goes from under the wanted amount to it */
 function watchCheck(){WATCH=LS.get("bdoct-watch",{});let ch=0;const hit=[];for(const k in WATCH){const w=WATCH[k],m=mkt(k);if(!m)continue;if(m[1]>=w.n){if(!w.f){w.f=1;ch=1;hit.push([k,m])}}else if(w.f){w.f=0;ch=1}}
@@ -3691,17 +3690,50 @@ function slPinData(){const R=slRun(),ic=k=>{const s=iconSrcs(DB[k]||{})[0];retur
   return {k:"list",q:1,css:PINCSS+"#pin{width:240px}#pin.two{width:470px}#pin.two .l{display:block;columns:2;column-gap:14px}.r{break-inside:avoid}.g{padding:7px 0 3px;border-bottom:1px solid #6d5c33;break-after:avoid;break-inside:avoid}.g b{color:#f0d48f;font-weight:600}.g small{display:block}",html:`<div class="h"><div><b>Shopping list</b><small>${slKeys().map(k=>esc(nm(k))).join(", ")}</small></div></div><div class="l">${h||`<div class="r"><span>You have everything.</span></div>`}</div>`}}
 function slPin(){if(PINAPP&&PIN&&PIN.k==="list")PINAPP.set(slKeys().length?slPinData():null).then(s=>{PIN=s})}
 
-/* ================= BUFFS AND LIST IN THE ACCOUNT ================= */
-let pfT=0,PFU=LS.get("bdoct-prefs-u","");const pfBody=()=>JSON.stringify({prefs:{b:BF,l:SL}});
-function pfPush(){if(!ME)return;clearTimeout(pfT);pfT=setTimeout(()=>{pfT=0;api("prefs",JSON.parse(pfBody())).catch(()=>{})},1500)}
+/* ================= EVERYTHING THE PLAYER SETS, IN THE ACCOUNT =================
+   Buffs (b) and the shopping list (l) carry their own time (m). Every other setting is one localStorage key of SCHEMA.sync, sent as
+   d[key]={v,m}; the times are kept in bdoct-sync. LS.set marks a changed key by itself, so a new setting only needs its key in
+   shared/schema.json and a line in SYL. For each part the newest one wins, here and on the server. */
+let pfT=0,PFU=LS.get("bdoct-prefs-u","");const PFD=new Set(),SYT=()=>LS.get("bdoct-sync",{}),syRaw=(k,v)=>{try{localStorage.setItem("bdoct-"+k,JSON.stringify(v))}catch(e){}};
+const newBF=o=>Object.assign({goal:"lt",off:{},on:{},pick:{}},o),newSL=o=>Object.assign({i:{},town:"Heidel"},o);
+const syMap=(k,id)=>v=>{MAP[k]=v;$(id).checked=v;if(MAP.meta){buildMarks();redraw()}};
+/* puts a value into the running page; no value = as on a new device */
+const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rsel=v||{},grp:v=>{GROUP_PICK=v||{};applyGroups();rebuild()},
+  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>AF=newAF(v),watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),"cpn-notify":()=>{},
+  grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},"codex-sel":()=>{},
+  fzones:v=>{if(MAP.meta)setZones(!!v);else FZ.on=!!v},mapothers:v=>syMap("others","#mapOthers")(!!v),mapcities:v=>syMap("cities","#mapCities")(v!==false),mapnodes:v=>syMap("nodes","#mapNodes")(v!==false),
+  mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
+const syLoad=k=>{try{const v=LS.get("bdoct-"+k,null);SYL[k](v===null?undefined:v)}catch(e){}};
+const pfBody=()=>{const d={},t=SYT();for(const k of PFD){const v=LS.get("bdoct-"+k,null);if(v!==null)d[k]={v,m:t[k]||Date.now()}}return JSON.stringify({prefs:{b:BF,l:SL,d}})};
+function syncMark(key){const k=key.slice(6);if(!SCHEMA.sync.includes(k))return;const t=SYT();t[k]=Date.now();localStorage.setItem("bdoct-sync",JSON.stringify(t));PFD.add(k);pfPush()}
+function pfPush(){if(!ME)return;clearTimeout(pfT);pfT=setTimeout(()=>{pfT=0;const b=JSON.parse(pfBody());PFD.clear();api("prefs",b).catch(()=>{for(const k in b.prefs.d)PFD.add(k)})},2000)}
 addEventListener("pagehide",()=>{if(pfT&&ME){clearTimeout(pfT);pfT=0;try{fetch("/api/prefs",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:pfBody()})}catch(e){}}});
-/* login: of the buffs and of the list, the newest wins (this device or the account); logout: an account's choices leave the device */
-function pfUser(u,off){const clean=()=>{BF={goal:"lt",off:{},on:{},pick:{}};SL={i:{},town:"Heidel"}},keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);LS.set("bdoct-prefs-u",PFU);BFX={}};
-  if(!u){if(PFU&&!off){PFU="";clean();keep()}return}
-  if(PFU&&PFU!==u.key)clean();PFU=u.key;const P=u.prefs||{};let up=0;
-  if(P.b&&(P.b.m||0)>(BF.m||0))BF=Object.assign({goal:"lt",off:{},on:{},pick:{}},P.b);else if((BF.m||0)>((P.b||{}).m||0))up=1;
-  if(P.l&&(P.l.m||0)>(SL.m||0))SL=Object.assign({i:{},town:"Heidel"},P.l);else if((SL.m||0)>((P.l||{}).m||0))up=1;keep();if(up)pfPush()}
-addEventListener("storage",e=>{if(e.key==="bdoct-list"){SL=Object.assign({i:{},town:"Heidel"},LS.get("bdoct-list",{}));slRe()}else if(e.key==="bdoct-buff"){BF=Object.assign({goal:"lt",off:{},on:{},pick:{}},LS.get("bdoct-buff",{}));BFX={}}});
+/* login: what was set here before joins the account (the account wins where both have the same thing); later the newest wins.
+   Logout: an account's choices leave the device. Returns whether something on the page changed */
+function pfUser(u,off){const keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);LS.set("bdoct-prefs-u",PFU);BFX={}},
+    clean=()=>{BF=newBF();SL=newSL();PFD.clear();for(const k of SCHEMA.sync){try{localStorage.removeItem("bdoct-"+k)}catch(e){}syLoad(k)}LS.set("bdoct-sync",{})};
+  if(!u){if(PFU&&!off){PFU="";clean();keep()}return 0}
+  if(PFU&&PFU!==u.key)clean();const first=PFU!==u.key;PFU=u.key;const P=u.prefs||{},pb=P.b||{},pl=P.l||{},D=P.d||{},t=SYT();let up=0,ch=0;
+  if(P.b&&(first||(pb.m||0)>(BF.m||0))){ch|=(pb.m||0)!==(BF.m||0);BF=newBF(pb)}else if((BF.m||0)>(pb.m||0))up=1;
+  if(P.l&&first&&Object.keys(SL.i).some(k=>!(k in pl.i))){SL=newSL({...pl,i:{...SL.i,...pl.i},m:Date.now()});up=ch=1}
+  else if(P.l&&(first||(pl.m||0)>(SL.m||0))){ch|=(pl.m||0)!==(SL.m||0);SL=newSL(pl)}else if((SL.m||0)>(pl.m||0))up=1;
+  for(const k of SCHEMA.sync){const s=D[k],v=LS.get("bdoct-"+k,null),m=t[k]||0;let n;
+    if(!s){if(v!==null){t[k]=m||Date.now();PFD.add(k);up=1}continue}
+    if(v===null)n=s.v;
+    else if(first||!m)n=Array.isArray(v)&&Array.isArray(s.v)?[...new Set([...s.v,...v])]:v&&s.v&&typeof v==="object"&&typeof s.v==="object"?{...v,...s.v}:s.v;
+    else if(s.m>m)n=s.v;else{if(m>s.m){PFD.add(k);up=1}continue}
+    if(sySame(n,s.v))t[k]=s.m;else{t[k]=Date.now();PFD.add(k);up=1}
+    if(!sySame(n,v)){syRaw(k,n);syLoad(k);ch=1}}
+  LS.set("bdoct-sync",t);keep();if(up)pfPush();return ch}
+/* the same content, whatever the order of the keys */
+const syStr=x=>x&&typeof x==="object"&&!Array.isArray(x)?"{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+syStr(x[k]))+"}":Array.isArray(x)?"["+x.map(syStr)+"]":JSON.stringify(x);
+const sySame=(a,b)=>syStr(a)===syStr(b);
+/* another window of this device changed something; back after 5+ minutes away: maybe another device did */
+let syT=0,syAway=0;const syDraw=()=>{clearTimeout(syT);syT=setTimeout(()=>{const v=$("#view"),y=v.scrollTop;listDirty();render();v.scrollTop=y},200)};
+addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-list"){SL=newSL(LS.get("bdoct-list",{}));slRe()}else if(e.key==="bdoct-buff"){BF=newBF(LS.get("bdoct-buff",{}));BFX={}}
+  else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex/.test(k))syDraw()}});
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){syAway=Date.now();return}if(!ME||!syAway||Date.now()-syAway<3e5)return;syAway=0;
+  api("me").then(d=>{if(d.user&&ME&&d.user.key===ME.key&&pfUser(d.user))syDraw()}).catch(()=>{})});
 /* ================= ADS & DONATIONS =================
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
@@ -3743,7 +3775,7 @@ function renderDownload(){const lin=/Linux/.test(navigator.userAgent)&&!/Android
 function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privacy Policy</h2><p class="note">Last updated: December 26, 2026</p>
 <p>BDO Crafting Table (bdocraft.com and its desktop app for Windows and Linux) is a free, fan-made tool for Black Desert players. This page explains what we keep, why, and what you can do about it. We keep as little as we can.</p>
 <h3>Without an account</h3><ul>
-<li><b>Settings on your device.</b> Favorites, filters, map layers, boss notifications and similar settings are saved in your browser's local storage. They never leave your device unless you log in (then your gear, life skills, class, saved recipes, Treasure Codex, recommended buffs and shopping list are saved to your account).</li>
+<li><b>Settings on your device.</b> Favorites, filters, map layers, boss notifications and similar settings are saved in your browser's local storage. They never leave your device unless you log in. Then everything you set on the site is saved to your account: gear, life skills, class, saved recipes, Treasure Codex, Journals, buffs, shopping list, materials you have, typed prices, calculator choices, AFK Planner, alerts, filters and map layers.</li>
 <li><b>Visit counts.</b> To see how much the site is used, your browser makes a random visitor number (not linked to who you are). With it we count daily page views, the country (from the network, not your exact location), whether it's a phone or computer, and whether it's the site or the app. We don't store your IP address. Daily totals are kept for about 13 months.</li>
 <li><b>Cloudflare Web Analytics</b> also counts visits, without cookies.</li>
 <li><b>Suggestions without an account</b> keep the name you type and the text. To stop spam, we keep a one-way hash of your IP address next to it, never the IP itself.</li></ul>
@@ -4272,7 +4304,7 @@ const QR=(()=>{
 let ME=null,authMode="login",pending=null;
 const api=(path,body)=>fetch(`/api/${path}`,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw Object.assign(new Error(d.error||"Something went wrong."),{data:d});return d});
-const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
+const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","bossbell","cpn-notify","grind","fgr","gview","lsf","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
 const CLASSES=SCHEMA.classes;
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
 function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:`<i class="mi" style="--mi:url(/ui/mn-me.png)"></i>`;mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Log in / Register";return}

@@ -5,11 +5,8 @@ const GT={ALCHEMY:["Alchemy","","Alchemy (Alchemy Tool in a residence)"],SIMPLE_
 const GCAT={Potion:"Potion",Cook:"Dish",Etc:"Material",Mine:"Ore",Wood:"Wood",Fish:"Fish",Leather:"Hide & Leather",Seed:"Seed",Jewel:"Magic Crystal",SpecialGoods:"Special",Housing:"Furniture",Vehicle:"Mount, Ship & Wagon",Armor:"Armor",MainWeapon:"Weapon",SubWeapon:"Sub-weapon",Accessory:"Accessory",PearlGoods:"Pearl Item",BlackStone:"Black Stone"};
 const GEN_IDS=new Set([...Object.values(GENERIC),"Plywood (any)","Coral (any)"].map(slug));
 let GAME=null;const NODES={},NODE_ITEMS={};let GG=null,VNPC={},GSRC={},GZ=[],BISL={},QPIN={};
-/* keep the "any meat / any cereal" groups from our checked recipes: the game file only names one example item */
-function transplant(ins,cur){const used=new Set();
-  ins.forEach(m=>{const k=cur.i.findIndex((c,ix)=>!used.has(ix)&&c[0]===m[0]);if(k>=0){used.add(k);m.ok=1}});
-  ins.forEach(m=>{if(m.ok){delete m.ok;return}const k=cur.i.findIndex((c,ix)=>!used.has(ix)&&c[1]===m[1]&&GEN_IDS.has(c[0]));
-    if(k>=0){used.add(k);const rep=m[0];m[0]=cur.i[k][0];m[2]=[...new Set([rep,...(m[2]||[])])]}})}
+/* which ingredients of our checked recipe are "any …": the names of the groups (one fresh green fish does the job of two dried ones) */
+const genOf=cur=>new Set(cur.i.map(c=>c[0]==="dried-fish-any"?"fish-any":c[0]).filter(k=>GEN_IDS.has(k)));
 const RSK={Alchemy:0,Cooking:0,Processing:1,"Craft House":2};
 function sortR(it){if(!it.r)return;const main=it.r[0]&&it.r[0].sk;
   const bad=r=>r.i.reduce((s,x)=>s+((x[2]||[]).length>20?1:0),0);
@@ -38,6 +35,7 @@ function mergeGame(g){
   /* enhanced gear keeps its level in the top byte of the id; an item missing from the pack still shows, by its id */
   const ref=(a,keep)=>{const b=a%16777216;if(G2ID[a]||G2ID[b])return G2ID[a]||G2ID[b];if(!keep)return null;
     const id="item-"+b;BASE[id]??={n:`Item #${b} (not in the game data yet)`,c:"Other",s:"v",ob:[],gid:b,noic:true,gm:{n:"",c:""}};return G2ID[b]=id};
+  const ANYSIG={}; /* the better version of a dish (Lean Meat Pie) has the same ingredients as the dish: it follows its rules */
   const GR={};for(const [o,t,s,ins,q,f] of g.recipes)(GR[o]??=[]).push([t,s,ins,q,f]);
   for(const [gs,list] of Object.entries(GR)){const id=G2ID[gs];if(!id)continue;const it=BASE[id];
     if(list.length>40&&list.every(x=>/^(COOK|ALCHEMY)$/.test(x[0]))){it.fail=1;continue}
@@ -47,8 +45,8 @@ function mergeGame(g){
     for(const [t,s,ins,q,f] of list){const [sk,pt0,txt]=GT[t]||["Processing",t];const pt=pt0===null?s:pt0;sks.add(sk);
       const cur=old.find(r=>r.sk===sk&&(r.pt||"")===pt);
       const i=ins.map(([a,q,alts])=>{const m=[ref(a,true),q];if(a>=16777216)m.en=Math.floor(a/16777216);if(alts&&alts.length)m.push(alts.map(x=>ref(x)).filter(Boolean));return m});
-      if(cur)transplant(i,cur);
-      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:!!f,i,g:1,by:cur&&cur.by?cur.by.slice():undefined,self:i.some(m=>m[0]===id)?1:0})}
+      const any=cur?genOf(cur):null,sg=sk+i.map(m=>m[0]+":"+m[1]).sort().join();if(any)ANYSIG[sg]=any;
+      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:!!f,i,g:1,any,sg,by:cur&&cur.by?cur.by.slice():undefined,self:i.some(m=>m[0]===id)?1:0})}
     const sig=r=>r.i.map(x=>x[0]+":"+x[1]).sort().join(),have=new Set(nr.map(sig));
     it.r=[...nr,...old.filter(r=>!sks.has(r.sk)&&!have.has(sig(r)))];sortR(it)}
   /* byproducts, vendors, gathering, nodes */
@@ -78,23 +76,18 @@ function mergeGame(g){
   if(g.gg&&g.gg.spots){GG=g.gg;for(const sp of GG.spots){sp.bs=sp.b>=0&&g.grind?g.grind[sp.b]:null;if(sp.bs&&sp.mt&&!sp.lo)sp.bs.mt=sp.mt;sp.f=GG.from;sp.to=GG.to}GG.g2id=G2ID;linkGG();liveGG()}
   /* "Mining", "Farming"… → "Mining · <nearby town node>" */
   for(const n of Object.values(NODES))if(!n.main){const p=(n.l||[]).map(k=>NODES[k]).find(q=>q&&q.main);if(p)n.n=p.n+" · "+n.n}
-  /* "any …" ingredients become real items with a swap button */
+  /* "any …" ingredients: real items with a swap button. Only where the game names the group's first member and our checked recipe says "any" */
   const byN={};for(const id in BASE)if(BASE[id].gm)byN[BASE[id].n]??=id;
-  const GMEM={};
-  for(const [gname,[label,names]] of Object.entries(GROUPS)){const gid=slug(gname);let mem;
-    if(names)mem=names.map(n=>byN[n]).filter(Boolean);
-    else if(gname==="Dried Fish (any)")mem=Object.keys(BASE).filter(id=>BASE[id].gm&&/^Dried /.test(BASE[id].n)&&BASE[id].gm.ms==="Seafood").sort((a,b)=>BASE[a].n.localeCompare(BASE[b].n));
-    else mem=Object.keys(BASE).filter(id=>BASE[id].fish&&(BASE[id].gr||0)<=1).sort((a,b)=>BASE[a].n.localeCompare(BASE[b].n));
-    if(mem.length)GMEM[gid]={label,mem}}
+  const GMEM={},LEAD={};
+  for(const [gname,[label,names]] of Object.entries(GROUPS)){const gid=slug(gname),sea=GROUPS["Seafood (any)"][1];
+    const mem=names?names.map(n=>byN[n]).filter(Boolean):[byN.Mudskipper,...Object.keys(BASE).filter(id=>BASE[id].fish&&BASE[id].gr===1&&BASE[id].n!=="Mudskipper"&&!sea.includes(BASE[id].n)).sort((a,b)=>BASE[a].n.localeCompare(BASE[b].n))].filter(Boolean);
+    if(mem.length>1){GMEM[gid]={label,mem};LEAD[mem[0]]=gid}}
   window.GMEM=GMEM;
-  /* in cooking and alchemy the game takes any item of a substitution group (bdocodex "Possible substitution"): a recipe that
-     names one cabbage / one blood / one meat… gets the group, keeping the named item as the default. Not for what is made in the
-     Processing window (Simple Cooking, Simple Alchemy, boxes): there only the exact item works (Citron Tea fails with Pistachio) */
-  const BLG={};for(const g in GMEM)GMEM[g].mem.forEach(m=>BLG[m]??=g);
-  for(const id in BASE)(BASE[id].r||[]).forEach(r=>{if(r.pt||!/^(Cooking|Alchemy)$/.test(r.sk))return;
-    r.i.forEach(x=>{const g=BLG[x[0]];if(!g||x.grp||GMEM[x[0]])return;x[2]=[x[0],...(x[2]||[])];x[0]=g})});
-  for(const id in BASE)(BASE[id].r||[]).forEach(r=>r.i.forEach(x=>{const G=GMEM[x[0]];if(!G)return;
-    const hint=(x[2]||[]).find(a=>G.mem.includes(a));x.grp=x[0];x.def=hint||G.mem[0];x[0]=x.def;x[2]=G.mem.filter(m=>m!==x[0])}));
+  for(const id in BASE)(BASE[id].r||[]).forEach(r=>{const any=r.any||ANYSIG[r.sg]||null;delete r.any;delete r.sg;
+    /* not for what is made in the Processing window (Simple Cooking, boxes): there only the exact item works */
+    if(r.pt||!/^(Cooking|Alchemy)$/.test(r.sk))return;
+    const blood=r.sk==="Alchemy"||/Dark Pudding$/.test(BASE[id].n);
+    r.i.forEach(x=>{const g=LEAD[x[0]];if(!g||!(/^blood-/.test(g)?blood:any&&any.has(g)))return;x.grp=g;x.def=x[0];x[2]=[...new Set([...(x[2]||[]),...GMEM[g].mem])].filter(m=>m!==x[0])})});
   GROUP_PICK=LS.get("bdoct-grp",{});applyGroups();
   /* anything that is not in the game files (old guesses, removed items) goes away,
      except the "any meat / any cereal" groups; recipes that need a removed item go too */
