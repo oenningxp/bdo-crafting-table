@@ -46,7 +46,7 @@ $("#view").addEventListener("click",e=>{const x=e.target.closest("#slPinB,#slCle
 function slPinData(){const R=slRun(),ic=k=>{const s=iconSrcs(DB[k]||{})[0];return s?`<img src="${/^icons\//.test(s)?"/"+s:esc(s)}" alt="">`:"<i></i>"},row=([k,,l])=>`<div class="r">${ic(k)}<span class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</span><p><b>${fmt(l)}</b></p></div>`;
   const sec=(t,s,L)=>{L=L.filter(e=>e[2]);return L.length?`<div class="g"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</div>${L.map(row).join("")}`:""};
   const h=sec("Central Market","",R.market)+R.stops.map(s=>sec(s.n[0],[s.n[1],s.n[4]].filter(Boolean).join(", "),s.L)).join("")+sec("Not sold","",R.other);
-  return {k:"list",q:1,css:PINCSS+"#pin{width:240px}#pin.two{width:470px}#pin.two .l{display:block;columns:2;column-gap:14px}.r{break-inside:avoid}.g{padding:7px 0 3px;border-bottom:1px solid #6d5c33;break-after:avoid;break-inside:avoid}.g b{color:#f0d48f;font-weight:600}.g small{display:block}",html:`<div class="h"><div><b>Shopping list</b><small>${slKeys().map(k=>esc(nm(k))).join(", ")}</small></div></div><div class="l">${h||`<div class="r"><span>You have everything.</span></div>`}</div>`}}
+  return {k:"list",q:1,css:PINCSS+"#pin{width:240px}#pin.two{width:470px}#pin.two .l{display:block;columns:2;column-gap:14px}.r{break-inside:avoid}.g{padding:7px 0 3px;border-bottom:1px solid #6d5c33;break-after:avoid;break-inside:avoid}.g b{color:#f0d48f;font-weight:600}.g small{display:block}",html:`<div class="h"><div><b>Shopping list</b><small>${slKeys().map(k=>esc(nm(k))).join(", ")}</small></div>${PINX}</div><div class="l">${h||`<div class="r"><span>You have everything.</span></div>`}</div>`}}
 function slPin(){if(PINAPP&&PIN&&PIN.k==="list")PINAPP.set(slKeys().length?slPinData():null).then(s=>{PIN=s})}
 
 /* ================= EVERYTHING THE PLAYER SETS, IN THE ACCOUNT =================
@@ -58,7 +58,7 @@ const newBF=o=>Object.assign({goal:"lt",off:{},on:{},pick:{}},o),newSL=o=>Object
 const syMap=(k,id)=>v=>{MAP[k]=v;$(id).checked=v;if(MAP.meta){buildMarks();redraw()}};
 /* puts a value into the running page; no value = as on a new device */
 const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rsel=v||{},grp:v=>{GROUP_PICK=v||{};applyGroups();rebuild()},
-  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>AF=newAF(v),watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),"cpn-notify":()=>{},
+  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>AF=newAF(v),watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},"cpn-notify":()=>{},
   grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},"codex-sel":()=>{},
   fzones:v=>{if(MAP.meta)setZones(!!v);else FZ.on=!!v},mapothers:v=>syMap("others","#mapOthers")(!!v),mapcities:v=>syMap("cities","#mapCities")(v!==false),mapnodes:v=>syMap("nodes","#mapNodes")(v!==false),
   mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};

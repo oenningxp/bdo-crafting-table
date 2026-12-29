@@ -17,3 +17,5 @@ ipcRenderer.on("pin-data", (_e, d, maxH) => {
   last = maxH; fit(maxH);
   document.fonts.ready.then(() => fit(last));
 });
+ipcRenderer.on("pin-edit", (_e, on, maxH) => { document.body.className = on ? "edit" : ""; if (document.getElementById("pin").firstChild) fit(maxH); });
+addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-unpin]")) ipcRenderer.send("pin-close"); });

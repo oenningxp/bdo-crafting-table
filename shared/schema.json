@@ -47,7 +47,7 @@
   "Sailing",
   "Barter"
  ],
- "sync": ["have", "prices", "buy", "rsel", "grp", "set", "afk", "watch", "bossbell", "cpn-notify", "grind", "fgr", "gview", "lsf", "codex-sel", "fzones", "mapothers", "mapcities", "mapnodes", "mapgrind", "mapbarter", "mapboss", "noai"],
+ "sync": ["have", "prices", "buy", "rsel", "grp", "set", "afk", "watch", "pins", "bossbell", "cpn-notify", "grind", "fgr", "gview", "lsf", "codex-sel", "fzones", "mapothers", "mapcities", "mapnodes", "mapgrind", "mapbarter", "mapboss", "noai"],
  "gearSlots": [
   "helmet",
   "armor",

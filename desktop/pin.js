@@ -1,4 +1,4 @@
-// A recipe pinned over the game: a small window that never takes the mouse or the keyboard.
+// A recipe pinned over the game: a small window that never takes the keyboard, and takes the mouse only while the overlay is open (its ×).
 // The page that pins it (main window or overlay) sends the content; this file only places the window.
 const POS = ["tl", "t", "tr", "l", "r", "bl", "b", "br"], GAP = 12;
 module.exports = ({ BrowserWindow, screen, ipcMain, path, getWin, getOverlay, getPos, log }) => {
@@ -13,6 +13,9 @@ module.exports = ({ BrowserWindow, screen, ipcMain, path, getWin, getOverlay, ge
     const y = p[0] === "t" ? a.y + GAP : p[0] === "b" ? a.y + a.height - H - GAP : a.y + Math.round((a.height - H) / 2);
     w.setBounds({ x, y, width: W, height: H });
   }
+  // overlay open: the × shows and can be clicked; closed: clicks go straight to the game
+  const canEdit = () => { const o = getOverlay(); return !!(o && !o.isDestroyed() && o.isVisible()); };
+  function edit() { if (!w || w.isDestroyed()) return; const on = canEdit(); w.setIgnoreMouseEvents(!on); if (ready) w.webContents.send("pin-edit", on, area().height - GAP * 2); }
   const push = () => { if (w && cur && ready) w.webContents.send("pin-data", cur, area().height - GAP * 2); };
   function make() {
     ready = false;
@@ -27,12 +30,12 @@ module.exports = ({ BrowserWindow, screen, ipcMain, path, getWin, getOverlay, ge
     w.setOpacity(0.92);
     w.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     w.webContents.on("will-navigate", (e) => e.preventDefault());
-    w.webContents.on("did-finish-load", () => { ready = true; push(); });
+    w.webContents.on("did-finish-load", () => { ready = true; push(); edit(); });
     w.on("closed", () => { w = null; if (cur) { cur = null; shown = false; tell(); } });
     w.loadURL("app://bdoct/__pin");
   }
   function clear() { cur = null; shown = false; const x = w; w = null; if (x && !x.isDestroyed()) x.destroy(); tell(); }
-  function toggle() { if (!cur || !w) return; shown = !shown; if (shown) { place(); w.showInactive(); } else w.hide(); tell(); }
+  function toggle() { if (!cur || !w) return; shown = !shown; if (shown) { place(); w.showInactive(); edit(); } else w.hide(); tell(); }
   const from = (e) => [getWin(), getOverlay()].some((x) => x && !x.isDestroyed() && e.sender === x.webContents);
   ipcMain.handle("pin-get", state);
   ipcMain.handle("pin-set", (e, d) => {
@@ -52,8 +55,9 @@ module.exports = ({ BrowserWindow, screen, ipcMain, path, getWin, getOverlay, ge
     size = [Math.min(W, 1200), Math.min(H, area().height)]; place();
     if (shown && !w.isVisible()) { w.showInactive(); place(); }
   });
+  ipcMain.on("pin-close", (e) => { if (w && e.sender === w.webContents) clear(); });
   const watch = () => { push(); place(); };
   screen.on("display-metrics-changed", watch); screen.on("display-removed", watch);
   log("pin ready");
-  return { POS, place, toggle, clear };
+  return { POS, place, toggle, clear, edit };
 };

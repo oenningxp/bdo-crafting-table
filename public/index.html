@@ -1150,6 +1150,12 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .afst{margin:0 0 12px;padding:10px 12px;border:1px solid #6d5c33;border-radius:4px}.afst .note{margin:4px 0}
 @media(max-width:800px){.slr{grid-template-columns:20px 36px minmax(0,1fr) auto}.slh{grid-column:3/-1}.slr>b{grid-row:1;grid-column:4}}
 #slPinB{display:inline-flex;align-items:center;gap:6px}#slPinB svg{width:18px;height:18px}
+/* pinned recipes: button in the top bar and its list (app) */
+#pinTop{width:36px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none}#pinTop svg{width:17px;height:17px}#pinTop.on{border-color:var(--gold);color:var(--gold)}
+#pinM{position:fixed;z-index:60;width:320px;max-width:calc(100vw - 16px);overflow:auto;padding:12px 14px;background:#15181f;border:1px solid #6d5c33;box-shadow:0 12px 30px #0009}#pinM[hidden]{display:none}
+#pinM h4{margin:0 0 4px;color:var(--gold);font-size:14px}#pinM .pmr+h4,#pinM p+h4{margin-top:14px}#pinM p{margin:4px 0;color:var(--mute);font-size:13px}
+.pmr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #262b36}.pmr img,.pmr .mi{width:28px;height:28px;flex:none}.pmr a{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}.pmr small{display:block;color:var(--mute);font-size:12px}
+.pmr button{flex:none;min-height:28px;padding:0 9px;font-size:13px}.pmr button[data-pmx]{width:28px;padding:0;font-size:17px;line-height:1}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -3515,7 +3521,10 @@ const PINCSS=`*{box-sizing:border-box}
 .r{display:flex;gap:7px;align-items:center;padding:4px 0;border-bottom:1px solid #262b36}.r:last-child{border-bottom:0}
 .r span{flex:1;min-width:0;overflow-wrap:anywhere}.r p{margin:0;text-align:right;white-space:nowrap}.r p b{display:block;color:#f0d48f;font-size:14px;font-weight:600}
 img,i{width:24px;height:24px;flex:none;border:1px solid #3d4453;background:#0f1218}.h img,.h i{width:30px;height:30px}
+.x{display:none;flex:none;align-self:flex-start;width:26px;height:26px;padding:0;border:1px solid #6d5c33;background:#20242e;color:#f0d48f;font:700 17px/1 system-ui,sans-serif;cursor:pointer}.x:hover{background:#7c2f2a;color:#fff}.edit .x{display:block}
 .n0{color:#d9d9d9}.n1{color:#79c35a}.n2{color:#6aaef0}.n3{color:#e6c14e}.n4{color:#ee8450}`;
+/* the × of the box: seen and clicked only while the overlay is open (app 1.16.3+) */
+const PINX=`<button class="x" data-unpin="1" title="Unpin" aria-label="Unpin">×</button>`;
 /* where it is made: the same materials in the wrong window just fail */
 const pinWhere=r=>r.pt&&/^Processing/.test(r.t||"")?`Processing (L): ${r.pt}`:!r.pt&&r.sk==="Cooking"?"Cooking Utensil":!r.pt&&r.sk==="Alchemy"?"Alchemy Tool":"";
 const pinHow=r=>{const h=pinWhere(r);return h?`<small class="w">${esc(h)}</small>`:""};
@@ -3528,11 +3537,32 @@ function pinData(id){const r=recipe(id);if(!r)return null;const t=calc(id,settin
     const how=open?pinWhere(recipe(k)):"";
     return `<div class="r${d?" d":""}${open?" o":""}" style="--d:${Math.min(d,4)}">${ic(k)}<span class="${gr(k)}">${y.en?`+${y.en} `:""}${esc(nm(k))}${open?`<small class="w">${fmt(x.crafts)} craft${x.crafts>1?"s":""}${how?" · "+esc(how):""}</small>`:""}</span><p><b>${fmt(x.qty)}</b>${n.crafts>1?`<small>${fmt(y[1])} / craft</small>`:""}</p></div>`+(open?rows(x,p,d+1):"")}).join("")};
   const body=rows(t,"/"+id,0);
-  return {k:String(id),q:settings.qty,css:PINCSS+(deep?PINDEEP:""),html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small>${pinHow(r)}</div></div><div class="l">${body}</div>`}}
+  return {k:String(id),q:settings.qty,css:PINCSS+(deep?PINDEEP:""),html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small>${pinHow(r)}</div>${PINX}</div><div class="l">${body}</div>`}}
 /* the quantity, the recipe variant or the tree changed on the page of the pinned item: the window follows */
 function pinSync(id){if(PINAPP&&PIN&&PIN.k===String(id)){const d=pinData(id);if(d)PINAPP.set(d)}}
 function pinDraw(){const b=$("#pinBtn");if(b)b.outerHTML=pinBtn(b.dataset.pin)}
-if(PINAPP){const got=s=>{PIN=s;pinDraw()};PINAPP.get().then(got);PINAPP.on(got);
+/* the button in the top bar: what is pinned, with its ×, and the recipes pinned before (in the account) */
+let PINS=LS.get("bdoct-pins",[]);
+const pinIc=k=>{const s=iconSrcs(DB[k]||{})[0];return s?`<img src="${/^icons\//.test(s)?"/"+s:esc(s)}" alt="" data-oe="none">`:""};
+const pinNm=k=>k==="list"?"Shopping list":nm(k);
+function pinLog(s){if(!s||!s.k||s.k==="list"||(PINS[0]&&PINS[0].k===s.k&&PINS[0].q===s.q))return;PINS=[{k:s.k,q:s.q},...PINS.filter(x=>x.k!==s.k)].slice(0,12);LS.set("bdoct-pins",PINS)}
+/* pins a recipe for the amount it had */
+function pinAgain(k,q){const o=settings.qty;settings.qty=q;let d;try{d=pinData(k)}finally{settings.qty=o}return d?PINAPP.set(d):Promise.resolve(PIN)}
+function pinMenu(){const m=$("#pinM");if(!m)return;const L=PINS.filter(x=>recipe(x.k)&&!(PIN&&PIN.k===x.k));
+  $("#pinTop").classList.toggle("on",!!PIN);
+  m.innerHTML=`<h4>On your screen</h4>${PIN?`<div class="pmr">${pinIc(PIN.k)}<a href="#${esc(PIN.k)}">${esc(pinNm(PIN.k))}${PIN.k==="list"?"":`<small>${fmt(PIN.q)}×</small>`}</a><button data-pmx="now" title="Unpin" aria-label="Unpin ${esc(pinNm(PIN.k))}">×</button></div>`:`<p>Nothing pinned.</p>`}
+    <h4>Pinned before</h4>${L.length?L.map(x=>`<div class="pmr">${pinIc(x.k)}<a href="#${esc(x.k)}">${esc(nm(x.k))}<small>${fmt(x.q)}×</small></a><button class="pmp" data-pmk="${esc(x.k)}" data-pmq="${+x.q||1}">Pin</button><button data-pmx="${esc(x.k)}" title="Remove from this list" aria-label="Remove ${esc(nm(x.k))} from this list">×</button></div>`).join(""):`<p>Recipes you pin will be listed here.</p>`}`}
+if(PINAPP){const got=s=>{PIN=s;pinLog(s);pinDraw();pinMenu();if(tab===SLT&&$("#slPinB"))slRe()};PINAPP.get().then(got);PINAPP.on(got);
+  $("#mapBtn").insertAdjacentHTML("beforebegin",`<button id="pinTop" title="Pinned recipes" aria-label="Pinned recipes" aria-expanded="false" aria-controls="pinM">${pinHtml(0).replace(/<\/svg>.*/,"</svg>")}</button>`);
+  document.body.insertAdjacentHTML("beforeend",`<div id="pinM" hidden></div>`);
+  const shut=()=>{$("#pinM").hidden=true;$("#pinTop").setAttribute("aria-expanded","false")};
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#pinM").hidden){e.preventDefault();e.stopImmediatePropagation();shut()}},true);addEventListener("resize",shut);
+  document.addEventListener("click",e=>{const m=$("#pinM"),t=e.target.closest("#pinTop,[data-pmx],[data-pmk]");
+    if(!t){if(!m.hidden&&(!e.target.closest("#pinM")||e.target.closest("a")))shut();return}
+    if(t.id==="pinTop"){if(!m.hidden)return shut();pinMenu();const r=t.getBoundingClientRect();m.hidden=false;m.style.top=r.bottom+6+"px";m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+"px";m.style.maxHeight=innerHeight-r.bottom-18+"px";t.setAttribute("aria-expanded","true");return}
+    if(t.dataset.pmk)return void pinAgain(t.dataset.pmk,+t.dataset.pmq).then(got);
+    if(t.dataset.pmx==="now")return void PINAPP.set(null).then(got);
+    PINS=PINS.filter(x=>x.k!==t.dataset.pmx);LS.set("bdoct-pins",PINS);pinMenu()});
   document.addEventListener("click",e=>{const b=e.target.closest("#pinBtn");if(b){const k=b.dataset.pin;PINAPP.set(PIN&&PIN.k===k?null:pinData(k)).then(got)}
     const p=e.target.closest("[data-pinpos]");if(p){window.BDOCT_APP.setSettings({pinPos:p.dataset.pinpos});pinPos(p.dataset.pinpos)}})}
 /* a small drawing of the screen: each little window is a place the recipe can go */
@@ -3687,7 +3717,7 @@ $("#view").addEventListener("click",e=>{const x=e.target.closest("#slPinB,#slCle
 function slPinData(){const R=slRun(),ic=k=>{const s=iconSrcs(DB[k]||{})[0];return s?`<img src="${/^icons\//.test(s)?"/"+s:esc(s)}" alt="">`:"<i></i>"},row=([k,,l])=>`<div class="r">${ic(k)}<span class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</span><p><b>${fmt(l)}</b></p></div>`;
   const sec=(t,s,L)=>{L=L.filter(e=>e[2]);return L.length?`<div class="g"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</div>${L.map(row).join("")}`:""};
   const h=sec("Central Market","",R.market)+R.stops.map(s=>sec(s.n[0],[s.n[1],s.n[4]].filter(Boolean).join(", "),s.L)).join("")+sec("Not sold","",R.other);
-  return {k:"list",q:1,css:PINCSS+"#pin{width:240px}#pin.two{width:470px}#pin.two .l{display:block;columns:2;column-gap:14px}.r{break-inside:avoid}.g{padding:7px 0 3px;border-bottom:1px solid #6d5c33;break-after:avoid;break-inside:avoid}.g b{color:#f0d48f;font-weight:600}.g small{display:block}",html:`<div class="h"><div><b>Shopping list</b><small>${slKeys().map(k=>esc(nm(k))).join(", ")}</small></div></div><div class="l">${h||`<div class="r"><span>You have everything.</span></div>`}</div>`}}
+  return {k:"list",q:1,css:PINCSS+"#pin{width:240px}#pin.two{width:470px}#pin.two .l{display:block;columns:2;column-gap:14px}.r{break-inside:avoid}.g{padding:7px 0 3px;border-bottom:1px solid #6d5c33;break-after:avoid;break-inside:avoid}.g b{color:#f0d48f;font-weight:600}.g small{display:block}",html:`<div class="h"><div><b>Shopping list</b><small>${slKeys().map(k=>esc(nm(k))).join(", ")}</small></div>${PINX}</div><div class="l">${h||`<div class="r"><span>You have everything.</span></div>`}</div>`}}
 function slPin(){if(PINAPP&&PIN&&PIN.k==="list")PINAPP.set(slKeys().length?slPinData():null).then(s=>{PIN=s})}
 
 /* ================= EVERYTHING THE PLAYER SETS, IN THE ACCOUNT =================
@@ -3699,7 +3729,7 @@ const newBF=o=>Object.assign({goal:"lt",off:{},on:{},pick:{}},o),newSL=o=>Object
 const syMap=(k,id)=>v=>{MAP[k]=v;$(id).checked=v;if(MAP.meta){buildMarks();redraw()}};
 /* puts a value into the running page; no value = as on a new device */
 const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rsel=v||{},grp:v=>{GROUP_PICK=v||{};applyGroups();rebuild()},
-  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>AF=newAF(v),watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),"cpn-notify":()=>{},
+  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>AF=newAF(v),watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},"cpn-notify":()=>{},
   grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},"codex-sel":()=>{},
   fzones:v=>{if(MAP.meta)setZones(!!v);else FZ.on=!!v},mapothers:v=>syMap("others","#mapOthers")(!!v),mapcities:v=>syMap("cities","#mapCities")(v!==false),mapnodes:v=>syMap("nodes","#mapNodes")(v!==false),
   mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
@@ -4304,7 +4334,7 @@ const QR=(()=>{
 let ME=null,authMode="login",pending=null;
 const api=(path,body)=>fetch(`/api/${path}`,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw Object.assign(new Error(d.error||"Something went wrong."),{data:d});return d});
-const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","bossbell","cpn-notify","grind","fgr","gview","lsf","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
+const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","pins","bossbell","cpn-notify","grind","fgr","gview","lsf","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
 const CLASSES=SCHEMA.classes;
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
 function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:`<i class="mi" style="--mi:url(/ui/mn-me.png)"></i>`;mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Log in / Register";return}
@@ -4645,7 +4675,7 @@ if(APP){document.body.classList.add("inapp");
       bar.addEventListener("dblclick",e=>{if(!interactive(e.target))APP.win("max").then(setMax)})}
     document.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b)APP.win(b.dataset.w).then(setMax)});
     document.addEventListener("mousedown",e=>{const r=e.target.closest("[data-rz]");if(r&&e.button===0){e.preventDefault();APP.win("resize-"+r.dataset.rz)}})}
-  if(APP.overlay){document.body.classList.add("overlaymode");
+  if(APP.overlay){document.body.classList.add("overlaymode");$("#q").placeholder="Search any item…";
     const ttl=document.querySelector(".bar h1");if(ttl)ttl.insertAdjacentHTML("beforeend",` <span class="ovchip">OVERLAY</span>`);
     const wc=document.querySelector(".wctl");if(wc)wc.innerHTML=`<button data-w="open-main" title="Open the full app" aria-label="Open the full app"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg></button><button data-w="close" class="wx" title="Hide overlay (Esc)" aria-label="Hide overlay"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>`;
     const q=()=>{const i=$("#q");if(i){i.focus();i.select()}};

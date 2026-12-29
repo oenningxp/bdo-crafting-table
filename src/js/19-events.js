@@ -144,7 +144,7 @@ if(APP){document.body.classList.add("inapp");
       bar.addEventListener("dblclick",e=>{if(!interactive(e.target))APP.win("max").then(setMax)})}
     document.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b)APP.win(b.dataset.w).then(setMax)});
     document.addEventListener("mousedown",e=>{const r=e.target.closest("[data-rz]");if(r&&e.button===0){e.preventDefault();APP.win("resize-"+r.dataset.rz)}})}
-  if(APP.overlay){document.body.classList.add("overlaymode");
+  if(APP.overlay){document.body.classList.add("overlaymode");$("#q").placeholder="Search any item…";
     const ttl=document.querySelector(".bar h1");if(ttl)ttl.insertAdjacentHTML("beforeend",` <span class="ovchip">OVERLAY</span>`);
     const wc=document.querySelector(".wctl");if(wc)wc.innerHTML=`<button data-w="open-main" title="Open the full app" aria-label="Open the full app"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg></button><button data-w="close" class="wx" title="Hide overlay (Esc)" aria-label="Hide overlay"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>`;
     const q=()=>{const i=$("#q");if(i){i.focus();i.select()}};

@@ -376,6 +376,7 @@ function createOverlay() {
   overlay.setOpacity(0.97);
   overlay.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
   overlay.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("app://")) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
+  for (const ev of ["show", "hide"]) overlay.on(ev, () => pin && pin.edit());
   overlay.on("close", (e) => { if (!quitting) { e.preventDefault(); overlay.hide(); } });
   overlay.webContents.on("did-start-navigation", (_e, _u, inPage, main) => { if (main && !inPage) reader.close(overlay); });
   overlay.loadURL("app://bdoct/?overlay=1");

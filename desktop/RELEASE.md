@@ -1,4 +1,4 @@
-- Safer: the app's pages can now run only their own code, like on the website.
-- No ad code is loaded on the guide pages opened inside the app.
-- Ancient Adventurer now knows the Journals (which ones give permanent bonuses, goals page by page), the Treasure Codex, lightstone sets by name and where to find every class skill.
-- Journals: the import tells pages that only differ by a number apart (Calamity 1 to 9).
+- Pinned recipe: while the overlay is open, the pinned box has an × to take it off the screen.
+- New pin button in the top bar: see what is pinned, unpin it from any page, and pin one of your recent recipes again.
+- Everything you set is now saved in your account: materials you have, prices, calculator choices, AFK Planner, alerts, filters.
+- Recipes only offer replacement ingredients that the game really accepts.

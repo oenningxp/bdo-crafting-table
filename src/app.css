@@ -1136,3 +1136,9 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .afst{margin:0 0 12px;padding:10px 12px;border:1px solid #6d5c33;border-radius:4px}.afst .note{margin:4px 0}
 @media(max-width:800px){.slr{grid-template-columns:20px 36px minmax(0,1fr) auto}.slh{grid-column:3/-1}.slr>b{grid-row:1;grid-column:4}}
 #slPinB{display:inline-flex;align-items:center;gap:6px}#slPinB svg{width:18px;height:18px}
+/* pinned recipes: button in the top bar and its list (app) */
+#pinTop{width:36px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none}#pinTop svg{width:17px;height:17px}#pinTop.on{border-color:var(--gold);color:var(--gold)}
+#pinM{position:fixed;z-index:60;width:320px;max-width:calc(100vw - 16px);overflow:auto;padding:12px 14px;background:#15181f;border:1px solid #6d5c33;box-shadow:0 12px 30px #0009}#pinM[hidden]{display:none}
+#pinM h4{margin:0 0 4px;color:var(--gold);font-size:14px}#pinM .pmr+h4,#pinM p+h4{margin-top:14px}#pinM p{margin:4px 0;color:var(--mute);font-size:13px}
+.pmr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #262b36}.pmr img,.pmr .mi{width:28px;height:28px;flex:none}.pmr a{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}.pmr small{display:block;color:var(--mute);font-size:12px}
+.pmr button{flex:none;min-height:28px;padding:0 9px;font-size:13px}.pmr button[data-pmx]{width:28px;padding:0;font-size:17px;line-height:1}
