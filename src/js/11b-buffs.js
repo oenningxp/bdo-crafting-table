@@ -76,7 +76,7 @@ function bfMerge(L){const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"
   for(const x of L||[]){if(!x||!x.e||!(x.end>Date.now())||have.has(key(x.name))||x.hot&&have.has("no"+x.no))continue;const e={};for(const k in x.e)if(/^[a-z]{1,12}$/.test(k))e[k]=num(x.e[k]);
     BUFFS.find(b=>b[0]===(x.hot?"ev2":"ev1"))[3].push([0,String(x.name),e,num(x.min),x.hot?"Read from the event page":`From “${x.title}”, read from the event page`,x.end,String(+x.no||0),1])}BFX={}}
 function bfLoad(){if(Date.now()-bfAt<6e5)return;bfAt=Date.now();const c=LS.get("bdoct-evbuffs",null);if(c)bfMerge(c.L);if(c&&Date.now()-c.at<(c.wait?6e5:4*36e5))return;
-  fetch("/api/buffs").then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.L))return;LS.set("bdoct-evbuffs",{at:Date.now(),wait:d.wait,L:d.L});bfMerge(d.L);const b=$("#buffBox");if(b&&!b.hidden&&!bfOpen)paintBuffs(b.dataset.id)}).catch(()=>{})}
+  fetch("/api/buffs").then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.L))return;if(d.wait&&!d.L.length&&c&&c.L)d.L=c.L;LS.set("bdoct-evbuffs",{at:Date.now(),wait:d.wait,L:d.L});bfMerge(d.L);const b=$("#buffBox");if(b&&!b.hidden&&!bfOpen)paintBuffs(b.dataset.id)}).catch(()=>{})}
 function paintBuffs(id){if(bfSkill(id,recipe(id)))bfLoad();const b=$("#buffBox");if(b){b.innerHTML=buffHtml(id);b.hidden=!b.innerHTML}}
 function bfSave(){BF.m=Date.now();BFX={};LS.set("bdoct-buff",BF);pfPush();const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);if(BF.calc||bfWas)renderCalc(b.dataset.id);else paintTime(b.dataset.id)}bfWas=BF.calc}
 document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick]");if(!x)return;

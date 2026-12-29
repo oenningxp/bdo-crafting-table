@@ -58,7 +58,11 @@ export async function buffs(why) {
     const end = p.end || (e.days != null ? now + e.days * 864e5 : 0); seen.push({ no: e.no, title: e.title, s: p.s, n: p.n, end, got: p.out.length, miss: p.miss });
     if (end <= now) continue; // no end date: it could stay here forever
     for (const b of p.out) { const k = b.hot ? "hot" + e.no : nameKey(b.name), o = by.get(k); if (!o || end > o.end) by.set(k, { ...b, end, no: e.no, title: e.title }); } }
-  const L = [...by.values()], body = { at: now, wait, L, ...(why ? { off: N.official && N.official.error, seen } : {}) };
-  const res = new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": `public, max-age=${wait ? 5 : 3600}` } });
+  // the official list couldn't be read now: what was read last time stays until each buff ends
+  const off = !E.length, last = new Request(KEY + "-last"); let L = [...by.values()];
+  if (off) { const o = await caches.default.match(last); L = o ? (await o.json()).filter((b) => b.end > now) : []; }
+  else if (!wait) await caches.default.put(last, new Response(JSON.stringify(L), { headers: { "cache-control": "public, max-age=1209600" } }));
+  const body = { at: now, wait: wait || (off ? 1 : 0), L, ...(why ? { off: N.official && N.official.error, seen } : {}) };
+  const res = new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": `public, max-age=${wait ? 5 : off ? 600 : 3600}` } });
   await caches.default.put(key, res.clone()); return res;
 }
