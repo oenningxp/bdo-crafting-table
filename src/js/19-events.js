@@ -53,13 +53,13 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
   const bd=e.target.closest("[data-bday]");if(bd){BDAY=+bd.dataset.bday;const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek();return}
   if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();listDirty();renderItem(id);renderTabs();renderList()}
-  const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
+  const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);pinSync(id);return}
   if(e.target.closest("[data-uselt]")){useLt(id);return}
-  const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
+  const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);pinSync(id);return}
   const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}
   const rs=e.target.closest("[data-rswap]");if(rs){e.preventDefault();e.stopPropagation();openRSwap(rs);return}
   const rp=e.target.closest("[data-rpick]");if(rp){e.preventDefault();e.stopPropagation();rsel[rp.dataset.rid]=+rp.dataset.rpick;LS.set("bdoct-rsel",rsel);const v=$("#view"),y=v.scrollTop;renderItem(id);v.scrollTop=y;pinSync(id);return}
-  const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
+  const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);pinSync(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grindspots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
   if(e.target.closest("[data-qpin]")){const k=location.hash.slice(1),o=DB[k].ob[+e.target.closest("[data-qpin]").dataset.qpin],P=(QPIN[k]||{})[o];
@@ -76,7 +76,9 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
 $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice(1);
   if(t.dataset.gset){const v=Math.max(0,+t.value||0);if(t.dataset.gset==="tr"){if(v>0)GSET.tr[t.dataset.sp]=v;else delete GSET.tr[t.dataset.sp]}else GSET[t.dataset.gset]=t.value===""?0:v;LS.set("bdoct-grind",GSET);const y=$("#view").scrollTop;(listDirty(),render());$("#view").scrollTop=y;return}
   if(t.id==="rSel"){rsel[id]=+t.value;LS.set("bdoct-rsel",rsel);renderItem(id);pinSync(id);return}
-  if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id)}
+  if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id);
+    if(!t.checked&&CUR_TREE){const k="/"+t.dataset.buy;allPaths(CUR_TREE,"",[]).filter(p=>p.endsWith(k)).forEach(p=>treeOpen.add(p));renderCalc(id)} /* "I'll craft it": its ingredients open right away */
+    pinSync(id)}
   else if(t.dataset.have!==undefined){const v=Math.max(0,Math.floor(+t.value||0));if(v)have[t.dataset.have]=v;else delete have[t.dataset.have];LS.set("bdoct-have",have);renderCalc(id)}
   else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
   else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id);pinSync(id)}

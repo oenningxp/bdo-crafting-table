@@ -3497,12 +3497,19 @@ const PINCSS=`*{box-sizing:border-box}
 img,i{width:24px;height:24px;flex:none;border:1px solid #3d4453;background:#0f1218}.h img,.h i{width:30px;height:30px}
 .n0{color:#d9d9d9}.n1{color:#79c35a}.n2{color:#6aaef0}.n3{color:#e6c14e}.n4{color:#ee8450}`;
 /* where it is made: the same materials in the wrong window just fail */
-const pinHow=r=>{const h=r.pt&&/^Processing/.test(r.t||"")?`Processing (L): ${r.pt}`:!r.pt&&r.sk==="Cooking"?"Cooking Utensil":!r.pt&&r.sk==="Alchemy"?"Alchemy Tool":"";return h?`<small class="w">${esc(h)}</small>`:""};
+const pinWhere=r=>r.pt&&/^Processing/.test(r.t||"")?`Processing (L): ${r.pt}`:!r.pt&&r.sk==="Cooking"?"Cooking Utensil":!r.pt&&r.sk==="Alchemy"?"Alchemy Tool":"";
+const pinHow=r=>{const h=pinWhere(r);return h?`<small class="w">${esc(h)}</small>`:""};
+/* with a tree: wider, each level moved in, and two columns read from top to bottom */
+const PINDEEP=`#pin{width:260px}#pin.two{width:500px}#pin.two .l{display:block;columns:2;column-gap:14px}.r{break-inside:avoid}.r.d{margin-left:calc(var(--d)*13px);padding-left:7px;border-left:1px solid #6d5c33}.r.o{border-bottom-color:#6d5c33}`;
 function pinData(id){const r=recipe(id);if(!r)return null;const t=calc(id,settings.qty,new Set()),n=t.crafts||1;
   const ic=k=>{const s=iconSrcs(DB[k]||{})[0];return s?`<img src="${/^icons\//.test(s)?"/"+s:esc(s)}" alt="">`:"<i></i>"},gr=k=>"n"+((DB[k]||{}).gr||0),ex=r.sk==="Exchange"?"exchange":"craft";
-  const rows=r.i.map((x,i)=>{const k=t.kids[i].id;return `<div class="r">${ic(k)}<span class="${gr(k)}">${x.en?`+${x.en} `:""}${esc(nm(k))}</span><p><b>${fmt(t.kids[i].qty)}</b>${n>1?`<small>${fmt(x[1])} / craft</small>`:""}</p></div>`}).join("");
-  return {k:String(id),q:settings.qty,css:PINCSS,html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small>${pinHow(r)}</div></div><div class="l">${rows}</div>`}}
-/* the quantity or the recipe variant changed on the page of the pinned item: the window follows */
+  /* the rows follow the calculator's tree: a material opened there (▾) lists its own ingredients, a closed or bought one is a single line */
+  let deep=0;const rows=(n,path,d)=>{const R=recipe(n.id);return n.kids.map((x,i)=>{const k=x.id,y=R.i[i],p=path+"/"+k,open=!!x.kids&&treeOpen.has(p);if(open)deep=1;
+    const how=open?pinWhere(recipe(k)):"";
+    return `<div class="r${d?" d":""}${open?" o":""}" style="--d:${Math.min(d,4)}">${ic(k)}<span class="${gr(k)}">${y.en?`+${y.en} `:""}${esc(nm(k))}${open?`<small class="w">${fmt(x.crafts)} craft${x.crafts>1?"s":""}${how?" · "+esc(how):""}</small>`:""}</span><p><b>${fmt(x.qty)}</b>${n.crafts>1?`<small>${fmt(y[1])} / craft</small>`:""}</p></div>`+(open?rows(x,p,d+1):"")}).join("")};
+  const body=rows(t,"/"+id,0);
+  return {k:String(id),q:settings.qty,css:PINCSS+(deep?PINDEEP:""),html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small>${pinHow(r)}</div></div><div class="l">${body}</div>`}}
+/* the quantity, the recipe variant or the tree changed on the page of the pinned item: the window follows */
 function pinSync(id){if(PINAPP&&PIN&&PIN.k===String(id)){const d=pinData(id);if(d)PINAPP.set(d)}}
 function pinDraw(){const b=$("#pinBtn");if(b)b.outerHTML=pinBtn(b.dataset.pin)}
 if(PINAPP){const got=s=>{PIN=s;pinDraw()};PINAPP.get().then(got);PINAPP.on(got);
@@ -4429,13 +4436,13 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
   const bd=e.target.closest("[data-bday]");if(bd){BDAY=+bd.dataset.bday;const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek();return}
   if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();listDirty();renderItem(id);renderTabs();renderList()}
-  const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);return}
+  const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);pinSync(id);return}
   if(e.target.closest("[data-uselt]")){useLt(id);return}
-  const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);return}
+  const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);pinSync(id);return}
   const sw=e.target.closest("[data-swap]");if(sw){e.preventDefault();e.stopPropagation();openSwap(sw);return}
   const rs=e.target.closest("[data-rswap]");if(rs){e.preventDefault();e.stopPropagation();openRSwap(rs);return}
   const rp=e.target.closest("[data-rpick]");if(rp){e.preventDefault();e.stopPropagation();rsel[rp.dataset.rid]=+rp.dataset.rpick;LS.set("bdoct-rsel",rsel);const v=$("#view"),y=v.scrollTop;renderItem(id);v.scrollTop=y;pinSync(id);return}
-  const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);return}
+  const so=e.target.closest("[data-pick]");if(so){e.preventDefault();e.stopPropagation();GROUP_PICK[so.dataset.grp]=so.dataset.pick;LS.set("bdoct-grp",GROUP_PICK);applyGroups();rebuild();renderItem(id);pinSync(id);return}
   const fb=e.target.closest("[data-fish]");if(fb){const it=DB[fb.dataset.fish];openMap([],it.n,it.fish);return}
   const gb=e.target.closest("[data-grind]");if(gb){const it=DB[gb.dataset.grind];openMap([],it.n+" — grindspots",it.grind.map(sp=>[sp.x,sp.z,sp.n,"⚔"]));return}
   if(e.target.closest("[data-qpin]")){const k=location.hash.slice(1),o=DB[k].ob[+e.target.closest("[data-qpin]").dataset.qpin],P=(QPIN[k]||{})[o];
@@ -4452,7 +4459,9 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
 $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice(1);
   if(t.dataset.gset){const v=Math.max(0,+t.value||0);if(t.dataset.gset==="tr"){if(v>0)GSET.tr[t.dataset.sp]=v;else delete GSET.tr[t.dataset.sp]}else GSET[t.dataset.gset]=t.value===""?0:v;LS.set("bdoct-grind",GSET);const y=$("#view").scrollTop;(listDirty(),render());$("#view").scrollTop=y;return}
   if(t.id==="rSel"){rsel[id]=+t.value;LS.set("bdoct-rsel",rsel);renderItem(id);pinSync(id);return}
-  if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id)}
+  if(t.dataset.buy){buy[t.dataset.buy]=t.checked;LS.set("bdoct-buy",buy);renderCalc(id);
+    if(!t.checked&&CUR_TREE){const k="/"+t.dataset.buy;allPaths(CUR_TREE,"",[]).filter(p=>p.endsWith(k)).forEach(p=>treeOpen.add(p));renderCalc(id)} /* "I'll craft it": its ingredients open right away */
+    pinSync(id)}
   else if(t.dataset.have!==undefined){const v=Math.max(0,Math.floor(+t.value||0));if(v)have[t.dataset.have]=v;else delete have[t.dataset.have];LS.set("bdoct-have",have);renderCalc(id)}
   else if(t.dataset.price!==undefined){const v=+t.value;if(v>0)prices[t.dataset.price]=v;else delete prices[t.dataset.price];LS.set("bdoct-prices",prices);renderCalc(id)}
   else if(t.id==="cQty"){settings.qty=Math.max(1,+t.value||1);LS.set("bdoct-set",settings);renderCalc(id);pinSync(id)}

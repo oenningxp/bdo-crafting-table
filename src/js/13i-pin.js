@@ -15,12 +15,19 @@ const PINCSS=`*{box-sizing:border-box}
 img,i{width:24px;height:24px;flex:none;border:1px solid #3d4453;background:#0f1218}.h img,.h i{width:30px;height:30px}
 .n0{color:#d9d9d9}.n1{color:#79c35a}.n2{color:#6aaef0}.n3{color:#e6c14e}.n4{color:#ee8450}`;
 /* where it is made: the same materials in the wrong window just fail */
-const pinHow=r=>{const h=r.pt&&/^Processing/.test(r.t||"")?`Processing (L): ${r.pt}`:!r.pt&&r.sk==="Cooking"?"Cooking Utensil":!r.pt&&r.sk==="Alchemy"?"Alchemy Tool":"";return h?`<small class="w">${esc(h)}</small>`:""};
+const pinWhere=r=>r.pt&&/^Processing/.test(r.t||"")?`Processing (L): ${r.pt}`:!r.pt&&r.sk==="Cooking"?"Cooking Utensil":!r.pt&&r.sk==="Alchemy"?"Alchemy Tool":"";
+const pinHow=r=>{const h=pinWhere(r);return h?`<small class="w">${esc(h)}</small>`:""};
+/* with a tree: wider, each level moved in, and two columns read from top to bottom */
+const PINDEEP=`#pin{width:260px}#pin.two{width:500px}#pin.two .l{display:block;columns:2;column-gap:14px}.r{break-inside:avoid}.r.d{margin-left:calc(var(--d)*13px);padding-left:7px;border-left:1px solid #6d5c33}.r.o{border-bottom-color:#6d5c33}`;
 function pinData(id){const r=recipe(id);if(!r)return null;const t=calc(id,settings.qty,new Set()),n=t.crafts||1;
   const ic=k=>{const s=iconSrcs(DB[k]||{})[0];return s?`<img src="${/^icons\//.test(s)?"/"+s:esc(s)}" alt="">`:"<i></i>"},gr=k=>"n"+((DB[k]||{}).gr||0),ex=r.sk==="Exchange"?"exchange":"craft";
-  const rows=r.i.map((x,i)=>{const k=t.kids[i].id;return `<div class="r">${ic(k)}<span class="${gr(k)}">${x.en?`+${x.en} `:""}${esc(nm(k))}</span><p><b>${fmt(t.kids[i].qty)}</b>${n>1?`<small>${fmt(x[1])} / craft</small>`:""}</p></div>`}).join("");
-  return {k:String(id),q:settings.qty,css:PINCSS,html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small>${pinHow(r)}</div></div><div class="l">${rows}</div>`}}
-/* the quantity or the recipe variant changed on the page of the pinned item: the window follows */
+  /* the rows follow the calculator's tree: a material opened there (▾) lists its own ingredients, a closed or bought one is a single line */
+  let deep=0;const rows=(n,path,d)=>{const R=recipe(n.id);return n.kids.map((x,i)=>{const k=x.id,y=R.i[i],p=path+"/"+k,open=!!x.kids&&treeOpen.has(p);if(open)deep=1;
+    const how=open?pinWhere(recipe(k)):"";
+    return `<div class="r${d?" d":""}${open?" o":""}" style="--d:${Math.min(d,4)}">${ic(k)}<span class="${gr(k)}">${y.en?`+${y.en} `:""}${esc(nm(k))}${open?`<small class="w">${fmt(x.crafts)} craft${x.crafts>1?"s":""}${how?" · "+esc(how):""}</small>`:""}</span><p><b>${fmt(x.qty)}</b>${n.crafts>1?`<small>${fmt(y[1])} / craft</small>`:""}</p></div>`+(open?rows(x,p,d+1):"")}).join("")};
+  const body=rows(t,"/"+id,0);
+  return {k:String(id),q:settings.qty,css:PINCSS+(deep?PINDEEP:""),html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small>${pinHow(r)}</div></div><div class="l">${body}</div>`}}
+/* the quantity, the recipe variant or the tree changed on the page of the pinned item: the window follows */
 function pinSync(id){if(PINAPP&&PIN&&PIN.k===String(id)){const d=pinData(id);if(d)PINAPP.set(d)}}
 function pinDraw(){const b=$("#pinBtn");if(b)b.outerHTML=pinBtn(b.dataset.pin)}
 if(PINAPP){const got=s=>{PIN=s;pinDraw()};PINAPP.get().then(got);PINAPP.on(got);
