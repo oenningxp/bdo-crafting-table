@@ -2507,7 +2507,7 @@ const ltFree=()=>Math.max(0,(settings.lt||0)-(settings.ltc||0));
 /* how much fits in a weight limit: the most crafts whose ingredients, and what they make on average, both stay within it */
 function loadOf(id,crafts){const r=recipe(id),q=Math.max(1,Math.floor(crafts*outPer(r)+1e-6)),{w:mat,miss}=bagOf(calc(id,q,new Set()));
   const P=procOf(r),rare=!r.fx&&P.rc>0?rareOf(id):null;return {crafts,q,mat,miss,out:wtOf(id)*crafts*outPer(r)+(rare?wtOf(rare)*crafts*P.rare:0)}}
-function fitLt(id){const r=recipe(id),lt=ltFree();if(!r||!(settings.lt>0))return null;const one=loadOf(id,1),ok=x=>Math.max(x.mat,x.out)<=lt+1e-6;if(!one.mat)return {none:1};if(!ok(one))return {over:one};
+function fitLt(id,free){const r=recipe(id),lt=free||ltFree();if(!r||!(free||settings.lt>0))return null;const one=loadOf(id,1),ok=x=>Math.max(x.mat,x.out)<=lt+1e-6;if(!one.mat)return {none:1};if(!ok(one))return {over:one};
   let lo=1,hi=2;while(hi<1e7&&ok(loadOf(id,hi))){lo=hi;hi*=2}while(hi-lo>1){const m=(lo+hi)>>1;ok(loadOf(id,m))?lo=m:hi=m}return loadOf(id,lo)}
 /* a limit was typed: the amount becomes the most that fits */
 function useLt(id){const f=fitLt(id);if(f&&f.q){settings.qty=f.q;LS.set("bdoct-set",settings);const i=$("#cQty");if(i)i.value=f.q}renderCalc(id);pinSync(id)}
@@ -4920,7 +4920,7 @@ const now0=()=>Date.now();
 function aiMore(q,P){const raw=aiRaw(aiFix(String(q)).trim()===""?q:q),t=aiFix(q).replace(/[^a-z0-9%' ]+/g," ").replace(/\s+/g," ").trim();
   const has=re=>re.test(t),bN=()=>aiBossIn(q);let k;
   {const c=aChat(t,raw,P);if(c)return c}
-  {const c=aiBowl(q,P)||aiJournal(q,P)||aiLightSet(q,P)||aiLight(q,P)||aiCodex(q,P)||aiClass(q,P);if(c&&c.h!=null)return c}
+  {const c=aiPlan(q,P)||aiBowl(q,P)||aiJournal(q,P)||aiLightSet(q,P)||aiLight(q,P)||aiCodex(q,P)||aiClass(q,P);if(c&&c.h!=null)return c}
   for(const [re,pt,en] of AIHOW)if(has(re)&&(has(/\b(como|onde|how|where|consigo|posso|can i)\b/)||has(/\bativa\b|hot ?spot|value pack/)))return AIM("howto",null,`<p>${P?pt:en}</p>`);
   /* sums */
   {const m=new RegExp("^(?:tira|tirar|tirando|desconta\\w*|menos|minus|take|subtrai)\\s+(\\d[\\d.,]*)\\s*%\\s+(?:de|do|da|of|off|from)\\s+"+AINUMRE+"$").exec(raw);if(m){const a=aiNum(m[1]),b=aiNum(m[2]),v=b*(1-a/100);if(isFinite(v))return AIM("calc",null,`<p>${aiS(b)} − ${m[1]}% = <b>${aiS(v)}</b> <small>(${P?"saem":"minus"} ${aiS(b-v)})</small></p>`)}}
@@ -5189,6 +5189,44 @@ function acOne(x,P){return `<p><b>${esc(x.n)}</b> <small>(${cdPct(x)}% ${P?"no s
 /* classes and their skills: the app lists them, the rules here don't explain them */
 function aiClass(q,P){const t=norm(q);if(!/\b(skills?|habilidades?|slash|combo|classe?s?|class|awakening|succession)\b/.test(t))return null;const c=CLASSES.find(x=>new RegExp("\\b"+norm(x).replace(" "," ?")+"s?\\b").test(t));if(!c||/\b(best|melhor|tier|main|meta|comecar|start|pvp)\b/.test(t)||/\b(minha|my)\b/.test(t))return null;
   return AIM("class",null,`<p>${P?`A aba <a href="#skills/${clsSlug(c)}">Class Skills</a> tem todas as skills de <b>${esc(c)}</b>, nível por nível, com o efeito de cada uma. Digite o nome da skill na busca.`:`The <a href="#skills/${clsSlug(c)}">Class Skills</a> tab has every <b>${esc(c)}</b> skill, level by level, with what each one does. Type the skill's name in its search box.`}</p>`)}
+/* ================= Ancient Adventurer: what to craft with the weight you have =================
+   "tenho 3000lt, quero deixar fazendo alchemy pra ir dormir, so com o que da pra comprar agora, purified water eu tenho"
+   "how many beers can i make with 2400 LT" */
+const APL_LT=/\b(\d[\d.,]*)\s*(k|mil)?\s*(?:de\s+)?(?:lt|lts|peso|weight)\b/,APL_AFK=/\b(dormir|afk|sleep\w*|overnight|a noite toda|noite inteira|deixar (fazendo|craftando|cozinhando|processando|rodando)|leave (it )?(crafting|cooking|running)|while i (sleep|m away|am away))\b/,
+  APL_HAVE=/\b(tenho|temos|ja tenho|sobrando|sobra|abundan\w*|de sobra|estocad\w*|i have|i ve got|have|got|plenty|stocked)\b/;
+function aplLt(q){const t=String(q).toLowerCase(),m=APL_LT.exec(t);if(m){const s=m[1].replace(/[.,](?=\d{3}\b)/g,"").replace(",","."),n=+s*(m[2]?1000:1);return n>0?n:0}return 0}
+/* items the player says they already have: looked for only in the sentence (or bracket) that says so */
+function aplHave(q,uses){const S=new Set();for(const part of String(q).split(/[();!?\n]+|\.(?!\d)/)){const bits=part.split(/,(?!\d)|\s(?:mas|but)\s/i);
+  bits.forEach((bit,i)=>{const t=aiFix(bit);if(!APL_HAVE.test(t)||APL_LT.test(bit.toLowerCase()))return;const back=/\b(isso|essa|esse|essas|esses|that|it|those|them)\b/.test(t)&&i?bits[i-1]:null; // "purified water ..., isso eu tenho"
+    for(const b of back?[back]:bit.split(/\s(?:e|and)\s/i)){const k=aiItemIn(b);if(k&&uses.has(k))S.add(k)}})}return S}
+/* where an ingredient comes from right now: [unit cost, how many there are], or null */
+function aplGet(id,have){if(have.has(id))return [0,Infinity,"have"];const v=vendorPrice(id);if(v)return [prices[id]||v,Infinity,"npc"];const m=mkt(id);return m&&m[1]>0?[prices[id]||m[0],m[1],"market"]:null}
+function aplPlan(id,lt,have){const r=recipe(id);if(!r||r.i.some(x=>x.en))return null;const m=mkt(id),sell=prices[id]||(m?m[0]:0);if(!sell)return null;
+  const out=outPer(r),L=[],used=new Set();let w=0,cost=0,cap=Infinity,by=null;
+  for(const x of r.i){let b=null;for(const k of [x[0],...(x[2]||[])]){if(used.has(k))continue;const g=aplGet(k,have),kw=wtOf(k);if(!g||!kw)continue;const n=Math.floor(g[1]/x[1]);if(!b||n>=1&&(b.n<1||Math.min(n,3000)*1e9-g[0]>Math.min(b.n,3000)*1e9-b.c))b={k,q:x[1],c:g[0],from:g[2],n,w:kw}}
+    if(!b||b.n<1)return {miss:x[0]};w+=b.w*b.q;cost+=b.c*b.q;if(b.n<cap){cap=b.n;by=b.k}used.add(b.k);L.push(b)}
+  const fit=Math.floor(lt/Math.max(w,wtOf(id)*out)+1e-9),c=Math.min(fit,cap);if(c<1)return null;
+  const net=out*sell*(settings.vp?.845:.65)-cost;return {id,c,out,L,w,net,cost:cost*c,total:net*c,by:cap<fit?by:null,exp:r.exp||0,stock:m?m[1]:0}}
+function aiPlan(q,P){const t=aiFix(q),sk=(AISKILL.find(([,re])=>re.test(t))||[])[0],afk=APL_AFK.test(t),asked=aplLt(q);if(!asked&&!(afk&&sk))return null;
+  const say=(e,h)=>AIM("plan",e,h),lt=asked||ltFree()||2000,ltT=fmtLT(lt),uses=new Set();for(const k in DB){const r=recipe(k);if(r&&(!sk||r.sk===sk))for(const x of r.i){uses.add(x[0]);for(const a of x[2]||[])uses.add(a)}}
+  const have=aplHave(q,uses);
+  /* one item: how many fit */
+  if(!sk||!afk){const k=aiItemIn(q)||aiItemIn(q.replace(/(\w{3,})s\b/g,"$1"));if(k&&recipe(k)&&!have.has(k)&&/\b(quant\w*|how many|cabe\w*|fits?|maximo|max|carreg\w*|carry|da pra fazer|consigo fazer|can i (make|craft|cook))\b/.test(t)){const f=fitLt(k,lt);if(f&&f.q)
+      return say(nm(k),`${aiI(k)}<p>${P?`Com <b>${ltT}</b> livres você carrega os ingredientes de <b>${fmt(f.crafts)} crafts</b> (≈${fmt(f.q)} feitos).`:`With <b>${ltT}</b> free you can carry the ingredients for <b>${fmt(f.crafts)} crafts</b> (≈${fmt(f.q)} made).`}</p>${aiUL(calc(k,f.q,new Set()).kids.map(x=>`${fmt(x.qty)}× ${aiI(x.id)}`))}${aiSmall(P?"Na página do item, preencha \"Weight limit (LT)\" para mudar os números.":"On the item's page, fill in \"Weight limit (LT)\" to change the numbers.")}`)}
+    if(!sk)return null}
+  if(!MARKET)return say(null,`<p>${P?"Os preços do market ainda estão carregando. Pergunte de novo daqui a pouco.":"Market prices are still loading. Ask again in a moment."}</p>`);
+  const all=[],long=[],gone={};
+  for(const k in DB){const r=recipe(k);if(!r||r.sk!==sk||(sk!==SK_PRO&&r.pt)||r.fx||/lightstone/.test(k))continue;const x=aplPlan(k,lt,have);if(!x)continue;if(x.miss){gone[x.miss]=(gone[x.miss]||0)+1;continue}if(x.total>0)all.push(x);if(x.c>=500&&x.total>-.2*x.cost)long.push(x)}
+  /* a batch to leave running has to be a real batch: a handful of rare crafts is over in a minute */
+  const big=all.filter(x=>x.c>=500),L=big.length?big:all;L.sort((a,b)=>b.total-a.total);const T=L.slice(0,5),fill=T.length&&T[0].c<1000&&T[0].by?long.filter(x=>!T.includes(x)).sort((a,b)=>b.total-a.total).slice(0,3):[],dry=Object.entries(gone).sort((a,b)=>b[1]-a[1]).slice(0,3),haveT=[...have].map(nm).join(", ");
+  if(!T.length)return say(null,`<p>${P?`Com ${ltT} e o que há agora no market e nos NPCs, nada de ${sk} dá lucro.`:`With ${ltT} and what the market and NPCs have right now, nothing in ${sk} makes a profit.`}</p>`);
+  const a=T[0],from={have:P?"você tem":"you have it",npc:"NPC",market:"market"};
+  return say(nm(a.id),`<p>${P?`Com <b>${ltT}</b>${asked?"":" (não vi seu peso na pergunta)"}, só com ingredientes disponíveis agora${haveT?` e contando a <b>${esc(haveT)}</b> que você tem`:""}, o melhor de <b>${esc(sk)}</b> é:`:`With <b>${ltT}</b>${asked?"":" (your question didn't say how much)"}, using only ingredients available now${haveT?` and the <b>${esc(haveT)}</b> you have`:""}, the best in <b>${esc(sk)}</b> is:`}</p>
+  ${aiI(a.id)}<p><b>${fmt(a.c)} crafts</b> (≈${fmt(Math.floor(a.c*a.out))} ${P?"feitos":"made"}) · ${P?"lucro":"profit"} ≈ <b class="aiok">+${short(Math.round(a.total))}</b></p>
+  <p>${P?"Leve":"Bring"} (${fmtLT(a.w*a.c)}):</p>${aiUL(a.L.map(b=>`${fmt(b.q*a.c)}× ${aiI(b.k)} <small>${from[b.from]}${b.from==="market"?` (${fmt(b.n===Infinity?0:mkt(b.k)[1])} ${P?"à venda":"for sale"})`:""}</small>`))}${a.by?aiSmall(`${P?"O que limita é o estoque de":"The limit is the stock of"} ${esc(nm(a.by))}, ${P?"não o peso.":"not the weight."}`):""}
+  ${T.length>1?`<p>${P?"Outras opções:":"Other options:"}</p>${aiUL(T.slice(1).map(x=>`${aiI(x.id)} ${fmt(x.c)} crafts, <b class="aiok">+${short(Math.round(x.total))}</b>${x.by?` <small>(${P?"limitado por":"limited by"} ${esc(nm(x.by))})</small>`:""}`))}`:""}
+  ${T[0].c<1000&&T[0].by?`<p>${fill.length?(P?"Isso acaba rápido. Para a noite toda, estes enchem mais o peso:":"That is over quickly. For the whole night, these fill more of the weight:"):(P?`Isso acaba rápido, e agora nada de ${sk} com tudo disponível enche os ${ltT} sem prejuízo.`:`That is over quickly, and right now nothing in ${sk} with everything available fills ${ltT} without a loss.`)}</p>${fill.length?aiUL(fill.map(x=>`${aiI(x.id)} ${fmt(x.c)} crafts (${fmtLT(x.w*x.c)}), <b class="${x.total>0?"aiok":"aino"}">${x.total>0?"+":"−"}${short(Math.round(Math.abs(x.total)))}</b>: ${x.L.map(b=>`${fmt(b.q*x.c)}× ${esc(nm(b.k))}`).join(", ")}`)):""}${dry.length?`<p>${P?"O que mais está faltando no market:":"What the market is missing most:"} ${dry.map(([k,n])=>`${aiI(k)} <small>(${n} ${P?"receitas":"recipes"})</small>`).join(" ")}</p>`:""}`:""}
+  ${aiSmall(P?`Preços e estoque do market EU, atualizados ${ago(MARKET.t).replace("just now","agora").replace(/(\d+) min ago/,"há $1 min").replace(/(\d+) h ago/,"há $1 h")}. O lucro supõe vender tudo pelo preço base; vender muito pode demorar.`:`EU market prices and stock, updated ${ago(MARKET.t)}. The profit assumes everything sells at base price; a big batch can take a while.`)}`)}
 /* ================= the Black Spirit in 3D (Ancient Adventurer's face, desktop app only) =================
    public/models/black-spirit.glb (rigged, no animations of its own — made by the "Black Spirit model" workflow
    from assets-src/black-spirit/black-spirit.blend) drawn with three.js (public/vendor/bs3d.js, loaded only here).

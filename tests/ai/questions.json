@@ -4546,5 +4546,59 @@
 "lang": "en",
 "kind": "place",
 "ent": "Olvia"
+},
+{
+"q": "cara eu tenho 3000LT, quero deixar fazendo alchemy aqui pra ir dormir. Quero fazer algo que eu consiga todos os ingredientes agora (se depender de purified water q vive em falta no market, isso eu tenho em abundancia).",
+"lang": "pt",
+"kind": "plan",
+"ent": null
+},
+{
+"q": "tenho 2.500 lt, o que cozinhar afk?",
+"lang": "pt",
+"kind": "plan",
+"ent": null
+},
+{
+"q": "i have 3000 LT, what alchemy should i leave crafting overnight",
+"lang": "en",
+"kind": "plan",
+"ent": null
+},
+{
+"q": "what should i cook while i sleep with 2000lt",
+"lang": "en",
+"kind": "plan",
+"ent": null
+},
+{
+"q": "o que deixar processando de noite com 4000 de peso",
+"lang": "pt",
+"kind": "plan",
+"ent": null
+},
+{
+"q": "best cooking for 1800 LT, i have plenty of wheat",
+"lang": "en",
+"kind": "plan",
+"ent": null
+},
+{
+"q": "how many beers can i make with 2400 LT",
+"lang": "en",
+"kind": "plan",
+"ent": "Beer"
+},
+{
+"q": "quantos carrot confit cabem em 3000lt",
+"lang": "pt",
+"kind": "plan",
+"ent": "Carrot Confit"
+},
+{
+"q": "quero deixar craftando alquimia afk",
+"lang": "pt",
+"kind": "plan",
+"ent": null
 }
 ]

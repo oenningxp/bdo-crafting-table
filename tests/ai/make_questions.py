@@ -325,7 +325,16 @@ en|codex|Ornette's Spirit Essence|how to get infinite hp potion
 pt|codex|Odore's Spirit Essence|pocao de mana infinita
 pt|journal||algum journal da dr permanente?
 en|journal||does caphras's record journal give anything permanent
-en|place|Olvia|where is olvia"""
+en|place|Olvia|where is olvia
+pt|plan||cara eu tenho 3000LT, quero deixar fazendo alchemy aqui pra ir dormir. Quero fazer algo que eu consiga todos os ingredientes agora (se depender de purified water q vive em falta no market, isso eu tenho em abundancia).
+pt|plan||tenho 2.500 lt, o que cozinhar afk?
+en|plan||i have 3000 LT, what alchemy should i leave crafting overnight
+en|plan||what should i cook while i sleep with 2000lt
+pt|plan||o que deixar processando de noite com 4000 de peso
+en|plan||best cooking for 1800 LT, i have plenty of wheat
+en|plan|Beer|how many beers can i make with 2400 LT
+pt|plan|Carrot Confit|quantos carrot confit cabem em 3000lt
+pt|plan||quero deixar craftando alquimia afk"""
 for l in MORE.split("\n"):
     lang, kind, ent, q = l.split("|"); add(q, lang, kind, ent or None)
 
