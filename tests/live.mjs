@@ -8,6 +8,7 @@ let st = await get("/api/start?w=png"); if (st.d && !(st.d.n && st.d.g)) st = aw
 ok("everything in one request", st.s === 200 && st.d && st.d.in === 0 && st.d.p && st.d.p.n > 3000, [st.s, st.d && Object.keys(st.d), st.d && st.d.p && st.d.p.n, st.d && st.d.p && st.d.p.diag, st.ms + " ms"]);
 for (const p of ["/api/prices", "/api/news", "/api/grind-rates"]) { const r = await get(p); ok(p, r.s === 200 && r.d, [r.s, r.x.length, r.ms + " ms"]); }
 { let u = "no answer"; try { u = (await fetch("https://api.garmoth.com/api/grind-tracker/collective/all", { headers: { accept: "application/json" } })).status; } catch { /* said below */ } const r = await get("/api/grind-rates"); console.log("info  fresh grind averages:", r.d && r.d.spots ? Object.keys(r.d.spots).length + " spots" : "none, the site uses its own copy", "· garmoth answers", u); }
+{ const r = await get("/api/buffs?why=1"); ok("/api/buffs", r.s === 200 && r.d, r.d && { off: r.d.off, L: r.d.L }); for (const e of (r.d && r.d.seen) || []) console.log("      " + JSON.stringify(e)); }
 const me = await get("/api/me"); ok("nobody logged in", me.s === 200 && me.d && me.d.user === null, me.s);
 const fake = await get("/api/me", { headers: { cookie: "bdoct_s=not-a-session" } }); ok("accounts object answers, false session refused", fake.s === 200 && fake.d && fake.d.user === null, [fake.s, fake.ms + " ms"]);
 for (const p of ["/api/stats", "/api/ai-logs", "/api/ai-share"]) { const r = await get(p); ok(p + " is closed", r.s === 403, r.s); }

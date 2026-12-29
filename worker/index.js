@@ -4,6 +4,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { SCHEMA } from "./schema.js"; // generated from shared/schema.json by build.py
 import { news, NEWS_KEY } from "./news.js";
+import { buffs } from "./buffs.js";
 import { mcp } from "./mcp.js"; // the connector for Claude (https://bdocraft.com/mcp)
 import { chat, quotaErr, MODELS } from "./chat.js"; // the free AI of Ancient Adventurer
 
@@ -25,6 +26,7 @@ export default {
     if (url.pathname === "/api/prices") return prices(request, env, url);
     if (url.pathname === "/api/grind-rates") return grindRates();
     if (url.pathname === "/api/news") return news();
+    if (url.pathname === "/api/buffs") return buffs(url.searchParams.get("why") === "1");
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return stripeWebhook(request, env);
     // no session cookie: not logged in — answered here, without waking the accounts object
     if (url.pathname === "/api/me" && request.method === "GET" && !hasSession(request)) return secure(json({ user: null }));
