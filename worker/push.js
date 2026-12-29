@@ -60,7 +60,9 @@ export const PushBase = (Base) => class extends Base {
     const s = cleanSub(sub); if (!s) return false; const now = Date.now(), nu = !this.all("SELECT 1 AS x FROM subs WHERE ep=? AND uid=?", s.ep, uid).length;
     this.sql.exec("INSERT OR REPLACE INTO subs(ep,uid,p256,auth,made) VALUES(?,?,?,?,?)", s.ep, uid, s.p256, s.auth, now);
     this.sql.exec("DELETE FROM subs WHERE uid=? AND ep NOT IN (SELECT ep FROM subs WHERE uid=? ORDER BY made DESC LIMIT 6)", uid, uid);
-    this.save(uid, rules); if (nu) this.put([s.ep], { t: "Notifications are on", b: "This device now gets your boss, stock and coupon alerts, even with the site closed.", g: "bdoct-on", u: "/" }, 10 * MIN);
+    this.save(uid, rules);
+    const nb = rules.b.length, nw = Object.keys(rules.w).length, said = list([nb && `${nb} boss${nb > 1 ? "es" : ""}`, nw && `${nw} item${nw > 1 ? "s" : ""} in stock`, rules.c && "new coupons"].filter(Boolean));
+    if (nu) this.put([s.ep], { t: "Notifications are on", b: said ? `You will hear about ${said}, even with the site closed.` : "Now choose what to hear about: bosses in Boss Timer, items with Stock alert, or new coupons.", g: "bdoct-on", u: "/" }, 10 * MIN);
     await this.plan(); return true;
   }
   async drop(uid, ep) { if (ep) this.sql.exec("DELETE FROM subs WHERE uid=? AND ep=?", uid, String(ep)); else this.sql.exec("DELETE FROM subs WHERE uid=?", uid); this.sweep(uid); await this.plan(); }

@@ -10,7 +10,10 @@ function puText(){if(window.BDOCT_APP)return ["The app notifies you while it run
   if(!puOk())return [puIos()?"To get alerts on this device with the site closed: tap Share, then Add to Home Screen, and open the site from there.":"This browser can only notify you while the site is open.",""];
   if(puOn())return ["This device gets your alerts even with the site closed.","Turn off on this device"];
   return [ME?"Get your alerts on this device even with the site closed.":"Log in to get your alerts even with the site closed.",ME?"Turn on for this device":"Log in / Register"]}
-const puHtml=()=>{const [t,b]=puText();return `<div class="pushb"><p>${t}</p>${b?`<button type="button" class="${puOn()?"":"pri"}" data-push="1"${puBusy?" disabled":""}>${puBusy?"One moment…":b}</button>`:""}${puMsg?`<p class="note" role="status">${esc(puMsg)}</p>`:""}</div>`};
+/* what the account asked to be told about: turning the device on chooses nothing by itself */
+function puWhat(){if(!puOn())return "";const b=BOSS.filter(x=>BBELL.has(x.id)).length,w=Object.keys(WATCH).length,c=LS.get("bdoct-cpn-notify",0)===1;
+  return `<p class="puw">${[[`${b} boss${b===1?"":"es"}`,b,"tab/Boss%20Timer"],[`${w} item${w===1?"":"s"} in stock alerts`,w,"afk"],[c?"New coupons":"No coupons",c,"tab/Coupons"]].map(([t,on,h])=>`<a href="#${h}" class="${on?"on":""}">${on?"🔔":"🔕"} ${t}</a>`).join("")}</p>`}
+const puHtml=()=>{const [t,b]=puText();return `<div class="pushb"><p>${t}</p>${puWhat()}${b?`<button type="button" class="${puOn()?"":"pri"}" data-push="1"${puBusy?" disabled":""}>${puBusy?"One moment…":b}</button>`:""}${puMsg?`<p class="note" role="status">${esc(puMsg)}</p>`:""}</div>`};
 const puDraw=()=>document.querySelectorAll(".pushb").forEach(x=>x.outerHTML=puHtml());
 const puSet=v=>{PON=v;if(v)LS.set("bdoct-push",v);else try{localStorage.removeItem("bdoct-push")}catch(e){}};
 async function puSub(ask){const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();

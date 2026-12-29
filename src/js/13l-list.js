@@ -65,7 +65,7 @@ const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rs
   mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
 const syLoad=k=>{try{const v=LS.get("bdoct-"+k,null);SYL[k](v===null?undefined:v)}catch(e){}};
 const pfBody=()=>{const d={},t=SYT();for(const k of PFD){const v=LS.get("bdoct-"+k,null);if(v!==null)d[k]={v,m:t[k]||Date.now()}}return JSON.stringify({prefs:{b:BF,l:SL,d}})};
-function syncMark(key){const k=key.slice(6);if(!SCHEMA.sync.includes(k))return;const t=SYT();t[k]=Date.now();localStorage.setItem("bdoct-sync",JSON.stringify(t));PFD.add(k);pfPush()}
+function syncMark(key){const k=key.slice(6);if(!SCHEMA.sync.includes(k))return;const t=SYT();t[k]=Date.now();localStorage.setItem("bdoct-sync",JSON.stringify(t));PFD.add(k);pfPush();if(/^(bossbell|watch|cpn-notify)$/.test(k))setTimeout(puDraw)}
 function pfPush(){if(!ME)return;clearTimeout(pfT);pfT=setTimeout(()=>{pfT=0;const b=JSON.parse(pfBody());PFD.clear();api("prefs",b).catch(()=>{for(const k in b.prefs.d)PFD.add(k)})},2000)}
 addEventListener("pagehide",()=>{if(pfT&&ME){clearTimeout(pfT);pfT=0;try{fetch("/api/prefs",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:pfBody()})}catch(e){}}});
 /* login: what was set here before joins the account (the account wins where both have the same thing); later the newest wins.

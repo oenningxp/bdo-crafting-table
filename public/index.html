@@ -1177,6 +1177,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 #cSum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:14px 0;background:#3a4150;border:1px solid #3a4150}#cSum>div{padding:10px 14px;background:#171b23}#cSum small,#cBar small{display:block;color:var(--mute);font-size:12.5px}#cSum b{font-size:21px;font-weight:600}.cx .ctime{border:0;margin:0;padding:0}
 #cBar{position:fixed;z-index:6;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));display:none;align-items:center;justify-content:space-around;padding:8px 10px;background:#1a1e27;border-top:1px solid #6d5c33;box-shadow:0 -8px 24px #0009}#cBar.on{display:flex}#cBar .cbi b{display:none}#cBar b{font-size:17px}
 @media(max-width:800px){#cSum>div{padding:9px 10px}#cSum b{font-size:18px}body.cbon #undoBar{bottom:calc(152px + env(safe-area-inset-bottom))!important}body.cbon #view{padding-bottom:70px}}
+.pushb .puw{display:flex;flex-wrap:wrap;gap:8px}.puw a{padding:6px 10px;border:1px solid #3a4150;color:var(--mute);text-decoration:none;font-size:13.5px}.puw a.on{border-color:#6d5c33;color:#f0d48f}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -3738,7 +3739,10 @@ function puText(){if(window.BDOCT_APP)return ["The app notifies you while it run
   if(!puOk())return [puIos()?"To get alerts on this device with the site closed: tap Share, then Add to Home Screen, and open the site from there.":"This browser can only notify you while the site is open.",""];
   if(puOn())return ["This device gets your alerts even with the site closed.","Turn off on this device"];
   return [ME?"Get your alerts on this device even with the site closed.":"Log in to get your alerts even with the site closed.",ME?"Turn on for this device":"Log in / Register"]}
-const puHtml=()=>{const [t,b]=puText();return `<div class="pushb"><p>${t}</p>${b?`<button type="button" class="${puOn()?"":"pri"}" data-push="1"${puBusy?" disabled":""}>${puBusy?"One moment…":b}</button>`:""}${puMsg?`<p class="note" role="status">${esc(puMsg)}</p>`:""}</div>`};
+/* what the account asked to be told about: turning the device on chooses nothing by itself */
+function puWhat(){if(!puOn())return "";const b=BOSS.filter(x=>BBELL.has(x.id)).length,w=Object.keys(WATCH).length,c=LS.get("bdoct-cpn-notify",0)===1;
+  return `<p class="puw">${[[`${b} boss${b===1?"":"es"}`,b,"tab/Boss%20Timer"],[`${w} item${w===1?"":"s"} in stock alerts`,w,"afk"],[c?"New coupons":"No coupons",c,"tab/Coupons"]].map(([t,on,h])=>`<a href="#${h}" class="${on?"on":""}">${on?"🔔":"🔕"} ${t}</a>`).join("")}</p>`}
+const puHtml=()=>{const [t,b]=puText();return `<div class="pushb"><p>${t}</p>${puWhat()}${b?`<button type="button" class="${puOn()?"":"pri"}" data-push="1"${puBusy?" disabled":""}>${puBusy?"One moment…":b}</button>`:""}${puMsg?`<p class="note" role="status">${esc(puMsg)}</p>`:""}</div>`};
 const puDraw=()=>document.querySelectorAll(".pushb").forEach(x=>x.outerHTML=puHtml());
 const puSet=v=>{PON=v;if(v)LS.set("bdoct-push",v);else try{localStorage.removeItem("bdoct-push")}catch(e){}};
 async function puSub(ask){const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
@@ -3822,7 +3826,7 @@ const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rs
   mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
 const syLoad=k=>{try{const v=LS.get("bdoct-"+k,null);SYL[k](v===null?undefined:v)}catch(e){}};
 const pfBody=()=>{const d={},t=SYT();for(const k of PFD){const v=LS.get("bdoct-"+k,null);if(v!==null)d[k]={v,m:t[k]||Date.now()}}return JSON.stringify({prefs:{b:BF,l:SL,d}})};
-function syncMark(key){const k=key.slice(6);if(!SCHEMA.sync.includes(k))return;const t=SYT();t[k]=Date.now();localStorage.setItem("bdoct-sync",JSON.stringify(t));PFD.add(k);pfPush()}
+function syncMark(key){const k=key.slice(6);if(!SCHEMA.sync.includes(k))return;const t=SYT();t[k]=Date.now();localStorage.setItem("bdoct-sync",JSON.stringify(t));PFD.add(k);pfPush();if(/^(bossbell|watch|cpn-notify)$/.test(k))setTimeout(puDraw)}
 function pfPush(){if(!ME)return;clearTimeout(pfT);pfT=setTimeout(()=>{pfT=0;const b=JSON.parse(pfBody());PFD.clear();api("prefs",b).catch(()=>{for(const k in b.prefs.d)PFD.add(k)})},2000)}
 addEventListener("pagehide",()=>{if(pfT&&ME){clearTimeout(pfT);pfT=0;try{fetch("/api/prefs",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:pfBody()})}catch(e){}}});
 /* login: what was set here before joins the account (the account wins where both have the same thing); later the newest wins.
