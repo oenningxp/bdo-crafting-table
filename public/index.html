@@ -1173,6 +1173,10 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .dym b{color:#f0d48f}
 #tipBox{position:fixed;z-index:170;width:300px;max-width:calc(100vw - 20px);padding:14px 16px;background:#1a1e27;border:1px solid var(--gold);box-shadow:0 14px 40px #000c}#tipBox>b{color:#f0d48f;font-size:16px}#tipBox p{margin:5px 0 12px;font-size:14px;line-height:1.45}#tipBox div{display:flex;align-items:center;gap:8px}#tipBox small{margin-right:auto;color:var(--mute)}
 .tipmark{outline:2px solid var(--gold)!important;outline-offset:3px}
+.cx h4{margin:18px 0 8px;color:var(--gold);font-size:15px;font-weight:600}.cx1{display:flex;align-items:flex-end;gap:16px}.cx1 label:first-child{flex:1;max-width:220px;font-size:14px}.cx1 #cQty{font-size:20px;font-weight:600;min-height:46px;width:100%}.cxv{flex-direction:row!important;display:flex;align-items:center;gap:6px;min-height:46px}
+#cSum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:14px 0;background:#3a4150;border:1px solid #3a4150}#cSum>div{padding:10px 14px;background:#171b23}#cSum small,#cBar small{display:block;color:var(--mute);font-size:12.5px}#cSum b{font-size:21px;font-weight:600}.cx .ctime{border:0;margin:0;padding:0}
+#cBar{position:fixed;z-index:6;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));display:none;align-items:center;justify-content:space-around;padding:8px 10px;background:#1a1e27;border-top:1px solid #6d5c33;box-shadow:0 -8px 24px #0009}#cBar.on{display:flex}#cBar .cbi b{display:none}#cBar b{font-size:17px}
+@media(max-width:800px){#cSum>div{padding:9px 10px}#cSum b{font-size:18px}body.cbon #undoBar{bottom:calc(152px + env(safe-area-inset-bottom))!important}body.cbon #view{padding-bottom:70px}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2634,6 +2638,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;paintTime(id);if(
     const one=k=>{const key=k.toLowerCase(),L=LSK[key]?skillNow(key):null,b=L?L.exp:0,g=X[k]*(1+b/100),P=LSK[key]?lifeProgress(key,g):null;
       return `<div><small>${esc(k)} EXP${b?` (base ${fmt(Math.round(X[k]))} +${fmt(b)}%)`:""}</small><b>${fmt(Math.round(g))}</b>${P?`<small>${esc(nToLv(P.n0))} ${fmtPct(P.p0)} → <b>${esc(nToLv(P.n))} ${fmtPct(P.p)}</b></small>`:LSK[key]?`<small>Set your ${esc(k)} level in Profile › Life skills to see where you end up.</small>`:""}</div>`};
     return `<div class="sum">${K.map(one).join("")}</div>`})();{const ce=$("#cExp");if(ce)ce.innerHTML=expHtml}
+  {const S=(t,v,c)=>`<div><small>${t}</small><b class="${c||""}">${v}</b></div>`,h=S("Cost",short(Math.round(cost)))+S("Profit",sell?(profit<0?"−":"")+short(Math.abs(Math.round(profit))):"—",sell?profit>=0?"pos":"neg":"")+S("Weight",wIn?fmtLT(wIn):"—");const c=$("#cSum");if(c)c.innerHTML=h;let bar=$("#cBar");if(!mobile()){if(bar)bar.remove()}else{if(!bar){bar=document.createElement("div");bar.id="cBar";$("#view").prepend(bar)}bar.innerHTML=`<div class="cbi">${slot(id,34)}<b class="n${(DB[id]||{}).gr||0}">${fmt(settings.qty)}× ${esc(nm(id))}</b></div>${h}`;cbSee()}}
   box.innerHTML=(subs>0?`<div class="tacts"><button data-tall="1">Expand all</button><button data-tall="0">Collapse all</button></div>`:"")+`<ul class="tree">${treeHTML(tree,true)}</ul>`;CUR_TREE=tree;const bo=$("#baseOut");if(!bo)return;
   bo.innerHTML=`<h3>Base materials for ${fmt(settings.qty)}× ${esc(nm(id))}</h3>${made>settings.qty?`<p class="note">${fmt(tree.crafts)} craft${tree.crafts>1?"s":""} make${tree.crafts>1?"":"s"} ${fmt(made)} — the extra ones are counted in the sale.</p>`:""}<div class="bcards">${rows}</div>
   <div class="prow" style="margin-top:12px"><label>Sell price of ${esc(nm(id))} (each)<input type="number" min="0" inputmode="numeric" data-price="${esc(id)}" value="${prices[id]||""}" placeholder="${mkt(id)?fmt(mkt(id)[0]):"market price"}"></label></div>
@@ -2721,17 +2726,13 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${r?`<div id="baseOut"></div>`:""}
   ${longD?`<h3>In-game description</h3><p class="note gdesc">${esc(it.d)}</p>`:""}
   </div><div class="colB">
-  ${r?`<h3>Calculator</h3><div class="panel"><div class="prow">
-      <label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>
-      <label title="The second number of your inventory's weight. The amount is set to the most you can carry the ingredients for.">Weight limit (LT)<input type="number" id="cLt" min="0" step="any" value="${settings.lt||""}" placeholder="e.g. 3310"></label>
-      <label title="What your inventory weighs before you take the ingredients: gear, potions and the rest.">Already carrying (LT)<input type="number" id="cLtc" min="0" step="any" value="${settings.ltc||""}" placeholder="0"></label>
-
-      <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
-      <p class="cltout" id="cLtOut" hidden></p>
+  ${r?`<h3>Calculator</h3><div class="panel cx"><div class="cx1"><label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label><label class="cxv"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
+      <div id="cSum"></div><div id="cExp"></div>
       <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button><button data-share="${esc(id)}">🔗 Share</button><button data-failed="${esc(id)}">This recipe failed</button></div>
-      ${timeHtml(id)}
-      <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
-      <div id="calcOut"></div></div>`:""}
+      <h4>What goes in</h4><div id="calcOut"></div><p class="note" id="cNote">${procNote(id)}</p>
+      <h4>Weight</h4><div class="prow"><label title="The second number of your inventory's weight. The amount is set to the most you can carry the ingredients for.">Weight limit (LT)<input type="number" id="cLt" min="0" step="any" value="${settings.lt||""}" placeholder="e.g. 3310"></label>
+      <label title="What your inventory weighs before you take the ingredients: gear, potions and the rest.">Already carrying (LT)<input type="number" id="cLtc" min="0" step="any" value="${settings.ltc||""}" placeholder="0"></label></div><p class="cltout" id="cLtOut" hidden></p>
+      ${ctSkill(id)?`<h4>Time</h4>${timeHtml(id)}`:""}</div>`:""}
   <div id="buffBox" data-id="${esc(id)}" hidden></div>
   </div></div>
   <footer>Data: read from the game client (Dec 24, 2026 patch). Market tax 35%, Value Pack returns 30% of it.</footer>`;
@@ -3911,6 +3912,12 @@ let jumpR=0;addEventListener("scroll",()=>{if(!jumpR&&$("#jump"))jumpR=requestAn
 /* sections come and go (materials and buffs arrive after the page): one look after the page settles */
 let jumpW=0;new MutationObserver(()=>{if(!mobile()){const j=$("#jump");if(j)j.remove();return}clearTimeout(jumpW);jumpW=setTimeout(jumpBar,60)}).observe($("#view"),{childList:true,subtree:true});
 addEventListener("resize",()=>{clearTimeout(jumpW);jumpW=setTimeout(()=>{const j=$("#jump");if(j&&!mobile())j.remove();else jumpBar();if($("#jump"))$("#jump").style.top=jumpTop()+"px"},150)});
+/* ================= COST, PROFIT AND WEIGHT WHILE SCROLLING (phone) =================
+   renderCalc fills #cSum (in the calculator) and, on a phone, #cBar: the same numbers above the bottom menu, shown while #cSum is off screen. */
+function cbSee(){const b=$("#cBar"),c=$("#cSum");if(!b||!c)return;const r=c.getBoundingClientRect(),top=document.querySelector(".bar").offsetHeight+($("#jump")?$("#jump").offsetHeight:0),on=r.bottom<top||r.top>innerHeight-76;
+  if(b.classList.contains("on")!==on){b.classList.toggle("on",on);document.body.classList.toggle("cbon",on)}}
+let cbR=0;addEventListener("scroll",()=>{if(!cbR&&$("#cBar"))cbR=requestAnimationFrame(()=>{cbR=0;cbSee()})},{passive:true});addEventListener("resize",()=>{const b=$("#cBar");if(b&&!mobile()){b.remove();document.body.classList.remove("cbon")}else cbSee()});
+addEventListener("hashchange",()=>setTimeout(()=>{if(!$("#cBar"))document.body.classList.remove("cbon")},50));
 /* ================= ADS & DONATIONS =================
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
