@@ -47,7 +47,7 @@ $("#mnav").addEventListener("click",e=>{const b=e.target.closest("[data-mn]");if
   if(k==="map")$("#mapBtn").click();else if(k==="sug")$("#sugBtn").click();else if(k==="me")$("#authBtn").click();
   else if(k==="fav"){openTab(MYR);renderMCats()}}); // the star opens My Recipes
 addEventListener("resize",()=>renderMCats());
-$("#view").addEventListener("input",e=>{const k={cLt:"lt",cLtc:"ltc"}[e.target.id];if(!k)return;settings[k]=Math.max(0,+e.target.value||0);LS.set("bdoct-set",settings);useLt(location.hash.slice(1))}); // as you type
+$("#view").addEventListener("input",e=>{const k={cLt:"lt",cLtc:"ltc"}[e.target.id];if(!k)return;settings[k]=Math.max(0,+e.target.value||0);LS.set("bdoct-set",settings);useLt(location.hash.slice(1));paintBuffs(location.hash.slice(1))}); // as you type
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
