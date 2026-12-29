@@ -8,14 +8,17 @@ function aplLt(q){const t=String(q).toLowerCase(),m=APL_LT.exec(t);if(m){const s
 function aplHave(q,uses){const S=new Set();for(const part of String(q).split(/[();!?\n]+|\.(?!\d)/)){const bits=part.split(/,(?!\d)|\s(?:mas|but)\s/i);
   bits.forEach((bit,i)=>{const t=aiFix(bit);if(!APL_HAVE.test(t)||APL_LT.test(bit.toLowerCase()))return;const back=/\b(isso|essa|esse|essas|esses|that|it|those|them)\b/.test(t)&&i?bits[i-1]:null; // "purified water ..., isso eu tenho"
     for(const b of back?[back]:bit.split(/\s(?:e|and)\s/i)){const k=aiItemIn(b);if(k&&uses.has(k))S.add(k)}})}return S}
-/* where an ingredient comes from right now: [unit cost, how many there are], or null */
-function aplGet(id,have){if(have.has(id))return [0,Infinity,"have"];const v=vendorPrice(id);if(v)return [prices[id]||v,Infinity,"npc"];const m=mkt(id);return m&&m[1]>0?[prices[id]||m[0],m[1],"market"]:null}
-function aplPlan(id,lt,have){const r=recipe(id);if(!r||r.i.some(x=>x.en))return null;const m=mkt(id),sell=prices[id]||(m?m[0]:0);if(!sell)return null;
-  const out=outPer(r),L=[],used=new Set();let w=0,cost=0,cap=Infinity,by=null;
-  for(const x of r.i){let b=null;for(const k of [x[0],...(x[2]||[])]){if(used.has(k))continue;const g=aplGet(k,have),kw=wtOf(k);if(!g||!kw)continue;const n=Math.floor(g[1]/x[1]);if(!b||n>=1&&(b.n<1||Math.min(n,3000)*1e9-g[0]>Math.min(b.n,3000)*1e9-b.c))b={k,q:x[1],c:g[0],from:g[2],n,w:kw}}
-    if(!b||b.n<1)return {miss:x[0]};w+=b.w*b.q;cost+=b.c*b.q;if(b.n<cap){cap=b.n;by=b.k}used.add(b.k);L.push(b)}
-  const fit=Math.floor(lt/Math.max(w,wtOf(id)*out)+1e-9),c=Math.min(fit,cap);if(c<1)return null;
-  const net=out*sell*(settings.vp?.845:.65)-cost;return {id,c,out,L,w,net,cost:cost*c,total:net*c,by:cap<fit?by:null,exp:r.exp||0,stock:m?m[1]:0}}
+/* where an ingredient comes from right now: {c: unit cost, n: how many there are, from, own: how many the player has}, or null.
+   have: a Set (has plenty) or a Map item → amount; mk: the market only, no NPC */
+function aplGet(id,have,mk){const own=have.has(id)?have.get?have.get(id):Infinity:0;if(own===Infinity)return {c:0,n:Infinity,from:"have",own};
+  const v=mk?0:vendorPrice(id),m=mkt(id);if(v)return {c:prices[id]||v,n:Infinity,from:"npc",own};if(m&&m[1]>0)return {c:prices[id]||m[0],n:m[1]+own,from:"market",own};return own?{c:0,n:own,from:"have",own}:null}
+/* the most crafts of one recipe that fit the weight, the stock and (o.max) the time. {miss} = an ingredient nobody sells now */
+function aplPlan(id,lt,have,o={}){const r=recipe(id);if(!r||r.i.some(x=>x.en))return null;const m=mkt(id),sell=prices[id]||(m?m[0]:0);if(!sell)return null;
+  const out=outPer(r),L=[],used=new Set();let w=0,cap=Infinity,by=null;
+  for(const x of r.i){let b=null;for(const k of [x[0],...(x[2]||[])]){if(used.has(k))continue;const g=aplGet(k,have,o.mk),kw=wtOf(k);if(!g||!kw)continue;const n=Math.floor(g.n/x[1]);if(!b||n>=1&&(b.n<1||Math.min(n,3000)*1e9-g.c>Math.min(b.n,3000)*1e9-b.c))b={k,q:x[1],c:g.c,from:g.from,own:g.own,n,w:kw}}
+    if(!b||b.n<1)return {miss:x[0]};w+=b.w*b.q;if(b.n<cap){cap=b.n;by=b.k}used.add(b.k);L.push(b)}
+  let fit=Math.floor(lt/Math.max(w,wtOf(id)*out)+1e-9),lim=null;if(o.max&&o.max<fit){fit=o.max;lim="time"}const c=Math.min(fit,cap);if(c<1)return null;
+  const cost=L.reduce((a,b)=>a+Math.max(0,b.q*c-(b.own||0))*b.c,0),total=out*sell*(settings.vp?.845:.65)*c-cost;return {id,c,out,L,w,net:total/c,cost,total,by:cap<fit?by:lim,exp:r.exp||0,stock:m?m[1]:0}}
 function aiPlan(q,P){const t=aiFix(q),sk=(AISKILL.find(([,re])=>re.test(t))||[])[0],afk=APL_AFK.test(t),asked=aplLt(q);if(!asked&&!(afk&&sk))return null;
   const say=(e,h)=>AIM("plan",e,h),lt=asked||ltFree()||2000,ltT=fmtLT(lt),uses=new Set();for(const k in DB){const r=recipe(k);if(r&&(!sk||r.sk===sk))for(const x of r.i){uses.add(x[0]);for(const a of x[2]||[])uses.add(a)}}
   const have=aplHave(q,uses);
@@ -35,4 +38,5 @@ function aiPlan(q,P){const t=aiFix(q),sk=(AISKILL.find(([,re])=>re.test(t))||[])
   <p>${P?"Leve":"Bring"} (${fmtLT(a.w*a.c)}):</p>${aiUL(a.L.map(b=>`${fmt(b.q*a.c)}× ${aiI(b.k)} <small>${from[b.from]}${b.from==="market"?` (${fmt(b.n===Infinity?0:mkt(b.k)[1])} ${P?"à venda":"for sale"})`:""}</small>`))}${a.by?aiSmall(`${P?"O que limita é o estoque de":"The limit is the stock of"} ${esc(nm(a.by))}, ${P?"não o peso.":"not the weight."}`):""}
   ${T.length>1?`<p>${P?"Outras opções:":"Other options:"}</p>${aiUL(T.slice(1).map(x=>`${aiI(x.id)} ${fmt(x.c)} crafts, <b class="aiok">+${short(Math.round(x.total))}</b>${x.by?` <small>(${P?"limitado por":"limited by"} ${esc(nm(x.by))})</small>`:""}`))}`:""}
   ${T[0].c<1000&&T[0].by?`<p>${fill.length?(P?"Isso acaba rápido. Para a noite toda, estes enchem mais o peso:":"That is over quickly. For the whole night, these fill more of the weight:"):(P?`Isso acaba rápido, e agora nada de ${sk} com tudo disponível enche os ${ltT} sem prejuízo.`:`That is over quickly, and right now nothing in ${sk} with everything available fills ${ltT} without a loss.`)}</p>${fill.length?aiUL(fill.map(x=>`${aiI(x.id)} ${fmt(x.c)} crafts (${fmtLT(x.w*x.c)}), <b class="${x.total>0?"aiok":"aino"}">${x.total>0?"+":"−"}${short(Math.round(Math.abs(x.total)))}</b>: ${x.L.map(b=>`${fmt(b.q*x.c)}× ${esc(nm(b.k))}`).join(", ")}`)):""}${dry.length?`<p>${P?"O que mais está faltando no market:":"What the market is missing most:"} ${dry.map(([k,n])=>`${aiI(k)} <small>(${n} ${P?"receitas":"recipes"})</small>`).join(" ")}</p>`:""}`:""}
+  <p><a href="#afk">${P?"Comparar tudo no AFK Planner ›":"Compare them all in the AFK Planner ›"}</a></p>
   ${aiSmall(P?`Preços e estoque do market EU, atualizados ${ago(MARKET.t).replace("just now","agora").replace(/(\d+) min ago/,"há $1 min").replace(/(\d+) h ago/,"há $1 h")}. O lucro supõe vender tudo pelo preço base; vender muito pode demorar.`:`EU market prices and stock, updated ${ago(MARKET.t)}. The profit assumes everything sells at base price; a big batch can take a while.`)}`)}

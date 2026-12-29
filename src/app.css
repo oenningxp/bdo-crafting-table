@@ -1107,3 +1107,20 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .bfx{display:flex;flex-wrap:wrap;gap:0 12px;font-size:14px}.bfx b{font-weight:500;color:#d9dce4}.bfx b.hi{color:#79c35a;font-weight:600}
 .bfo{margin-top:6px}.bfo summary{cursor:pointer;color:#d9c08a;font-size:14px;padding:6px 0}
 .bfo button{display:block;width:100%;text-align:left;margin-top:4px;padding:8px 10px;height:auto;white-space:normal}.bfo button.on{border-color:var(--gold);background:#2a2620}
+
+/* craft time, AFK planner, stock alerts (13j-afk.js) */
+.ctime{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.ctb{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.afq{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.afc{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}.afc .chk{display:flex;align-items:center;gap:7px}
+.afh{margin-top:14px}.afh>label{display:block;max-width:420px}.afh>label input{display:block;width:100%;margin-top:4px}#aSug{margin-top:8px}
+.afx{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.afx>div{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#0f1218}.afx input{width:92px}.afx button{padding:4px 9px}
+#aOut>.cltout{margin:14px 0 10px}
+.afr{border:1px solid var(--line);border-radius:4px;background:var(--panel);margin-bottom:8px}.afr[open]{border-color:#8a733f}
+.afr summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none}.afr summary::-webkit-details-marker{display:none}
+.afn{min-width:0;overflow-wrap:anywhere}.afn small,.afv small,.afb li small,.afg small{display:block;color:#a9b1c1;font-size:13px}.afvs{display:grid;grid-template-columns:repeat(4,minmax(76px,1fr));gap:16px}.afv{text-align:right;min-width:0}.afv b{font-size:16px;white-space:nowrap}
+.afr .pos{color:#79c35a}.afr .neg{color:#e07a6a}
+.afb{padding:0 14px 14px;border-top:1px solid var(--line)}.afb ul{list-style:none;margin:8px 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}.afb li{display:flex;gap:10px;align-items:center}.afb li>span:last-child{min-width:0;overflow-wrap:anywhere}
+.afg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:8px;margin:8px 0 16px}.afg>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}.afg>div>span:nth-child(2){flex:1 1 130px;min-width:0;overflow-wrap:anywhere}
+.wat{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}.wat input{width:84px;margin:0 4px}.wat.on>button{border-color:var(--gold);color:#f1d79a}.wat small{color:#a9b1c1}.wat label{display:inline-flex;align-items:center;flex-direction:row}
+.watp{margin:10px 0 0}
+@media(max-width:800px){.afr summary{grid-template-columns:40px minmax(0,1fr);gap:8px 12px;padding:10px}.afvs{grid-column:1/-1;gap:8px}.afv{text-align:left}.afv b{font-size:15px}}

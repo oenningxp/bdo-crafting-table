@@ -44,8 +44,8 @@ let bfOpen="";
 const bfDur=m=>!m?"":m>=120&&m%60===0?m/60+" h":m+" min";
 /* active events of the news feed that talk about life EXP, weight or mastery and aren't in the table above */
 function bfNews(){try{return activeEvents().filter(x=>{const s=(steamEvents().find(y=>y.s.title===x.s.title)||x).s;return /life exp|life skill mastery|weight limit/i.test((s.html||"")+" "+(s.title||""))&&!/hot time|grim reaper/i.test(s.title)}).slice(0,4)}catch{return []}}
-function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const g=BF.goal,timed=bfTimed(sk,r),R=bfRows(sk,g,r),sum={lt:0,exp:0,m:0,t:0};
-  for(const x of R)if(x.on){const e=x.cur[2];sum.lt+=e.lt||0;sum.exp+=bfExp(e,sk);sum.m+=bfM(e,sk);sum.t+=e.t||0}
+function bfSum(R,sk){const s={lt:0,exp:0,m:0,t:0};for(const x of R)if(x.on){const e=x.cur[2];s.lt+=e.lt||0;s.exp+=bfExp(e,sk);s.m+=bfM(e,sk);s.t+=e.t||0}return s}
+function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const g=BF.goal,timed=bfTimed(sk,r),R=bfRows(sk,g,r),sum=bfSum(R,sk);
   const row=x=>{const [gid,name,e,min,note,end,ev]=x.cur,pid=gid&&GID2[gid],m=pid&&mkt(pid),ini=name.replace(/^\[[^\]]*\] /,"").split(" ").map(w=>w[0]).join("").slice(0,2);
     const info=[bfDur(min)+(min?` (${fmt(Math.ceil(480/min))} for 8 h)`:""),m?`${short(m[0])} · ${m[1]?fmt(m[1])+" for sale":"none for sale"}`:"",end?`ends in ${dur(end-Date.now())}`:"",note||""].filter(Boolean).map(esc).join(" · ");
     return `<div class="bfr${x.on?"":" off"}"><input type="checkbox" data-bfon="${x.k}"${x.on?" checked":""} aria-label="Count ${esc(name)}"><span class="bfi"><i>${esc(ini)}</i>${gid?`<img src="icons/${gid}.webp" alt="" loading="lazy" data-oe="rm">`:""}</span>
@@ -61,7 +61,7 @@ function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const
     ${sec("use")}${sec("ev")}${sec("on")}
     <p class="note">Only one buff of each row counts at a time. Mastery makes more items per craft. Your fairy can use the buffs again when they run out, so bring enough of them for the whole batch.</p></section>`}
 function paintBuffs(id){const b=$("#buffBox");if(b){b.innerHTML=buffHtml(id);b.hidden=!b.innerHTML}}
-function bfSave(){LS.set("bdoct-buff",BF);const b=$("#buffBox");if(b)paintBuffs(b.dataset.id)}
+function bfSave(){LS.set("bdoct-buff",BF);const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);paintTime(b.dataset.id)}}
 document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick]");if(!x)return;
   if(x.dataset.bfpick){const b=$("#buffBox").dataset.id,key=BF.goal+bfSkill(b,recipe(b));(BF.pick[key]=BF.pick[key]||{})[x.dataset.bfpick]=x.dataset.n;bfOpen=x.dataset.bfpick;bfSave();bfOpen="";return}
   if(x.dataset.bfgoal){BF.goal=x.dataset.bfgoal;bfSave();const b=document.querySelector(`[data-bfgoal="${BF.goal}"]`);if(b)b.focus();return}
