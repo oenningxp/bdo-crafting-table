@@ -5,11 +5,12 @@ import { DurableObject } from "cloudflare:workers";
 import { SCHEMA } from "./schema.js"; // generated from shared/schema.json by build.py
 import { news, NEWS_KEY } from "./news.js";
 import { buffs } from "./buffs.js";
+import { PushBase, rulesOf } from "./push.js";
 import { mcp } from "./mcp.js"; // the connector for Claude (https://bdocraft.com/mcp)
 import { chat, quotaErr, MODELS } from "./chat.js"; // the free AI of Ancient Adventurer
 
 /* the account object only gets addresses it answers: anything else ends here, without spending its daily requests */
-const ACCOUNT_API = /^\/api\/(me|hit|ai-log|ai-logs|ai-share|stats|skills|favs|journals|codex|prefs|gear|class|donate|nickname|register|register\/confirm|login|logout|reset\/start|reset\/finish|email|email\/confirm|2fa\/off|2fa\/on|account\/delete|suggestions|suggestions\/\d{1,9})$/;
+const ACCOUNT_API = /^\/api\/(me|hit|ai-log|ai-logs|ai-share|stats|skills|favs|journals|codex|prefs|push|gear|class|donate|nickname|register|register\/confirm|login|logout|reset\/start|reset\/finish|email|email\/confirm|2fa\/off|2fa\/on|account\/delete|suggestions|suggestions\/\d{1,9})$/;
 const hasSession = (request) => /(?:^|;\s*)bdoct_s=/.test(request.headers.get("cookie") || "");
 /* who is asking, for the limits: the IPv4 address, or the first half of an IPv6 one (one connection owns all the rest) */
 const clientIp = (request) => {
@@ -202,7 +203,7 @@ const ISSUER = "BDO Crafting Table";
 const SESSION_DAYS = 30;
 const LOCK_AFTER = 8, LOCK_MIN = 15;
 const STAT_ROWS = 45000; // rows a day the visit counter may write: the free plan has 100,000 for everything, and accounts must keep saving
-const SAVES = new Set(["/api/skills", "/api/favs", "/api/journals", "/api/codex", "/api/prefs", "/api/gear", "/api/class", "/api/nickname"]);
+const SAVES = new Set(["/api/skills", "/api/favs", "/api/journals", "/api/codex", "/api/prefs", "/api/push", "/api/gear", "/api/class", "/api/nickname"]);
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
@@ -575,6 +576,7 @@ export class Accounts extends DurableObject {
         ORDER BY COALESCE(u.last_seen,0) DESC, u.created DESC LIMIT 500`, from),
     };
   }
+  push() { return this.env.PUSH.get(this.env.PUSH.idFromName("main")); }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
   /* wrong tries that add up in a time window and are never forgiven by a right one: a login on another account can't start the count again */
   blocked(k) { const r = this.one("SELECT until FROM rl WHERE k=?", k); return !!(r && r.until > Date.now()); }
@@ -706,9 +708,18 @@ export class Accounts extends DurableObject {
       return json({ codex: c });
     }
 
+    if (path === "/api/push") { // notifications with the site closed (push.js): GET → our public key; POST {sub} this device on, {off: its address} off
+      if (!me) return json({ error: "Log in first." }, 401);
+      if (!this.env.PUSH) return json({ error: "Not available here." }, 503);
+      if (method === "GET") return json({ key: await this.push().key() });
+      if (method === "POST" && body.off) { await this.push().drop(me.id, String(body.off).slice(0, 1000)); return json({ ok: true }); }
+      if (method === "POST") return (await this.push().add(me.id, body.sub, rulesOf(parsePrefs(me.prefs)))) ? json({ ok: true }) : json({ error: "This browser's notifications aren't supported." }, 400);
+    }
+
     if (path === "/api/prefs" && method === "POST") { // everything the player sets on the site
       if (!me) return json({ error: "Log in first." }, 401);
-      this.sql.exec("UPDATE users SET prefs=? WHERE id=?", JSON.stringify(joinPrefs(parsePrefs(me.prefs), parsePrefs(JSON.stringify(body.prefs || {})))), me.id);
+      const P = joinPrefs(parsePrefs(me.prefs), parsePrefs(JSON.stringify(body.prefs || {}))); this.sql.exec("UPDATE users SET prefs=? WHERE id=?", JSON.stringify(P), me.id);
+      if (this.env.PUSH && ["bossbell", "watch", "cpn-notify"].some((k) => body.prefs && body.prefs.d && body.prefs.d[k])) await this.push().rules(me.id, rulesOf(P)).catch((e) => console.error("push:", e && e.message));
       return json({ ok: true });
     }
 
@@ -905,6 +916,7 @@ export class Accounts extends DurableObject {
       this.sql.exec("UPDATE st_vis SET uid=NULL WHERE uid=?", me.id);
       this.sql.exec("UPDATE donations SET uid='' WHERE uid=?", me.id); // the payment record stays for accounting, without the account
       this.sql.exec("DELETE FROM users WHERE id=?", me.id);
+      if (this.env.PUSH) await this.push().drop(me.id).catch(() => {});
       return json({ ok: true }, 200, { "set-cookie": "bdoct_s=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0" });
     }
     if (path === "/api/logout" && method === "POST") {
@@ -916,7 +928,7 @@ export class Accounts extends DurableObject {
     if (path === "/api/suggestions" && method === "POST" && !me) {
       // guests: a name, no account; limited per connection (IP kept only as a hash)
       if (body.website) return json({ ok: true }); // bot trap field
-      const name = cleanNick(body.name);
+      const name = body.kind === "recipe" && !body.name ? "Guest" : cleanNick(body.name); // "This recipe failed" asks for no name
       if (!validNick(name)) return json({ error: "Your name: 3–24 letters, numbers, spaces, _ or -." }, 400);
       const text = String(body.text || "").trim().slice(0, 2000), item = String(body.item || "").slice(0, 120);
       if (text.length < 3) return json({ error: "Write a few words." }, 400);
@@ -1004,3 +1016,6 @@ export class Brain extends DurableObject {
     }
   }
 }
+
+// ---------------------------------------------------------------- notifications with the site closed (push.js)
+export class Push extends PushBase(DurableObject) {}

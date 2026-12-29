@@ -33,12 +33,12 @@ const clkEl=(t,f,c)=>`<span class="bclk${c?" "+c:""}" data-clk="${t}" data-f="${
 const lTime=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}; // always 24 h
 const lDay=t=>new Date(t).toLocaleDateString([],{weekday:"short"});
 const lWhen=t=>{const a=new Date(t),n=new Date(),dd=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return (dd===0?"Today":dd===1?"Tomorrow":lDay(t))+" "+lTime(t)};
-/* notifications: only while the site/app is open (no push server) */
+/* notifications while the site or the app is open; with it closed: 13k-push.js */
 let BBELL=new Set(LS.get("bdoct-bossbell",[])),BFIRED=new Set(LS.get("bdoct-bossfired",[]));
 const bellBtn=(b,wide)=>`<button class="bell${BBELL.has(b.id)?" on":""}${wide?" wide":""}" data-bell="${b.id}" data-wide="${wide?1:""}" title="${BBELL.has(b.id)?"Notifications on — click to turn off":"Notify me 15 min before and when it spawns"}" aria-label="Notify ${esc(b.n)}">${BBELL.has(b.id)?"🔔":"🔕"}${wide?(BBELL.has(b.id)?" Notifications on":" Notify me"):""}</button>`;
 /* app setting: boss notices stay quiet while Black Desert is open (the game shows its own); coupons always notify */
 async function inGameMute(){try{const A=window.BDOCT_APP;if(!A||!A.gameRunning)return false;const st=await A.getSettings();return !!st.muteInGame&&await A.gameRunning()}catch(e){return false}}
-async function bNotify(title,body,tag){try{const A=window.BDOCT_APP;if(A&&A.notify){if(!await inGameMute())A.notify(title,body,"Boss Timer");return}
+async function bNotify(title,body,tag){if(puOn())return;try{const A=window.BDOCT_APP;if(A&&A.notify){if(!await inGameMute())A.notify(title,body,"Boss Timer");return}
   if(!("Notification" in window)||Notification.permission!=="granted")return;if(await inGameMute())return;
   const reg="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
   if(reg)reg.showNotification(title,{body,tag,icon:"icon-192.png",badge:"icon-192.png"});else new Notification(title,{body,tag,icon:"icon-192.png"})}catch(e){}}
@@ -94,10 +94,11 @@ function renderBosses(id){const v=$("#view"),b=BBY[id],now=Date.now();
       </div>
       <div class="bside"><h4>Notifications</h4><p class="note">Tap a boss to be notified 15 min before and when it spawns.</p>
         <div class="bpicks">${BOSS.map(bellPick).join("")}</div>
-        <div class="acts"><button class="pri" data-bossmap>☠ Bosses on the map</button></div></div>
+        ${puHtml()}
+        <div class="acts"><button data-bossmap>☠ Bosses on the map</button></div></div>
     </div>
     ${bossWeek()}
-    <p class="note">Your time zone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||"local")}. Notifications only work while this site or the app is open.</p></div>`;return}
+    <p class="note">Your time zone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||"local")}.</p></div>`;return}
   const L=bossSpawns().filter(x=>x.b===b&&x.t<now-BLIVE+7*864e5),nx=L[0];
   v.innerHTML=`<div class="tip">${bBadge(b,1)}<div><h2 style="color:${b.c}">${esc(b.n)}</h2><div class="meta"><span class="chip">${esc(b.at)}</span><span class="chip">${b.to?`${b.day.length}× a day, until ${new Date(b.to-36e5).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})}`:b.s.length+"× a week"}</span></div></div></div>
    ${nx?`<div class="bnext"><small>${nx.t<=now?"Up now":"Next spawn"} · ${esc(lWhen(nx.t))}</small>${cdEl(nx.t,"big")}</div>`:""}

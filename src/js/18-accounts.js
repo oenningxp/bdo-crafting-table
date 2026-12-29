@@ -122,7 +122,7 @@ $("#auStats").addEventListener("click",()=>{$("#authDlg").classList.remove("open
    Opening the site takes the list along with /api/start (hitBody). Otherwise it goes out on its own when 10 minutes passed since the last
    time and 8 pages wait (or 40 at any time); fewer stay saved for the next visit. A random id this browser keeps; no IP is stored */
 const HITWAIT=6e5;let hitT=0;function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
-  const h=location.hash.slice(1);const k=h||"tab:"+tab;if(h==="stats")return;if(k===HIT1){HIT1="";return}const q=LS.get("bdoct-hq",[]);q.push(k);LS.set("bdoct-hq",q.slice(-80));if(q.length>=40)flushHits(1)},1500)}
+  const h=location.hash.slice(1).replace(/^share\/.*/,"share");const k=h||"tab:"+tab;if(h==="stats")return;if(k===HIT1){HIT1="";return}const q=LS.get("bdoct-hq",[]);q.push(k);LS.set("bdoct-hq",q.slice(-80));if(q.length>=40)flushHits(1)},1500)}
 function hitBody(first){const q=LS.get("bdoct-hq",[]);if(first)q.push(first);
   let v=LS.get("bdoct-vid","");if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");LS.set("bdoct-vid",v)}
   LS.set("bdoct-hq",q.slice(50));LS.set("bdoct-hq-at",Date.now());return JSON.stringify({v,ps:q.slice(0,50),app:!!(window.BDOCT_APP)})}

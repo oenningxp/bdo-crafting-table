@@ -13,11 +13,11 @@ function loadNews(){if(newsBusy)return newsBusy;if(!newsStale())return Promise.r
     renderTabs();if(tab===CPN||tab===PEV){listDirty();render()}}return NEWS}).catch(()=>NEWS).finally(()=>{newsBusy=null});return newsBusy}
 setTimeout(loadNews,2500);
 (function newsTimer(){const n=Date.now(),t=slotStart(n)+NSLOT+3*6e4+Math.random()*12e4;setTimeout(()=>{if(document.visibilityState==="visible"||cpnOn())loadNews();newsTimer()},Math.min(t-n,2**31-1))})();
-/* new-coupon notifications: only while the site/app is open (no push server) */
+/* new-coupon notifications while the site/app is open; with it closed: 13k-push.js */
 const cpnOn=()=>LS.get("bdoct-cpn-notify",0)===1&&"Notification"in window&&Notification.permission==="granted";
 function cpnNotify(j){const codes=(j.coupons||[]).filter(c=>!c.exp||c.exp>Date.now()).map(c=>c.code),seen=LS.get("bdoct-cpn-seen",null);
   LS.set("bdoct-cpn-seen",[...new Set([...(seen||[]),...codes])].slice(-200));
-  const fresh=seen?codes.filter(c=>!seen.includes(c)):[];if(!fresh.length||!cpnOn())return;
+  const fresh=seen?codes.filter(c=>!seen.includes(c)):[];if(!fresh.length||!cpnOn()||puOn())return;
   const A=window.BDOCT_APP,ttl=fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon";if(A&&A.notify){A.notify(ttl,fresh.join(" · "),CPN);return}
   try{const n=new Notification(fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon",{body:fresh.join(" · "),icon:"icon-192.png",tag:"bdoct-cpn"});
     n.onclick=()=>{window.focus();openTab(CPN);n.close()}}catch(e){}}
@@ -63,10 +63,10 @@ function renderCoupons(code){const v=$("#view");loadNews();if(!NEWS){v.innerHTML
       <div class="cpis${many?" many":""}">${many?`<div class="cpics">${c.items.map(x=>newsItem(x).replace(/^<(a|span) class="cpi"/,`<$1 class="cpi" title="${esc(x[2])}" aria-label="${esc(x[2])}"`)).join("")}</div><p>${names}</p>`:c.items.map(newsItem).join("")}</div>
       ${gone?"":`<div class="cpb"><button data-copy="${esc(c.code)}">Copy</button><button class="pri" data-redeem="${esc(c.code)}" title="${RDTIP}">Redeem</button></div>`}</div>`};
   /* the last card takes whatever is left of the last row */
-  const bellBox=`<div class="cpn cpbell"><div><b>New coupons</b><p>Checked every 4 hours (${slotTimes()} your time).${"Notification"in window?(Notification.permission==="denied"?" Notifications are blocked: allow them in your system or browser settings.":" The notice shows while the site or the app is open."):""}</p></div>${"Notification"in window?`<button id="cpnBell" class="${cpnOn()?"":"pri"}">${cpnOn()?"🔔 Notifications on: turn off":"🔔 Notify me"}</button>`:""}</div>`;
+  const bellBox=`<div class="cpn cpbell"><div><b>New coupons</b><p>Checked every 4 hours (${slotTimes()} your time).${"Notification"in window?(Notification.permission==="denied"?" Notifications are blocked: allow them in your system or browser settings.":""):""}</p></div>${"Notification"in window?`<button id="cpnBell" class="${cpnOn()?"":"pri"}">${cpnOn()?"🔔 Notifications on: turn off":"🔔 Notify me"}</button>`:""}</div>`;
   v.innerHTML=`<div class="home"><h2>Coupons</h2>
     <p class="note">Codes for the NA/EU servers. Redeem in game: <b>ESC › Adventurer Support › Redeem Coupon Code</b>, or press <b>Redeem</b> to use the official website.</p>
-    ${act.length?"":`<p class="note">No active codes right now.</p>`}<div class="cpgrid" id="cpAct">${act.map(card).join("")}${bellBox}</div>
+    ${act.length?"":`<p class="note">No active codes right now.</p>`}<div class="cpgrid" id="cpAct">${act.map(card).join("")}${bellBox}</div>${puHtml()}
     ${old.length?`<details class="cpold"><summary>Expired recently (${old.length})</summary><div class="cpgrid">${old.map(card).join("")}</div></details>`:""}</div>`;
   fitBell();
   const bell=$("#cpnBell");if(bell)bell.onclick=cpnToggle;

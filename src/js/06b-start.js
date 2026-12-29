@@ -6,7 +6,7 @@ const START_OLD={p:()=>{const c=LS.get("bdoct-mkt",null);return !(c&&c.d&&Date.n
   g:()=>{const c=LS.get("bdoct-gr",null);return !(c&&Date.now()-c.at<6*36e5)}};
 let startP=null,startW="",HIT1=""; // HIT1: the page already counted with this request
 function startAsk(){if(startP)return;startW=Object.keys(START_OLD).filter(k=>START_OLD[k]()).join("");const me=LS.get("bdoct-in",null)===null,overlay=new URLSearchParams(location.search).has("overlay");
-  startP=startW||me?fetch("/api/start?w="+startW,overlay?{credentials:"same-origin"}:{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:hitBody(HIT1=location.hash.slice(1)||"tab:"+tab)}).then(r=>r.ok?r.json():{}).catch(()=>({})):Promise.resolve({})}
+  startP=startW||me?fetch("/api/start?w="+startW,overlay?{credentials:"same-origin"}:{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:hitBody(HIT1=location.hash.slice(1).replace(/^share\/.*/,"share")||"tab:"+tab)}).then(r=>r.ok?r.json():{}).catch(()=>({})):Promise.resolve({})}
 /* → a promise of the part, or null (ask for it on its own) */
 function take(k){startAsk();if(!startW.includes(k))return null;startW=startW.replace(k,"");return startP.then(d=>d[k]||null)}
 const getPart=(k,url)=>{const own=()=>fetch(url).then(r=>{if(!r.ok)throw new Error(url+" "+r.status);return r.json()}),t=take(k);return t?t.then(d=>d||own()):own()};

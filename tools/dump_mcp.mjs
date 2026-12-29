@@ -31,7 +31,7 @@ const out = await p.evaluate(async () => {
     const m = /(?:^|\n)-?\s*Effects?:\s*\n([\s\S]*?)(?:\n\s*\n|$)/.exec(d); if (m && g.mc === "Consumables" && !/^\[|season|\bevent\b/i.test(it.n)) fx.push([k, it.n, it.gid || 0, /Food/.test(g.ms || "") ? "food" : /Draught/.test(it.n) ? "draught" : /Perfume/.test(it.n) ? "perfume" : "elixir", m[1].split("\n").map((s) => s.trim()).filter(Boolean), ((/Duration:\s*([^\n]+)/.exec(d) || [])[1] || "").trim(), R.length ? 1 : 0]);
   }
   const N = Object.values(T.NODES).filter((n) => n.main).map((n) => { const kids = Object.values(T.NODES).filter((x) => !x.main && (x.l || []).includes(n.k)); return { n: n.n, cp: n.cp || 0, all: (n.cp || 0) + kids.reduce((a, x) => a + (x.cp || 0), 0), it: [...new Set([n, ...kids].flatMap((x) => T.NODE_ITEMS[x.k] || []))].map(nm).slice(0, 15), to: (n.l || []).map((k) => T.NODES[k]).filter((x) => x && x.main).map((x) => x.n) }; });
-  const boss = T.BOSS.map((b) => ({ n: b.n, at: b.at, s: b.day ? [] : b.s, ...(b.day ? { day: b.day, from: b.from, to: b.to } : {}) }));
+  const boss = T.BOSS.map((b) => ({ id: b.id, n: b.n, at: b.at, s: b.day ? [] : b.s, ...(b.day ? { day: b.day, from: b.from, to: b.to } : {}) }));
   return { index: slugs.map((k) => [k, D[k].n, D[k].gid || 0, D[k].c || "", (D[k].r || []).some((r) => !r.self) ? 1 : 0]), items, crafts, fx, spots, N, boss, gg: [T.GG.from, T.GG.to] };
 });
 await b.close();

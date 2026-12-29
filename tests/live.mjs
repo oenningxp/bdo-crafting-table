@@ -12,6 +12,7 @@ for (const p of ["/api/prices", "/api/news", "/api/grind-rates"]) { const r = aw
 const me = await get("/api/me"); ok("nobody logged in", me.s === 200 && me.d && me.d.user === null, me.s);
 const fake = await get("/api/me", { headers: { cookie: "bdoct_s=not-a-session" } }); ok("accounts object answers, false session refused", fake.s === 200 && fake.d && fake.d.user === null, [fake.s, fake.ms + " ms"]);
 for (const p of ["/api/stats", "/api/ai-logs", "/api/ai-share"]) { const r = await get(p); ok(p + " is closed", r.s === 403, r.s); }
+ok("alerts with the site closed", (await get("/api/push")).s === 401 && (await get("/sw.js")).x.includes("push") && (await get("/manifest.webmanifest")).s === 200);
 ok("check page", (await get("/api/check")).x.includes("All good"));
 ok("unknown address", (await get("/api/nope")).s === 404);
 const lg = await get("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "live_check", password: "not a password" }) }); ok("wrong login", lg.s === 401, lg.s);

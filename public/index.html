@@ -7,6 +7,7 @@
 <link rel="preload" href="game.json" as="fetch" crossorigin="anonymous">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#15171a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1158,6 +1159,12 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .pmr button{flex:none;min-height:28px;padding:0 9px;font-size:13px}.pmr button[data-pmx]{width:28px;padding:0;font-size:17px;line-height:1}
 /* too many requests */
 #ckBox{position:fixed;z-index:200;left:50%;bottom:24px;transform:translateX(-50%);width:360px;max-width:calc(100vw - 24px);padding:16px 18px;background:#15181f;border:1px solid var(--gold);box-shadow:0 14px 40px #000b}#ckBox b{color:var(--gold);font-size:16px}#ckBox p{margin:6px 0 12px;font-size:14px;line-height:1.45}#ckBox .btn,#ckBox button{display:inline-flex}
+/* alerts with the site closed, sharing, a recipe that failed */
+.pushb{margin:12px 0;padding:10px 12px;border:1px solid #3a4150;background:#1a1e27}.pushb p{margin:0 0 8px;font-size:14px;line-height:1.45}.pushb p:last-child{margin-bottom:0}.pushb button+p{margin-top:8px}
+#rfForm .rfr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #262b36}#rfForm .rfr label{display:flex;align-items:center;gap:6px;white-space:nowrap}#rfForm .rfr b{min-width:42px;text-align:right}#rfForm .rfr select,#rfForm .rfr span{flex:1;min-width:0}
+#rfForm .rfn{display:block;margin:12px 0}#rfForm textarea{display:block;width:100%;margin-top:6px}.sug p{white-space:pre-line}
+.shr{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid #262b36}.shr:last-child{border-bottom:0}.shr>span:not(.slot){flex:1;min-width:0;overflow-wrap:anywhere}.shr>b{color:#f0d48f}
+.lph>.slot{flex:none!important;width:40px;height:40px}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2238,7 +2245,7 @@ const START_OLD={p:()=>{const c=LS.get("bdoct-mkt",null);return !(c&&c.d&&Date.n
   g:()=>{const c=LS.get("bdoct-gr",null);return !(c&&Date.now()-c.at<6*36e5)}};
 let startP=null,startW="",HIT1=""; // HIT1: the page already counted with this request
 function startAsk(){if(startP)return;startW=Object.keys(START_OLD).filter(k=>START_OLD[k]()).join("");const me=LS.get("bdoct-in",null)===null,overlay=new URLSearchParams(location.search).has("overlay");
-  startP=startW||me?fetch("/api/start?w="+startW,overlay?{credentials:"same-origin"}:{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:hitBody(HIT1=location.hash.slice(1)||"tab:"+tab)}).then(r=>r.ok?r.json():{}).catch(()=>({})):Promise.resolve({})}
+  startP=startW||me?fetch("/api/start?w="+startW,overlay?{credentials:"same-origin"}:{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:hitBody(HIT1=location.hash.slice(1).replace(/^share\/.*/,"share")||"tab:"+tab)}).then(r=>r.ok?r.json():{}).catch(()=>({})):Promise.resolve({})}
 /* → a promise of the part, or null (ask for it on its own) */
 function take(k){startAsk();if(!startW.includes(k))return null;startW=startW.replace(k,"");return startP.then(d=>d[k]||null)}
 const getPart=(k,url)=>{const own=()=>fetch(url).then(r=>{if(!r.ok)throw new Error(url+" "+r.status);return r.json()}),t=take(k);return t?t.then(d=>d||own()):own()};
@@ -2697,7 +2704,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
 
       <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
       <p class="cltout" id="cLtOut" hidden></p>
-      <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button></div>
+      <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button><button data-share="${esc(id)}">🔗 Share</button><button data-failed="${esc(id)}">This recipe failed</button></div>
       ${timeHtml(id)}
       <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
       <div id="calcOut"></div></div>`:""}
@@ -3107,12 +3114,12 @@ const clkEl=(t,f,c)=>`<span class="bclk${c?" "+c:""}" data-clk="${t}" data-f="${
 const lTime=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}; // always 24 h
 const lDay=t=>new Date(t).toLocaleDateString([],{weekday:"short"});
 const lWhen=t=>{const a=new Date(t),n=new Date(),dd=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return (dd===0?"Today":dd===1?"Tomorrow":lDay(t))+" "+lTime(t)};
-/* notifications: only while the site/app is open (no push server) */
+/* notifications while the site or the app is open; with it closed: 13k-push.js */
 let BBELL=new Set(LS.get("bdoct-bossbell",[])),BFIRED=new Set(LS.get("bdoct-bossfired",[]));
 const bellBtn=(b,wide)=>`<button class="bell${BBELL.has(b.id)?" on":""}${wide?" wide":""}" data-bell="${b.id}" data-wide="${wide?1:""}" title="${BBELL.has(b.id)?"Notifications on — click to turn off":"Notify me 15 min before and when it spawns"}" aria-label="Notify ${esc(b.n)}">${BBELL.has(b.id)?"🔔":"🔕"}${wide?(BBELL.has(b.id)?" Notifications on":" Notify me"):""}</button>`;
 /* app setting: boss notices stay quiet while Black Desert is open (the game shows its own); coupons always notify */
 async function inGameMute(){try{const A=window.BDOCT_APP;if(!A||!A.gameRunning)return false;const st=await A.getSettings();return !!st.muteInGame&&await A.gameRunning()}catch(e){return false}}
-async function bNotify(title,body,tag){try{const A=window.BDOCT_APP;if(A&&A.notify){if(!await inGameMute())A.notify(title,body,"Boss Timer");return}
+async function bNotify(title,body,tag){if(puOn())return;try{const A=window.BDOCT_APP;if(A&&A.notify){if(!await inGameMute())A.notify(title,body,"Boss Timer");return}
   if(!("Notification" in window)||Notification.permission!=="granted")return;if(await inGameMute())return;
   const reg="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
   if(reg)reg.showNotification(title,{body,tag,icon:"icon-192.png",badge:"icon-192.png"});else new Notification(title,{body,tag,icon:"icon-192.png"})}catch(e){}}
@@ -3168,10 +3175,11 @@ function renderBosses(id){const v=$("#view"),b=BBY[id],now=Date.now();
       </div>
       <div class="bside"><h4>Notifications</h4><p class="note">Tap a boss to be notified 15 min before and when it spawns.</p>
         <div class="bpicks">${BOSS.map(bellPick).join("")}</div>
-        <div class="acts"><button class="pri" data-bossmap>☠ Bosses on the map</button></div></div>
+        ${puHtml()}
+        <div class="acts"><button data-bossmap>☠ Bosses on the map</button></div></div>
     </div>
     ${bossWeek()}
-    <p class="note">Your time zone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||"local")}. Notifications only work while this site or the app is open.</p></div>`;return}
+    <p class="note">Your time zone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||"local")}.</p></div>`;return}
   const L=bossSpawns().filter(x=>x.b===b&&x.t<now-BLIVE+7*864e5),nx=L[0];
   v.innerHTML=`<div class="tip">${bBadge(b,1)}<div><h2 style="color:${b.c}">${esc(b.n)}</h2><div class="meta"><span class="chip">${esc(b.at)}</span><span class="chip">${b.to?`${b.day.length}× a day, until ${new Date(b.to-36e5).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})}`:b.s.length+"× a week"}</span></div></div></div>
    ${nx?`<div class="bnext"><small>${nx.t<=now?"Up now":"Next spawn"} · ${esc(lWhen(nx.t))}</small>${cdEl(nx.t,"big")}</div>`:""}
@@ -3200,11 +3208,11 @@ function loadNews(){if(newsBusy)return newsBusy;if(!newsStale())return Promise.r
     renderTabs();if(tab===CPN||tab===PEV){listDirty();render()}}return NEWS}).catch(()=>NEWS).finally(()=>{newsBusy=null});return newsBusy}
 setTimeout(loadNews,2500);
 (function newsTimer(){const n=Date.now(),t=slotStart(n)+NSLOT+3*6e4+Math.random()*12e4;setTimeout(()=>{if(document.visibilityState==="visible"||cpnOn())loadNews();newsTimer()},Math.min(t-n,2**31-1))})();
-/* new-coupon notifications: only while the site/app is open (no push server) */
+/* new-coupon notifications while the site/app is open; with it closed: 13k-push.js */
 const cpnOn=()=>LS.get("bdoct-cpn-notify",0)===1&&"Notification"in window&&Notification.permission==="granted";
 function cpnNotify(j){const codes=(j.coupons||[]).filter(c=>!c.exp||c.exp>Date.now()).map(c=>c.code),seen=LS.get("bdoct-cpn-seen",null);
   LS.set("bdoct-cpn-seen",[...new Set([...(seen||[]),...codes])].slice(-200));
-  const fresh=seen?codes.filter(c=>!seen.includes(c)):[];if(!fresh.length||!cpnOn())return;
+  const fresh=seen?codes.filter(c=>!seen.includes(c)):[];if(!fresh.length||!cpnOn()||puOn())return;
   const A=window.BDOCT_APP,ttl=fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon";if(A&&A.notify){A.notify(ttl,fresh.join(" · "),CPN);return}
   try{const n=new Notification(fresh.length>1?`${fresh.length} new BDO coupons`:"New BDO coupon",{body:fresh.join(" · "),icon:"icon-192.png",tag:"bdoct-cpn"});
     n.onclick=()=>{window.focus();openTab(CPN);n.close()}}catch(e){}}
@@ -3250,10 +3258,10 @@ function renderCoupons(code){const v=$("#view");loadNews();if(!NEWS){v.innerHTML
       <div class="cpis${many?" many":""}">${many?`<div class="cpics">${c.items.map(x=>newsItem(x).replace(/^<(a|span) class="cpi"/,`<$1 class="cpi" title="${esc(x[2])}" aria-label="${esc(x[2])}"`)).join("")}</div><p>${names}</p>`:c.items.map(newsItem).join("")}</div>
       ${gone?"":`<div class="cpb"><button data-copy="${esc(c.code)}">Copy</button><button class="pri" data-redeem="${esc(c.code)}" title="${RDTIP}">Redeem</button></div>`}</div>`};
   /* the last card takes whatever is left of the last row */
-  const bellBox=`<div class="cpn cpbell"><div><b>New coupons</b><p>Checked every 4 hours (${slotTimes()} your time).${"Notification"in window?(Notification.permission==="denied"?" Notifications are blocked: allow them in your system or browser settings.":" The notice shows while the site or the app is open."):""}</p></div>${"Notification"in window?`<button id="cpnBell" class="${cpnOn()?"":"pri"}">${cpnOn()?"🔔 Notifications on: turn off":"🔔 Notify me"}</button>`:""}</div>`;
+  const bellBox=`<div class="cpn cpbell"><div><b>New coupons</b><p>Checked every 4 hours (${slotTimes()} your time).${"Notification"in window?(Notification.permission==="denied"?" Notifications are blocked: allow them in your system or browser settings.":""):""}</p></div>${"Notification"in window?`<button id="cpnBell" class="${cpnOn()?"":"pri"}">${cpnOn()?"🔔 Notifications on: turn off":"🔔 Notify me"}</button>`:""}</div>`;
   v.innerHTML=`<div class="home"><h2>Coupons</h2>
     <p class="note">Codes for the NA/EU servers. Redeem in game: <b>ESC › Adventurer Support › Redeem Coupon Code</b>, or press <b>Redeem</b> to use the official website.</p>
-    ${act.length?"":`<p class="note">No active codes right now.</p>`}<div class="cpgrid" id="cpAct">${act.map(card).join("")}${bellBox}</div>
+    ${act.length?"":`<p class="note">No active codes right now.</p>`}<div class="cpgrid" id="cpAct">${act.map(card).join("")}${bellBox}</div>${puHtml()}
     ${old.length?`<details class="cpold"><summary>Expired recently (${old.length})</summary><div class="cpgrid">${old.map(card).join("")}</div></details>`:""}</div>`;
   fitBell();
   const bell=$("#cpnBell");if(bell)bell.onclick=cpnToggle;
@@ -3423,7 +3431,7 @@ if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*play
    Recipe pages, Guides, About, Contact, "Use with Claude" are separate pages of the site. In the app a new tab doesn't exist, so
    they open in a floating window like the official pages (13e-reader.js): the text of the page, without its header and scripts. */
 /* the packed page can be older than the site, or missing: /pa holds the current ones as data the app can download (build.py) */
-const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.b65bb2a2.json","/guide/archaeologists-map":"guide-archaeologists-map.3115aa0f.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.18c9b0ef.json","/guide/cooking":"guide-cooking.c8dd3284.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.45ba3fb0.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.1fb4b19f.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.67be9720.json","/guide/la-orzeca":"guide-la-orzeca.9b16d670.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.5b1b0802.json","/guide/nouverikant":"guide-nouverikant.5d8a26db.json","/guide/odores-spirit-essence":"guide-odores-spirit-essence.ff9f465f.json","/guide/ornettes-spirit-essence":"guide-ornettes-spirit-essence.770f7b33.json","/guide/processing":"guide-processing.b80a7adb.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.aaeef7c0.json","/guide/star-of-nostos":"guide-star-of-nostos.00c4ce63.json","/guide/upgraded-compass":"guide-upgraded-compass.0175b008.json","/guide/upgraded-telescope":"guide-upgraded-telescope.dc5e3b8a.json","/guide/vendor-ingredients":"guide-vendor-ingredients.be554a2a.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.b110fdb4.json","/guides":"guides.ba43b7ca.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.5551e9f4.json"};
+const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.b65bb2a2.json","/guide/archaeologists-map":"guide-archaeologists-map.3115aa0f.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.18c9b0ef.json","/guide/cooking":"guide-cooking.c8dd3284.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.45ba3fb0.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.1fb4b19f.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.67be9720.json","/guide/la-orzeca":"guide-la-orzeca.9b16d670.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.5b1b0802.json","/guide/nouverikant":"guide-nouverikant.5d8a26db.json","/guide/odores-spirit-essence":"guide-odores-spirit-essence.ff9f465f.json","/guide/ornettes-spirit-essence":"guide-ornettes-spirit-essence.770f7b33.json","/guide/processing":"guide-processing.b80a7adb.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.aaeef7c0.json","/guide/star-of-nostos":"guide-star-of-nostos.00c4ce63.json","/guide/upgraded-compass":"guide-upgraded-compass.0175b008.json","/guide/upgraded-telescope":"guide-upgraded-telescope.dc5e3b8a.json","/guide/vendor-ingredients":"guide-vendor-ingredients.be554a2a.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.b110fdb4.json","/guides":"guides.ba43b7ca.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fd0c35a6.json"};
 if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recipes|guides|about|contact|claude|privacy|recipe\/[\w%'.-]+|guide\/[\w-]+)$/;
   const shut=()=>{if(!box)return;box.remove();box=null;hist=[];if(last&&last.isConnected)last.focus({preventScroll:true})};
   const top=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px"};
@@ -3675,7 +3683,7 @@ $("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[da
   if(D.afx)delete AF.have[D.afx];afSave();afPaint()});
 
 /* ---- stock alerts: a notification when an item is for sale again (while the site or the app is open: there is no push server) */
-let WATCH=LS.get("bdoct-watch",{});const wSave=()=>LS.set("bdoct-watch",WATCH),watchOn=()=>Object.keys(WATCH).length>0;
+let WATCH=LS.get("bdoct-watch",{});const wSave=()=>{for(const k in WATCH){const it=DB[k];if(it&&it.gid){WATCH[k].g=it.gid;WATCH[k].t=it.n}}LS.set("bdoct-watch",WATCH)},watchOn=()=>Object.keys(WATCH).length>0;
 function watchBtn(k){const w=WATCH[k],m=mkt(k),n=m?m[1]:0;if(!w)return `<span class="wat" data-w="${esc(k)}"><button data-watch="${esc(k)}">🔕 Stock alert</button></span>`;
   return `<span class="wat on" data-w="${esc(k)}"><button data-watch="${esc(k)}" title="Turn this alert off">🔔 Alert on</button><label>when at least <input type="number" min="1" data-wmin="${esc(k)}" value="${w.n}"> for sale</label><small>${n>=w.n?`${fmt(n)} for sale now`:`now ${fmt(n)}`}</small></span>`}
 function watchDraw(k){document.querySelectorAll(`[data-w="${CSS.escape(k)}"]`).forEach(x=>x.outerHTML=watchBtn(k));paintWatch()}
@@ -3688,10 +3696,39 @@ async function toggleWatch(k){const ask=WATCH[k]&&!window.BDOCT_APP&&"Notificati
   wSave();watchDraw(k)}
 /* after every price update: one notice each time the stock goes from under the wanted amount to it */
 function watchCheck(){WATCH=LS.get("bdoct-watch",{});let ch=0;const hit=[];for(const k in WATCH){const w=WATCH[k],m=mkt(k);if(!m)continue;if(m[1]>=w.n){if(!w.f){w.f=1;ch=1;hit.push([k,m])}}else if(w.f){w.f=0;ch=1}}
-  if(ch)wSave();if(!hit.length)return;const title=hit.length>1?`${hit.length} items are for sale again`:`${nm(hit[0][0])} is for sale`,body=hit.slice(0,5).map(([k,m])=>`${nm(k)}: ${fmt(m[1])} at ${fmt(m[0])}`).join("\n"),A=window.BDOCT_APP;
+  if(ch)wSave();if(!hit.length||puOn())return;const title=hit.length>1?`${hit.length} items are for sale again`:`${nm(hit[0][0])} is for sale`,body=hit.slice(0,5).map(([k,m])=>`${nm(k)}: ${fmt(m[1])} at ${fmt(m[0])}`).join("\n"),A=window.BDOCT_APP;
   if(A&&A.notify){A.notify(title,body,AFT);return}
   (async()=>{try{if(!("Notification"in window)||Notification.permission!=="granted")return;const reg="serviceWorker"in navigator?await navigator.serviceWorker.getRegistration():null,o={body,tag:"bdoct-stock",icon:"icon-192.png"};if(reg)reg.showNotification(title,o);else new Notification(title,o)}catch(e){}})()}
-function paintWatch(){const b=$("#aWatch");if(!b)return;const K=Object.keys(WATCH).filter(k=>DB[k]);b.innerHTML=K.length?`<h3>My stock alerts (${K.length})</h3><p class="note">Checked every 30 minutes while the site or the app is open. Items with many preorders can sell before they show up here.</p><div class="afg">${K.map(k=>`<div>${slot(k,36)}<span><a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a></span>${watchBtn(k)}</div>`).join("")}</div>`:""}
+function paintWatch(){const b=$("#aWatch");if(!b)return;const K=Object.keys(WATCH).filter(k=>DB[k]);b.innerHTML=K.length?`<h3>My stock alerts (${K.length})</h3><p class="note">Checked every 30 minutes. Items with many preorders can sell before they show up here.</p>${puHtml()}<div class="afg">${K.map(k=>`<div>${slot(k,36)}<span><a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a></span>${watchBtn(k)}</div>`).join("")}</div>`:""}
+/* ================= ALERTS WITH THE SITE CLOSED (Web Push) =================
+   Boss, stock and coupon alerts are the account's; a device turns on getting them here. The server (worker/push.js) sends them, sw.js shows
+   them. While it is on, this page doesn't show its own copy. The desktop app has no such service: it notifies while it runs, also in the tray.
+   bdoct-push = {u: account, ep: address, at: last check}: kept on the device, because the permission is the device's. */
+let PON=LS.get("bdoct-push",null),puBusy=0,puMsg="";
+const puOk=()=>!window.BDOCT_APP&&"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+const puOn=()=>!!PON&&!window.BDOCT_APP&&"Notification"in window&&Notification.permission==="granted";
+const puIos=()=>/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+function puText(){if(window.BDOCT_APP)return ["The app notifies you while it runs, also from the tray. For your phone: open bdocraft.com there, log in and turn on alerts on this same page.",""];
+  if(!puOk())return [puIos()?"To get alerts on this device with the site closed: tap Share, then Add to Home Screen, and open the site from there.":"This browser can only notify you while the site is open.",""];
+  if(puOn())return ["This device gets your alerts even with the site closed.","Turn off on this device"];
+  return [ME?"Get your alerts on this device even with the site closed.":"Log in to get your alerts even with the site closed.",ME?"Turn on for this device":"Log in / Register"]}
+const puHtml=()=>{const [t,b]=puText();return `<div class="pushb"><p>${t}</p>${b?`<button type="button" class="${puOn()?"":"pri"}" data-push="1"${puBusy?" disabled":""}>${puBusy?"One moment…":b}</button>`:""}${puMsg?`<p class="note" role="status">${esc(puMsg)}</p>`:""}</div>`};
+const puDraw=()=>document.querySelectorAll(".pushb").forEach(x=>x.outerHTML=puHtml());
+const puSet=v=>{PON=v;if(v)LS.set("bdoct-push",v);else try{localStorage.removeItem("bdoct-push")}catch(e){}};
+async function puSub(ask){const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+  if(!s){if(!ask)return null;const {key}=await api("push"),k=Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}
+  await api("push",{sub:s.toJSON()});puSet({u:ME.key,ep:s.endpoint,at:Date.now()});return s}
+async function puToggle(){if(!ME){openAuth();return}if(puBusy)return;puBusy=1;puMsg="";puDraw();
+  try{if(puOn()){const ep=PON.ep;puSet(null);await api("push",{off:ep}).catch(()=>{});await puForget()}
+    else{const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();if(p!=="granted")puMsg="Notifications are blocked for this site. Allow them in your browser's site settings, then try again.";
+      else{wSave();if(pfT){clearTimeout(pfT);pfT=0;const b=JSON.parse(pfBody());PFD.clear();await api("prefs",b).catch(()=>{})}await puSub(1)}}}
+  catch(e){puMsg=e&&e.name==="AbortError"?"The browser refused. In Brave, turn on “Use Google services for push messaging” in its settings.":e&&e.message||"Something went wrong. Try again."}
+  puBusy=0;puDraw()}
+async function puForget(){try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}}
+/* login: another account on this device, or once a day in case the browser changed the address. Logout: this device stops */
+function puUser(u,off){if(window.BDOCT_APP)return;if(!u){if(PON&&!off){puSet(null);puForget()}setTimeout(puDraw);return}
+  setTimeout(puDraw);if(!PON||!puOk()||Notification.permission!=="granted")return;if(PON.u===u.key&&Date.now()-(PON.at||0)<864e5)return;puSub(0).then(s=>{if(!s){puSet(null);puDraw()}}).catch(()=>{})}
+document.addEventListener("click",e=>{if(e.target.closest("[data-push]"))puToggle()});
 /* ================= SHOPPING LIST (#list) =================
    Recipes with an amount; what they need is counted together by the calculator's rules (buy instead, chosen ingredients, "Have")
    and split into Central Market, NPCs (fewest and nearest stops from the town you are in) and what nobody sells. */
@@ -3713,11 +3750,11 @@ function slRun(){const tot={};for(const k of slKeys())leaves(calc(k,SL.i[k],new 
 function slRow([k,need,left],how){const m=mkt(k),v=vendorPrice(k),p=how==="npc"?v:m?prices[k]||m[0]:0,low=how==="market"&&left&&m[1]<left;
   return `<div class="slr${left?"":" ok"}"><input type="checkbox" data-slgot="${esc(k)}" data-need="${need}"${left?"":" checked"} aria-label="Got all ${esc(nm(k))}">${slot(k,36)}<span class="sln"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><small>${left?`${fmt(left)} to get${left<need?` of ${fmt(need)}`:""}`:`${fmt(need)}, you have them`}${p&&left?` · ${short(p)} each`:""}</small>${low?`<small class="low">${m[1]?`only ${fmt(m[1])} for sale`:"none for sale now"}</small>`:""}${how==="other"&&left?farmHint(k)||(recipe(k)?`<small>Has a recipe: open it to craft it</small>`:""):""}</span>
     <label class="slh">Have<input type="number" min="0" inputmode="numeric" data-slhave="${esc(k)}" value="${have[k]||""}" placeholder="0"></label><b>${p&&left?short(Math.round(p*left)):""}</b>${low?watchBtn(k):""}</div>`}
-function renderList2(){const v=$("#view"),K=slKeys(),R=K.length?slRun():null,n=R?Object.keys(R.tot).length:0,sec=(t,note,L,how)=>L.length?`<h3>${t}</h3>${note?`<p class="note">${note}</p>`:""}<div class="slb">${L.map(e=>slRow(e,how)).join("")}</div>`:"";
+function renderList2(){if(location.hash.startsWith("#share/"))return renderShare(libSub());const v=$("#view"),K=slKeys(),R=K.length?slRun():null,n=R?Object.keys(R.tot).length:0,sec=(t,note,L,how)=>L.length?`<h3>${t}</h3>${note?`<p class="note">${note}</p>`:""}<div class="slb">${L.map(e=>slRow(e,how)).join("")}</div>`:"";
   if(!K.length){v.innerHTML=`<div class="home"><h2>${SLT}</h2><p class="note lnote">Everything you still need for the recipes you choose, split by where to buy it.</p><div class="afq"><p class="note">Your list is empty. Open a recipe, set the amount and press <b>Add to shopping list</b>. The AFK Planner has the same button.</p><div class="acts"><button class="pri" data-go="afk">Open the AFK Planner</button></div></div></div>`;return}
   const pinned=PIN&&PIN.k==="list";
   v.innerHTML=`<div class="home"><h2>${SLT}</h2><p class="note lnote">Everything you still need for the recipes you choose, split by where to buy it.</p>
-  <div class="lbar"><label class="slt">I'm in<select id="slTown">${slTowns().map(t=>`<option${t===SL.town?" selected":""}>${esc(t)}</option>`).join("")}</select></label>${PINAPP?`<button id="slPinB" class="${pinned?"on":""}" aria-pressed="${!!pinned}">${pinHtml(pinned)}</button>`:""}<button id="slClear">Empty the list</button></div>
+  <div class="lbar"><label class="slt">I'm in<select id="slTown">${slTowns().map(t=>`<option${t===SL.town?" selected":""}>${esc(t)}</option>`).join("")}</select></label>${PINAPP?`<button id="slPinB" class="${pinned?"on":""}" aria-pressed="${!!pinned}">${pinHtml(pinned)}</button>`:""}<button data-share="list">Share</button><button id="slClear">Empty the list</button></div>
   <div class="afq"><b>To craft</b><div class="afx">${K.map(k=>`<div>${slot(k,30)}<a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a><input type="number" min="1" data-slq="${esc(k)}" value="${SL.i[k]}" aria-label="How many ${esc(nm(k))}"><button data-slx="${esc(k)}" aria-label="Remove ${esc(nm(k))}">✕</button></div>`).join("")}</div>
   <p class="cltout">${fmt(n)} material${n>1?"s":""}: <b>${short(Math.round(R.silver.m))}</b> on the market and <b>${short(Math.round(R.silver.n))}</b> at NPCs. What is left weighs <b>${fmtLT(R.lt)}</b>.</p></div>
   ${sec("Central Market",MARKET?`EU stock and base prices, updated ${ago(MARKET.t)}.`:"",R.market,"market")}
@@ -3763,7 +3800,7 @@ function pfPush(){if(!ME)return;clearTimeout(pfT);pfT=setTimeout(()=>{pfT=0;cons
 addEventListener("pagehide",()=>{if(pfT&&ME){clearTimeout(pfT);pfT=0;try{fetch("/api/prefs",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:pfBody()})}catch(e){}}});
 /* login: what was set here before joins the account (the account wins where both have the same thing); later the newest wins.
    Logout: an account's choices leave the device. Returns whether something on the page changed */
-function pfUser(u,off){const keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);LS.set("bdoct-prefs-u",PFU);BFX={}},
+function pfUser(u,off){puUser(u,off);const keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);LS.set("bdoct-prefs-u",PFU);BFX={}},
     clean=()=>{BF=newBF();SL=newSL();PFD.clear();for(const k of SCHEMA.sync){try{localStorage.removeItem("bdoct-"+k)}catch(e){}syLoad(k)}LS.set("bdoct-sync",{})};
   if(!u){if(PFU&&!off){PFU="";clean();keep()}return 0}
   if(PFU&&PFU!==u.key)clean();const first=PFU!==u.key;PFU=u.key;const P=u.prefs||{},pb=P.b||{},pl=P.l||{},D=P.d||{},t=SYT();let up=0,ch=0;
@@ -3787,6 +3824,49 @@ addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-li
   else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex/.test(k))syDraw()}});
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){syAway=Date.now();return}if(!ME||!syAway||Date.now()-syAway<3e5)return;syAway=0;
   api("me").then(d=>{if(d.user&&ME&&d.user.key===ME.key&&pfUser(d.user))syDraw()}).catch(()=>{})});
+/* ================= SHARE A RECIPE OR A SHOPPING LIST BY LINK (#share/…) =================
+   #share/beer_100.meat-pie_50~g.dough-any_barley-dough~r.beer_1~b.wheat-flour_1
+   items with their amounts, then the choices that count in them: swapped ingredients (g), recipe variants (r), buy (1) or craft (0) (b).
+   Whoever opens it sees it with those choices, without touching their own until they press a button. */
+const SHU=location.protocol.startsWith("http")&&!window.BDOCT_APP?location.origin+"/":"https://bdocraft.com/";
+function shMake(I){const g={},r={},b={},see=(n,top)=>{if(rsel[n.id]>0)r[n.id]=rsel[n.id];if(!top&&n.id in buy&&recipe(n.id))b[n.id]=buy[n.id]?1:0;if(!n.kids)return;for(const x of recipe(n.id).i)if(x.grp&&GROUP_PICK[x.grp])g[x.grp]=GROUP_PICK[x.grp];n.kids.forEach(k=>see(k))};
+  for(const k in I)see(calc(k,I[k],new Set()),1);const s=o=>Object.entries(o).map(([k,v])=>k+"_"+v).join(".");
+  return SHU+"#share/"+[s(I),...[["g",g],["r",r],["b",b]].filter(x=>Object.keys(x[1]).length).map(([n,o])=>n+"."+s(o))].join("~")}
+function shRead(t){const S={i:{},g:{},r:{},b:{}},P=String(t).split("~"),pairs=x=>x.split(".").map(y=>{const j=y.lastIndexOf("_");return [y.slice(0,j),y.slice(j+1)]}).filter(([k,v])=>/^[a-z0-9-]+$/.test(k)&&v);
+  for(const [k,v] of pairs(P[0]).slice(0,100))if(DB[k]&&recipe(k)&&+v>0)S.i[k]=Math.min(1e8,Math.floor(+v));
+  for(const x of P.slice(1)){const n=x[0],L=pairs(x.slice(2)).slice(0,200);for(const [k,v] of L){if(n==="g"){const G=(window.GMEM||{})[k];if(G&&DB[v]&&G.mem.includes(v))S.g[k]=v}else if(n==="r"){if(DB[k]&&(DB[k].r||[])[+v])S.r[k]=+v}else if(n==="b"&&DB[k])S.b[k]=v==="1"}}
+  return S}
+/* counts something as if S were the player's own list and choices */
+function shWith(S,f){const o=[SL,have,GROUP_PICK,rsel,buy];SL={i:S.i,town:o[0].town};have={};GROUP_PICK=S.g;rsel=S.r;buy=S.b;applyGroups();try{return f()}finally{[SL,have,GROUP_PICK,rsel,buy]=o;applyGroups()}}
+const shTake=S=>{Object.assign(GROUP_PICK,S.g);Object.assign(rsel,S.r);Object.assign(buy,S.b);for(const [k,v] of [["grp",GROUP_PICK],["rsel",rsel],["buy",buy]])LS.set("bdoct-"+k,v);applyGroups();rebuild()};
+function renderShare(t){const v=$("#view"),S=shRead(t),K=Object.keys(S.i);
+  if(!K.length){v.innerHTML=`<div class="home"><h2>Shared list</h2><p class="note">${GAME?"This link has no recipe we know. It may have been cut when it was copied.":"Loading…"}</p></div>`;return}
+  const R=shWith(S,slRun),one=K.length===1,n=Object.keys(R.tot).length,row=([k,q])=>`<div class="shr">${slot(k,36)}<span><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a></span><b>${fmt(q)}</b></div>`,sec=(t,s,L)=>L.length?`<h3>${esc(t)}</h3>${s?`<p class="note">${esc(s)}</p>`:""}<div class="slb">${L.map(row).join("")}</div>`:"";
+  const ch=[...Object.entries(S.g).map(([g,k])=>`${GMEM[g].label}: ${nm(k)}`),...Object.entries(S.b).map(([k,b])=>`${b?"buy":"craft"} ${nm(k)}`)];
+  v.innerHTML=`<div class="home"><h2>${one?esc(nm(K[0])):"Shared list"}</h2><p class="note lnote">Someone shared this with you. Nothing of yours changes until you press a button.</p>
+  <div class="afq"><b>To craft</b><div class="afx">${K.map(k=>`<div>${slot(k,30)}<a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a><b>${fmt(S.i[k])}×</b></div>`).join("")}</div>
+  <p class="cltout">${fmt(n)} material${n>1?"s":""}: <b>${short(Math.round(R.silver.m))}</b> on the market and <b>${short(Math.round(R.silver.n))}</b> at NPCs, <b>${fmtLT(R.lt)}</b> in weight.</p>
+  ${ch.length?`<p class="note">Choices that come with it: ${esc(ch.join(" · "))}.</p>`:""}
+  <div class="acts"><button class="pri" data-shuse="list">Add to my shopping list</button>${one?`<button data-shuse="${esc(K[0])}">Open in the calculator</button>`:""}</div></div>
+  ${sec("Central Market","",R.market)}${sec("NPCs","",R.stops.flatMap(s=>s.L))}${sec("Not sold","Gather, farm or craft these.",R.other)}</div>`}
+async function shSend(b,url){const was=b.textContent,say=t=>{b.textContent=t;setTimeout(()=>{if(b.isConnected)b.textContent=was},2500)};
+  if(mobile()&&navigator.share){try{await navigator.share({title:"BDO Crafting Table",url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);say("✓ Link copied")}catch(e){libPop(`${libHead("","Copy this link","")}<input readonly value="${esc(url)}" style="width:100%" onfocus="this.select()">`,"Copy this link")}}
+$("#view").addEventListener("click",e=>{const x=e.target.closest("[data-share],[data-shuse]");if(!x)return;const D=x.dataset;
+  if(D.share){shSend(x,shMake(D.share==="list"?Object.fromEntries(slKeys().map(k=>[k,SL.i[k]])):{[D.share]:settings.qty}));return}
+  const S=shRead(libSub());shTake(S);if(D.shuse==="list"){for(const k in S.i)SL.i[k]=(SL.i[k]||0)+S.i[k];slSave();location.hash="list"}else{const k=D.shuse;settings.qty=S.i[k];qtyFor=k;LS.set("bdoct-set",settings);location.hash=k}});
+/* ================= THIS RECIPE FAILED =================
+   What the player put in and what the game refused, sent as a suggestion with everything needed to check it. No account needed. */
+function rfOpen(id){const r=recipe(id);if(!r)return;COST={};
+  libPop(`${libHead(slot(id,40),"This recipe failed",nm(id)+" · "+(r.pt||r.sk))}<form id="rfForm" data-id="${esc(id)}"><p class="note">Choose what you used and tick what the game didn't accept. We check it and fix the recipe for everyone.</p>
+   ${r.i.map((x,j)=>{const c=pickAlt(x,new Set()),O=[...new Set([x[0],...(x[2]||[])])];return `<div class="rfr"><label title="The game didn't accept this one"><input type="checkbox" data-rfx="${j}"> Failed</label><b>${fmt(x[1])}×</b>${O.length>1?`<select data-rfs="${j}" aria-label="Ingredient ${j+1}">${O.map(k=>`<option value="${esc(k)}"${k===c?" selected":""}>${esc(nm(k))}</option>`).join("")}</select>`:`<span data-rfs="${j}" data-v="${esc(x[0])}">${x.en?`+${x.en} `:""}${esc(nm(x[0]))}</span>`}</div>`}).join("")}
+   <label class="rfn">Anything else? (optional)<textarea id="rfNote" rows="3" maxlength="600" placeholder="For example: made at the Cooking Utensil, the amount was wrong…"></textarea></label>
+   <div class="acts"><button class="pri">Send</button><span class="note" id="rfMsg" role="status"></span></div></form>`,"This recipe failed")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-failed]");if(b)rfOpen(b.dataset.failed)});
+document.addEventListener("submit",async e=>{const f=e.target.closest("#rfForm");if(!f)return;e.preventDefault();const id=f.dataset.id,r=recipe(id),used=j=>{const x=f.querySelector(`[data-rfs="${j}"]`);return `${r.i[j][1]}x ${nm(x.value||x.dataset.v)}`},bad=[...f.querySelectorAll("[data-rfx]:checked")].map(x=>used(+x.dataset.rfx)),note=$("#rfNote").value.trim(),m=$("#rfMsg"),b=f.querySelector(".pri");
+  if(!bad.length&&!note){m.textContent="Tick what failed or write a few words.";return}b.disabled=true;
+  const text=[`[Recipe failed] ${nm(id)} — ${r.pt||r.sk}`,`Used: ${r.i.map((_x,j)=>used(j)).join(", ")}`,bad.length?`Didn't work: ${bad.join(", ")}`:"",note?`Note: ${note}`:""].filter(Boolean).join("\n");
+  try{await api("suggestions",{kind:"recipe",item:id,text});f.innerHTML=`<p class="cltout">Thanks! We'll check this recipe.</p>`}catch(x){m.textContent=x.message;b.disabled=false}});
 /* ================= ADS & DONATIONS =================
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
@@ -3837,7 +3917,7 @@ function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privac
 <li>Your <b>e-mail</b>, if you add one. We use it only to send you codes: to confirm the e-mail, and to reset your password. No newsletters. The codes are sent through <b>Resend</b>.</li>
 <li>What you save in your profile: class, gear (AP/DP), life skill levels, saved recipes, Treasure Codex, recommended buffs, shopping list, and your suggestions.</li>
 <li>A <b>login cookie</b> (bdoct_s) that keeps you logged in for 30 days. It's needed for the account to work.</li></ul>
-<h3>Donations</h3><p>Donations are paid on <b>Stripe</b>'s page. Stripe handles your card or wallet; we never see or store card details. We receive the amount, the date and which account donated, so we can add the Donator tag and remove ads. Stripe's privacy policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</p>
+<h3>Alerts with the site closed</h3><p>If you turn them on for a device, we keep the address your browser gives for that device and its public key, next to your account, and your choice of bosses, items and coupons. The messages go through your browser's own service (Google, Mozilla, Microsoft or Apple), encrypted, so only your device can read them. Turning them off, logging out or deleting your account removes the address.</p><h3>Donations</h3><p>Donations are paid on <b>Stripe</b>'s page. Stripe handles your card or wallet; we never see or store card details. We receive the amount, the date and which account donated, so we can add the Donator tag and remove ads. Stripe's privacy policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</p>
 <h3>Ancient Adventurer (the app's assistant)</h3><p>The desktop app has an assistant that first answers from the app's own data, on your computer. When it can't, your question, the last few messages of that chat and your time zone go to our server, where an open AI model run by <b>Cloudflare</b> (Workers AI) writes the answer. No account or name goes with them, and we don't keep them unless you chose to share your questions (below); for the daily limit we keep a count under a one-way hash of your IP, deleted the next day. Only if you press <b>"Send log"</b> on a question it couldn't answer do we keep that question, what it understood of it, and the app version, with no account or name attached (your IP only as a one-way hash, to stop spam). We use these logs to teach it new questions.</p>
 <p><b>Sharing your questions (only if you say yes).</b> The first time you open the assistant it asks whether your questions may be kept to train our own model, so that Ancient Adventurer understands players better and one day needs no outside AI. If you agree, we keep the question (with e-mails and phone numbers removed), its language, what was looked up to answer it, whether you said it helped, the app version and the day. We don't keep your account, name or IP address with it. The legal basis is your consent. If you say no, the assistant works exactly the same. You can change your mind under the chat at any time and delete, from the same computer, the questions you shared. We keep them for up to 2 years and don't sell them or give them to anyone. A model already trained isn't undone by deleting a question.</p>
 <h3>Official pages in the app</h3><p>The desktop app can show Pearl Abyss's official pages in a window. If you log in there, you do it on Pearl Abyss's own page: the app doesn't read or store your e-mail or password, and nothing goes to us. The login cookies stay on your computer, encrypted when your system allows it, until you press "Forget login" or after 30 days without use.</p>
@@ -4051,7 +4131,7 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
   [id=>/^codex(\/|$)/.test(id),id=>{setTabVar(HOME);renderCodex(id)}],
   [id=>/^tab\//.test(id),id=>{const t=decodeURIComponent(id.slice(4));history.replaceState(null,"","#");if(TABS.includes(t))setTabVar(t);renderItem("")},1],
-  [id=>/^(lightstones|skills|journals|afk|list)(\/|$)/.test(id),id=>{const a=id.split("/")[0],b=id.slice(a.length+1);setTabVar({lightstones:LST,skills:SKL,journals:JNL,afk:AFT,list:SLT}[a]);renderLib(b?decodeURIComponent(b):"")}],
+  [id=>/^(lightstones|skills|journals|afk|list|share)(\/|$)/.test(id),id=>{const a=id.split("/")[0],b=id.slice(a.length+1);setTabVar({lightstones:LST,skills:SKL,journals:JNL,afk:AFT,list:SLT,share:SLT}[a]);renderLib(b?decodeURIComponent(b):"")}],
   [id=>/^cpn-./.test(id),id=>{setTabVar(CPN);renderCoupons(id.slice(4))}],
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],
@@ -4476,7 +4556,7 @@ $("#auStats").addEventListener("click",()=>{$("#authDlg").classList.remove("open
    Opening the site takes the list along with /api/start (hitBody). Otherwise it goes out on its own when 10 minutes passed since the last
    time and 8 pages wait (or 40 at any time); fewer stay saved for the next visit. A random id this browser keeps; no IP is stored */
 const HITWAIT=6e5;let hitT=0;function trackHit(){if(new URLSearchParams(location.search).has("overlay"))return;clearTimeout(hitT);hitT=setTimeout(()=>{
-  const h=location.hash.slice(1);const k=h||"tab:"+tab;if(h==="stats")return;if(k===HIT1){HIT1="";return}const q=LS.get("bdoct-hq",[]);q.push(k);LS.set("bdoct-hq",q.slice(-80));if(q.length>=40)flushHits(1)},1500)}
+  const h=location.hash.slice(1).replace(/^share\/.*/,"share");const k=h||"tab:"+tab;if(h==="stats")return;if(k===HIT1){HIT1="";return}const q=LS.get("bdoct-hq",[]);q.push(k);LS.set("bdoct-hq",q.slice(-80));if(q.length>=40)flushHits(1)},1500)}
 function hitBody(first){const q=LS.get("bdoct-hq",[]);if(first)q.push(first);
   let v=LS.get("bdoct-vid","");if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");LS.set("bdoct-vid",v)}
   LS.set("bdoct-hq",q.slice(50));LS.set("bdoct-hq-at",Date.now());return JSON.stringify({v,ps:q.slice(0,50),app:!!(window.BDOCT_APP)})}

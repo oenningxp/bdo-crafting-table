@@ -83,6 +83,14 @@ const offset = (t) => { const p = tzParts(t, "Europe/Berlin"); return Date.UTC(p
 const when = (t, tz) => fmt(tz, "w", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(t));
 const left = (ms) => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return (d ? d + "d " : "") + (h ? h + "h " : "") + (m % 60) + "m"; };
 
+// → [[time, [bosses]]…] in order, between two moments (also used by push.js)
+export function spawns(B, from, end) {
+  const p = tzParts(from, "Europe/Berlin"), by = new Map();
+  for (let o = -1; o <= Math.min(9, Math.ceil((end - from) / 864e5) + 1); o++) { const D0 = Date.UTC(p.year, p.month - 1, p.day + o), o1 = offset(D0 - 36e5), o2 = offset(D0 + 6 * 36e5), wd = (new Date(D0).getUTCDay() + 6) % 7;
+    for (const b of B) for (const m of b.day || b.s.filter((x) => Math.floor(x / 1440) === wd).map((x) => x % 1440)) { const t = D0 + m * 6e4 - (m < 180 ? o1 : o2); if (t < from || t > end || (b.to && (t >= b.to || t < b.from))) continue; by.has(t) ? by.get(t).push(b) : by.set(t, [b]); } }
+  return [...by].sort((x, y) => x[0] - y[0]);
+}
+
 const RUN = {
   async search_items(C, a) { const L = (await items(C, a.query)).slice(0, a.limit || 10), P = await prices(C); return { results: L.map((x) => ({ name: x.n, category: x.c || undefined, craftable: x.r || undefined, market_price: market(P, x.g)?.price, url: url(x.k) })), note: L.length ? undefined : "Nothing found. Names are in English, as in the game." }; },
   async get_item(C, a) {
@@ -120,10 +128,8 @@ const RUN = {
     const tz = a.time_zone || "Europe/Berlin"; try { when(0, tz); } catch { throw new Miss(`Unknown time zone "${tz}". Use an IANA name such as America/Sao_Paulo.`); }
     let B = await file(C, "boss.json"); const now = Date.now(), end = now + (a.hours || (a.boss ? 168 : 24)) * 36e5;
     if (a.boss) { const q = norm(a.boss); B = B.filter((b) => norm(b.n).includes(q)); if (!B.length) throw new Miss(`No boss called "${a.boss}".`); }
-    const p = tzParts(now, "Europe/Berlin"), by = new Map();
-    for (let o = -1; o <= Math.min(8, Math.ceil((end - now) / 864e5) + 1); o++) { const D0 = Date.UTC(p.year, p.month - 1, p.day + o), o1 = offset(D0 - 36e5), o2 = offset(D0 + 6 * 36e5), wd = (new Date(Date.UTC(p.year, p.month - 1, p.day + o)).getUTCDay() + 6) % 7; for (const b of B) for (const m of b.day || b.s.filter((x) => Math.floor(x / 1440) === wd).map((x) => x % 1440)) { const t = D0 + m * 6e4 - (m < 180 ? o1 : o2); if (t < now - 15 * 6e4 || t > end || (b.to && (t >= b.to || t < b.from))) continue; by.has(t) ? by.get(t).push(b) : by.set(t, [b]); } }
     const g = (((now / 6e4 - 20) % 240) + 240) % 240, day = g < 200, gm = Math.floor(day ? 420 + g * 4.5 : 1320 + (g - 200) * 13.5) % 1440, reset = (w) => { let t = Math.floor(now / 864e5) * 864e5 + 864e5; while (w != null && new Date(t).getUTCDay() !== w) t += 864e5; return { at: when(t, tz), in: left(t - now) }; };
-    return { server: "EU", time_zone: tz, now: when(now, tz), spawns: [...by].sort((x, y) => x[0] - y[0]).slice(0, 60).map(([t, L]) => ({ at: when(t, tz), in: t <= now ? "up now" : left(t - now), bosses: L.map((b) => b.n), where: a.boss ? L[0].at : undefined })), game_time: { clock: String(Math.floor(gm / 60)).padStart(2, "0") + ":" + String(gm % 60).padStart(2, "0"), is: day ? "day" : "night", [day ? "night_in" : "day_in"]: left(((day ? 200 : 240) - g) * 6e4) }, resets: { daily: reset(), weekly: reset(4) } };
+    return { server: "EU", time_zone: tz, now: when(now, tz), spawns: spawns(B, now - 15 * 6e4, end).slice(0, 60).map(([t, L]) => ({ at: when(t, tz), in: t <= now ? "up now" : left(t - now), bosses: L.map((b) => b.n), where: a.boss ? L[0].at : undefined })), game_time: { clock: String(Math.floor(gm / 60)).padStart(2, "0") + ":" + String(gm % 60).padStart(2, "0"), is: day ? "day" : "night", [day ? "night_in" : "day_in"]: left(((day ? 200 : 240) - g) * 6e4) }, resets: { daily: reset(), weekly: reset(4) } };
   },
   async best_consumables(C, a) {
     const L = await file(C, "effects.json"), P = await prices(C), w = norm(a.effect).split(" "), out = [], ap = w.length === 1 && w[0] === "ap";

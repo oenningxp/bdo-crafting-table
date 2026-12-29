@@ -1144,3 +1144,9 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .pmr button{flex:none;min-height:28px;padding:0 9px;font-size:13px}.pmr button[data-pmx]{width:28px;padding:0;font-size:17px;line-height:1}
 /* too many requests */
 #ckBox{position:fixed;z-index:200;left:50%;bottom:24px;transform:translateX(-50%);width:360px;max-width:calc(100vw - 24px);padding:16px 18px;background:#15181f;border:1px solid var(--gold);box-shadow:0 14px 40px #000b}#ckBox b{color:var(--gold);font-size:16px}#ckBox p{margin:6px 0 12px;font-size:14px;line-height:1.45}#ckBox .btn,#ckBox button{display:inline-flex}
+/* alerts with the site closed, sharing, a recipe that failed */
+.pushb{margin:12px 0;padding:10px 12px;border:1px solid #3a4150;background:#1a1e27}.pushb p{margin:0 0 8px;font-size:14px;line-height:1.45}.pushb p:last-child{margin-bottom:0}.pushb button+p{margin-top:8px}
+#rfForm .rfr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #262b36}#rfForm .rfr label{display:flex;align-items:center;gap:6px;white-space:nowrap}#rfForm .rfr b{min-width:42px;text-align:right}#rfForm .rfr select,#rfForm .rfr span{flex:1;min-width:0}
+#rfForm .rfn{display:block;margin:12px 0}#rfForm textarea{display:block;width:100%;margin-top:6px}.sug p{white-space:pre-line}
+.shr{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid #262b36}.shr:last-child{border-bottom:0}.shr>span:not(.slot){flex:1;min-width:0;overflow-wrap:anywhere}.shr>b{color:#f0d48f}
+.lph>.slot{flex:none!important;width:40px;height:40px}

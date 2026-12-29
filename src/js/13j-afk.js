@@ -80,7 +80,7 @@ $("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[da
   if(D.afx)delete AF.have[D.afx];afSave();afPaint()});
 
 /* ---- stock alerts: a notification when an item is for sale again (while the site or the app is open: there is no push server) */
-let WATCH=LS.get("bdoct-watch",{});const wSave=()=>LS.set("bdoct-watch",WATCH),watchOn=()=>Object.keys(WATCH).length>0;
+let WATCH=LS.get("bdoct-watch",{});const wSave=()=>{for(const k in WATCH){const it=DB[k];if(it&&it.gid){WATCH[k].g=it.gid;WATCH[k].t=it.n}}LS.set("bdoct-watch",WATCH)},watchOn=()=>Object.keys(WATCH).length>0;
 function watchBtn(k){const w=WATCH[k],m=mkt(k),n=m?m[1]:0;if(!w)return `<span class="wat" data-w="${esc(k)}"><button data-watch="${esc(k)}">🔕 Stock alert</button></span>`;
   return `<span class="wat on" data-w="${esc(k)}"><button data-watch="${esc(k)}" title="Turn this alert off">🔔 Alert on</button><label>when at least <input type="number" min="1" data-wmin="${esc(k)}" value="${w.n}"> for sale</label><small>${n>=w.n?`${fmt(n)} for sale now`:`now ${fmt(n)}`}</small></span>`}
 function watchDraw(k){document.querySelectorAll(`[data-w="${CSS.escape(k)}"]`).forEach(x=>x.outerHTML=watchBtn(k));paintWatch()}
@@ -93,7 +93,7 @@ async function toggleWatch(k){const ask=WATCH[k]&&!window.BDOCT_APP&&"Notificati
   wSave();watchDraw(k)}
 /* after every price update: one notice each time the stock goes from under the wanted amount to it */
 function watchCheck(){WATCH=LS.get("bdoct-watch",{});let ch=0;const hit=[];for(const k in WATCH){const w=WATCH[k],m=mkt(k);if(!m)continue;if(m[1]>=w.n){if(!w.f){w.f=1;ch=1;hit.push([k,m])}}else if(w.f){w.f=0;ch=1}}
-  if(ch)wSave();if(!hit.length)return;const title=hit.length>1?`${hit.length} items are for sale again`:`${nm(hit[0][0])} is for sale`,body=hit.slice(0,5).map(([k,m])=>`${nm(k)}: ${fmt(m[1])} at ${fmt(m[0])}`).join("\n"),A=window.BDOCT_APP;
+  if(ch)wSave();if(!hit.length||puOn())return;const title=hit.length>1?`${hit.length} items are for sale again`:`${nm(hit[0][0])} is for sale`,body=hit.slice(0,5).map(([k,m])=>`${nm(k)}: ${fmt(m[1])} at ${fmt(m[0])}`).join("\n"),A=window.BDOCT_APP;
   if(A&&A.notify){A.notify(title,body,AFT);return}
   (async()=>{try{if(!("Notification"in window)||Notification.permission!=="granted")return;const reg="serviceWorker"in navigator?await navigator.serviceWorker.getRegistration():null,o={body,tag:"bdoct-stock",icon:"icon-192.png"};if(reg)reg.showNotification(title,o);else new Notification(title,o)}catch(e){}})()}
-function paintWatch(){const b=$("#aWatch");if(!b)return;const K=Object.keys(WATCH).filter(k=>DB[k]);b.innerHTML=K.length?`<h3>My stock alerts (${K.length})</h3><p class="note">Checked every 30 minutes while the site or the app is open. Items with many preorders can sell before they show up here.</p><div class="afg">${K.map(k=>`<div>${slot(k,36)}<span><a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a></span>${watchBtn(k)}</div>`).join("")}</div>`:""}
+function paintWatch(){const b=$("#aWatch");if(!b)return;const K=Object.keys(WATCH).filter(k=>DB[k]);b.innerHTML=K.length?`<h3>My stock alerts (${K.length})</h3><p class="note">Checked every 30 minutes. Items with many preorders can sell before they show up here.</p>${puHtml()}<div class="afg">${K.map(k=>`<div>${slot(k,36)}<span><a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a></span>${watchBtn(k)}</div>`).join("")}</div>`:""}

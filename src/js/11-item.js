@@ -80,7 +80,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
 
       <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
       <p class="cltout" id="cLtOut" hidden></p>
-      <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button></div>
+      <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button><button data-share="${esc(id)}">🔗 Share</button><button data-failed="${esc(id)}">This recipe failed</button></div>
       ${timeHtml(id)}
       <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
       <div id="calcOut"></div></div>`:""}
