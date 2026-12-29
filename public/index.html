@@ -579,7 +579,7 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 }
 
 /* ---- one look for every icon-only button: the item-slot frame (square corners, thin frame, dark radial fill) ---- */
-#mnav button,#qBtn,.x,.navb button,.mapbar>button,.gsb button{border-radius:3px!important;border:1px solid #4d4638!important;
+#mnav button,#qBtn,#rBtn,.x,.navb button,.mapbar>button,.gsb button{border-radius:3px!important;border:1px solid #4d4638!important;
   background:radial-gradient(circle at 50% 35%,#2b2e33,#121315 75%)!important;box-shadow:inset 0 0 8px rgb(0 0 0/.9),0 0 0 1px #000!important}
 #mnav button.on,.gsb button.on{border-color:var(--gold)!important;box-shadow:inset 0 0 8px rgb(0 0 0/.9),0 0 0 1px #000,0 0 8px rgb(215 182 115/.25)!important}
 #mnav img{border-radius:2px!important}
@@ -1178,6 +1178,11 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 #cBar{position:fixed;z-index:6;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));display:none;align-items:center;justify-content:space-around;padding:8px 10px;background:#1a1e27;border-top:1px solid #6d5c33;box-shadow:0 -8px 24px #0009}#cBar.on{display:flex}#cBar .cbi b{display:none}#cBar b{font-size:17px}
 @media(max-width:800px){#cSum>div{padding:9px 10px}#cSum b{font-size:18px}body.cbon #undoBar{bottom:calc(152px + env(safe-area-inset-bottom))!important}body.cbon #view{padding-bottom:70px}}
 .pushb .puw{display:flex;flex-wrap:wrap;gap:8px}.puw a{padding:6px 10px;border:1px solid #3a4150;color:var(--mute);text-decoration:none;font-size:13.5px}.puw a.on{border-color:#6d5c33;color:#f0d48f}
+/* refresh button of the site opened from a phone's home screen */
+#rBtn{display:none}@media(max-width:800px){body.homeapp:not(.electron) #rBtn{display:inline-flex;align-items:center;justify-content:center;flex:none}#rBtn.spin svg{animation:rspin .7s linear infinite}}@keyframes rspin{to{transform:rotate(360deg)}}
+@media(max-width:800px){body.homeapp:not(.electron) #rBtn{width:42px;height:42px;padding:0;margin-left:auto}body.homeapp:not(.electron) #qBtn{margin-left:0}}
+@media(max-width:389px){body.homeapp:not(.electron) .bar h1{flex:1 1 0!important;min-width:0!important;white-space:normal!important;line-height:1.1;font-size:13px!important}}
+.bar h1 .logo{flex:none}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -1190,6 +1195,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
     <h1><img class="logo" src="logo-mark.png" alt="" width="46" height="46" data-oe="none">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn" aria-label="Categories"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd><button id="qClr" type="button" aria-label="Clear search" title="Clear">✕</button><button id="qClose" type="button" aria-label="Close search">✕</button></div>
+    <button id="rBtn" type="button" aria-label="Refresh the page"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.5V9h-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="qBtn" type="button" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <a id="dlBtn" class="btn" href="#download" title="Desktop app for Windows and Linux">⬇ Download APP</a>
     <button id="mapBtn">Map</button>
@@ -4698,6 +4704,9 @@ let qT=0;$("#q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(re
 /* phone: the search box hides behind the magnifier; results show as a list in the middle of the page */
 const openQ=()=>{$(".bar").classList.add("qopen");setTimeout(()=>$("#q").focus(),0)};
 const closeQ=()=>{$(".bar").classList.remove("qopen");if($("#q").value){$("#q").value="";renderList();(listDirty(),render())}};
+/* opened from the phone's home screen there is no browser bar and pulling down does nothing: a refresh button of our own */
+if(navigator.standalone||matchMedia("(display-mode:standalone)").matches)document.body.classList.add("homeapp");
+$("#rBtn").addEventListener("click",()=>{$("#rBtn").classList.add("spin");location.reload()});
 $("#qBtn").addEventListener("click",openQ);$("#qClr").addEventListener("click",()=>{const q=$("#q");q.value="";renderList();(listDirty(),render());q.focus()});$("#qClose").addEventListener("click",closeQ);
 $("#q").addEventListener("blur",()=>{if(mobile()&&!$("#q").value)$(".bar").classList.remove("qopen")});
 function searchView(){const q=$("#q").value.trim();if(!mobile()||!q)return;

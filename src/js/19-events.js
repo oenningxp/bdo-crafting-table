@@ -9,6 +9,9 @@ let qT=0;$("#q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(re
 /* phone: the search box hides behind the magnifier; results show as a list in the middle of the page */
 const openQ=()=>{$(".bar").classList.add("qopen");setTimeout(()=>$("#q").focus(),0)};
 const closeQ=()=>{$(".bar").classList.remove("qopen");if($("#q").value){$("#q").value="";renderList();(listDirty(),render())}};
+/* opened from the phone's home screen there is no browser bar and pulling down does nothing: a refresh button of our own */
+if(navigator.standalone||matchMedia("(display-mode:standalone)").matches)document.body.classList.add("homeapp");
+$("#rBtn").addEventListener("click",()=>{$("#rBtn").classList.add("spin");location.reload()});
 $("#qBtn").addEventListener("click",openQ);$("#qClr").addEventListener("click",()=>{const q=$("#q");q.value="";renderList();(listDirty(),render());q.focus()});$("#qClose").addEventListener("click",closeQ);
 $("#q").addEventListener("blur",()=>{if(mobile()&&!$("#q").value)$(".bar").classList.remove("qopen")});
 function searchView(){const q=$("#q").value.trim();if(!mobile()||!q)return;
