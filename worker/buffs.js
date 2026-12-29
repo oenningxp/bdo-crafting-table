@@ -9,8 +9,10 @@ const unent = (s) => String(s).replace(/&#x([0-9a-f]+);/gi, (_m, n) => String.fr
 export const lines = (html) => unent(String(html).replace(/<(script|style|header|footer|nav)[\s\S]*?<\/\1>/gi, " ").replace(/<\/?(p|div|li|tr|td|th|h\d|br|ul|ol|table|section)\b[^>]*>/gi, "\n").replace(/<[^>]*>/g, ""))
   .split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
 const HIT = /(life|cooking|alchemy|processing|gathering|fishing|training|sailing|barter\w*|farming|hunting|trading|all)\s*(skill)?\s*(exp|mastery)|weight limit|hot ?time/i;
-async function page(no, url) {
+// a free Worker has 10 ms of processing per call: a few new pages each time, the rest on the next calls
+async function page(no, url, may) {
   const key = new Request(PAGE + no), hit = await caches.default.match(key); if (hit) return hit.json();
+  if (!may()) return null;
   const r = await fetch(url, { headers: UA }), html = await r.text(), L = lines(html);
   const out = { s: r.status, n: L.length, L: L.length < 15 ? null : L.slice(0, 1500) };
   await caches.default.put(key, new Response(JSON.stringify(out), { headers: { "cache-control": `public, max-age=${out.L ? 86400 : 14400}` } }));
@@ -18,9 +20,9 @@ async function page(no, url) {
 }
 export async function buffs(why) {
   const key = new Request(KEY + (why ? "-why" : "")), hit = await caches.default.match(key); if (hit) return hit;
-  const N = await (await news()).json(), E = ((N.official && N.official.events) || []).slice(0, 30), seen = [];
-  for (const e of E) { try { const p = await page(e.no, e.url); const L = p.L || [];
+  const N = await (await news()).json(), E = ((N.official && N.official.events) || []).slice(0, 30), seen = []; let left = 3, wait = 0;
+  for (const e of E) { try { const p = await page(e.no, e.url, () => left-- > 0); if (!p) { wait++; continue; } const L = p.L || [];
     seen.push({ no: e.no, title: e.title, days: e.days, s: p.s, n: p.n, hits: L.flatMap((l, i) => (HIT.test(l) ? [L.slice(Math.max(0, i - 2), i + 3).map((x) => x.slice(0, 160))] : [])).slice(0, 6) }); } catch (x) { seen.push({ no: e.no, err: String(x.message || x) }); } }
-  const res = new Response(JSON.stringify({ at: Date.now(), off: N.official && N.official.error, L: [], ...(why ? { seen } : {}) }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=600" } });
+  const res = new Response(JSON.stringify({ at: Date.now(), wait, off: N.official && N.official.error, L: [], ...(why ? { seen } : {}) }), { headers: { "content-type": "application/json", "cache-control": `public, max-age=${wait ? 5 : 600}` } });
   await caches.default.put(key, res.clone()); return res;
 }

@@ -7,6 +7,7 @@ const src = fs.readFileSync(new URL("../worker/index.js", import.meta.url), "utf
   .replace(/import \{ SCHEMA \} from "\.\/schema\.js";/, "const SCHEMA = " + fs.readFileSync(new URL("../shared/schema.json", import.meta.url), "utf8") + ";")
   .replace(/import \{ news, NEWS_KEY \} from "\.\/news\.js";/, "const news = () => null, NEWS_KEY = \"\";")
   .replace(/import \{ mcp \} from "\.\/mcp\.js";[^\n]*/, "const mcp = () => null;")
+  .replace(/import \{ buffs \}[^\n]*/, "const buffs = () => null;")
   .replace(/import \{ chat[^\n]*/, "const chat = null, quotaErr = () => false, MODELS = {};")
   .replace(/export default/, "const __default =").replace(/export class/g, "class");
 const mod = new Function(src + "\nreturn { parseGear, cleanSkills, same, parseCodex, parseJournal };")();
