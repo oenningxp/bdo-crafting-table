@@ -23,7 +23,7 @@ const MAST_COOK=[[0,0,0],[0.0064,0.0025,0.0064],[0.009604,0.0036,0.009604],[0.01
 /* alchemy: product-increase chance per 300 mastery (same 2.5 + 1.5 × chance rule) */
 const MAST_ALC=[0,0.121104,0.219024,0.345744,0.5,0.5625,0.625,0.625,0.625,0.625,0.625];
 const procSk=r=>!r||r.fx||r.self||r.i.some(x=>x.en)?"":r.sk===SK_COOK&&!r.pt?SK_COOK:r.sk===SK_ALC&&!r.pt?SK_ALC:r.sk===SK_PRO?SK_PRO:"";
-function procOf(r){const sk=procSk(r);if(!sk)return {n:1,rare:0,sk};const m=sk===SK_PRO?0:lifeSkill(sk.toLowerCase()).mast;
+function procOf(r){const sk=procSk(r);if(!sk)return {n:1,rare:0,sk};const m=sk===SK_PRO?0:skillNow(sk.toLowerCase()).mast;
   if(sk===SK_PRO)return {n:2.5,rare:0,sk,m};
   if(sk===SK_ALC){const i=Math.min(10,m/300),a=MAST_ALC[Math.floor(i)],b=MAST_ALC[Math.min(10,Math.floor(i)+1)],c=a+(b-a)*(i-Math.floor(i));return {n:2.5+1.5*c,rare:0,sk,m,c}}
   const t=MAST_COOK[Math.min(60,Math.floor(m/50))];return {n:2.5+1.5*t[0],rare:t[1]*(1.5+0.5*t[2]),sk,m,c:t[0],rc:t[1]}}
@@ -111,7 +111,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;paintTime(id);if(
   const rareAvg=rareId?cr0*P0.rare:0,wAvg=wtOf(id)*made+(rareId?wtOf(rareId)*rareAvg:0);
   const wLo=wtOf(id)*mkLo,wHi=wtOf(id)*mkHi+(rareId?wtOf(rareId)*rareHi:0),rng=(a,b)=>Math.abs(a-b)<1e-9?fmtLT(a):fmtLT(a).replace(" LT","")+" – "+fmtLT(b),sg=x=>(x>0?"+":"")+fmtLT(x),srng=(a,b)=>Math.abs(a-b)<1e-9?sg(a):sg(a).replace(" LT","")+" – "+sg(b);
   const expHtml=(()=>{const X=chainExp(tree,{}),K=Object.keys(X).sort((a,b)=>X[b]-X[a]);if(!K.length)return "";
-    const one=k=>{const key=k.toLowerCase(),L=LSK[key]?lifeSkill(key):null,b=L?L.exp:0,g=X[k]*(1+b/100),P=LSK[key]?lifeProgress(key,g):null;
+    const one=k=>{const key=k.toLowerCase(),L=LSK[key]?skillNow(key):null,b=L?L.exp:0,g=X[k]*(1+b/100),P=LSK[key]?lifeProgress(key,g):null;
       return `<div><small>${esc(k)} EXP${b?` (base ${fmt(Math.round(X[k]))} +${fmt(b)}%)`:""}</small><b>${fmt(Math.round(g))}</b>${P?`<small>${esc(nToLv(P.n0))} ${fmtPct(P.p0)} → <b>${esc(nToLv(P.n))} ${fmtPct(P.p)}</b></small>`:LSK[key]?`<small>Set your ${esc(k)} level in Profile › Life skills to see where you end up.</small>`:""}</div>`};
     return `<div class="sum">${K.map(one).join("")}</div>`})();{const ce=$("#cExp");if(ce)ce.innerHTML=expHtml}
   box.innerHTML=(subs>0?`<div class="tacts"><button data-tall="1">Expand all</button><button data-tall="0">Collapse all</button></div>`:"")+`<ul class="tree">${treeHTML(tree,true)}</ul>`;CUR_TREE=tree;const bo=$("#baseOut");if(!bo)return;

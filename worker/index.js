@@ -8,7 +8,7 @@ import { mcp } from "./mcp.js"; // the connector for Claude (https://bdocraft.co
 import { chat, quotaErr, MODELS } from "./chat.js"; // the free AI of Ancient Adventurer
 
 /* the account object only gets addresses it answers: anything else ends here, without spending its daily requests */
-const ACCOUNT_API = /^\/api\/(me|hit|ai-log|ai-logs|ai-share|stats|skills|favs|journals|codex|gear|class|donate|nickname|register|register\/confirm|login|logout|reset\/start|reset\/finish|email|email\/confirm|2fa\/off|2fa\/on|account\/delete|suggestions|suggestions\/\d{1,9})$/;
+const ACCOUNT_API = /^\/api\/(me|hit|ai-log|ai-logs|ai-share|stats|skills|favs|journals|codex|prefs|gear|class|donate|nickname|register|register\/confirm|login|logout|reset\/start|reset\/finish|email|email\/confirm|2fa\/off|2fa\/on|account\/delete|suggestions|suggestions\/\d{1,9})$/;
 const hasSession = (request) => /(?:^|;\s*)bdoct_s=/.test(request.headers.get("cookie") || "");
 /* who is asking, for the limits: the IPv4 address, or the first half of an IPv6 one (one connection owns all the rest) */
 const clientIp = (request) => {
@@ -196,7 +196,7 @@ const ISSUER = "BDO Crafting Table";
 const SESSION_DAYS = 30;
 const LOCK_AFTER = 8, LOCK_MIN = 15;
 const STAT_ROWS = 45000; // rows a day the visit counter may write: the free plan has 100,000 for everything, and accounts must keep saving
-const SAVES = new Set(["/api/skills", "/api/favs", "/api/journals", "/api/codex", "/api/gear", "/api/class", "/api/nickname"]);
+const SAVES = new Set(["/api/skills", "/api/favs", "/api/journals", "/api/codex", "/api/prefs", "/api/gear", "/api/class", "/api/nickname"]);
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
@@ -348,7 +348,23 @@ const parseJournal = (t) => {
   out.m = Math.max(0, Math.min(Date.now() + 864e5, Math.floor(+a.m) || 0));
   return out;
 };
-const pubUser = (u, admin) => ({ key: ukey(u.id), nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear), favs: parseFavs(u.favs), codex: parseCodex(u.codex), journals: parseJournal(u.journals),
+// Buffs and shopping list: {b:{goal,off,on,pick,calc,m}, l:{i:{item:amount},town,m}}; anything else is dropped
+const parsePrefs = (t) => {
+  let a; try { a = JSON.parse(t || "{}"); } catch { return {}; } if (!a || typeof a !== "object") return {};
+  const out = {}, tm = (x) => Math.max(0, Math.min(Date.now() + 864e5, Math.floor(+x) || 0)), B = a.b, L = a.l;
+  const flags = (o) => { const r = {}; if (o && typeof o === "object") for (const [k, v] of Object.entries(o).slice(0, 40)) if (/^[a-z0-9]{1,10}$/.test(k) && v) r[k] = 1; return r; };
+  if (B && typeof B === "object") {
+    const pick = {}; if (B.pick && typeof B.pick === "object") for (const [k, o] of Object.entries(B.pick).slice(0, 24)) if (/^(lt|exp)[a-z]{3,12}$/.test(k) && o && typeof o === "object") {
+      const r = {}; for (const [s, n] of Object.entries(o).slice(0, 30)) if (/^[a-z0-9]{1,10}$/.test(s) && typeof n === "string" && n.length <= 80) r[s] = n; pick[k] = r; }
+    out.b = { goal: B.goal === "exp" ? "exp" : "lt", off: flags(B.off), on: flags(B.on), pick, calc: B.calc ? 1 : 0, m: tm(B.m) };
+  }
+  if (L && typeof L === "object") {
+    const i = {}; if (L.i && typeof L.i === "object") for (const [k, v] of Object.entries(L.i).slice(0, 100)) if (/^[a-z0-9-]{1,120}$/.test(k) && v >= 1 && v <= 1e8) i[k] = Math.floor(v);
+    out.l = { i, town: typeof L.town === "string" ? L.town.slice(0, 40) : "", m: tm(L.m) };
+  }
+  return out;
+};
+const pubUser = (u, admin) => ({ key: ukey(u.id), nick: u.nick || "", admin: !!admin, skills: parseSkills(u.skills), cls: u.cls || "", gear: parseGear(u.gear), favs: parseFavs(u.favs), codex: parseCodex(u.codex), journals: parseJournal(u.journals), prefs: parsePrefs(u.prefs),
   donor: (u.donated || 0) > 0, email: u.email || "", emailOk: !!u.email_ok, twofa: !!u.totp });
 
 // ---------------------------------------------------------------- database schema
@@ -393,6 +409,7 @@ const MIGRATIONS = [
   "CREATE INDEX IF NOT EXISTS vis_uid ON st_vis(uid) WHERE uid IS NOT NULL",
   "CREATE INDEX IF NOT EXISTS sug_uid ON suggestions(uid)",
   "CREATE INDEX IF NOT EXISTS sug_iph ON suggestions(iph) WHERE iph IS NOT NULL",
+  "ALTER TABLE users ADD COLUMN prefs TEXT",
 ];
 
 export class Accounts extends DurableObject {
@@ -559,7 +576,7 @@ export class Accounts extends DurableObject {
     if (!m) return null;
     const token = await sha256(m[1]), s = this.one("SELECT uid, expires FROM sessions WHERE token=?", token);
     if (!s || s.expires < Date.now()) return null;
-    const u = this.one("SELECT id, name, nick, skills, cls, gear, favs, codex, journals, donated, email, email_ok, totp, salt, hash, last_step FROM users WHERE id=? AND active=1", s.uid);
+    const u = this.one("SELECT id, name, nick, skills, cls, gear, favs, codex, journals, prefs, donated, email, email_ok, totp, salt, hash, last_step FROM users WHERE id=? AND active=1", s.uid);
     if (u) { u.admin = ADMINS.includes(u.id) ? 1 : 0; u.token = token; }
     return u;
   }
@@ -667,6 +684,12 @@ export class Accounts extends DurableObject {
       const c = parseCodex(JSON.stringify(body.codex || {}));
       this.sql.exec("UPDATE users SET codex=? WHERE id=?", JSON.stringify(c), me.id);
       return json({ codex: c });
+    }
+
+    if (path === "/api/prefs" && method === "POST") { // recommended buffs, shopping list
+      if (!me) return json({ error: "Log in first." }, 401);
+      this.sql.exec("UPDATE users SET prefs=? WHERE id=?", JSON.stringify(parsePrefs(JSON.stringify(body.prefs || {}))), me.id);
+      return json({ ok: true });
     }
 
     if (path === "/api/gear" && method === "POST") {

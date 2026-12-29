@@ -1,7 +1,7 @@
 /* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
-const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Class Skills":40,"Journals":30,"AFK Planner":45};
+const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Class Skills":40,"Journals":30,"AFK Planner":45,"Shopping List":4};
 /* tabs without a picture of their own use a region's */
-const HEROPIC={"AFK Planner":"alchemy","Lightstones":"r-outer-edania","Class Skills":"r-calpheon","Journals":"r-balenos"};
+const HEROPIC={"AFK Planner":"alchemy","Shopping List":"vendors","Lightstones":"r-outer-edania","Class Skills":"r-calpheon","Journals":"r-balenos"};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -80,6 +80,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
 
       <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
       <p class="cltout" id="cLtOut" hidden></p>
+      <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button></div>
       ${timeHtml(id)}
       <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
       <div id="calcOut"></div></div>`:""}

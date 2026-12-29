@@ -1138,6 +1138,18 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .wat{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}.wat input{width:84px;margin:0 4px}.wat.on>button{border-color:var(--gold);color:#f1d79a}.wat small{color:#a9b1c1}.wat label{display:inline-flex;align-items:center;flex-direction:row}
 .watp{margin:10px 0 0}
 @media(max-width:800px){.afr summary{grid-template-columns:40px minmax(0,1fr);gap:8px 12px;padding:10px}.afvs{grid-column:1/-1;gap:8px}.afv{text-align:left}.afv b{font-size:15px}}
+
+/* shopping list (13l-list.js) */
+.slt{display:flex;flex-direction:row;align-items:center;gap:8px}
+.slb{border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.slr{display:grid;grid-template-columns:20px 36px minmax(0,1fr) auto minmax(64px,auto);gap:4px 12px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}.slr:first-child{border-top:0}
+.slr>input{width:18px;height:18px}.slr>b{text-align:right;color:#f0d48f}.slr.ok .sln,.slr.ok .slot{opacity:.5}.slr.ok .sln a{text-decoration:line-through}
+.sln{min-width:0;overflow-wrap:anywhere}.sln small{display:block;color:#a9b1c1;font-size:13px}.sln .low{color:#e0a86a}.slr .wat{grid-column:3/-1}
+.slh{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13px;color:#a9b1c1}.slh input{width:92px}
+.sls{margin:0 0 12px}.slsh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:6px}.slsh small{color:#a9b1c1}.slsh button{margin-left:auto}
+.afst{margin:0 0 12px;padding:10px 12px;border:1px solid #6d5c33;border-radius:4px}.afst .note{margin:4px 0}
+@media(max-width:800px){.slr{grid-template-columns:20px 36px minmax(0,1fr) auto}.slh{grid-column:3/-1}.slr>b{grid-row:1;grid-column:4}}
+#slPinB{display:inline-flex;align-items:center;gap:6px}#slPinB svg{width:18px;height:18px}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2193,10 +2205,10 @@ addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"||!t.datas
 const nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){const p=img.parentNode;img.remove();if(p)p.classList.remove("hasimg");return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
 
 /* ================= STATE ================= */
-const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Craft House","Vendors","Grind","Lightstones","Class Skills","Journals","Boss Timer","Coupons","Patch & Events","My Recipes"];
+const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List","Craft House","Vendors","Grind","Lightstones","Class Skills","Journals","Boss Timer","Coupons","Patch & Events","My Recipes"];
 /* tabs that share one place in the row; the menu opens under it */
-const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner"]};
-const LST="Lightstones",SKL="Class Skills",JNL="Journals",AFT="AFK Planner",LIBTABS=[LST,SKL,JNL,AFT];
+const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List"]};
+const LST="Lightstones",SKL="Class Skills",JNL="Journals",AFT="AFK Planner",SLT="Shopping List",LIBTABS=[LST,SKL,JNL,AFT,SLT];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),have=LS.get("bdoct-have",{}),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
 let tab=location.hash.length>1?LS.get("bdoct-tab","Alchemy"):"Home"; // the app opens on Home; a link to a page keeps its tab
@@ -2482,7 +2494,7 @@ const MAST_COOK=[[0,0,0],[0.0064,0.0025,0.0064],[0.009604,0.0036,0.009604],[0.01
 /* alchemy: product-increase chance per 300 mastery (same 2.5 + 1.5 × chance rule) */
 const MAST_ALC=[0,0.121104,0.219024,0.345744,0.5,0.5625,0.625,0.625,0.625,0.625,0.625];
 const procSk=r=>!r||r.fx||r.self||r.i.some(x=>x.en)?"":r.sk===SK_COOK&&!r.pt?SK_COOK:r.sk===SK_ALC&&!r.pt?SK_ALC:r.sk===SK_PRO?SK_PRO:"";
-function procOf(r){const sk=procSk(r);if(!sk)return {n:1,rare:0,sk};const m=sk===SK_PRO?0:lifeSkill(sk.toLowerCase()).mast;
+function procOf(r){const sk=procSk(r);if(!sk)return {n:1,rare:0,sk};const m=sk===SK_PRO?0:skillNow(sk.toLowerCase()).mast;
   if(sk===SK_PRO)return {n:2.5,rare:0,sk,m};
   if(sk===SK_ALC){const i=Math.min(10,m/300),a=MAST_ALC[Math.floor(i)],b=MAST_ALC[Math.min(10,Math.floor(i)+1)],c=a+(b-a)*(i-Math.floor(i));return {n:2.5+1.5*c,rare:0,sk,m,c}}
   const t=MAST_COOK[Math.min(60,Math.floor(m/50))];return {n:2.5+1.5*t[0],rare:t[1]*(1.5+0.5*t[2]),sk,m,c:t[0],rc:t[1]}}
@@ -2570,7 +2582,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;paintTime(id);if(
   const rareAvg=rareId?cr0*P0.rare:0,wAvg=wtOf(id)*made+(rareId?wtOf(rareId)*rareAvg:0);
   const wLo=wtOf(id)*mkLo,wHi=wtOf(id)*mkHi+(rareId?wtOf(rareId)*rareHi:0),rng=(a,b)=>Math.abs(a-b)<1e-9?fmtLT(a):fmtLT(a).replace(" LT","")+" – "+fmtLT(b),sg=x=>(x>0?"+":"")+fmtLT(x),srng=(a,b)=>Math.abs(a-b)<1e-9?sg(a):sg(a).replace(" LT","")+" – "+sg(b);
   const expHtml=(()=>{const X=chainExp(tree,{}),K=Object.keys(X).sort((a,b)=>X[b]-X[a]);if(!K.length)return "";
-    const one=k=>{const key=k.toLowerCase(),L=LSK[key]?lifeSkill(key):null,b=L?L.exp:0,g=X[k]*(1+b/100),P=LSK[key]?lifeProgress(key,g):null;
+    const one=k=>{const key=k.toLowerCase(),L=LSK[key]?skillNow(key):null,b=L?L.exp:0,g=X[k]*(1+b/100),P=LSK[key]?lifeProgress(key,g):null;
       return `<div><small>${esc(k)} EXP${b?` (base ${fmt(Math.round(X[k]))} +${fmt(b)}%)`:""}</small><b>${fmt(Math.round(g))}</b>${P?`<small>${esc(nToLv(P.n0))} ${fmtPct(P.p0)} → <b>${esc(nToLv(P.n))} ${fmtPct(P.p)}</b></small>`:LSK[key]?`<small>Set your ${esc(k)} level in Profile › Life skills to see where you end up.</small>`:""}</div>`};
     return `<div class="sum">${K.map(one).join("")}</div>`})();{const ce=$("#cExp");if(ce)ce.innerHTML=expHtml}
   box.innerHTML=(subs>0?`<div class="tacts"><button data-tall="1">Expand all</button><button data-tall="0">Collapse all</button></div>`:"")+`<ul class="tree">${treeHTML(tree,true)}</ul>`;CUR_TREE=tree;const bo=$("#baseOut");if(!bo)return;
@@ -2586,9 +2598,9 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;paintTime(id);if(
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
 /* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
-const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Class Skills":40,"Journals":30,"AFK Planner":45};
+const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Class Skills":40,"Journals":30,"AFK Planner":45,"Shopping List":4};
 /* tabs without a picture of their own use a region's */
-const HEROPIC={"AFK Planner":"alchemy","Lightstones":"r-outer-edania","Class Skills":"r-calpheon","Journals":"r-balenos"};
+const HEROPIC={"AFK Planner":"alchemy","Shopping List":"vendors","Lightstones":"r-outer-edania","Class Skills":"r-calpheon","Journals":"r-balenos"};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -2667,6 +2679,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
 
       <label style="flex-direction:row;align-items:center;gap:6px;min-height:36px"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
       <p class="cltout" id="cLtOut" hidden></p>
+      <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button></div>
       ${timeHtml(id)}
       <p class="note" id="cNote">${procNote(id)}</p><div id="cExp"></div>
       <div id="calcOut"></div></div>`:""}
@@ -2717,11 +2730,18 @@ function bfRows(sk,goal,r){const n=Date.now(),timed=bfTimed(sk,r),o=[];
   return o}
 function bfFx(e,sk,timed,goal){const p=[];if(e.lt)p.push(["lt",`+${fmt(e.lt)} LT`]);const x=bfExp(e,sk);if(x)p.push(["exp",`+${x}% EXP`]);if(bfMast(sk)&&bfM(e,sk))p.push(["m",`+${bfM(e,sk)} mastery`]);if(timed&&e.t)p.push(["t",`−${e.t} s per craft`]);
   return p.sort((a,b)=>(b[0]===goal)-(a[0]===goal)).map(([k,t])=>`<b class="${k===goal?"hi":""}">${t}</b>`).join(" ")}
-let bfOpen="";
+let bfOpen="",bfWas=0;
 const bfDur=m=>!m?"":m>=120&&m%60===0?m/60+" h":m+" min";
 /* active events of the news feed that talk about life EXP, weight or mastery and aren't in the table above */
 function bfNews(){try{return activeEvents().filter(x=>{const s=(steamEvents().find(y=>y.s.title===x.s.title)||x).s;return /life exp|life skill mastery|weight limit/i.test((s.html||"")+" "+(s.title||""))&&!/hot time|grim reaper/i.test(s.title)}).slice(0,4)}catch{return []}}
 function bfSum(R,sk){const s={lt:0,exp:0,m:0,t:0};for(const x of R)if(x.on){const e=x.cur[2];s.lt+=e.lt||0;s.exp+=bfExp(e,sk);s.m+=bfM(e,sk);s.t+=e.t||0}return s}
+/* the ticked buffs on top of the profile's life gear, for the calculator and the planner (BF.calc). Where the profile already has a buff of
+   the same row (its meal, its stone…), only what the ticked one gives beyond it counts */
+let BFX={};
+function bfExtra(sk){const c=BFX[sk];if(c&&Date.now()-c.at<60000)return c;const B=lSet(sk),mine=new Set([...(B.cons||[]),(B.eq.alch||[])[0],(B.eq.orb||[])[0]].map(Number)),o={m:0,exp:0,at:Date.now()};
+  for(const x of bfRows(sk,BF.goal,null))if(x.on){if(x.k==="ls"&&(B.ls||[]).some(Boolean))continue;const e=x.cur[2],p=(x.A.find(a=>a[0]&&mine.has(a[0]))||[])[2]||{};o.m+=Math.max(0,bfM(e,sk)-bfM(p,sk));o.exp+=Math.max(0,bfExp(e,sk)-bfExp(p,sk))}
+  return BFX[sk]=o}
+const skillNow=sk=>{const x=lifeSkill(sk);if(!BF.calc)return x;const b=bfExtra(sk);return Object.assign({},x,{mast:Math.min(3000,x.mast+b.m),exp:x.exp+b.exp})};
 function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const g=BF.goal,timed=bfTimed(sk,r),R=bfRows(sk,g,r),sum=bfSum(R,sk);
   const row=x=>{const [gid,name,e,min,note,end,ev]=x.cur,pid=gid&&GID2[gid],m=pid&&mkt(pid),ini=name.replace(/^\[[^\]]*\] /,"").split(" ").map(w=>w[0]).join("").slice(0,2);
     const info=[bfDur(min)+(min?` (${fmt(Math.ceil(480/min))} for 8 h)`:""),m?`${short(m[0])} · ${m[1]?fmt(m[1])+" for sale":"none for sale"}`:"",end?`ends in ${dur(end-Date.now())}`:"",note||""].filter(Boolean).map(esc).join(" · ");
@@ -2735,15 +2755,16 @@ function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const
     else if(r.exp)out.push(`One craft: ${fmt(r.exp)} → <b>${fmt(Math.round(r.exp*(1+sum.exp/100)))} EXP</b> with the ticked buffs alone.`);else out.push("The game data has no EXP for this recipe.")}
   return `<h3>Recommended buffs · ${esc(LSKN[sk])}</h3><section class="bfs"><div class="seg" role="group" aria-label="What to maximize"><button data-bfgoal="lt" class="${g==="lt"?"on":""}" aria-pressed="${g==="lt"}">Maximize LT</button><button data-bfgoal="exp" class="${g==="exp"?"on":""}" aria-pressed="${g==="exp"}">Maximize EXP</button></div>
     <p class="bfsum"><b>+${fmt(sum.lt)} LT</b><b>+${fmt(sum.exp)}% EXP</b>${bfMast(sk)?`<b>+${fmt(sum.m)} mastery</b>`:""}${timed&&sum.t?`<b>−${+sum.t.toFixed(1)} s per craft</b>`:""}</p>${out.map(t=>`<p class="cltout">${t}</p>`).join("")}
+    ${r?`<label class="chk"><input type="checkbox" data-bfcalc${BF.calc?" checked":""}> Use these buffs in the calculator (mastery and EXP)</label>`:""}
     ${sec("use")}${sec("ev")}${sec("on")}
     <p class="note">Only one buff of each row counts at a time. Mastery makes more items per craft. Your fairy can use the buffs again when they run out, so bring enough of them for the whole batch.</p></section>`}
 function paintBuffs(id){const b=$("#buffBox");if(b){b.innerHTML=buffHtml(id);b.hidden=!b.innerHTML}}
-function bfSave(){LS.set("bdoct-buff",BF);const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);paintTime(b.dataset.id)}}
+function bfSave(){BF.m=Date.now();BFX={};LS.set("bdoct-buff",BF);pfPush();const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);if(BF.calc||bfWas)renderCalc(b.dataset.id);else paintTime(b.dataset.id)}bfWas=BF.calc}
 document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick]");if(!x)return;
   if(x.dataset.bfpick){const b=$("#buffBox").dataset.id,key=BF.goal+bfSkill(b,recipe(b));(BF.pick[key]=BF.pick[key]||{})[x.dataset.bfpick]=x.dataset.n;bfOpen=x.dataset.bfpick;bfSave();bfOpen="";return}
   if(x.dataset.bfgoal){BF.goal=x.dataset.bfgoal;bfSave();const b=document.querySelector(`[data-bfgoal="${BF.goal}"]`);if(b)b.focus();return}
   const id=$("#buffBox").dataset.id;settings.qty=+x.dataset.bfmake;LS.set("bdoct-set",settings);const i=$("#cQty");if(i)i.value=settings.qty;renderCalc(id);pinSync(id)});
-document.addEventListener("change",e=>{const t=e.target,k=t.dataset&&t.dataset.bfon; if(!k)return;
+document.addEventListener("change",e=>{const t=e.target,k=t.dataset&&t.dataset.bfon;if(t.dataset&&"bfcalc"in t.dataset){BF.calc=t.checked?1:0;bfSave();return}if(!k)return;
   const on=bfOpt(k,BUFFS.find(b=>b[0]===k)[2]),S=on?BF.on:BF.off;if(on?t.checked:!t.checked)S[k]=1;else delete S[k];bfSave()});
 /* ================= GRIND ================= */
 /* links every grind drop to its item page (it.gg) */
@@ -2861,7 +2882,7 @@ const libD={};let libQ={},libT=0;
 const libGet=(f,then)=>{if(libD[f])return libD[f];lazyJson(LIB+f+".json").then(d=>{libD[f]=d;then()}).catch(()=>{const p=$("#view .libload");if(p)p.textContent="Couldn't load this page. Try again in a moment."});return null};
 const libWait=t=>{$("#view").innerHTML=`<div class="home"><h2>${t}</h2><p class="note libload">Loading…</p></div>`};
 const libCrumb=(t,h,x)=>`<div class="crumb"><a href="#${h}">${t}</a> › <b>${esc(x)}</b></div>`;
-function renderLib(sub){const s=sub||"";({[LST]:renderLs,[SKL]:renderSkills,[JNL]:renderJournals,[AFT]:renderAfk})[tab](s)}
+function renderLib(sub){const s=sub||"";({[LST]:renderLs,[SKL]:renderSkills,[JNL]:renderJournals,[AFT]:renderAfk,[SLT]:renderList2})[tab](s)}
 const libSub=()=>{const m=/^#\w+\/(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]):""};
 const libRe=()=>{if(LIBTABS.includes(tab)&&!DB[location.hash.slice(1)])renderLib(libSub())};
 /* ---- class skills */
@@ -3374,7 +3395,7 @@ if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*play
    Recipe pages, Guides, About, Contact, "Use with Claude" are separate pages of the site. In the app a new tab doesn't exist, so
    they open in a floating window like the official pages (13e-reader.js): the text of the page, without its header and scripts. */
 /* the packed page can be older than the site, or missing: /pa holds the current ones as data the app can download (build.py) */
-const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.1b52d874.json","/guide/archaeologists-map":"guide-archaeologists-map.3115aa0f.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.18c9b0ef.json","/guide/cooking":"guide-cooking.05129329.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.45ba3fb0.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.d9e4f4c0.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.67be9720.json","/guide/la-orzeca":"guide-la-orzeca.9b16d670.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.5b1b0802.json","/guide/nouverikant":"guide-nouverikant.5d8a26db.json","/guide/odores-spirit-essence":"guide-odores-spirit-essence.ff9f465f.json","/guide/ornettes-spirit-essence":"guide-ornettes-spirit-essence.770f7b33.json","/guide/processing":"guide-processing.b80a7adb.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.aaeef7c0.json","/guide/star-of-nostos":"guide-star-of-nostos.00c4ce63.json","/guide/upgraded-compass":"guide-upgraded-compass.0175b008.json","/guide/upgraded-telescope":"guide-upgraded-telescope.dc5e3b8a.json","/guide/vendor-ingredients":"guide-vendor-ingredients.0fd967bf.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.415f0ed9.json","/guides":"guides.ba43b7ca.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fcfc220a.json"};
+const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.1b52d874.json","/guide/archaeologists-map":"guide-archaeologists-map.3115aa0f.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.18c9b0ef.json","/guide/cooking":"guide-cooking.05129329.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.45ba3fb0.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.d9e4f4c0.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.67be9720.json","/guide/la-orzeca":"guide-la-orzeca.9b16d670.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.5b1b0802.json","/guide/nouverikant":"guide-nouverikant.5d8a26db.json","/guide/odores-spirit-essence":"guide-odores-spirit-essence.ff9f465f.json","/guide/ornettes-spirit-essence":"guide-ornettes-spirit-essence.770f7b33.json","/guide/processing":"guide-processing.b80a7adb.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.aaeef7c0.json","/guide/star-of-nostos":"guide-star-of-nostos.00c4ce63.json","/guide/upgraded-compass":"guide-upgraded-compass.0175b008.json","/guide/upgraded-telescope":"guide-upgraded-telescope.dc5e3b8a.json","/guide/vendor-ingredients":"guide-vendor-ingredients.0fd967bf.json","/guide/worker-nodes":"guide-worker-nodes.7430c0d2.json","/recipes":"recipes.415f0ed9.json","/guides":"guides.ba43b7ca.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.6e1f00a0.json"};
 if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recipes|guides|about|contact|claude|privacy|recipe\/[\w%'.-]+|guide\/[\w-]+)$/;
   const shut=()=>{if(!box)return;box.remove();box=null;hist=[];if(last&&last.isConnected)last.focus({preventScroll:true})};
   const top=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px"};
@@ -3522,7 +3543,7 @@ const pinPos=v=>{$("#pinPos").innerHTML=[["tl","Top left"],["t","Top"],["tr","To
 function pinSet(st){if(!PINAPP)return;$("#pinSet").hidden=$("#scPinL").hidden=false;$("#scPin").value=st.shortcuts.pin||"";pinPos(st.pinPos||"r")}
 /* ================= CRAFT TIME (calculator), AFK PLANNER (#afk) AND STOCK ALERTS ================= */
 const AFSK=["alchemy","cooking","processing"],AFN={alchemy:SK_ALC,cooking:SK_COOK,processing:SK_PRO};
-let AF=Object.assign({sk:"alchemy",h:8,sort:"profit",have:{},mk:0,bf:0,loss:0,big:1},LS.get("bdoct-afk",{}));
+let AF=Object.assign({sk:"alchemy",h:8,sort:"profit",have:{},mk:0,bf:0,loss:0,big:1,deep:1},LS.get("bdoct-afk",{}));
 settings.sec=settings.sec||{};
 const saveSet=()=>LS.set("bdoct-set",settings),afSave=()=>LS.set("bdoct-afk",AF);
 const secTxt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h${m?` ${m} min`:""}`:m?`${m} min`:`${s} s`};
@@ -3552,20 +3573,21 @@ $("#view").addEventListener("click",e=>{const b=e.target.closest("[data-cfill]")
 /* ---- the planner */
 const afHave=()=>new Map(Object.entries(AF.have).filter(([k])=>DB[k]).map(([k,n])=>[k,n>0?n:Infinity]));
 let AFM={k:"",s:null};const afMats=()=>{const n=Object.keys(DB).length+AF.sk;if(AFM.k!==n){const s=new Set();for(const k in DB)for(const r of DB[k].r||[])if(r.sk===AFN[AF.sk]&&(AF.sk==="processing"||!r.pt))for(const x of r.i){s.add(x[0]);for(const a of x[2]||[])s.add(a)}AFM={k:n,s}}return AFM.s};
-function afRun(){const sk=AF.sk,name=AFN[sk],bf=AF.bf?bfSum(bfRows(sk,BF.goal,null),sk).lt:0,lt=ltFree()+bf,s=ctSec(sk,0),max=s&&AF.h?Math.floor(AF.h*3600/s):0,lvl=SKILLS[sk]||0,xp=1+(LDB?lifeSkill(sk).exp:0)/100,have=afHave(),L=[],gone={};COST={};
+function afRun(){const sk=AF.sk,name=AFN[sk],bf=AF.bf?bfSum(bfRows(sk,BF.goal,null),sk).lt:0,lt=ltFree()+bf,s=ctSec(sk,0),max=s&&AF.h?Math.floor(AF.h*3600/s):0,o={mk:AF.mk,deep:AF.deep,time:s&&AF.h?AF.h*3600:0,secs:settings.sec},lvl=SKILLS[sk]||0,xp=1+(LDB?skillNow(sk).exp:0)/100,have=afHave(),L=[],gone={};COST={};
   for(const k in DB){const r=recipe(k);if(!r||r.sk!==name||(sk!=="processing"&&r.pt)||r.fx||r.self||r.pt==="Guild Processing"||/lightstone/.test(k))continue;if(lvl&&r.lv&&lvToN(r.lv)>lvl)continue;
-    const x=aplPlan(k,lt,have,{max,mk:AF.mk});if(!x)continue;if(x.miss){gone[x.miss]=(gone[x.miss]||0)+1;continue}
-    x.sec=s*x.c;x.xp=x.exp*x.c*xp;x.pt=r.pt;if(AF.sort==="exp"?!x.xp:!AF.loss&&x.total<=0)continue;L.push(x)}
+    const x=aplPlan(k,lt,have,o);if(!x)continue;if(x.miss){gone[x.miss]=(gone[x.miss]||0)+1;continue}
+    x.xp*=xp;x.pt=r.pt;if(AF.sort==="exp"?!x.xp:!AF.loss&&x.total<=0)continue;L.push(x)}
   const big=L.filter(x=>x.c>=500),few=AF.big&&!big.length&&L.length;if(AF.big&&big.length)L.splice(0,L.length,...big);
   const key={profit:x=>x.total,exp:x=>x.xp,time:x=>x.c}[AF.sort];L.sort((a,b)=>key(b)-key(a)||b.total-a.total);
   return {L,few,gone:Object.entries(gone).sort((a,b)=>b[1]-a[1]).slice(0,6),lt,s,max,bf}}
 const afBy=x=>x.by==="time"?"your hours":x.by?`stock of ${nm(x.by)}`:"your weight";
-function afRow(x,s){const src={npc:"NPC",market:"market",have:"you have it"};
-  return `<details class="afr"><summary>${slot(x.id,40)}<span class="afn"><b class="n${DB[x.id].gr||0}">${esc(nm(x.id))}</b><small>${x.pt?esc(x.pt)+" · ":""}limited by ${esc(afBy(x))}</small></span>
+function afRow(x,s){const src={npc:"NPC",market:"market",have:"you have it",make:"make it first, see below"};
+  return `<details class="afr"><summary>${slot(x.id,40)}<span class="afn"><b class="n${DB[x.id].gr||0}">${esc(nm(x.id))}</b><small>${x.pt?esc(x.pt)+" · ":""}${x.steps.length?`make ${esc(x.steps.map(z=>nm(z.k)).join(", "))} first · `:""}limited by ${esc(afBy(x))}</small></span>
     <span class="afvs"><span class="afv"><small>Crafts</small><b>${fmt(x.c)}</b></span><span class="afv"><small>Time</small><b>${s?secTxt(x.sec):"—"}</b></span><span class="afv"><small>Profit</small><b class="${x.total>=0?"pos":"neg"}">${x.total<0?"−":""}${short(Math.round(Math.abs(x.total)))}</b></span><span class="afv"><small>EXP</small><b>${x.xp?short(Math.round(x.xp)):"—"}</b></span></span></summary>
     <div class="afb"><p class="note">Bring ${fmtLT(x.w*x.c)} of ingredients. Makes about ${fmt(Math.floor(x.c*x.out))}.${x.stock?` ${fmt(x.stock)} already for sale on the market.`:""}</p>
     <ul>${x.L.map(b=>{const need=b.q*x.c,m=mkt(b.k);return `<li>${slot(b.k,32)}<span><a href="#${esc(b.k)}" class="n${DB[b.k].gr||0}">${fmt(need)}× ${esc(nm(b.k))}</a><small>${src[b.from]}${b.from==="market"?`, ${fmt(m[1])} for sale at ${short(m[0])}`:b.from==="npc"?`, ${fmt(b.c)} each`:""}${b.own&&b.from!=="have"?`, you have ${fmt(b.own)}`:""}</small></span></li>`}).join("")}</ul>
-    <button class="pri" data-afopen="${esc(x.id)}" data-q="${Math.max(1,Math.floor(x.c*x.out))}">Open in the calculator</button></div></details>`}
+    ${x.steps.map(z=>`<div class="afst"><b>Make first: ${fmt(z.want)}× ${esc(nm(z.k))}</b><p class="note">${fmt(z.n)} crafts, ${esc(pinWhere(z.r)||z.r.sk)}. The ingredients weigh ${fmtLT(z.w)}.</p><ul>${z.subs.map(y=>`<li>${slot(y.k,32)}<span><a href="#${esc(y.k)}" class="n${DB[y.k].gr||0}">${fmt(y.q*z.n)}× ${esc(nm(y.k))}</a><small>${src[y.from]}${y.from==="market"?`, ${fmt(mkt(y.k)[1])} for sale at ${short(mkt(y.k)[0])}`:y.from==="npc"?`, ${fmt(y.c)} each`:""}</small></span></li>`).join("")}</ul></div>`).join("")}
+    <div class="acts"><button class="pri" data-mk="${esc(x.steps.map(z=>z.k).join(","))}" data-by="${esc(x.L.filter(b=>!b.mk).map(b=>b.k).join(","))}" data-afopen="${esc(x.id)}" data-q="${Math.max(1,Math.floor(x.c*x.out))}">Open in the calculator</button><button data-mk="${esc(x.steps.map(z=>z.k).join(","))}" data-by="${esc(x.L.filter(b=>!b.mk).map(b=>b.k).join(","))}" data-sladd="${esc(x.id)}" data-q="${Math.max(1,Math.floor(x.c*x.out))}">🛒 Add to shopping list</button></div></div></details>`}
 function afResult(){if(!MARKET)return `<p class="note">Loading the market prices…</p>`;if(!(settings.lt>0))return `<p class="cltout">Type your weight limit to see what you can craft.</p>`;
   const R=afRun(),n=R.L.length;
   return `<p class="cltout"><b>${fmtLT(R.lt)}</b> free${R.bf?` (with ${fmt(R.bf)} LT of buffs)`:""}${R.max?`, up to <b>${fmt(R.max)} crafts</b> in ${+(+AF.h).toFixed(1)} h`:""}. ${n?`${fmt(n)} recipe${n>1?"s":""} with every ingredient available now${R.few?", but none reaches 500 crafts":""}.`:""}${R.s?"":" Type the seconds per craft to see the time."}</p>
@@ -3577,7 +3599,7 @@ function renderAfk(){const v=$("#view"),sk=AF.sk;if(!LDB)loadLife().then(()=>{if
   v.innerHTML=`<div class="home"><h2>${AFT}</h2><p class="note lnote">What to leave crafting with the weight and time you have, using only ingredients you can get right now.</p>
   <div class="lbar"><div class="seg" role="group" aria-label="Life skill">${AFSK.map(k=>seg("afk",k,sk,AFN[k])).join("")}</div><div class="seg" role="group" aria-label="Sort by">${seg("afs","profit",AF.sort,"Most profit")}${seg("afs","exp",AF.sort,"Most EXP")}${seg("afs","time",AF.sort,"Most crafts")}</div></div>
   <div class="afq"><div class="prow">${num("aLt","Weight limit (LT)",settings.lt,"e.g. 3469","The second number of your inventory's weight")}${num("aLtc","Already carrying (LT)",settings.ltc,"0","What your inventory weighs before the ingredients")}${num("aH","Hours",AF.h,"8","How long you will be away")}${num("aSec","Seconds per craft",settings.sec[sk]&&+settings.sec[sk].toFixed(2),"e.g. 1.6","The time the game shows for one craft")}</div>
-  <div class="afc">${chk("mk","Central Market only (no NPC)")}${chk("bf","Add the LT of my ticked buffs")}${chk("big","Only batches of 500+ crafts")}${chk("loss","Show losses")}<label class="chk"><input type="checkbox" id="aVp"${settings.vp?" checked":""}> Value Pack</label></div>
+  <div class="afc">${chk("mk","Central Market only (no NPC)")}${chk("bf","Add the LT of my ticked buffs")}${chk("deep","Make missing ingredients first")}${chk("big","Only batches of 500+ crafts")}${chk("loss","Show losses")}<label class="chk"><input type="checkbox" id="aVp"${settings.vp?" checked":""}> Value Pack</label></div>
   <div class="afh"><label>I already have<input id="aHave" type="search" autocomplete="off" placeholder="Search an ingredient…"></label><div id="aSug" class="lchips"></div><div id="aChips" class="afx"></div></div></div>
   <div id="aOut"></div><div id="aWatch"></div></div>`;afPaint()}
 function afPaint(){const o=$("#aOut");if(!o)return;const open=[...o.querySelectorAll("details[open] [data-afopen]")].map(b=>b.dataset.afopen);o.innerHTML=afResult();for(const k of open){const b=o.querySelector(`[data-afopen="${CSS.escape(k)}"]`);if(b)b.closest("details").open=true}
@@ -3590,7 +3612,9 @@ $("#view").addEventListener("input",e=>{const t=e.target,v=Math.max(0,+t.value||
   if(t.id==="aLt")settings.lt=v;else if(t.id==="aLtc")settings.ltc=v;else if(t.id==="aSec")settings.sec[AF.sk]=v;else if(t.id==="aH")AF.h=v;else return;saveSet();afSave();afSoon()});
 $("#view").addEventListener("change",e=>{const t=e.target;if(t.dataset.afc){AF[t.dataset.afc]=t.checked?1:0;afSave();afPaint()}else if(t.id==="aVp"){settings.vp=t.checked;saveSet();afPaint()}
   else if(t.dataset.wmin){const w=WATCH[t.dataset.wmin];if(w){w.n=Math.max(1,Math.floor(+t.value||1));const m=mkt(t.dataset.wmin);w.f=m&&m[1]>=w.n?1:0;wSave();watchDraw(t.dataset.wmin)}}});
-$("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[data-afs],[data-afa],[data-afx],[data-afopen],[data-watch]");if(!x)return;const D=x.dataset;
+$("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[data-afs],[data-afa],[data-afx],[data-afopen],[data-watch],[data-mk]");if(!x)return;const D=x.dataset;
+  /* the calculator and the list follow the plan: made ingredients are crafted, the others bought */
+  if("mk"in D){for(const k of D.mk.split(","))if(k)buy[k]=false;for(const k of D.by.split(","))if(k&&recipe(k))buy[k]=true;LS.set("bdoct-buy",buy);if(D.sladd)return}
   if(D.watch){e.preventDefault();toggleWatch(D.watch);return}
   if(D.afopen){settings.qty=+D.q;saveSet();const k=D.afopen;qtyFor=k;location.hash=k;return}
   if(D.afk){AF.sk=D.afk;afSave();const y=$("#view").scrollTop;renderAfk();$("#view").scrollTop=y;return}
@@ -3616,6 +3640,68 @@ function watchCheck(){WATCH=LS.get("bdoct-watch",{});let ch=0;const hit=[];for(c
   if(A&&A.notify){A.notify(title,body,AFT);return}
   (async()=>{try{if(!("Notification"in window)||Notification.permission!=="granted")return;const reg="serviceWorker"in navigator?await navigator.serviceWorker.getRegistration():null,o={body,tag:"bdoct-stock",icon:"icon-192.png"};if(reg)reg.showNotification(title,o);else new Notification(title,o)}catch(e){}})()}
 function paintWatch(){const b=$("#aWatch");if(!b)return;const K=Object.keys(WATCH).filter(k=>DB[k]);b.innerHTML=K.length?`<h3>My stock alerts (${K.length})</h3><p class="note">Checked every 30 minutes while the site or the app is open. Items with many preorders can sell before they show up here.</p><div class="afg">${K.map(k=>`<div>${slot(k,36)}<span><a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a></span>${watchBtn(k)}</div>`).join("")}</div>`:""}
+/* ================= SHOPPING LIST (#list) =================
+   Recipes with an amount; what they need is counted together by the calculator's rules (buy instead, chosen ingredients, "Have")
+   and split into Central Market, NPCs (fewest and nearest stops from the town you are in) and what nobody sells. */
+let SL=Object.assign({i:{},town:"Heidel"},LS.get("bdoct-list",{}));
+const slSave=()=>{SL.m=Date.now();LS.set("bdoct-list",SL);pfPush();slPin()};
+const slKeys=()=>Object.keys(SL.i).filter(k=>DB[k]&&recipe(k));
+const slTowns=()=>[...new Set(Object.values(NODES).filter(isTown).map(n=>n.n))].sort((a,b)=>a.localeCompare(b));
+function slAdd(id,q){SL.i[id]=(SL.i[id]||0)+Math.max(1,Math.round(q));slSave()}
+/* everything still needed: {market:[[k,need,left]], stops:[{n,km,L}], other:[…]} */
+function slRun(){const tot={};for(const k of slKeys())leaves(calc(k,SL.i[k],new Set()),tot);const market=[],npc=[],other=[],R={tot,market,other,stops:[],silver:{m:0,n:0},lt:0};
+  for(const k of Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b)))){const need=tot[k],left=Math.max(0,need-(+have[k]||0)),e=[k,need,left],v=vendorPrice(k)&&(DB[k].vd||[]).some(x=>VNPC[x]),m=mkt(k);R.lt+=left*wtOf(k);
+    if(v){npc.push(e);R.silver.n+=left*vendorPrice(k)}else if(m){market.push(e);R.silver.m+=left*(prices[k]||m[0])}else other.push(e)}
+  /* NPC stops: again and again the one with the best distance per item it sells of what is left (weighted set cover) */
+  const T=Object.values(NODES).find(n=>isTown(n)&&n.n===SL.town)||Object.values(NODES).find(n=>isTown(n)&&n.n==="Heidel")||{x:0,z:0},todo=new Map(npc.map(e=>[e[0],e]));
+  while(todo.size){const C={};for(const [k] of todo)for(const v of DB[k].vd)if(VNPC[v])(C[v]??=[]).push(k);
+    let best=null,bs=Infinity;for(const v in C){const n=VNPC[v],km=Math.hypot(n[2]-T.x,n[3]-T.z)/1e5,s=(km+3)/C[v].length;if(s<bs){bs=s;best={n,km,ks:C[v]}}}
+    if(!best)break;R.stops.push({n:best.n,km:best.km,L:best.ks.map(k=>todo.get(k))});for(const k of best.ks)todo.delete(k)}
+  R.stops.sort((a,b)=>a.km-b.km);return R}
+function slRow([k,need,left],how){const m=mkt(k),v=vendorPrice(k),p=how==="npc"?v:m?prices[k]||m[0]:0,low=how==="market"&&left&&m[1]<left;
+  return `<div class="slr${left?"":" ok"}"><input type="checkbox" data-slgot="${esc(k)}" data-need="${need}"${left?"":" checked"} aria-label="Got all ${esc(nm(k))}">${slot(k,36)}<span class="sln"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><small>${left?`${fmt(left)} to get${left<need?` of ${fmt(need)}`:""}`:`${fmt(need)}, you have them`}${p&&left?` · ${short(p)} each`:""}</small>${low?`<small class="low">${m[1]?`only ${fmt(m[1])} for sale`:"none for sale now"}</small>`:""}${how==="other"&&left?farmHint(k)||(recipe(k)?`<small>Has a recipe: open it to craft it</small>`:""):""}</span>
+    <label class="slh">Have<input type="number" min="0" inputmode="numeric" data-slhave="${esc(k)}" value="${have[k]||""}" placeholder="0"></label><b>${p&&left?short(Math.round(p*left)):""}</b>${low?watchBtn(k):""}</div>`}
+function renderList2(){const v=$("#view"),K=slKeys(),R=K.length?slRun():null,n=R?Object.keys(R.tot).length:0,sec=(t,note,L,how)=>L.length?`<h3>${t}</h3>${note?`<p class="note">${note}</p>`:""}<div class="slb">${L.map(e=>slRow(e,how)).join("")}</div>`:"";
+  if(!K.length){v.innerHTML=`<div class="home"><h2>${SLT}</h2><p class="note lnote">Everything you still need for the recipes you choose, split by where to buy it.</p><div class="afq"><p class="note">Your list is empty. Open a recipe, set the amount and press <b>Add to shopping list</b>. The AFK Planner has the same button.</p><div class="acts"><button class="pri" data-go="afk">Open the AFK Planner</button></div></div></div>`;return}
+  const pinned=PIN&&PIN.k==="list";
+  v.innerHTML=`<div class="home"><h2>${SLT}</h2><p class="note lnote">Everything you still need for the recipes you choose, split by where to buy it.</p>
+  <div class="lbar"><label class="slt">I'm in<select id="slTown">${slTowns().map(t=>`<option${t===SL.town?" selected":""}>${esc(t)}</option>`).join("")}</select></label>${PINAPP?`<button id="slPinB" class="${pinned?"on":""}" aria-pressed="${!!pinned}">${pinHtml(pinned)}</button>`:""}<button id="slClear">Empty the list</button></div>
+  <div class="afq"><b>To craft</b><div class="afx">${K.map(k=>`<div>${slot(k,30)}<a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a><input type="number" min="1" data-slq="${esc(k)}" value="${SL.i[k]}" aria-label="How many ${esc(nm(k))}"><button data-slx="${esc(k)}" aria-label="Remove ${esc(nm(k))}">✕</button></div>`).join("")}</div>
+  <p class="cltout">${fmt(n)} material${n>1?"s":""}: <b>${short(Math.round(R.silver.m))}</b> on the market and <b>${short(Math.round(R.silver.n))}</b> at NPCs. What is left weighs <b>${fmtLT(R.lt)}</b>.</p></div>
+  ${sec("Central Market",MARKET?`EU stock and base prices, updated ${ago(MARKET.t)}.`:"",R.market,"market")}
+  ${R.stops.length?`<h3>NPCs</h3><p class="note">The fewest and nearest stops from ${esc(SL.town)}.</p>${R.stops.map((s,i)=>`<div class="sls"><div class="slsh"><b>${esc(s.n[0])}</b><span>${esc([s.n[1],s.n[4]].filter(Boolean).join(", "))}</span><small>${s.km<.05?"in town":`${s.km.toFixed(1)} km in a straight line`}</small><button data-slmap="${i}">Show on map</button></div><div class="slb">${s.L.map(e=>slRow(e,"npc")).join("")}</div></div>`).join("")}`:""}
+  ${sec("Not sold","Gather, farm or craft these.",R.other,"other")}
+  <p class="note">The amounts follow the calculator: what you set to "buy instead", the ingredients you swapped and what you typed in "Have" count here too.</p></div>`}
+const slRe=()=>{if(tab===SLT&&!DB[location.hash.slice(1)]){const v=$("#view"),y=v.scrollTop;renderList2();v.scrollTop=y}};
+$("#view").addEventListener("change",e=>{const t=e.target,D=t.dataset;
+  if(t.id==="slTown"){SL.town=t.value}
+  else if(D.slq){SL.i[D.slq]=Math.max(1,Math.floor(+t.value||1))}
+  else if(D.slgot){if(t.checked)have[D.slgot]=+D.need;else delete have[D.slgot];LS.set("bdoct-have",have)}
+  else if(D.slhave){const v=Math.max(0,Math.floor(+t.value||0));if(v)have[D.slhave]=v;else delete have[D.slhave];LS.set("bdoct-have",have)}
+  else return;slSave();slRe()});
+$("#view").addEventListener("click",e=>{const x=e.target.closest("#slPinB,#slClear,[data-slx],[data-slmap],[data-sladd]");if(!x)return;const D=x.dataset;
+  if(D.sladd){slAdd(D.sladd,+D.q||settings.qty);x.textContent="✓ In your shopping list";x.classList.add("on");return}
+  if(x.id==="slPinB"){PINAPP.set(PIN&&PIN.k==="list"?null:slPinData()).then(s=>{PIN=s;slRe()});return}
+  if(D.slmap){const s=slRun().stops[+D.slmap];if(s)openMap([],s.n[0]+" — "+(s.n[4]||""),[[s.n[2],s.n[3],s.n[0]+(s.n[1]?" · "+s.n[1]:""),"🛒",npcIcon(s.n[1])]]);return}
+  if(x.id==="slClear")SL.i={};else delete SL.i[D.slx];slSave();slRe()});
+/* over the game: only what is still missing, under the place that sells it */
+function slPinData(){const R=slRun(),ic=k=>{const s=iconSrcs(DB[k]||{})[0];return s?`<img src="${/^icons\//.test(s)?"/"+s:esc(s)}" alt="">`:"<i></i>"},row=([k,,l])=>`<div class="r">${ic(k)}<span class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</span><p><b>${fmt(l)}</b></p></div>`;
+  const sec=(t,s,L)=>{L=L.filter(e=>e[2]);return L.length?`<div class="g"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</div>${L.map(row).join("")}`:""};
+  const h=sec("Central Market","",R.market)+R.stops.map(s=>sec(s.n[0],[s.n[1],s.n[4]].filter(Boolean).join(", "),s.L)).join("")+sec("Not sold","",R.other);
+  return {k:"list",q:1,css:PINCSS+"#pin{width:240px}#pin.two{width:470px}#pin.two .l{display:block;columns:2;column-gap:14px}.r{break-inside:avoid}.g{padding:7px 0 3px;border-bottom:1px solid #6d5c33;break-after:avoid;break-inside:avoid}.g b{color:#f0d48f;font-weight:600}.g small{display:block}",html:`<div class="h"><div><b>Shopping list</b><small>${slKeys().map(k=>esc(nm(k))).join(", ")}</small></div></div><div class="l">${h||`<div class="r"><span>You have everything.</span></div>`}</div>`}}
+function slPin(){if(PINAPP&&PIN&&PIN.k==="list")PINAPP.set(slKeys().length?slPinData():null).then(s=>{PIN=s})}
+
+/* ================= BUFFS AND LIST IN THE ACCOUNT ================= */
+let pfT=0,PFU=LS.get("bdoct-prefs-u","");const pfBody=()=>JSON.stringify({prefs:{b:BF,l:SL}});
+function pfPush(){if(!ME)return;clearTimeout(pfT);pfT=setTimeout(()=>{pfT=0;api("prefs",JSON.parse(pfBody())).catch(()=>{})},1500)}
+addEventListener("pagehide",()=>{if(pfT&&ME){clearTimeout(pfT);pfT=0;try{fetch("/api/prefs",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:pfBody()})}catch(e){}}});
+/* login: of the buffs and of the list, the newest wins (this device or the account); logout: an account's choices leave the device */
+function pfUser(u,off){const clean=()=>{BF={goal:"lt",off:{},on:{},pick:{}};SL={i:{},town:"Heidel"}},keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);LS.set("bdoct-prefs-u",PFU);BFX={}};
+  if(!u){if(PFU&&!off){PFU="";clean();keep()}return}
+  if(PFU&&PFU!==u.key)clean();PFU=u.key;const P=u.prefs||{};let up=0;
+  if(P.b&&(P.b.m||0)>(BF.m||0))BF=Object.assign({goal:"lt",off:{},on:{},pick:{}},P.b);else if((BF.m||0)>((P.b||{}).m||0))up=1;
+  if(P.l&&(P.l.m||0)>(SL.m||0))SL=Object.assign({i:{},town:"Heidel"},P.l);else if((SL.m||0)>((P.l||{}).m||0))up=1;keep();if(up)pfPush()}
+addEventListener("storage",e=>{if(e.key==="bdoct-list"){SL=Object.assign({i:{},town:"Heidel"},LS.get("bdoct-list",{}));slRe()}else if(e.key==="bdoct-buff"){BF=Object.assign({goal:"lt",off:{},on:{},pick:{}},LS.get("bdoct-buff",{}));BFX={}}});
 /* ================= ADS & DONATIONS =================
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
@@ -3657,14 +3743,14 @@ function renderDownload(){const lin=/Linux/.test(navigator.userAgent)&&!/Android
 function renderPrivacy(){$("#view").innerHTML=`<div class="home priv"><h2>Privacy Policy</h2><p class="note">Last updated: December 26, 2026</p>
 <p>BDO Crafting Table (bdocraft.com and its desktop app for Windows and Linux) is a free, fan-made tool for Black Desert players. This page explains what we keep, why, and what you can do about it. We keep as little as we can.</p>
 <h3>Without an account</h3><ul>
-<li><b>Settings on your device.</b> Favorites, filters, map layers, boss notifications and similar settings are saved in your browser's local storage. They never leave your device unless you log in (then your gear, life skills, class, saved recipes and Treasure Codex are saved to your account).</li>
+<li><b>Settings on your device.</b> Favorites, filters, map layers, boss notifications and similar settings are saved in your browser's local storage. They never leave your device unless you log in (then your gear, life skills, class, saved recipes, Treasure Codex, recommended buffs and shopping list are saved to your account).</li>
 <li><b>Visit counts.</b> To see how much the site is used, your browser makes a random visitor number (not linked to who you are). With it we count daily page views, the country (from the network, not your exact location), whether it's a phone or computer, and whether it's the site or the app. We don't store your IP address. Daily totals are kept for about 13 months.</li>
 <li><b>Cloudflare Web Analytics</b> also counts visits, without cookies.</li>
 <li><b>Suggestions without an account</b> keep the name you type and the text. To stop spam, we keep a one-way hash of your IP address next to it, never the IP itself.</li></ul>
 <h3>With an account</h3><ul>
 <li>Your <b>username</b> (only you see it), your <b>nickname</b> (what others see), your <b>password</b> (stored only as a salted hash we can't read), and your <b>2FA key</b> if you use an authenticator app.</li>
 <li>Your <b>e-mail</b>, if you add one. We use it only to send you codes: to confirm the e-mail, and to reset your password. No newsletters. The codes are sent through <b>Resend</b>.</li>
-<li>What you save in your profile: class, gear (AP/DP), life skill levels, saved recipes, Treasure Codex, and your suggestions.</li>
+<li>What you save in your profile: class, gear (AP/DP), life skill levels, saved recipes, Treasure Codex, recommended buffs, shopping list, and your suggestions.</li>
 <li>A <b>login cookie</b> (bdoct_s) that keeps you logged in for 30 days. It's needed for the account to work.</li></ul>
 <h3>Donations</h3><p>Donations are paid on <b>Stripe</b>'s page. Stripe handles your card or wallet; we never see or store card details. We receive the amount, the date and which account donated, so we can add the Donator tag and remove ads. Stripe's privacy policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</p>
 <h3>Ancient Adventurer (the app's assistant)</h3><p>The desktop app has an assistant that first answers from the app's own data, on your computer. When it can't, your question, the last few messages of that chat and your time zone go to our server, where an open AI model run by <b>Cloudflare</b> (Workers AI) writes the answer. No account or name goes with them, and we don't keep them unless you chose to share your questions (below); for the daily limit we keep a count under a one-way hash of your IP, deleted the next day. Only if you press <b>"Send log"</b> on a question it couldn't answer do we keep that question, what it understood of it, and the app version, with no account or name attached (your IP only as a one-way hash, to stop spam). We use these logs to teach it new questions.</p>
@@ -3880,7 +3966,7 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
   [id=>/^codex(\/|$)/.test(id),id=>{setTabVar(HOME);renderCodex(id)}],
   [id=>/^tab\//.test(id),id=>{const t=decodeURIComponent(id.slice(4));history.replaceState(null,"","#");if(TABS.includes(t))setTabVar(t);renderItem("")},1],
-  [id=>/^(lightstones|skills|journals|afk)(\/|$)/.test(id),id=>{const a=id.split("/")[0],b=id.slice(a.length+1);setTabVar({lightstones:LST,skills:SKL,journals:JNL,afk:AFT}[a]);renderLib(b?decodeURIComponent(b):"")}],
+  [id=>/^(lightstones|skills|journals|afk|list)(\/|$)/.test(id),id=>{const a=id.split("/")[0],b=id.slice(a.length+1);setTabVar({lightstones:LST,skills:SKL,journals:JNL,afk:AFT,list:SLT}[a]);renderLib(b?decodeURIComponent(b):"")}],
   [id=>/^cpn-./.test(id),id=>{setTabVar(CPN);renderCoupons(id.slice(4))}],
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],
@@ -4200,7 +4286,7 @@ const hasGear=g=>!!(g&&((g.eq&&Object.keys(g.eq).length)||g.life||g.ap||g.dp));
 /* My recipes (★) follow the account: the server list and this browser's list are merged on login */
 function saveFavs(){if(ME)api("favs",{favs:fav.slice(0,300)}).catch(()=>{})}
 function mergeFavs(u){if(!u||!Array.isArray(u.favs))return;const all=[...new Set([...fav,...u.favs])].slice(0,300);const grew=all.length!==u.favs.length;fav=all;LS.set("bdoct-fav",fav);if(grew)saveFavs()}
-function setUser(u,off){ME=u||null;if(!off)LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);cdUser(ME,off);jnUser(ME,off);
+function setUser(u,off){ME=u||null;if(!off)LS.set("bdoct-in",ME?1:0);paintMe();mergeFavs(ME);cdUser(ME,off);jnUser(ME,off);pfUser(ME,off);
   if(!ME){setSkills({});MYGEAR={ap:0,dp:0};try{localStorage.removeItem("bdoct-gear")}catch(e){}try{lifeLoad()}catch(e){}(listDirty(),render());return}
   setSkills(ME.skills||{});
   /* the server copy wins; the local copy is kept only if it is this account's and the server has none yet */
@@ -5416,13 +5502,27 @@ function aplHave(q,uses){const S=new Set();for(const part of String(q).split(/[(
    have: a Set (has plenty) or a Map item → amount; mk: the market only, no NPC */
 function aplGet(id,have,mk){const own=have.has(id)?have.get?have.get(id):Infinity:0;if(own===Infinity)return {c:0,n:Infinity,from:"have",own};
   const v=mk?0:vendorPrice(id),m=mkt(id);if(v)return {c:prices[id]||v,n:Infinity,from:"npc",own};if(m&&m[1]>0)return {c:prices[id]||m[0],n:m[1]+own,from:"market",own};return own?{c:0,n:own,from:"have",own}:null}
-/* the most crafts of one recipe that fit the weight, the stock and (o.max) the time. {miss} = an ingredient nobody sells now */
+/* the best way to get one ingredient slot among its alternatives: many of them first, then the cheapest */
+function aplPick(x,have,mk,used){let b=null;for(const k of [x[0],...(x[2]||[])]){if(used&&used.has(k))continue;const g=aplGet(k,have,mk),kw=wtOf(k);if(!g||!kw)continue;const n=Math.floor(g.n/x[1]);if(!b||n>=1&&(b.n<1||Math.min(n,3000)*1e9-g.c>Math.min(b.n,3000)*1e9-b.c))b={k,q:x[1],c:g.c,from:g.from,own:g.own,s:g.n,n,w:kw}}return b&&b.n>=1?b:null}
+/* an ingredient made first, from things that can all be got now (one step, no deeper): {k, r, out, subs, n: how many can be made} or {miss} */
+function aplMake(id,have,mk){let best=null,miss=null;for(const r of DB[id].r||[]){if(!/^(Cooking|Alchemy|Processing)$/.test(r.sk)||r.self||r.fx||r.pt==="Guild Processing"||/^Imperial/.test(r.pt||"")||r.i.some(x=>x.en))continue;const lv=SKILLS[r.sk.toLowerCase()];if(lv&&r.lv&&lvToN(r.lv)>lv)continue;
+    const out=outPer(r),subs=[];let n=Infinity,c=0,bad=null;for(const x of r.i){const b=aplPick(x,have,mk);if(!b){bad=x[0];break}subs.push(b);n=Math.min(n,b.n*out);c+=b.c*b.q/out}
+    if(bad){miss=miss||bad;continue}if(!best||n>best.n&&best.n<3000||n>=3000&&c<best.c)best={k:id,r,out,subs,n,c}}
+  return best||(miss?{miss}:null)}
+/* the most crafts of one recipe that fit the weight, the stock and the time. {miss} = an ingredient nobody sells now.
+   o: mk = market only, deep = make first what is missing or scarce, time = seconds there are, secs = seconds per craft of each skill */
 function aplPlan(id,lt,have,o={}){const r=recipe(id);if(!r||r.i.some(x=>x.en))return null;const m=mkt(id),sell=prices[id]||(m?m[0]:0);if(!sell)return null;
-  const out=outPer(r),L=[],used=new Set();let w=0,cap=Infinity,by=null;
-  for(const x of r.i){let b=null;for(const k of [x[0],...(x[2]||[])]){if(used.has(k))continue;const g=aplGet(k,have,o.mk),kw=wtOf(k);if(!g||!kw)continue;const n=Math.floor(g.n/x[1]);if(!b||n>=1&&(b.n<1||Math.min(n,3000)*1e9-g.c>Math.min(b.n,3000)*1e9-b.c))b={k,q:x[1],c:g.c,from:g.from,own:g.own,n,w:kw}}
-    if(!b||b.n<1)return {miss:x[0]};w+=b.w*b.q;if(b.n<cap){cap=b.n;by=b.k}used.add(b.k);L.push(b)}
-  let fit=Math.floor(lt/Math.max(w,wtOf(id)*out)+1e-9),lim=null;if(o.max&&o.max<fit){fit=o.max;lim="time"}const c=Math.min(fit,cap);if(c<1)return null;
-  const cost=L.reduce((a,b)=>a+Math.max(0,b.q*c-(b.own||0))*b.c,0),total=out*sell*(settings.vp?.845:.65)*c-cost;return {id,c,out,L,w,net:total/c,cost,total,by:cap<fit?by:lim,exp:r.exp||0,stock:m?m[1]:0}}
+  const out=outPer(r),L=[],used=new Set(),need={},S={},secs=o.secs||{},s1=+secs[r.sk.toLowerCase()]||0;let w=0,per=s1,cap=Infinity,by=null;
+  const add=(b,q)=>{need[b.k]=(need[b.k]||0)+q;S[b.k]=b};
+  for(const x of r.i){let b=aplPick(x,have,o.mk,used),why=x[0];
+    if(o.deep&&(!b||b.n<1000)){for(const k of [x[0],...(x[2]||[])]){if(used.has(k)||!wtOf(k)||k===id)continue;const M=aplMake(k,have,o.mk);if(!M)continue;if(M.miss){if(k===x[0])why=M.miss;continue}if(M.subs.some(z=>z.k===id))continue;const n=Math.floor(M.n/x[1]);if(n>=1&&(!b||n>b.n))b={k,q:x[1],c:M.c,from:"make",own:0,n,w:wtOf(k),mk:M}}}
+    if(!b)return {miss:why};w+=b.w*b.q;used.add(b.k);L.push(b);
+    if(b.mk){for(const z of b.mk.subs)add(z,z.q*b.q/b.mk.out);per+=b.q/b.mk.out*(+secs[b.mk.r.sk.toLowerCase()]||0)}else add(b,b.q)}
+  for(const k in need){const n=Math.floor(S[k].s/need[k]+1e-9);if(n<cap){cap=n;by=k}}
+  let fit=Math.floor(lt/Math.max(w,wtOf(id)*out)+1e-9),lim=null;if(o.time&&s1){const t=Math.floor(o.time/per);if(t<fit){fit=t;lim="time"}}const c=Math.min(fit,cap);if(c<1)return null;
+  let cost=0,exp=(r.exp||0)*c;for(const k in need)cost+=Math.max(0,need[k]*c-(S[k].own||0))*S[k].c;
+  const steps=L.filter(b=>b.mk).map(b=>{const n=Math.ceil(b.q*c/b.mk.out);if(b.mk.r.sk===r.sk)exp+=(b.mk.r.exp||0)*n;return {k:b.k,n,want:b.q*c,r:b.mk.r,subs:b.mk.subs,w:b.mk.subs.reduce((a,z)=>a+z.w*z.q,0)*n}});
+  const total=out*sell*(settings.vp?.845:.65)*c-cost;return {id,c,out,L,w,steps,net:total/c,cost,total,by:cap<fit?by:lim,sec:s1?per*c:0,xp:exp,exp:r.exp||0,stock:m?m[1]:0}}
 function aiPlan(q,P){const t=aiFix(q),sk=(AISKILL.find(([,re])=>re.test(t))||[])[0],afk=APL_AFK.test(t),asked=aplLt(q);if(!asked&&!(afk&&sk))return null;
   const say=(e,h)=>AIM("plan",e,h),lt=asked||ltFree()||2000,ltT=fmtLT(lt),uses=new Set();for(const k in DB){const r=recipe(k);if(r&&(!sk||r.sk===sk))for(const x of r.i){uses.add(x[0]);for(const a of x[2]||[])uses.add(a)}}
   const have=aplHave(q,uses);
@@ -5432,15 +5532,15 @@ function aiPlan(q,P){const t=aiFix(q),sk=(AISKILL.find(([,re])=>re.test(t))||[])
     if(!sk)return null}
   if(!MARKET)return say(null,`<p>${P?"Os preços do market ainda estão carregando. Pergunte de novo daqui a pouco.":"Market prices are still loading. Ask again in a moment."}</p>`);
   const all=[],long=[],gone={};
-  for(const k in DB){const r=recipe(k);if(!r||r.sk!==sk||(sk!==SK_PRO&&r.pt)||r.fx||/lightstone/.test(k))continue;const x=aplPlan(k,lt,have);if(!x)continue;if(x.miss){gone[x.miss]=(gone[x.miss]||0)+1;continue}if(x.total>0)all.push(x);if(x.c>=500&&x.total>-.2*x.cost)long.push(x)}
+  for(const k in DB){const r=recipe(k);if(!r||r.sk!==sk||(sk!==SK_PRO&&r.pt)||r.fx||/lightstone/.test(k))continue;const x=aplPlan(k,lt,have,{deep:1});if(!x)continue;if(x.miss){gone[x.miss]=(gone[x.miss]||0)+1;continue}if(x.total>0)all.push(x);if(x.c>=500&&x.total>-.2*x.cost)long.push(x)}
   /* a batch to leave running has to be a real batch: a handful of rare crafts is over in a minute */
   const big=all.filter(x=>x.c>=500),L=big.length?big:all;L.sort((a,b)=>b.total-a.total);const T=L.slice(0,5),fill=T.length&&T[0].c<1000&&T[0].by?long.filter(x=>!T.includes(x)).sort((a,b)=>b.total-a.total).slice(0,3):[],dry=Object.entries(gone).sort((a,b)=>b[1]-a[1]).slice(0,3),haveT=[...have].map(nm).join(", ");
   if(!T.length)return say(null,`<p>${P?`Com ${ltT} e o que há agora no market e nos NPCs, nada de ${sk} dá lucro.`:`With ${ltT} and what the market and NPCs have right now, nothing in ${sk} makes a profit.`}</p>`);
-  const a=T[0],from={have:P?"você tem":"you have it",npc:"NPC",market:"market"};
+  const a=T[0],from={have:P?"você tem":"you have it",npc:"NPC",market:"market",make:P?"faça antes":"make it first"};
   return say(nm(a.id),`<p>${P?`Com <b>${ltT}</b>${asked?"":" (não vi seu peso na pergunta)"}, só com ingredientes disponíveis agora${haveT?` e contando a <b>${esc(haveT)}</b> que você tem`:""}, o melhor de <b>${esc(sk)}</b> é:`:`With <b>${ltT}</b>${asked?"":" (your question didn't say how much)"}, using only ingredients available now${haveT?` and the <b>${esc(haveT)}</b> you have`:""}, the best in <b>${esc(sk)}</b> is:`}</p>
   ${aiI(a.id)}<p><b>${fmt(a.c)} crafts</b> (≈${fmt(Math.floor(a.c*a.out))} ${P?"feitos":"made"}) · ${P?"lucro":"profit"} ≈ <b class="aiok">+${short(Math.round(a.total))}</b></p>
-  <p>${P?"Leve":"Bring"} (${fmtLT(a.w*a.c)}):</p>${aiUL(a.L.map(b=>`${fmt(b.q*a.c)}× ${aiI(b.k)} <small>${from[b.from]}${b.from==="market"?` (${fmt(b.n===Infinity?0:mkt(b.k)[1])} ${P?"à venda":"for sale"})`:""}</small>`))}${a.by?aiSmall(`${P?"O que limita é o estoque de":"The limit is the stock of"} ${esc(nm(a.by))}, ${P?"não o peso.":"not the weight."}`):""}
-  ${T.length>1?`<p>${P?"Outras opções:":"Other options:"}</p>${aiUL(T.slice(1).map(x=>`${aiI(x.id)} ${fmt(x.c)} crafts, <b class="aiok">+${short(Math.round(x.total))}</b>${x.by?` <small>(${P?"limitado por":"limited by"} ${esc(nm(x.by))})</small>`:""}`))}`:""}
+  <p>${P?"Leve":"Bring"} (${fmtLT(a.w*a.c)}):</p>${aiUL(a.L.map(b=>`${fmt(b.q*a.c)}× ${aiI(b.k)} <small>${from[b.from]}${b.from==="market"?` (${fmt(b.n===Infinity?0:mkt(b.k)[1])} ${P?"à venda":"for sale"})`:""}</small>`))}${a.steps.map(z=>`<p>${P?"Antes, faça":"First make"} <b>${fmt(z.want)}× ${esc(nm(z.k))}</b> (${fmt(z.n)} crafts, ${esc(z.r.pt||z.r.sk)}): ${z.subs.map(y=>`${fmt(y.q*z.n)}× ${esc(nm(y.k))}`).join(", ")}</p>`).join("")}${a.by?aiSmall(`${P?"O que limita é o estoque de":"The limit is the stock of"} ${esc(nm(a.by))}, ${P?"não o peso.":"not the weight."}`):""}
+  ${T.length>1?`<p>${P?"Outras opções:":"Other options:"}</p>${aiUL(T.slice(1).map(x=>`${aiI(x.id)} ${fmt(x.c)} crafts, <b class="aiok">+${short(Math.round(x.total))}</b>${x.steps.length?` <small>(${P?"faça antes":"make first"}: ${x.steps.map(z=>esc(nm(z.k))).join(", ")})</small>`:""}${x.by?` <small>(${P?"limitado por":"limited by"} ${esc(nm(x.by))})</small>`:""}`))}`:""}
   ${T[0].c<1000&&T[0].by?`<p>${fill.length?(P?"Isso acaba rápido. Para a noite toda, estes enchem mais o peso:":"That is over quickly. For the whole night, these fill more of the weight:"):(P?`Isso acaba rápido, e agora nada de ${sk} com tudo disponível enche os ${ltT} sem prejuízo.`:`That is over quickly, and right now nothing in ${sk} with everything available fills ${ltT} without a loss.`)}</p>${fill.length?aiUL(fill.map(x=>`${aiI(x.id)} ${fmt(x.c)} crafts (${fmtLT(x.w*x.c)}), <b class="${x.total>0?"aiok":"aino"}">${x.total>0?"+":"−"}${short(Math.round(Math.abs(x.total)))}</b>: ${x.L.map(b=>`${fmt(b.q*x.c)}× ${esc(nm(b.k))}`).join(", ")}`)):""}${dry.length?`<p>${P?"O que mais está faltando no market:":"What the market is missing most:"} ${dry.map(([k,n])=>`${aiI(k)} <small>(${n} ${P?"receitas":"recipes"})</small>`).join(" ")}</p>`:""}`:""}
   <p><a href="#afk">${P?"Comparar tudo no AFK Planner ›":"Compare them all in the AFK Planner ›"}</a></p>
   ${aiSmall(P?`Preços e estoque do market EU, atualizados ${ago(MARKET.t).replace("just now","agora").replace(/(\d+) min ago/,"há $1 min").replace(/(\d+) h ago/,"há $1 h")}. O lucro supõe vender tudo pelo preço base; vender muito pode demorar.`:`EU market prices and stock, updated ${ago(MARKET.t)}. The profit assumes everything sells at base price; a big batch can take a while.`)}`)}

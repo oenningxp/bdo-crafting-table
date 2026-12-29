@@ -40,11 +40,18 @@ function bfRows(sk,goal,r){const n=Date.now(),timed=bfTimed(sk,r),o=[];
   return o}
 function bfFx(e,sk,timed,goal){const p=[];if(e.lt)p.push(["lt",`+${fmt(e.lt)} LT`]);const x=bfExp(e,sk);if(x)p.push(["exp",`+${x}% EXP`]);if(bfMast(sk)&&bfM(e,sk))p.push(["m",`+${bfM(e,sk)} mastery`]);if(timed&&e.t)p.push(["t",`−${e.t} s per craft`]);
   return p.sort((a,b)=>(b[0]===goal)-(a[0]===goal)).map(([k,t])=>`<b class="${k===goal?"hi":""}">${t}</b>`).join(" ")}
-let bfOpen="";
+let bfOpen="",bfWas=0;
 const bfDur=m=>!m?"":m>=120&&m%60===0?m/60+" h":m+" min";
 /* active events of the news feed that talk about life EXP, weight or mastery and aren't in the table above */
 function bfNews(){try{return activeEvents().filter(x=>{const s=(steamEvents().find(y=>y.s.title===x.s.title)||x).s;return /life exp|life skill mastery|weight limit/i.test((s.html||"")+" "+(s.title||""))&&!/hot time|grim reaper/i.test(s.title)}).slice(0,4)}catch{return []}}
 function bfSum(R,sk){const s={lt:0,exp:0,m:0,t:0};for(const x of R)if(x.on){const e=x.cur[2];s.lt+=e.lt||0;s.exp+=bfExp(e,sk);s.m+=bfM(e,sk);s.t+=e.t||0}return s}
+/* the ticked buffs on top of the profile's life gear, for the calculator and the planner (BF.calc). Where the profile already has a buff of
+   the same row (its meal, its stone…), only what the ticked one gives beyond it counts */
+let BFX={};
+function bfExtra(sk){const c=BFX[sk];if(c&&Date.now()-c.at<60000)return c;const B=lSet(sk),mine=new Set([...(B.cons||[]),(B.eq.alch||[])[0],(B.eq.orb||[])[0]].map(Number)),o={m:0,exp:0,at:Date.now()};
+  for(const x of bfRows(sk,BF.goal,null))if(x.on){if(x.k==="ls"&&(B.ls||[]).some(Boolean))continue;const e=x.cur[2],p=(x.A.find(a=>a[0]&&mine.has(a[0]))||[])[2]||{};o.m+=Math.max(0,bfM(e,sk)-bfM(p,sk));o.exp+=Math.max(0,bfExp(e,sk)-bfExp(p,sk))}
+  return BFX[sk]=o}
+const skillNow=sk=>{const x=lifeSkill(sk);if(!BF.calc)return x;const b=bfExtra(sk);return Object.assign({},x,{mast:Math.min(3000,x.mast+b.m),exp:x.exp+b.exp})};
 function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const g=BF.goal,timed=bfTimed(sk,r),R=bfRows(sk,g,r),sum=bfSum(R,sk);
   const row=x=>{const [gid,name,e,min,note,end,ev]=x.cur,pid=gid&&GID2[gid],m=pid&&mkt(pid),ini=name.replace(/^\[[^\]]*\] /,"").split(" ").map(w=>w[0]).join("").slice(0,2);
     const info=[bfDur(min)+(min?` (${fmt(Math.ceil(480/min))} for 8 h)`:""),m?`${short(m[0])} · ${m[1]?fmt(m[1])+" for sale":"none for sale"}`:"",end?`ends in ${dur(end-Date.now())}`:"",note||""].filter(Boolean).map(esc).join(" · ");
@@ -58,13 +65,14 @@ function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const
     else if(r.exp)out.push(`One craft: ${fmt(r.exp)} → <b>${fmt(Math.round(r.exp*(1+sum.exp/100)))} EXP</b> with the ticked buffs alone.`);else out.push("The game data has no EXP for this recipe.")}
   return `<h3>Recommended buffs · ${esc(LSKN[sk])}</h3><section class="bfs"><div class="seg" role="group" aria-label="What to maximize"><button data-bfgoal="lt" class="${g==="lt"?"on":""}" aria-pressed="${g==="lt"}">Maximize LT</button><button data-bfgoal="exp" class="${g==="exp"?"on":""}" aria-pressed="${g==="exp"}">Maximize EXP</button></div>
     <p class="bfsum"><b>+${fmt(sum.lt)} LT</b><b>+${fmt(sum.exp)}% EXP</b>${bfMast(sk)?`<b>+${fmt(sum.m)} mastery</b>`:""}${timed&&sum.t?`<b>−${+sum.t.toFixed(1)} s per craft</b>`:""}</p>${out.map(t=>`<p class="cltout">${t}</p>`).join("")}
+    ${r?`<label class="chk"><input type="checkbox" data-bfcalc${BF.calc?" checked":""}> Use these buffs in the calculator (mastery and EXP)</label>`:""}
     ${sec("use")}${sec("ev")}${sec("on")}
     <p class="note">Only one buff of each row counts at a time. Mastery makes more items per craft. Your fairy can use the buffs again when they run out, so bring enough of them for the whole batch.</p></section>`}
 function paintBuffs(id){const b=$("#buffBox");if(b){b.innerHTML=buffHtml(id);b.hidden=!b.innerHTML}}
-function bfSave(){LS.set("bdoct-buff",BF);const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);paintTime(b.dataset.id)}}
+function bfSave(){BF.m=Date.now();BFX={};LS.set("bdoct-buff",BF);pfPush();const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);if(BF.calc||bfWas)renderCalc(b.dataset.id);else paintTime(b.dataset.id)}bfWas=BF.calc}
 document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick]");if(!x)return;
   if(x.dataset.bfpick){const b=$("#buffBox").dataset.id,key=BF.goal+bfSkill(b,recipe(b));(BF.pick[key]=BF.pick[key]||{})[x.dataset.bfpick]=x.dataset.n;bfOpen=x.dataset.bfpick;bfSave();bfOpen="";return}
   if(x.dataset.bfgoal){BF.goal=x.dataset.bfgoal;bfSave();const b=document.querySelector(`[data-bfgoal="${BF.goal}"]`);if(b)b.focus();return}
   const id=$("#buffBox").dataset.id;settings.qty=+x.dataset.bfmake;LS.set("bdoct-set",settings);const i=$("#cQty");if(i)i.value=settings.qty;renderCalc(id);pinSync(id)});
-document.addEventListener("change",e=>{const t=e.target,k=t.dataset&&t.dataset.bfon; if(!k)return;
+document.addEventListener("change",e=>{const t=e.target,k=t.dataset&&t.dataset.bfon;if(t.dataset&&"bfcalc"in t.dataset){BF.calc=t.checked?1:0;bfSave();return}if(!k)return;
   const on=bfOpt(k,BUFFS.find(b=>b[0]===k)[2]),S=on?BF.on:BF.off;if(on?t.checked:!t.checked)S[k]=1;else delete S[k];bfSave()});
