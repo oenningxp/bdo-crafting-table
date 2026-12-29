@@ -54,7 +54,7 @@ if(PINAPP){const got=s=>{PIN=s;pinLog(s);pinDraw();pinMenu();if(tab===SLT&&$("#s
     if(t.id==="pinTop"){if(!m.hidden)return shut();pinMenu();const r=t.getBoundingClientRect();m.hidden=false;m.style.top=r.bottom+6+"px";m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+"px";m.style.maxHeight=innerHeight-r.bottom-18+"px";t.setAttribute("aria-expanded","true");return}
     if(t.dataset.pmk)return void pinAgain(t.dataset.pmk,+t.dataset.pmq).then(got);
     if(t.dataset.pmx==="now")return void PINAPP.set(null).then(got);
-    PINS=PINS.filter(x=>x.k!==t.dataset.pmx);LS.set("bdoct-pins",PINS);pinMenu()});
+    const pw=PINS;PINS=PINS.filter(x=>x.k!==t.dataset.pmx);LS.set("bdoct-pins",PINS);pinMenu();undoBar(`${nm(t.dataset.pmx)} removed`,()=>{PINS=pw;LS.set("bdoct-pins",PINS);pinMenu()})});
   document.addEventListener("click",e=>{const b=e.target.closest("#pinBtn");if(b){const k=b.dataset.pin;PINAPP.set(PIN&&PIN.k===k?null:pinData(k)).then(got)}
     const p=e.target.closest("[data-pinpos]");if(p){window.BDOCT_APP.setSettings({pinPos:p.dataset.pinpos});pinPos(p.dataset.pinpos)}})}
 /* a small drawing of the screen: each little window is a place the recipe can go */

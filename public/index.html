@@ -1165,6 +1165,14 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 #rfForm .rfn{display:block;margin:12px 0}#rfForm textarea{display:block;width:100%;margin-top:6px}.sug p{white-space:pre-line}
 .shr{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid #262b36}.shr:last-child{border-bottom:0}.shr>span:not(.slot){flex:1;min-width:0;overflow-wrap:anywhere}.shr>b{color:#f0d48f}
 .lph>.slot{flex:none!important;width:40px;height:40px}
+/* undo, sections of an item on a phone, first-visit tips */
+#undoBar{position:fixed;z-index:180;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;max-width:calc(100vw - 24px);padding:10px 12px 10px 18px;background:#1a1e27;border:1px solid #6d5c33;box-shadow:0 12px 34px #000b;font-size:15px}#undoBar span{min-width:0;overflow-wrap:anywhere}#undoBar button{flex:none}
+@media(max-width:800px){body:not(.electron) #undoBar{bottom:calc(92px + env(safe-area-inset-bottom));width:calc(100vw - 24px);justify-content:space-between}}
+#jump{position:sticky;z-index:4;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -12px 0;padding:8px 12px;background:#12151cf5;border-bottom:1px solid var(--frame)}#jump::-webkit-scrollbar{display:none}
+#jump button{flex:none;min-height:40px;padding:0 13px;font-size:14px;background:transparent;border:1px solid transparent;color:var(--mute)}#jump button.on{border-color:#6d5c33;background:#20242e;color:#f0d48f}
+.dym b{color:#f0d48f}
+#tipBox{position:fixed;z-index:170;width:300px;max-width:calc(100vw - 20px);padding:14px 16px;background:#1a1e27;border:1px solid var(--gold);box-shadow:0 14px 40px #000c}#tipBox>b{color:#f0d48f;font-size:16px}#tipBox p{margin:5px 0 12px;font-size:14px;line-height:1.45}#tipBox div{display:flex;align-items:center;gap:8px}#tipBox small{margin-right:auto;color:var(--mute)}
+.tipmark{outline:2px solid var(--gold)!important;outline-offset:3px}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2263,6 +2271,13 @@ function ckShow(ask){if(document.getElementById("ckBox"))return;
   const b=document.getElementById("ckGo"),again=()=>location.reload();
   if(ask){try{new BroadcastChannel("bdoct-check").onmessage=again}catch(e){}return}
   let n=12;clearInterval(ckT);ckT=setInterval(()=>{if(--n>0){b.textContent=`Try again in ${n}`;return}clearInterval(ckT);b.disabled=false;b.textContent="Try again"},1000);b.onclick=again}
+/* ================= UNDO =================
+   undoBar("Removed Beer", fn): a bar at the bottom for 7 seconds. Undo calls fn. Everything is saved in the account, so a slip on one device would
+   otherwise be gone on all of them. */
+let undoT=0,undoF=null;
+const undoOff=()=>{clearTimeout(undoT);undoF=null;const b=document.getElementById("undoBar");if(b)b.remove()};
+function undoBar(text,fn){undoOff();undoF=fn;const d=document.createElement("div");d.id="undoBar";d.setAttribute("role","status");d.innerHTML=`<span></span><button type="button" class="pri">Undo</button>`;d.firstChild.textContent=text;document.body.appendChild(d);
+  d.lastChild.onclick=()=>{const f=undoF;undoOff();if(f)f()};const go=()=>{clearTimeout(undoT);undoT=setTimeout(undoOff,7000)};d.onmouseenter=()=>clearTimeout(undoT);d.onmouseleave=go;go()}
 /* ================= SEARCH (fuzzy, aliases, typos) ================= */
 const norm0=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 /* names are normalised once (search runs over ~9000 names per keystroke) */
@@ -2278,6 +2293,14 @@ function search(qRaw){const q=norm(qRaw);if(!q)return[];const mode=$("#fMode").v
   for(const k in DB){const it=DB[k];let s=score(q,it.n),via=null;(it.a||[]).forEach(a=>{const t=score(q,a)*.92;if(t>s){s=t;via=a}});if(s>=30)out.push([k,s,via])}
   return out.sort((a,b)=>b[1]-a[1]||nm(a[0]).length-nm(b[0]).length).slice(0,80)}
 
+/* nothing found: the closest names, for a typo (a letter wrong, missing, doubled or swapped with its neighbour, a space forgotten) */
+function near(a,b,max){if(Math.abs(a.length-b.length)>max)return 9;let p2=null,p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(p2&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c.push(v);if(v<lo)lo=v}if(lo>max)return 9;p2=p;p=c}return p[b.length]}
+const typos=w=>w.length>6?2:w.length>2?1:0;
+function searchNear(qRaw){const q=norm(qRaw),W=q.split(" "),Q=q.replace(/ /g,"");if(Q.length<3)return[];const out=[];
+  const cost=name=>{const n=norm(name),T=n.split(" ");let c=0;for(const w of W){let b=9;const m=typos(w);for(const t of T){if(t.startsWith(w)){b=0;break}const d=near(w,t,m),e=w.length>3&&t.length>w.length?near(w,t.slice(0,w.length),m)+.5:9;b=Math.min(b,d<=m?d:9,e<=m+.5?e:9)}c+=b}
+    const J=n.replace(/ /g,""),d=near(Q,J,typos(Q));return Math.min(c,d<=typos(Q)?d+.2:9)};
+  for(const k in DB){const it=DB[k];let c=cost(it.n);for(const a of it.a||[])c=Math.min(c,cost(a)+.4);if(c<=Math.max(1.5,W.length*1.2))out.push([k,c+(norm(it.n)[0]===q[0]?0:.6)+(recipe(k)?0:.3)+Math.min(.4,norm(it.n).length/100)])}
+  out.sort((a,b)=>a[1]-b[1]);return out.slice(0,12)}
 /* ================= TABS & SIDEBAR ================= */
 /* "My Recipes" holds what you starred (★) on item pages */
 const MYR="My Recipes",inTab=(k,t)=>t===MYR?!!DB[k]&&fav.includes(k):!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
@@ -2321,7 +2344,8 @@ function renderList(){
   LISTK=key}
   {const f=$("#asideIn .flt");if(f)f.hidden=!q&&(tab==="Boss Timer"||tab==="Grind"||tab===CPN||tab===PEV||tab===HOME||LIBTABS.includes(tab))}kbIndex=-1;
   if(q){setTimeout(searchView);const res=search(q).filter(x=>passFilters(x[0]));
-    L.innerHTML=res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
+    const alt=res.length||$("#fMode").value==="uses"?[]:searchNear(q).filter(x=>passFilters(x[0]));
+    L.innerHTML=alt.length?`<div class="hint dym">Nothing called “${esc(q)}”. Did you mean <b>${esc(nm(alt[0][0]))}</b>?</div>`+alt.map(([k])=>rowHTML(k,[...DB[k].tabs][0]||"")).join(""):res.length?`<div class="hint">${res.length} result${res.length>1?"s":""} in all tabs · ↑↓ Enter</div>`+res.map(([k,,via])=>rowHTML(k,via?($("#fMode").value==="uses"?"uses "+nm(via):"was "+via):[...DB[k].tabs][0]||"")).join(""):`<div class="empty">Nothing found for “${esc(q)}”.<br>Try fewer letters, or switch to “used as ingredient”.</div>`;return}
   if(tab==="Grind"){L.innerHTML=grindList();return}
   if(tab==="Boss Timer"){L.innerHTML=bossList();return}
   if(tab===HOME){const F=fav.filter(k=>DB[k]),R=recent.filter(k=>DB[k]);L.innerHTML=(F.length?`<div class="hint">★ My recipes</div>`+F.slice(0,15).map(k=>rowHTML(k)).join(""):"")+(R.length?`<div class="hint">Recently opened</div>`+R.slice(0,15).map(k=>rowHTML(k)).join(""):"")||`<div class="hint">Your saved and recently opened items show up here.</div>`;return}
@@ -3593,7 +3617,7 @@ if(PINAPP){const got=s=>{PIN=s;pinLog(s);pinDraw();pinMenu();if(tab===SLT&&$("#s
     if(t.id==="pinTop"){if(!m.hidden)return shut();pinMenu();const r=t.getBoundingClientRect();m.hidden=false;m.style.top=r.bottom+6+"px";m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+"px";m.style.maxHeight=innerHeight-r.bottom-18+"px";t.setAttribute("aria-expanded","true");return}
     if(t.dataset.pmk)return void pinAgain(t.dataset.pmk,+t.dataset.pmq).then(got);
     if(t.dataset.pmx==="now")return void PINAPP.set(null).then(got);
-    PINS=PINS.filter(x=>x.k!==t.dataset.pmx);LS.set("bdoct-pins",PINS);pinMenu()});
+    const pw=PINS;PINS=PINS.filter(x=>x.k!==t.dataset.pmx);LS.set("bdoct-pins",PINS);pinMenu();undoBar(`${nm(t.dataset.pmx)} removed`,()=>{PINS=pw;LS.set("bdoct-pins",PINS);pinMenu()})});
   document.addEventListener("click",e=>{const b=e.target.closest("#pinBtn");if(b){const k=b.dataset.pin;PINAPP.set(PIN&&PIN.k===k?null:pinData(k)).then(got)}
     const p=e.target.closest("[data-pinpos]");if(p){window.BDOCT_APP.setSettings({pinPos:p.dataset.pinpos});pinPos(p.dataset.pinpos)}})}
 /* a small drawing of the screen: each little window is a place the recipe can go */
@@ -3680,14 +3704,14 @@ $("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[da
   if(D.afk){AF.sk=D.afk;afSave();const y=$("#view").scrollTop;renderAfk();$("#view").scrollTop=y;return}
   if(D.afs){AF.sort=D.afs;document.querySelectorAll("[data-afs]").forEach(b=>{const on=b.dataset.afs===AF.sort;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
   if(D.afa){AF.have[D.afa]=0;$("#aHave").value="";$("#aSug").innerHTML="";$("#aHave").focus()}
-  if(D.afx)delete AF.have[D.afx];afSave();afPaint()});
+  if(D.afx){const k=D.afx,n=AF.have[k];delete AF.have[k];undoBar(`${nm(k)} removed`,()=>{if(!(k in AF.have))AF.have[k]=n;afSave();afPaint()})}afSave();afPaint()});
 
 /* ---- stock alerts: a notification when an item is for sale again (while the site or the app is open: there is no push server) */
 let WATCH=LS.get("bdoct-watch",{});const wSave=()=>{for(const k in WATCH){const it=DB[k];if(it&&it.gid){WATCH[k].g=it.gid;WATCH[k].t=it.n}}LS.set("bdoct-watch",WATCH)},watchOn=()=>Object.keys(WATCH).length>0;
 function watchBtn(k){const w=WATCH[k],m=mkt(k),n=m?m[1]:0;if(!w)return `<span class="wat" data-w="${esc(k)}"><button data-watch="${esc(k)}">🔕 Stock alert</button></span>`;
   return `<span class="wat on" data-w="${esc(k)}"><button data-watch="${esc(k)}" title="Turn this alert off">🔔 Alert on</button><label>when at least <input type="number" min="1" data-wmin="${esc(k)}" value="${w.n}"> for sale</label><small>${n>=w.n?`${fmt(n)} for sale now`:`now ${fmt(n)}`}</small></span>`}
 function watchDraw(k){document.querySelectorAll(`[data-w="${CSS.escape(k)}"]`).forEach(x=>x.outerHTML=watchBtn(k));paintWatch()}
-async function toggleWatch(k){const ask=WATCH[k]&&!window.BDOCT_APP&&"Notification"in window&&Notification.permission==="default";if(WATCH[k]&&!ask)delete WATCH[k];else{const A=window.BDOCT_APP;
+async function toggleWatch(k){const ask=WATCH[k]&&!window.BDOCT_APP&&"Notification"in window&&Notification.permission==="default";if(WATCH[k]&&!ask){const w=WATCH[k];delete WATCH[k];undoBar(`Stock alert for ${nm(k)} is off`,()=>{WATCH[k]=w;wSave();watchDraw(k);paintWatch()})}else{const A=window.BDOCT_APP;
     if(!(A&&A.notify)){if(!("Notification"in window)){alert("This browser can't show notifications. On iPhone, add the site to your Home Screen first.");return}
       if(Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}
       if(Notification.permission!=="granted"){alert("Notifications are blocked for this site. Allow them in your browser's site settings, then try again.");return}
@@ -3772,7 +3796,8 @@ $("#view").addEventListener("click",e=>{const x=e.target.closest("#slPinB,#slCle
   if(D.sladd){slAdd(D.sladd,+D.q||settings.qty);x.textContent="✓ In your shopping list";x.classList.add("on");return}
   if(x.id==="slPinB"){PINAPP.set(PIN&&PIN.k==="list"?null:slPinData()).then(s=>{PIN=s;slRe()});return}
   if(D.slmap){const s=slRun().stops[+D.slmap];if(s)openMap([],s.n[0]+" — "+(s.n[4]||""),[[s.n[2],s.n[3],s.n[0]+(s.n[1]?" · "+s.n[1]:""),"🛒",npcIcon(s.n[1])]]);return}
-  if(x.id==="slClear")SL.i={};else delete SL.i[D.slx];slSave();slRe()});
+  const was=SL.i,k0=D.slx;SL.i=x.id==="slClear"?{}:Object.fromEntries(Object.entries(was).filter(([k])=>k!==k0));slSave();slRe();
+  undoBar(x.id==="slClear"?"Shopping list emptied":`${nm(k0)} left the shopping list`,()=>{SL.i={...was,...SL.i};slSave();slRe()})});
 /* over the game: only what is still missing, under the place that sells it */
 function slPinData(){const R=slRun(),ic=k=>{const s=iconSrcs(DB[k]||{})[0];return s?`<img src="${/^icons\//.test(s)?"/"+s:esc(s)}" alt="">`:"<i></i>"},row=([k,,l])=>`<div class="r">${ic(k)}<span class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</span><p><b>${fmt(l)}</b></p></div>`;
   const sec=(t,s,L)=>{L=L.filter(e=>e[2]);return L.length?`<div class="g"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</div>${L.map(row).join("")}`:""};
@@ -3789,7 +3814,7 @@ const newBF=o=>Object.assign({goal:"lt",off:{},on:{},pick:{}},o),newSL=o=>Object
 const syMap=(k,id)=>v=>{MAP[k]=v;$(id).checked=v;if(MAP.meta){buildMarks();redraw()}};
 /* puts a value into the running page; no value = as on a new device */
 const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rsel=v||{},grp:v=>{GROUP_PICK=v||{};applyGroups();rebuild()},
-  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>AF=newAF(v),watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},"cpn-notify":()=>{},
+  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>AF=newAF(v),watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},tips:()=>{},"cpn-notify":()=>{},
   grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},"codex-sel":()=>{},
   fzones:v=>{if(MAP.meta)setZones(!!v);else FZ.on=!!v},mapothers:v=>syMap("others","#mapOthers")(!!v),mapcities:v=>syMap("cities","#mapCities")(v!==false),mapnodes:v=>syMap("nodes","#mapNodes")(v!==false),
   mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
@@ -3867,6 +3892,24 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("#rfForm")
   if(!bad.length&&!note){m.textContent="Tick what failed or write a few words.";return}b.disabled=true;
   const text=[`[Recipe failed] ${nm(id)} — ${r.pt||r.sk}`,`Used: ${r.i.map((_x,j)=>used(j)).join(", ")}`,bad.length?`Didn't work: ${bad.join(", ")}`:"",note?`Note: ${note}`:""].filter(Boolean).join("\n");
   try{await api("suggestions",{kind:"recipe",item:id,text});f.innerHTML=`<p class="cltout">Thanks! We'll check this recipe.</p>`}catch(x){m.textContent=x.message;b.disabled=false}});
+/* ================= SECTIONS OF AN ITEM PAGE (phone) =================
+   The page is up to 9 screens long on a phone: a bar under the header jumps to each part and marks the one on screen. */
+const JUMP=[[/^Acquisition/,"Recipe"],[/^Calculator/,"Calculator"],[/^Base materials/,"Materials"],[/^How to obtain|^Where to buy|^Vendors/,"Where to get"],[/^Recommended buffs/,"Buffs"],[/^Used in/,"Used in"],[/^Grindspots|^Drop rates/,"Grind"],[/^Fishing|^Where to fish/,"Fishing"],[/node/i,"Nodes"],[/^Barter/,"Barter"],[/^Byproduct/,"Byproduct"]];
+const jumpH=()=>{const o=[];for(const [re,n] of JUMP){const h=[...document.querySelectorAll("#view .cols h3")].find(x=>x.offsetParent&&re.test(x.textContent.trim()));if(h)o.push([n,h])}return o};
+const jumpTop=()=>document.querySelector(".bar").offsetHeight;
+function jumpBar(){const v=$("#view"),old=$("#jump"),L=mobile()&&DB[location.hash.slice(1)]?jumpH():[];if(L.length<3){if(old)old.remove();return}
+  const names=L.map(x=>x[0]).join();if(old&&old.dataset.n===names){jumpMark();return}if(old)old.remove();
+  const n=document.createElement("nav");n.id="jump";n.dataset.n=names;n.setAttribute("aria-label","Sections of this page");n.style.top=jumpTop()+"px";n.innerHTML=L.map(([t])=>`<button type="button" data-jump="${t}">${t}</button>`).join("");
+  const c=v.querySelector(".cols");if(c)c.before(n);jumpMark()}
+let jumpLock=0;
+function jumpMark(on){const n=$("#jump");if(!n)return;if(!on){if(Date.now()<jumpLock)return;const y=jumpTop()+n.offsetHeight+30;let best=null,t0=-1e9;for(const [t,h] of jumpH()){const r=h.getBoundingClientRect().top;if(r<=y&&r>t0){t0=r;best=t}}on=best}
+  n.querySelectorAll("button").forEach(b=>{const o=b.dataset.jump===on;if(o&&!b.classList.contains("on")){const l=b.offsetLeft-(n.clientWidth-b.offsetWidth)/2;n.scrollTo({left:l,behavior:"smooth"})}b.classList.toggle("on",o);b.setAttribute("aria-current",o)})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(!b)return;const h=(jumpH().find(x=>x[0]===b.dataset.jump)||[])[1];if(!h)return;jumpLock=Date.now()+900;jumpMark(b.dataset.jump);
+  scrollTo({top:scrollY+h.getBoundingClientRect().top-jumpTop()-$("#jump").offsetHeight-10,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+let jumpR=0;addEventListener("scroll",()=>{if(!jumpR&&$("#jump"))jumpR=requestAnimationFrame(()=>{jumpR=0;jumpMark()})},{passive:true});
+/* sections come and go (materials and buffs arrive after the page): one look after the page settles */
+let jumpW=0;new MutationObserver(()=>{if(!mobile()){const j=$("#jump");if(j)j.remove();return}clearTimeout(jumpW);jumpW=setTimeout(jumpBar,60)}).observe($("#view"),{childList:true,subtree:true});
+addEventListener("resize",()=>{clearTimeout(jumpW);jumpW=setTimeout(()=>{const j=$("#jump");if(j&&!mobile())j.remove();else jumpBar();if($("#jump"))$("#jump").style.top=jumpTop()+"px"},150)});
 /* ================= ADS & DONATIONS =================
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
@@ -4437,7 +4480,7 @@ const QR=(()=>{
 let ME=null,authMode="login",pending=null;
 const api=(path,body)=>fetch(`/api/${path}`,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw Object.assign(new Error(d.error||"Something went wrong."),{data:d});return d});
-const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","pins","bossbell","cpn-notify","grind","fgr","gview","lsf","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
+const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","tips","pins","bossbell","cpn-notify","grind","fgr","gview","lsf","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
 const CLASSES=SCHEMA.classes;
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
 function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:`<i class="mi" style="--mi:url(/ui/mn-me.png)"></i>`;mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Log in / Register";return}
@@ -4686,7 +4729,7 @@ $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
   const bd=e.target.closest("[data-bday]");if(bd){BDAY=+bd.dataset.bday;const w=document.querySelector(".bwk");if(w)w.outerHTML=bossWeek();return}
-  if(e.target.closest("#favBtn")){fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();listDirty();renderItem(id);renderTabs();renderList()}
+  if(e.target.closest("#favBtn")){const was=[...fav],put=()=>{LS.set("bdoct-fav",fav);saveFavs();listDirty();render()};if(fav.includes(id))undoBar(`${nm(id)} left My Recipes`,()=>{fav=[...new Set([...was,...fav])];put()});fav=fav.includes(id)?fav.filter(x=>x!==id):[id,...fav];LS.set("bdoct-fav",fav);saveFavs();listDirty();renderItem(id);renderTabs();renderList()}
   const tw=e.target.closest("[data-tw]");if(tw){const k=tw.dataset.tw;treeOpen.has(k)?treeOpen.delete(k):treeOpen.add(k);renderCalc(id);pinSync(id);return}
   if(e.target.closest("[data-uselt]")){useLt(id);return}
   const ta=e.target.closest("[data-tall]");if(ta){if(ta.dataset.tall==="1"&&CUR_TREE)allPaths(CUR_TREE,"",[]).forEach(p=>treeOpen.add(p));else treeOpen.clear();renderCalc(id);pinSync(id);return}
@@ -4821,7 +4864,7 @@ if(APP){document.body.classList.add("inapp");
     if(e.target.id==="upGo"){e.preventDefault();APP.open(APP.update.url)}
     if(e.target.id==="upNow"){e.preventDefault();APP.win("restart-update")}},true)}
 /* tests (tests/*.mjs) reach the app's functions through this hook — only on a local dev server */
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={lsUse,get LSETS(){return LSETS},get LSS(){return LSS},lSet,get DB(){return DB},get GG(){return GG},get BOSS(){return BOSS},get NODE_ITEMS(){return NODE_ITEMS},gBs,rankNodes,recipe,usedIn,nearTown,get VNPC(){return VNPC},get NODES(){return NODES},get GMEM(){return window.GMEM},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={near:searchNear,lsUse,get LSETS(){return LSETS},get LSS(){return LSS},lSet,get DB(){return DB},get GG(){return GG},get BOSS(){return BOSS},get NODE_ITEMS(){return NODE_ITEMS},gBs,rankNodes,recipe,usedIn,nearTown,get VNPC(){return VNPC},get NODES(){return NODES},get GMEM(){return window.GMEM},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
 /* boss week on phones: swipe left/right on the day list to change the day */
 {let sx=0,sy=0;document.addEventListener("touchstart",e=>{if(!e.target.closest("[data-bswipe]"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  document.addEventListener("touchend",e=>{if(!sx||!e.target.closest("[data-bswipe]")){sx=0;return}const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;
@@ -5763,6 +5806,27 @@ function bsLoop(){if(!BSV||!BSV.R)return;requestAnimationFrame(bsLoop);const now
   for(const [id,cam] of [["bsF",BSV.camF],["bsH",BSV.camH]]){const c=document.getElementById(id);if(!c||!c.getClientRects().length)continue; // shown (the button is position:fixed, so no offsetParent)
     BSV.R.render(BSV.sc,cam);const x=c.getContext("2d");x.clearRect(0,0,256,256);x.drawImage(BSV.R.domElement,0,0)}}
 if(AIAPP)setTimeout(()=>{if(!LS.get("bdoct-noai",false))bsInit()},1200);
+/* ================= FIRST VISIT =================
+   Three short tips, once, for someone who never used the site: search, swap an ingredient, save the recipe. Each shows when its button is on
+   screen; Skip ends all. bdoct-tips = bits already seen (goes to the account like every other choice). */
+const TIPS=[["Search anything","Type an item, an ingredient or an old name. A typo is fine.",()=>mobile()?$("#qBtn"):$("#q")],
+  ["Swap ingredients","This recipe takes other items here too. The cheapest is picked for you; tap to choose your own.",()=>document.querySelector("#view .mat .swap")],
+  ["Keep this recipe","Tap the star to save it in My Recipes. With an account it follows you to every device.",()=>$("#favBtn")]];
+let tipOn=-1,tipEl=null;
+const tipSeen=()=>+LS.get("bdoct-tips",0)||0;
+function tipHide(){const b=$("#tipBox");if(b)b.remove();if(tipEl)tipEl.classList.remove("tipmark");tipEl=null;tipOn=-1}
+function tipPlace(){const b=$("#tipBox");if(!b||!tipEl)return;if(!tipEl.isConnected||!tipEl.offsetParent){tipHide();return}const r=tipEl.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,below=r.bottom+10+h<innerHeight;if(r.bottom<0||r.top>innerHeight){b.style.visibility="hidden";return}
+  b.style.visibility="";b.style.left=Math.max(10,Math.min(r.left+r.width/2-w/2,innerWidth-w-10))+"px";b.style.top=(below?r.bottom+10:Math.max(10,r.top-h-10))+"px"}
+function tipNext(){const s=tipSeen();if(s>=7||tipOn>=0||document.querySelector(".open,.lpop,#ckBox"))return;
+  const i=TIPS.findIndex((t,j)=>{if(s&(1<<j))return false;const e=t[2]();return e&&e.offsetParent});if(i<0)return;tipOn=i;tipEl=TIPS[i][2]();tipEl.classList.add("tipmark");
+  document.body.insertAdjacentHTML("beforeend",`<div id="tipBox" role="dialog" aria-label="${TIPS[i][0]}"><b>${TIPS[i][0]}</b><p>${TIPS[i][1]}</p><div><small>${i+1} of ${TIPS.length}</small>${i<2?`<button type="button" data-tip="7">Skip tips</button>`:""}<button type="button" class="pri" data-tip="${1<<i}">Got it</button></div></div>`);
+  if(i){const r=tipEl.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-160)tipEl.scrollIntoView({block:"center"})}tipPlace()}
+function tipDone(bit){LS.set("bdoct-tips",tipSeen()|bit);tipHide();if(bit<7)setTimeout(tipNext,350)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tip]");if(b){tipDone(+b.dataset.tip);return}if(tipEl&&tipEl.contains(e.target))tipDone(1<<tipOn)},true);
+addEventListener("scroll",tipPlace,{passive:true,capture:true});addEventListener("resize",tipPlace);addEventListener("hashchange",()=>{if(tipOn>=0)tipHide();setTimeout(tipNext,700)});
+$("#q").addEventListener("input",()=>{if(tipOn===0)tipDone(1)});
+/* only someone new: no account here, nothing opened before, not the game overlay */
+if(!(window.BDOCT_APP&&BDOCT_APP.overlay)&&!LS.get("bdoct-tips",0)){if(ME||LS.get("bdoct-in",0)||recent.length>1||fav.length)LS.set("bdoct-tips",7);else setTimeout(tipNext,2500)}
 }
 </script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "161a1008e1984bfc9537f83e8f26a6de"}'></script><!-- End Cloudflare Web Analytics -->

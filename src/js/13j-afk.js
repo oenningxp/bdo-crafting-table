@@ -77,14 +77,14 @@ $("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[da
   if(D.afk){AF.sk=D.afk;afSave();const y=$("#view").scrollTop;renderAfk();$("#view").scrollTop=y;return}
   if(D.afs){AF.sort=D.afs;document.querySelectorAll("[data-afs]").forEach(b=>{const on=b.dataset.afs===AF.sort;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
   if(D.afa){AF.have[D.afa]=0;$("#aHave").value="";$("#aSug").innerHTML="";$("#aHave").focus()}
-  if(D.afx)delete AF.have[D.afx];afSave();afPaint()});
+  if(D.afx){const k=D.afx,n=AF.have[k];delete AF.have[k];undoBar(`${nm(k)} removed`,()=>{if(!(k in AF.have))AF.have[k]=n;afSave();afPaint()})}afSave();afPaint()});
 
 /* ---- stock alerts: a notification when an item is for sale again (while the site or the app is open: there is no push server) */
 let WATCH=LS.get("bdoct-watch",{});const wSave=()=>{for(const k in WATCH){const it=DB[k];if(it&&it.gid){WATCH[k].g=it.gid;WATCH[k].t=it.n}}LS.set("bdoct-watch",WATCH)},watchOn=()=>Object.keys(WATCH).length>0;
 function watchBtn(k){const w=WATCH[k],m=mkt(k),n=m?m[1]:0;if(!w)return `<span class="wat" data-w="${esc(k)}"><button data-watch="${esc(k)}">🔕 Stock alert</button></span>`;
   return `<span class="wat on" data-w="${esc(k)}"><button data-watch="${esc(k)}" title="Turn this alert off">🔔 Alert on</button><label>when at least <input type="number" min="1" data-wmin="${esc(k)}" value="${w.n}"> for sale</label><small>${n>=w.n?`${fmt(n)} for sale now`:`now ${fmt(n)}`}</small></span>`}
 function watchDraw(k){document.querySelectorAll(`[data-w="${CSS.escape(k)}"]`).forEach(x=>x.outerHTML=watchBtn(k));paintWatch()}
-async function toggleWatch(k){const ask=WATCH[k]&&!window.BDOCT_APP&&"Notification"in window&&Notification.permission==="default";if(WATCH[k]&&!ask)delete WATCH[k];else{const A=window.BDOCT_APP;
+async function toggleWatch(k){const ask=WATCH[k]&&!window.BDOCT_APP&&"Notification"in window&&Notification.permission==="default";if(WATCH[k]&&!ask){const w=WATCH[k];delete WATCH[k];undoBar(`Stock alert for ${nm(k)} is off`,()=>{WATCH[k]=w;wSave();watchDraw(k);paintWatch()})}else{const A=window.BDOCT_APP;
     if(!(A&&A.notify)){if(!("Notification"in window)){alert("This browser can't show notifications. On iPhone, add the site to your Home Screen first.");return}
       if(Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}
       if(Notification.permission!=="granted"){alert("Notifications are blocked for this site. Allow them in your browser's site settings, then try again.");return}
