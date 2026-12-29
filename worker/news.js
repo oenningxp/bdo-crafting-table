@@ -22,10 +22,11 @@ export async function recall(k) { try { const b = box(); return b ? await b.reca
 export async function keep(k, v) { try { const b = box(); if (b) await b.keep(k, v); } catch (e) { console.error("keep:", e && e.message); } }
 async function officialOrLast() {
   try { const o = await getOfficial(); if (o.patch && o.events.length) await keep("official", { t: Date.now(), o }); return o; }
-  catch (e) {
-    const L = await recall("official"), gone = L ? Math.floor((Date.now() - L.t) / 864e5) : 99; if (gone > 6) return { error: String(e.message || e) };
-    return { ...L.o, saved: L.t, events: L.o.events.map((x) => (x.days == null ? x : { ...x, days: x.days - gone })).filter((x) => x.days == null || x.days >= 0) };
-  }
+  catch (e) { return (await lastOfficial()) || { error: String(e.message || e) }; }
+}
+async function lastOfficial() {
+  const L = await recall("official"), gone = L ? Math.floor((Date.now() - L.t) / 864e5) : 99; if (gone > 6) return null;
+  return { ...L.o, saved: L.t, events: L.o.events.map((x) => (x.days == null ? x : { ...x, days: x.days - gone })).filter((x) => x.days == null || x.days >= 0) };
 }
 
 export const NEWS_KEY = "https://cache.bdoct/news-v6";
@@ -34,7 +35,12 @@ export async function news() {
   const key = new Request(NEWS_KEY);
   const hit = await cache.match(key);
   const head = { "content-type": "application/json", "cache-control": "public, max-age=600" };
-  if (hit) return new Response(await hit.text(), { headers: head });
+  if (hit) {
+    let t = await hit.text();
+    // this city was refused, but another one may have read the site since then
+    if (t.includes('"official":{"error"')) { const o = await lastOfficial(); if (o) { t = JSON.stringify({ ...JSON.parse(t), official: o }); await cache.put(key, new Response(t, { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } })); } }
+    return new Response(t, { headers: head });
+  }
   const [coupons, patches, events, official] = await Promise.all([getCoupons().catch(() => null), getPatches().catch(() => null), getEvents().catch(() => null),
     officialOrLast()]);
   const ok = !!(coupons || patches || events);
