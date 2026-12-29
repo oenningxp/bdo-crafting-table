@@ -2660,7 +2660,7 @@ function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB
   <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
 function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%")}
 /* the title picture has one height on every page and the first cards start right under it, never over it */
-const HERO_FIRST=".lbar,.ccls,.jimpw,.jwin,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
+const HERO_FIRST=".lbar,.afq,.ccls,.jimpw,.jwin,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
 function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(":scope>.home");if(!h||!h.offsetParent||h.dataset.fit===innerWidth+"")return;
   /* the line where the cards start; a section title, when there is one, sits just above it */
   const f=[...h.children].find(e=>e.matches(HERO_FIRST)),L=innerWidth>800?292:255;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",L-12+"px");return}
@@ -3425,9 +3425,10 @@ function gcReset(now,wd){const d=new Date(now);let t=Date.UTC(d.getUTCFullYear()
   document.addEventListener("click",()=>{if(!pop.hidden)open(false)});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){open(false);btn.focus()}});
   addEventListener("resize",()=>{if(!pop.hidden)open(false)});
-  /* in a narrower window the clock takes room from the search box: a shorter hint, so it is not cut */
-  const q=srch.querySelector("input"),long=q&&q.placeholder,hint=()=>{if(q)q.placeholder=innerWidth<=1500?"Search…":long};
-  addEventListener("resize",hint);hint();
+  /* the clock, the account name and the buttons take room from the search box: the longest hint that fits, so it is never cut */
+  const q=srch.querySelector("input"),long=q&&q.placeholder,cx=document.createElement("canvas").getContext("2d"),hint=()=>{if(!q||!q.offsetWidth)return;const s=getComputedStyle(q),r=q.getBoundingClientRect(),k=srch.querySelector("kbd"),end=k&&k.offsetWidth?Math.min(r.right-parseFloat(s.paddingRight),k.getBoundingClientRect().left-6):r.right-parseFloat(s.paddingRight),w=end-r.left-parseFloat(s.paddingLeft)-6;
+    cx.font=s.fontWeight+" "+s.fontSize+" "+s.fontFamily;const t=[long,"Search any item…","Search…","Search"].find(x=>cx.measureText(x).width<=w)||"";if(q.placeholder!==t)q.placeholder=t};
+  if(q){new ResizeObserver(hint).observe(q);document.fonts.ready.then(hint);hint()}
   draw();setInterval(draw,1000);
 })();
 /* ================= the floating reader (app 1.12+) =================
@@ -4821,7 +4822,7 @@ if(APP){document.body.classList.add("inapp");
       bar.addEventListener("dblclick",e=>{if(!interactive(e.target))APP.win("max").then(setMax)})}
     document.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b)APP.win(b.dataset.w).then(setMax)});
     document.addEventListener("mousedown",e=>{const r=e.target.closest("[data-rz]");if(r&&e.button===0){e.preventDefault();APP.win("resize-"+r.dataset.rz)}})}
-  if(APP.overlay){document.body.classList.add("overlaymode");$("#q").placeholder="Search any item…";
+  if(APP.overlay){document.body.classList.add("overlaymode");
     const ttl=document.querySelector(".bar h1");if(ttl)ttl.insertAdjacentHTML("beforeend",` <span class="ovchip">OVERLAY</span>`);
     const wc=document.querySelector(".wctl");if(wc)wc.innerHTML=`<button data-w="open-main" title="Open the full app" aria-label="Open the full app"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg></button><button data-w="close" class="wx" title="Hide overlay (Esc)" aria-label="Hide overlay"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>`;
     const q=()=>{const i=$("#q");if(i){i.focus();i.select()}};

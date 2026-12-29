@@ -12,7 +12,7 @@ function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB
   <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
 function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%")}
 /* the title picture has one height on every page and the first cards start right under it, never over it */
-const HERO_FIRST=".lbar,.ccls,.jimpw,.jwin,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
+const HERO_FIRST=".lbar,.afq,.ccls,.jimpw,.jwin,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
 function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(":scope>.home");if(!h||!h.offsetParent||h.dataset.fit===innerWidth+"")return;
   /* the line where the cards start; a section title, when there is one, sits just above it */
   const f=[...h.children].find(e=>e.matches(HERO_FIRST)),L=innerWidth>800?292:255;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",L-12+"px");return}
