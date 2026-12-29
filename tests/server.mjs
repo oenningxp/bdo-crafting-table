@@ -4,7 +4,7 @@
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { DatabaseSync } from "node:sqlite";
 const here = path.dirname(new URL(import.meta.url).pathname), repo = path.resolve(here, ".."), root = path.join(repo, "public");
 const tmp = path.join(here, ".worker.mjs");
-fs.writeFileSync(tmp, fs.readFileSync(path.join(repo, "worker/index.js"), "utf8").replace(/import \{ DurableObject \} from "cloudflare:workers";/, "class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}").replace('"./chat.js"', '"../worker/chat.js"').replace('"./schema.js"', '"../worker/schema.js"').replace('"./news.js"', '"../worker/news.js"').replace('"./mcp.js"', '"../worker/mcp.js"'));
+fs.writeFileSync(tmp, fs.readFileSync(path.join(repo, "worker/index.js"), "utf8").replace(/import \{ DurableObject \} from "cloudflare:workers";/, "class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}").replace('"./chat.js"', '"../worker/chat.js"').replace('"./schema.js"', '"../worker/schema.js"').replace('"./news.js"', '"../worker/news.js"').replace('"./buffs.js"', '"../worker/buffs.js"').replace('"./mcp.js"', '"../worker/mcp.js"'));
 const { mcp } = await import("../worker/mcp.js");
 const { Accounts, Brain } = await import(tmp + "?" + Date.now());
 const MAILS = []; Accounts.prototype.sendMail = async function (to, subject, text) { MAILS.push({ to, subject, text }); return true; };
@@ -24,6 +24,7 @@ http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://localhost:8766");
   if (u.pathname === "/test/mail") { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(MAILS.at(-1) || {})); return; }
   if (u.pathname === "/api/news") { res.writeHead(200, { "content-type": "application/json" }); res.end(fs.readFileSync(path.join(here, "fixtures/news.json"))); return; }
+  if (u.pathname === "/api/buffs") { res.writeHead(200, { "content-type": "application/json" }); res.end('{"at":0,"wait":0,"L":[]}'); return; }
   if (u.pathname === "/api/prices") { const d = JSON.parse(fs.readFileSync(path.join(here, "fixtures/prices.json"))); d.region = "eu"; d.t = Date.now(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(d)); return; }
   if (u.pathname === "/api/start") { for await (const c of req) void c; // as start() in worker/index.js, from the fixtures
     const w = u.searchParams.get("w") || "", fx = (f) => JSON.parse(fs.readFileSync(path.join(here, "fixtures", f))), d = { in: /(?:^|;\s*)bdoct_s=/.test(req.headers.cookie || "") ? 1 : 0 };

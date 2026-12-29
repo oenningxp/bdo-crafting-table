@@ -2,27 +2,63 @@
 // Each page is asked for once a day at most, with our own name. A page the site doesn't want to give is left alone.
 import { news } from "./news.js";
 const UA = { "user-agent": "bdo-crafting-table (+https://bdocraft.com)", accept: "text/html" };
-const KEY = "https://cache.bdoct/buffs-v2", PAGE = "https://cache.bdoct/event-page-v1/";
+const KEY = "https://cache.bdoct/buffs-v3", PAGE = "https://cache.bdoct/event-page-v3/";
 const unent = (s) => String(s).replace(/&#x([0-9a-f]+);/gi, (_m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(+n))
   .replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&rsquo;|&lsquo;/g, "'").replace(/&amp;/g, "&");
 // the page as short lines: one per paragraph, list item, table cell or line break
 export const lines = (html) => unent(String(html).replace(/<(script|style|header|footer|nav)[\s\S]*?<\/\1>/gi, " ").replace(/<\/?(p|div|li|tr|td|th|h\d|br|ul|ol|table|section)\b[^>]*>/gi, "\n").replace(/<[^>]*>/g, ""))
   .split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
-const HIT = /(life|cooking|alchemy|processing|gathering|fishing|training|sailing|barter\w*|farming|hunting|trading|all)\s*(skill)?\s*(exp|mastery)|weight limit|hot ?time/i;
+const SK = ["cooking", "alchemy", "processing", "gathering", "fishing", "training", "sailing", "trading", "farming", "hunting", "barter"];
+// one effect line → [key, amount]; anything else about the game → 0; not an effect → null. The amounts have to be believable
+function effect(l) {
+  let m = l.match(/^weight limit\s*\+\s*([\d,]+)\s*LT$/i); if (m) { const n = +m[1].replace(/,/g, ""); return n > 0 && n <= 1000 ? ["lt", n] : 0; }
+  m = l.match(/^(?:all )?life(?: skill)? (exp|mastery)\s*\+\s*(\d+)\s*(%?)$/i); if (m) { const x = /exp/i.test(m[1]), n = +m[2]; return n > 0 && n <= 500 && x === !!m[3] ? [x ? "exp" : "m", n] : 0; }
+  m = l.match(/^([a-z]+) exp\s*\+\s*(\d+)\s*%$/i); if (m && SK.includes(m[1].toLowerCase())) { const n = +m[2]; return n > 0 && n <= 500 ? [m[1].toLowerCase(), n] : 0; }
+  return /\+\s*[\d,.]+\s*(%|LT|seconds?|sec)?$/i.test(l) && l.length < 90 ? 0 : null;
+}
+const nameKey = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+// "Dec 17, 2026 (Thu) after maintenance - Jan 14, 2027 (Thu) before maintenance" → the end. Maintenance is taken as 06:00 UTC
+export function endOf(L) {
+  let end = 0; for (const l of L.slice(0, 80)) { const m = l.match(/[A-Z][a-z]{2} \d{1,2}, \d{4}[^-–~]{0,40}[-–~]\s*([A-Z][a-z]{2} \d{1,2}, \d{4})(.*)$/); if (!m || l.length > 200) continue;
+    const h = m[2].match(/(\d{1,2}:\d{2})/); end = Date.parse(`${m[1]} ${/before maint/i.test(m[2]) ? "06:00" : h ? h[1] : "23:59"} UTC`) || 0; if (end) break; }
+  return end;
+}
+/* the buffs of one page. Only two layouts are trusted:
+   an item's own box — "[Event] Name Effects", "Duration: 1 hr…", then one effect per line;
+   a Hot Time — in a page called so, as many names (Combat EXP, Life EXP…) as amounts, in the same order.
+   miss: lines about life skills that fit neither, for us to look at (/api/buffs?why=1) */
+export function read(L, title) {
+  const out = [], used = new Set(), names = new Set();
+  L.forEach((l, i) => {
+    const m = l.match(/^(\[Event\] .{3,80}?) Effects$/), d = m && (L[i + 1] || "").match(/^Duration:?\s*(\d+)\s*(hrs?|hours?|min(?:utes?)?)\b/i); if (!d) return;
+    const e = {}; let j = i + 2; for (; j < L.length && j < i + 25; j++) { const x = effect(L[j]); if (x === null) break; if (x) { e[x[0]] = x[1]; used.add(L[j]); } }
+    if (Object.keys(e).length && !names.has(nameKey(m[1]))) { names.add(nameKey(m[1])); out.push({ name: m[1], e, min: +d[1] * (/^h/i.test(d[2]) ? 60 : 1) }); }
+  });
+  if (/hot ?time/i.test(title)) {
+    const from = L.findIndex((l) => /^(combat|skill|life)( skill)? exp/i.test(l)), N = [], V = [];
+    if (from >= 0) for (const l of L.slice(from, from + 30)) { if (/^[✦*※-]/.test(l)) break; const one = l.match(/^(.{4,40}?)\s*(\+\d+%)$/); if (one) { N.push(one[1]); V.push(one[2]); } else if (/^\+\d+%$/.test(l)) V.push(l); else if (/(exp|rate|\))$/i.test(l) && l.length < 45) N.push(l); else break; }
+    const k = N.findIndex((n) => /^life( skill)? exp/i.test(n)), v = k >= 0 && N.length === V.length ? +V[k].match(/\d+/)[0] : 0;
+    if (v > 0 && v <= 500) { used.add(N[k]); out.push({ hot: 1, name: title, e: { exp: v, ...(/excl[^)]*trading/i.test(N[k]) ? { nt: 1 } : {}) }, min: 0 }); }
+  }
+  return { out, miss: L.filter((l) => /^(all )?life( skill)? (exp|mastery)/i.test(l) && l.length < 60 && !used.has(l)).slice(0, 5) };
+}
 // a free Worker has 10 ms of processing per call: a few new pages each time, the rest on the next calls
-async function page(no, url, may) {
+async function page(no, url, title, may) {
   const key = new Request(PAGE + no), hit = await caches.default.match(key); if (hit) return hit.json();
   if (!may()) return null;
-  const r = await fetch(url, { headers: UA }), html = await r.text(), L = lines(html);
-  const out = { s: r.status, n: L.length, L: L.length < 15 ? null : L.slice(0, 1500) };
-  await caches.default.put(key, new Response(JSON.stringify(out), { headers: { "cache-control": `public, max-age=${out.L ? 86400 : 14400}` } }));
+  const r = await fetch(url, { headers: UA }), L = lines(await r.text()), ok = r.ok && L.length >= 40, R = ok ? read(L, title) : { out: [], miss: [] };
+  const out = { s: r.status, n: L.length, ok, end: ok ? endOf(L) : 0, ...R };
+  await caches.default.put(key, new Response(JSON.stringify(out), { headers: { "cache-control": `public, max-age=${out.ok ? 86400 : 14400}` } }));
   return out;
 }
 export async function buffs(why) {
   const key = new Request(KEY + (why ? "-why" : "")), hit = await caches.default.match(key); if (hit) return hit;
-  const N = await (await news()).json(), E = ((N.official && N.official.events) || []).slice(0, 30), seen = []; let left = 3, wait = 0;
-  for (const e of E) { try { const p = await page(e.no, e.url, () => left-- > 0); if (!p) { wait++; continue; } const L = p.L || [];
-    seen.push({ no: e.no, title: e.title, days: e.days, s: p.s, n: p.n, ...(e.no===10981?{all:L.slice(14,80)}:e.no===11015?{all:L.slice(14,120)}:{}), hits: L.flatMap((l, i) => (HIT.test(l) ? [L.slice(Math.max(0, i - 2), i + 3).map((x) => x.slice(0, 160))] : [])).slice(0, 6) }); } catch (x) { seen.push({ no: e.no, err: String(x.message || x) }); } }
-  const res = new Response(JSON.stringify({ at: Date.now(), wait, off: N.official && N.official.error, L: [], ...(why ? { seen } : {}) }), { headers: { "content-type": "application/json", "cache-control": `public, max-age=${wait ? 5 : 600}` } });
+  const N = await (await news()).json(), E = ((N.official && N.official.events) || []).slice(0, 40), now = Date.now(), by = new Map(), seen = []; let left = 3, wait = 0;
+  for (const e of E) { let p; try { p = await page(e.no, e.url, e.title, () => left-- > 0); } catch (x) { seen.push({ no: e.no, err: String(x.message || x) }); continue; } if (!p) { wait++; continue; }
+    const end = p.end || (e.days != null ? now + e.days * 864e5 : 0); seen.push({ no: e.no, title: e.title, s: p.s, n: p.n, end, got: p.out.length, miss: p.miss });
+    if (end <= now) continue; // no end date: it could stay here forever
+    for (const b of p.out) { const k = b.hot ? "hot" + e.no : nameKey(b.name), o = by.get(k); if (!o || end > o.end) by.set(k, { ...b, end, no: e.no, title: e.title }); } }
+  const L = [...by.values()], body = { at: now, wait, L, ...(why ? { off: N.official && N.official.error, seen } : {}) };
+  const res = new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": `public, max-age=${wait ? 5 : 3600}` } });
   await caches.default.put(key, res.clone()); return res;
 }

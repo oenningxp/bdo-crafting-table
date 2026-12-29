@@ -18,6 +18,9 @@ const clientIp = (request) => {
   return (b === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t]).slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::";
 };
 
+/* Cloudflare's rate limiting rule can ask "are you human?" only on a page, never inside a request of the page. The site opens this address
+   when that happens (src/js/06c-check.js): the visitor answers there, then this says so and closes. */
+const CHECKED = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>BDO Crafting Table</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1116;color:#e6eaf2;font:18px system-ui,sans-serif;text-align:center}</style><p>All good, thank you. You can close this tab.</p><script>try{new BroadcastChannel("bdoct-check").postMessage(1)}catch(e){}setTimeout(function(){close()},1200)</script></html>`;
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -26,6 +29,7 @@ export default {
     if (url.pathname === "/api/prices") return prices(request, env, url);
     if (url.pathname === "/api/grind-rates") return grindRates();
     if (url.pathname === "/api/news") return news();
+    if (url.pathname === "/api/check") return new Response(CHECKED, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-12pffFq9CEd1flAyRQHrqVORE5uBNjL1WOnKhEb+Zv4='" } });
     if (url.pathname === "/api/buffs") return buffs(url.searchParams.get("why") === "1");
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") return stripeWebhook(request, env);
     // no session cookie: not logged in — answered here, without waking the accounts object

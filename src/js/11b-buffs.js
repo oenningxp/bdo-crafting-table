@@ -43,7 +43,7 @@ function bfFx(e,sk,timed,goal){const p=[];if(e.lt)p.push(["lt",`+${fmt(e.lt)} LT
 let bfOpen="",bfWas=0;
 const bfDur=m=>!m?"":m>=120&&m%60===0?m/60+" h":m+" min";
 /* active events of the news feed that talk about life EXP, weight or mastery and aren't in the table above */
-function bfNews(){try{return activeEvents().filter(x=>{const s=(steamEvents().find(y=>y.s.title===x.s.title)||x).s;return /life exp|life skill mastery|weight limit/i.test((s.html||"")+" "+(s.title||""))&&!/hot time|grim reaper/i.test(s.title)}).slice(0,4)}catch{return []}}
+function bfNews(){try{return activeEvents().filter(x=>{const s=(steamEvents().find(y=>y.s.title===x.s.title)||x).s;return /life exp|life skill mastery|weight limit/i.test((s.html||"")+" "+(s.title||""))&&!/hot time|grim reaper/i.test(s.title)&&!BUFFS.some(b=>b[3].some(y=>y[6]&&String(x.i)===y[6]))}).slice(0,4)}catch{return []}}
 function bfSum(R,sk){const s={lt:0,exp:0,m:0,t:0};for(const x of R)if(x.on){const e=x.cur[2];s.lt+=e.lt||0;s.exp+=bfExp(e,sk);s.m+=bfM(e,sk);s.t+=e.t||0}return s}
 /* the ticked buffs on top of the profile's life gear, for the calculator and the planner (BF.calc). Where the profile already has a buff of
    the same row (its meal, its stone…), only what the ticked one gives beyond it counts */
@@ -68,7 +68,16 @@ function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const
     ${r?`<label class="chk"><input type="checkbox" data-bfcalc${BF.calc?" checked":""}> Use these buffs in the calculator (mastery and EXP)</label>`:""}
     ${sec("use")}${sec("ev")}${sec("on")}
     <p class="note">Only one buff of each row counts at a time. Mastery makes more items per craft. Your fairy can use the buffs again when they run out, so bring enough of them for the whole batch.</p></section>`}
-function paintBuffs(id){const b=$("#buffBox");if(b){b.innerHTML=buffHtml(id);b.hidden=!b.innerHTML}}
+/* the buffs of new events, read by the server from the official event pages (worker/buffs.js). What the table above already has stays as we wrote it */
+let bfAt=0;
+function bfMerge(L){const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,""),num=n=>Math.max(0,Math.min(1000,+n||0));
+  for(const b of BUFFS)for(let i=b[3].length;i--;)if(b[3][i][7])b[3].splice(i,1);
+  const have=new Set(BUFFS.flatMap(b=>b[3].flatMap(x=>[key(x[1]),x[6]?"no"+x[6]:""])));
+  for(const x of L||[]){if(!x||!x.e||!(x.end>Date.now())||have.has(key(x.name))||x.hot&&have.has("no"+x.no))continue;const e={};for(const k in x.e)if(/^[a-z]{1,12}$/.test(k))e[k]=num(x.e[k]);
+    BUFFS.find(b=>b[0]===(x.hot?"ev2":"ev1"))[3].push([0,String(x.name),e,num(x.min),x.hot?"Read from the event page":`From “${x.title}”, read from the event page`,x.end,String(+x.no||0),1])}BFX={}}
+function bfLoad(){if(Date.now()-bfAt<6e5)return;bfAt=Date.now();const c=LS.get("bdoct-evbuffs",null);if(c)bfMerge(c.L);if(c&&Date.now()-c.at<(c.wait?6e5:4*36e5))return;
+  fetch("/api/buffs").then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.L))return;LS.set("bdoct-evbuffs",{at:Date.now(),wait:d.wait,L:d.L});bfMerge(d.L);const b=$("#buffBox");if(b&&!b.hidden&&!bfOpen)paintBuffs(b.dataset.id)}).catch(()=>{})}
+function paintBuffs(id){if(bfSkill(id,recipe(id)))bfLoad();const b=$("#buffBox");if(b){b.innerHTML=buffHtml(id);b.hidden=!b.innerHTML}}
 function bfSave(){BF.m=Date.now();BFX={};LS.set("bdoct-buff",BF);pfPush();const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);if(BF.calc||bfWas)renderCalc(b.dataset.id);else paintTime(b.dataset.id)}bfWas=BF.calc}
 document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick]");if(!x)return;
   if(x.dataset.bfpick){const b=$("#buffBox").dataset.id,key=BF.goal+bfSkill(b,recipe(b));(BF.pick[key]=BF.pick[key]||{})[x.dataset.bfpick]=x.dataset.n;bfOpen=x.dataset.bfpick;bfSave();bfOpen="";return}
