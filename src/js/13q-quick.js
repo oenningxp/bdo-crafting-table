@@ -1,13 +1,10 @@
 /* ================= TYPE IT ONCE =================
    What you already have, in one line: "wheat 500, sugar 300" + Enter. One list (have) for the calculator, the shopping list and the AFK Planner;
-   an item without an amount means plenty (PLENTY). And the weight as the game shows it: "1200 / 3469". */
+   an item without an amount means plenty (PLENTY). */
 const PLENTY=1e9,haveV=k=>have[k]>=PLENTY?"":have[k]||"",havePh=k=>have[k]>=PLENTY?"plenty":"0",saveHave=()=>LS.set("bdoct-have",have);
-/* "1,200 / 3,469" → used and limit; one number is the limit; null while the second one is still missing */
-const ltNum=s=>+s.replace(/,/g,"").replace(/^(\d{1,3})\.(\d{3})$/,"$1$2")||0;
-function ltParse(s){const N=String(s).match(/\d[\d.,]*/g)||[];if(!N.length)return {lt:0,ltc:0};if(N.length===1)return /\d\s*[^\d.,\sLlTt]\s*$/.test(s)?null:{lt:ltNum(N[0]),ltc:0};const a=ltNum(N[0]),b=ltNum(N[1]);return {lt:Math.max(a,b),ltc:Math.min(a,b)}}
-const ltVal=()=>settings.lt?(settings.ltc?`${settings.ltc} / ${settings.lt}`:String(settings.lt)):"";
-const ltHtml=(id,t)=>`<label title="As the game shows it in your inventory: what you carry now / your limit. The limit alone works too.">${t}<input type="text" id="${id}" autocomplete="off" value="${ltVal()}" placeholder="1200 / 3469"></label>`;
-function ltSet(s){const p=ltParse(s);if(!p)return false;settings.lt=p.lt;settings.ltc=p.ltc;LS.set("bdoct-set",settings);return true}
+/* the weight, in two fields: the limit and what is already in the bag (one field for both was tried on 29/12/2026 and he asked for two) */
+const ltHtml=(p,t)=>`<label title="The second number of your inventory's weight.">${t}<input type="number" id="${p}Lt" min="0" step="any" inputmode="decimal" value="${settings.lt||""}" placeholder="e.g. 3469"></label><label title="What your inventory weighs before you take the ingredients: gear, potions and the rest.">Already carrying (LT)<input type="number" id="${p}Ltc" min="0" step="any" inputmode="decimal" value="${settings.ltc||""}" placeholder="0"></label>`;
+function ltSet(t){settings[/Ltc$/.test(t.id)?"ltc":"lt"]=Math.max(0,+t.value||0);LS.set("bdoct-set",settings)}
 /* the text → [[name, amount or 0]…]. Commas inside a number are thousands, the others separate items */
 const qhNum=s=>{const k=/k$/i.test(s),n=k?parseFloat(s):+s.replace(/^(\d{1,3})((?:\.\d{3})+)$/,x=>x.replace(/\./g,""));return Math.min(PLENTY-1,Math.floor((n||0)*(k?1000:1)))};
 function qhParse(t){const out=[];for(const g of String(t).replace(/(\d),(?=\d{3}(?!\d))/g,(m,d,i,s)=>/^\d{3}\s*[a-z]/i.test(s.slice(i+2))&&/[a-z]/i.test(s.slice(0,i).split(/[,;\n]/).pop())?m:d).split(/[,;\n\t]+/)){const s=g.trim();if(!s)continue;
@@ -31,7 +28,7 @@ function qhAdd(text,pick){const P=qhParse(text),C=qhCand(),ok=[],no=[];P.forEach
 $("#view").addEventListener("input",e=>{if(e.target.id==="qhIn"){$("#qhMsg").textContent="";qhSug()}});
 /* a list copied from a sheet or a chat comes with line breaks, which a one-line field would glue together */
 $("#view").addEventListener("paste",e=>{if(e.target.id!=="qhIn")return;const t=(e.clipboardData||window.clipboardData).getData("text");if(!/[\r\n]/.test(t))return;e.preventDefault();qhAdd((e.target.value?e.target.value+", ":"")+t.replace(/\t+/g," ").replace(/[\r\n]+/g,", "))});
-$("#view").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return;const t=e.target;if(t.id==="qhIn"){e.preventDefault();if(t.value.trim())qhAdd(t.value)}else if(t.id==="aLt"||t.id==="aH"||t.id==="aSec"){const n=$("#qhIn");if(n){e.preventDefault();n.focus()}}});
+$("#view").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return;const t=e.target;if(t.id==="qhIn"){e.preventDefault();if(t.value.trim())qhAdd(t.value)}else if(/^(aLt|aLtc|aH|aSec)$/.test(t.id)){const n=t.id==="aLt"?$("#aLtc"):$("#qhIn");if(n){e.preventDefault();n.focus()}}else if(t.id==="cLt"){e.preventDefault();$("#cLtc").focus()}});
 $("#view").addEventListener("change",e=>{const k=e.target.dataset.qhn;if(k===undefined)return;const v=Math.max(0,Math.floor(+e.target.value||0));have[k]=v||PLENTY;qhDone()});
 $("#view").addEventListener("click",e=>{const x=e.target.closest("[data-qha],[data-qhx]");if(!x)return;if(x.dataset.qha){qhAdd($("#qhIn").value,x.dataset.qha);return}
   const was={...have},k=x.dataset.qhx;if(k==="*")have={};else delete have[k];qhDone();undoBar(k==="*"?"What you have was cleared":`${nm(k)} removed`,()=>{have={...was,...have};qhDone()})});

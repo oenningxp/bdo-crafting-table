@@ -55,7 +55,7 @@ function renderAfk(){const v=$("#view"),sk=AF.sk;if(!LDB)loadLife().then(()=>{if
   const seg=(at,v,cur,t)=>`<button data-${at}="${v}" class="${v===cur?"on":""}" aria-pressed="${v===cur}">${t}</button>`,chk=(k,t)=>`<label class="chk"><input type="checkbox" data-afc="${k}"${AF[k]?" checked":""}> ${t}</label>`,num=(id,t,val,ph,tt)=>`<label title="${tt}">${t}<input type="number" id="${id}" min="0" step="any" value="${val||""}" placeholder="${ph}"></label>`;
   v.innerHTML=`<div class="home"><h2>${AFT}</h2><p class="note lnote">What to leave crafting with the weight and time you have, using only ingredients you can get right now.</p>
   <div class="lbar"><div class="seg" role="group" aria-label="Life skill">${AFSK.map(k=>seg("afk",k,sk,AFN[k])).join("")}</div><div class="seg" role="group" aria-label="Sort by">${seg("afs","profit",AF.sort,"Most profit")}${seg("afs","exp",AF.sort,"Most EXP")}${seg("afs","time",AF.sort,"Most crafts")}</div></div>
-  <div class="afq"><div class="prow">${ltHtml("aLt","Weight (LT): carrying / limit")}${num("aH","Hours",AF.h,"8","How long you will be away")}${num("aSec","Seconds per craft",settings.sec[sk]&&+settings.sec[sk].toFixed(2),"e.g. 1.6","The time the game shows for one craft")}</div>
+  <div class="afq"><div class="prow">${ltHtml("a","Weight limit (LT)")}${num("aH","Hours",AF.h,"8","How long you will be away")}${num("aSec","Seconds per craft",settings.sec[sk]&&+settings.sec[sk].toFixed(2),"e.g. 1.6","The time the game shows for one craft")}</div>
   ${qhHtml()}
   <div class="afc">${chk("mk","Central Market only (no NPC)")}${chk("bf","Add the LT of my ticked buffs")}${chk("deep","Make missing ingredients first")}${chk("big","Only batches of 500+ crafts")}${chk("loss","Show losses")}<label class="chk"><input type="checkbox" id="aVp"${settings.vp?" checked":""}> Value Pack</label></div></div>
   <div id="aOut"></div><div id="aWatch"></div></div>`;afPaint()}
@@ -64,7 +64,7 @@ function afPaint(){const o=$("#aOut");if(!o)return;const open=[...o.querySelecto
   paintWatch()}
 let afT=0;const afSoon=()=>{clearTimeout(afT);afT=setTimeout(afPaint,250)};
 $("#view").addEventListener("input",e=>{const t=e.target,v=Math.max(0,+t.value||0);
-  if(t.id==="aLt"){if(ltSet(t.value))afSoon();return}
+  if(t.id==="aLt"||t.id==="aLtc"){ltSet(t);afSoon();return}
   if(t.id==="aSec")settings.sec[AF.sk]=v;else if(t.id==="aH")AF.h=v;else return;saveSet();afSave();afSoon()});
 $("#view").addEventListener("change",e=>{const t=e.target;if(t.dataset.afc){AF[t.dataset.afc]=t.checked?1:0;afSave();afPaint()}else if(t.id==="aVp"){settings.vp=t.checked;saveSet();afPaint()}
   else if(t.dataset.wmin){const w=WATCH[t.dataset.wmin];if(w){w.n=Math.max(1,Math.floor(+t.value||1));const m=mkt(t.dataset.wmin);w.f=m&&m[1]>=w.n?1:0;wSave();watchDraw(t.dataset.wmin)}}});
