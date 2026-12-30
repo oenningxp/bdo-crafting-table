@@ -24,7 +24,7 @@ const BUFFS=[
   ["cry","Crystals","on",[[15662,"4× Combined Magic Crystal - Gervish",{lt:150},0,"75 LT for two and 75 more for four"]]],
   ["orb","Orb","on",[[933601,"Evergreen Orb",{exp:90},0]]]
 ];
-/* left out until ticked: what may already be in your weight limit, and items of past events */
+/* left out until ticked: what is worn or always active, and items of past events */
 const bfOpt=(k,kind)=>kind==="on"||k==="ev3"||k==="ev4";
 let BF=Object.assign({goal:"lt",off:{},on:{},pick:{}},LS.get("bdoct-buff",{}));
 const bfExp=(e,sk)=>(e.exp||0)+(e[sk]||0),bfTimed=(sk,r)=>BFAC.includes(sk)&&r&&!r.pt,bfM=(e,sk)=>(e.m||0)+(sk==="fishing"?e.mf||0:0),bfMast=sk=>!!(LSK[sk]&&LSK[sk][0]);
@@ -43,7 +43,8 @@ let bfWas=0;
 const bfDur=m=>!m?"":m>=120&&m%60===0?m/60+" h":m+" min";
 /* active events of the news feed that talk about life EXP, weight or mastery and aren't in the table above */
 function bfNews(){try{return activeEvents().filter(x=>{const s=(steamEvents().find(y=>y.s.title===x.s.title)||x).s;return /life exp|life skill mastery|weight limit/i.test((s.html||"")+" "+(s.title||""))&&!/hot time|grim reaper/i.test(s.title)&&!BUFFS.some(b=>b[3].some(y=>y[6]&&String(x.i)===y[6]))}).slice(0,4)}catch{return []}}
-function bfSum(R,sk){const s={lt:0,exp:0,m:0,t:0};for(const x of R)if(x.on){const e=x.cur[2];s.lt+=e.lt||0;s.exp+=bfExp(e,sk);s.m+=bfM(e,sk);s.t+=e.t||0}return s}
+/* the LT of what is worn or always active is never added: the limit the game shows already has it (a Value Pack turned on here was counted twice, 29/12/2026) */
+function bfSum(R,sk){const s={lt:0,exp:0,m:0,t:0};for(const x of R)if(x.on){const e=x.cur[2];s.lt+=x.kind==="on"?0:e.lt||0;s.exp+=bfExp(e,sk);s.m+=bfM(e,sk);s.t+=e.t||0}return s}
 /* the ticked buffs on top of the profile's life gear, for the calculator and the planner (BF.calc). Where the profile already has a buff of
    the same row (its meal, its stone…), only what the ticked one gives beyond it counts */
 let BFX={};
@@ -61,7 +62,7 @@ function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const
   return `<h3>Recommended buffs · ${esc(LSKN[sk])}</h3><section class="bfs"><div class="seg" role="group" aria-label="What to maximize"><button data-bfgoal="lt" class="${g==="lt"?"on":""}" aria-pressed="${g==="lt"}">Maximize LT</button><button data-bfgoal="exp" class="${g==="exp"?"on":""}" aria-pressed="${g==="exp"}">Maximize EXP</button></div>
     <p class="bfsum"><b>+${fmt(sum.lt)} LT</b><b>+${fmt(sum.exp)}% EXP</b>${bfMast(sk)?`<b>+${fmt(sum.m)} mastery</b>`:""}${timed&&sum.t?`<b>−${+sum.t.toFixed(1)} s per craft</b>`:""}</p>${out.map(t=>`<p class="cltout">${t}</p>`).join("")}
     ${r?`<label class="chk"><input type="checkbox" data-bfcalc${BF.calc?" checked":""}> Use these buffs in the calculator (mastery, EXP and time)</label>`:""}
-    ${A.length?`<h4>Use before you start</h4>${grid(A)}`:""}${W.length||fairy?`<h4>Worn or always active</h4><p class="note">Your weight limit in the game already includes the ones you have${fairy?", except the fairy":""}. Turn on what you would add.</p>${grid(W,fairy)}`:""}
+    ${A.length?`<h4>Use before you start</h4>${grid(A)}`:""}${W.length||fairy?`<h4>Worn or always active</h4><p class="note">Turn on the ones you use, for their EXP, mastery and time. Their LT isn't added: the weight limit the game shows already includes it${fairy?" (all but the fairy)":""}.</p>${grid(W,fairy)}`:""}
     ${N.length?`<p class="note">These events also mention life EXP, mastery or weight: ${N.map(x=>`<a href="#ev-${esc(x.p.id)}-${esc(x.i)}">${esc(x.s.title)}</a>`).join(", ")}.</p>`:""}</section>`}
 const bfIco=([gid,name])=>`<span class="bfi"><i>${esc(name.replace(/^\[[^\]]*\] /,"").split(" ").map(w=>w[0]).join("").slice(0,2))}</i>${gid?`<img src="icons/${gid}.webp" alt="" loading="lazy" data-oe="rm">`:""}</span>`;
 const FAIRYI=`<span class="bfi"><img src="icons/fairy-feathery-steps.webp" alt=""></span>`;
