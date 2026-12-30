@@ -4600,5 +4600,71 @@
 "lang": "pt",
 "kind": "plan",
 "ent": null
+},
+{
+"q": "preciso de algo pra ganhar lt",
+"lang": "pt",
+"kind": "buff",
+"ent": null
+},
+{
+"q": "me liste todos os buffs que dão LT",
+"lang": "pt",
+"kind": "buff",
+"ent": null
+},
+{
+"q": "como aumentar meu peso máximo?",
+"lang": "pt",
+"kind": "buff",
+"ent": null
+},
+{
+"q": "how can i get more weight limit",
+"lang": "en",
+"kind": "buff",
+"ent": null
+},
+{
+"q": "which buffs give LT",
+"lang": "en",
+"kind": "buff",
+"ent": null
+},
+{
+"q": "dá pra usar itens de grau maior do que as receitas para fazê-las? por exemplo, professional satisfying dinner meal exige meat pie, mas dá pra usar lean meat pie?",
+"lang": "pt",
+"kind": "subst",
+"ent": null
+},
+{
+"q": "posso usar comida azul no lugar da normal na receita de seafood cron meal?",
+"lang": "pt",
+"kind": "subst",
+"ent": null
+},
+{
+"q": "can i use higher grade food instead of the normal one in recipes",
+"lang": "en",
+"kind": "subst",
+"ent": null
+},
+{
+"q": "does a better quality elixir work as ingredient for verdure draught",
+"lang": "en",
+"kind": "subst",
+"ent": null
+},
+{
+"q": "qual elixir recupera 15hp?",
+"lang": "pt",
+"kind": "exact",
+"ent": "Strong Resurrection Elixir"
+},
+{
+"q": "which elixir recovers 15 HP",
+"lang": "en",
+"kind": "exact",
+"ent": "Strong Resurrection Elixir"
 }
 ]

@@ -334,7 +334,18 @@ pt|plan||o que deixar processando de noite com 4000 de peso
 en|plan||best cooking for 1800 LT, i have plenty of wheat
 en|plan|Beer|how many beers can i make with 2400 LT
 pt|plan|Carrot Confit|quantos carrot confit cabem em 3000lt
-pt|plan||quero deixar craftando alquimia afk"""
+pt|plan||quero deixar craftando alquimia afk
+pt|buff||preciso de algo pra ganhar lt
+pt|buff||me liste todos os buffs que dão LT
+pt|buff||como aumentar meu peso máximo?
+en|buff||how can i get more weight limit
+en|buff||which buffs give LT
+pt|subst||dá pra usar itens de grau maior do que as receitas para fazê-las? por exemplo, professional satisfying dinner meal exige meat pie, mas dá pra usar lean meat pie?
+pt|subst||posso usar comida azul no lugar da normal na receita de seafood cron meal?
+en|subst||can i use higher grade food instead of the normal one in recipes
+en|subst||does a better quality elixir work as ingredient for verdure draught
+pt|exact|Strong Resurrection Elixir|qual elixir recupera 15hp?
+en|exact|Strong Resurrection Elixir|which elixir recovers 15 HP"""
 for l in MORE.split("\n"):
     lang, kind, ent, q = l.split("|"); add(q, lang, kind, ent or None)
 
