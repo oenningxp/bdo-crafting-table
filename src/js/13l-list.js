@@ -18,18 +18,18 @@ function slRun(){const tot={};for(const k of slKeys())leaves(calc(k,SL.i[k],new 
   R.stops.sort((a,b)=>a.km-b.km);return R}
 function slRow([k,need,left],how){const m=mkt(k),v=vendorPrice(k),p=how==="npc"?v:m?prices[k]||m[0]:0,low=how==="market"&&left&&m[1]<left;
   return `<div class="slr${left?"":" ok"}"><input type="checkbox" data-slgot="${esc(k)}" data-need="${need}"${left?"":" checked"} aria-label="Got all ${esc(nm(k))}">${slot(k,36)}<span class="sln"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><small>${left?`${fmt(left)} to get${left<need?` of ${fmt(need)}`:""}`:`${fmt(need)}, you have them`}${p&&left?` · ${short(p)} each`:""}</small>${low?`<small class="low">${m[1]?`only ${fmt(m[1])} for sale`:"none for sale now"}</small>`:""}${how==="other"&&left?farmHint(k)||(recipe(k)?`<small>Has a recipe: open it to craft it</small>`:""):""}</span>
-    <label class="slh">Have<input type="number" min="0" inputmode="numeric" data-slhave="${esc(k)}" value="${have[k]||""}" placeholder="0"></label><b>${p&&left?short(Math.round(p*left)):""}</b>${low?watchBtn(k):""}</div>`}
+    <label class="slh">Have<input type="number" min="0" inputmode="numeric" data-slhave="${esc(k)}" value="${haveV(k)}" placeholder="${havePh(k)}"></label><b>${p&&left?short(Math.round(p*left)):""}</b>${low?watchBtn(k):""}</div>`}
 function renderList2(){if(location.hash.startsWith("#share/"))return renderShare(libSub());const v=$("#view"),K=slKeys(),R=K.length?slRun():null,n=R?Object.keys(R.tot).length:0,sec=(t,note,L,how)=>L.length?`<h3>${t}</h3>${note?`<p class="note">${note}</p>`:""}<div class="slb">${L.map(e=>slRow(e,how)).join("")}</div>`:"";
   if(!K.length){v.innerHTML=`<div class="home"><h2>${SLT}</h2><p class="note lnote">Everything you still need for the recipes you choose, split by where to buy it.</p><div class="afq"><p class="note">Your list is empty. Open a recipe, set the amount and press <b>Add to shopping list</b>. The AFK Planner has the same button.</p><div class="acts"><button class="pri" data-go="afk">Open the AFK Planner</button></div></div></div>`;return}
   const pinned=PIN&&PIN.k==="list";
   v.innerHTML=`<div class="home"><h2>${SLT}</h2><p class="note lnote">Everything you still need for the recipes you choose, split by where to buy it.</p>
   <div class="lbar"><label class="slt">I'm in<select id="slTown">${slTowns().map(t=>`<option${t===SL.town?" selected":""}>${esc(t)}</option>`).join("")}</select></label>${PINAPP?`<button id="slPinB" class="${pinned?"on":""}" aria-pressed="${!!pinned}">${pinHtml(pinned)}</button>`:""}<button data-share="list">Share</button><button id="slClear">Empty the list</button></div>
   <div class="afq"><b>To craft</b><div class="afx">${K.map(k=>`<div>${slot(k,30)}<a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a><input type="number" min="1" data-slq="${esc(k)}" value="${SL.i[k]}" aria-label="How many ${esc(nm(k))}"><button data-slx="${esc(k)}" aria-label="Remove ${esc(nm(k))}">✕</button></div>`).join("")}</div>
-  <p class="cltout">${fmt(n)} material${n>1?"s":""}: <b>${short(Math.round(R.silver.m))}</b> on the market and <b>${short(Math.round(R.silver.n))}</b> at NPCs. What is left weighs <b>${fmtLT(R.lt)}</b>.</p></div>
+  <p class="cltout">${fmt(n)} material${n>1?"s":""}: <b>${short(Math.round(R.silver.m))}</b> on the market and <b>${short(Math.round(R.silver.n))}</b> at NPCs. What is left weighs <b>${fmtLT(R.lt)}</b>.</p>${qhHtml()}</div>
   ${sec("Central Market",MARKET?`EU stock and base prices, updated ${ago(MARKET.t)}.`:"",R.market,"market")}
   ${R.stops.length?`<h3>NPCs</h3><p class="note">The fewest and nearest stops from ${esc(SL.town)}.</p>${R.stops.map((s,i)=>`<div class="sls"><div class="slsh"><b>${esc(s.n[0])}</b><span>${esc([s.n[1],s.n[4]].filter(Boolean).join(", "))}</span><small>${s.km<.05?"in town":`${s.km.toFixed(1)} km in a straight line`}</small><button data-slmap="${i}">Show on map</button></div><div class="slb">${s.L.map(e=>slRow(e,"npc")).join("")}</div></div>`).join("")}`:""}
   ${sec("Not sold","Gather, farm or craft these.",R.other,"other")}
-  <p class="note">The amounts follow the calculator: what you set to "buy instead", the ingredients you swapped and what you typed in "Have" count here too.</p></div>`}
+  <p class="note">The amounts follow the calculator: what you set to "buy instead", the ingredients you swapped and what you typed in "Have" count here too.</p></div>`;qhChips()}
 const slRe=()=>{if(tab===SLT&&!DB[location.hash.slice(1)]){const v=$("#view"),y=v.scrollTop;renderList2();v.scrollTop=y}};
 $("#view").addEventListener("change",e=>{const t=e.target,D=t.dataset;
   if(t.id==="slTown"){SL.town=t.value}
@@ -59,7 +59,7 @@ const newBF=o=>Object.assign({goal:"lt",off:{},on:{},pick:{}},o),newSL=o=>Object
 const syMap=(k,id)=>v=>{MAP[k]=v;$(id).checked=v;if(MAP.meta){buildMarks();redraw()}};
 /* puts a value into the running page; no value = as on a new device */
 const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rsel=v||{},grp:v=>{GROUP_PICK=v||{};applyGroups();rebuild()},
-  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>AF=newAF(v),watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},tips:()=>{},"cpn-notify":()=>{},
+  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>{AF=newAF(v);setTimeout(haveMig)},watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},tips:()=>{},"cpn-notify":()=>{},
   grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},"codex-sel":()=>{},
   fzones:v=>{if(MAP.meta)setZones(!!v);else FZ.on=!!v},mapothers:v=>syMap("others","#mapOthers")(!!v),mapcities:v=>syMap("cities","#mapCities")(v!==false),mapnodes:v=>syMap("nodes","#mapNodes")(v!==false),
   mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};

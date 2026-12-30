@@ -28,7 +28,7 @@ $("#view").addEventListener("change",e=>{if(e.target.id==="cBf"){settings.secBf=
 $("#view").addEventListener("click",e=>{const b=e.target.closest("[data-cfill]");if(!b)return;const id=location.hash.slice(1);settings.qty=+b.dataset.cfill;saveSet();$("#cQty").value=settings.qty;renderCalc(id);pinSync(id)});
 
 /* ---- the planner */
-const afHave=()=>new Map(Object.entries(AF.have).filter(([k])=>DB[k]).map(([k,n])=>[k,n>0?n:Infinity]));
+const afHave=()=>new Map(Object.entries(have).filter(([k,n])=>DB[k]&&n>0).map(([k,n])=>[k,n>=PLENTY?Infinity:n]));
 let AFM={k:"",s:null};const afMats=()=>{const n=Object.keys(DB).length+AF.sk;if(AFM.k!==n){const s=new Set();for(const k in DB)for(const r of DB[k].r||[])if(r.sk===AFN[AF.sk]&&(AF.sk==="processing"||!r.pt))for(const x of r.i){s.add(x[0]);for(const a of x[2]||[])s.add(a)}AFM={k:n,s}}return AFM.s};
 function afRun(){const sk=AF.sk,name=AFN[sk],bf=AF.bf?bfSum(bfRows(sk,BF.goal,null),sk).lt:0,lt=ltFree()+bf,s=ctSec(sk,0),max=s&&AF.h?Math.floor(AF.h*3600/s):0,o={mk:AF.mk,deep:AF.deep,time:s&&AF.h?AF.h*3600:0,secs:settings.sec},lvl=SKILLS[sk]||0,xp=1+(LDB?skillNow(sk).exp:0)/100,have=afHave(),L=[],gone={};COST={};
   for(const k in DB){const r=recipe(k);if(!r||r.sk!==name||(sk!=="processing"&&r.pt)||r.fx||r.self||r.pt==="Guild Processing"||/lightstone/.test(k))continue;if(lvl&&r.lv&&lvToN(r.lv)>lvl)continue;
@@ -55,29 +55,27 @@ function renderAfk(){const v=$("#view"),sk=AF.sk;if(!LDB)loadLife().then(()=>{if
   const seg=(at,v,cur,t)=>`<button data-${at}="${v}" class="${v===cur?"on":""}" aria-pressed="${v===cur}">${t}</button>`,chk=(k,t)=>`<label class="chk"><input type="checkbox" data-afc="${k}"${AF[k]?" checked":""}> ${t}</label>`,num=(id,t,val,ph,tt)=>`<label title="${tt}">${t}<input type="number" id="${id}" min="0" step="any" value="${val||""}" placeholder="${ph}"></label>`;
   v.innerHTML=`<div class="home"><h2>${AFT}</h2><p class="note lnote">What to leave crafting with the weight and time you have, using only ingredients you can get right now.</p>
   <div class="lbar"><div class="seg" role="group" aria-label="Life skill">${AFSK.map(k=>seg("afk",k,sk,AFN[k])).join("")}</div><div class="seg" role="group" aria-label="Sort by">${seg("afs","profit",AF.sort,"Most profit")}${seg("afs","exp",AF.sort,"Most EXP")}${seg("afs","time",AF.sort,"Most crafts")}</div></div>
-  <div class="afq"><div class="prow">${num("aLt","Weight limit (LT)",settings.lt,"e.g. 3469","The second number of your inventory's weight")}${num("aLtc","Already carrying (LT)",settings.ltc,"0","What your inventory weighs before the ingredients")}${num("aH","Hours",AF.h,"8","How long you will be away")}${num("aSec","Seconds per craft",settings.sec[sk]&&+settings.sec[sk].toFixed(2),"e.g. 1.6","The time the game shows for one craft")}</div>
-  <div class="afc">${chk("mk","Central Market only (no NPC)")}${chk("bf","Add the LT of my ticked buffs")}${chk("deep","Make missing ingredients first")}${chk("big","Only batches of 500+ crafts")}${chk("loss","Show losses")}<label class="chk"><input type="checkbox" id="aVp"${settings.vp?" checked":""}> Value Pack</label></div>
-  <div class="afh"><label>I already have<input id="aHave" type="search" autocomplete="off" placeholder="Search an ingredient…"></label><div id="aSug" class="lchips"></div><div id="aChips" class="afx"></div></div></div>
+  <div class="afq"><div class="prow">${ltHtml("aLt","Weight (LT): carrying / limit")}${num("aH","Hours",AF.h,"8","How long you will be away")}${num("aSec","Seconds per craft",settings.sec[sk]&&+settings.sec[sk].toFixed(2),"e.g. 1.6","The time the game shows for one craft")}</div>
+  ${qhHtml()}
+  <div class="afc">${chk("mk","Central Market only (no NPC)")}${chk("bf","Add the LT of my ticked buffs")}${chk("deep","Make missing ingredients first")}${chk("big","Only batches of 500+ crafts")}${chk("loss","Show losses")}<label class="chk"><input type="checkbox" id="aVp"${settings.vp?" checked":""}> Value Pack</label></div></div>
   <div id="aOut"></div><div id="aWatch"></div></div>`;afPaint()}
 function afPaint(){const o=$("#aOut");if(!o)return;const open=[...o.querySelectorAll("details[open] [data-afopen]")].map(b=>b.dataset.afopen);o.innerHTML=afResult();for(const k of open){const b=o.querySelector(`[data-afopen="${CSS.escape(k)}"]`);if(b)b.closest("details").open=true}
-  $("#aChips").innerHTML=Object.keys(AF.have).filter(k=>DB[k]).map(k=>`<div>${slot(k,30)}<span>${esc(nm(k))}</span><input type="number" min="0" data-afn="${esc(k)}" value="${AF.have[k]||""}" placeholder="plenty" aria-label="How many ${esc(nm(k))}"><button data-afx="${esc(k)}" aria-label="Remove ${esc(nm(k))}">✕</button></div>`).join("");
+  qhChips();
   paintWatch()}
 let afT=0;const afSoon=()=>{clearTimeout(afT);afT=setTimeout(afPaint,250)};
 $("#view").addEventListener("input",e=>{const t=e.target,v=Math.max(0,+t.value||0);
-  if(t.id==="aHave"){const q=norm(t.value),M=afMats();$("#aSug").innerHTML=q.length<2?"":[...M].filter(k=>DB[k]&&norm(nm(k)).includes(q)&&!(k in AF.have)).sort((a,b)=>norm(nm(a)).indexOf(q)-norm(nm(b)).indexOf(q)||nm(a).length-nm(b).length).slice(0,8).map(k=>`<button data-afa="${esc(k)}">${esc(nm(k))}</button>`).join("");return}
-  if(t.dataset.afn){AF.have[t.dataset.afn]=v;afSave();clearTimeout(afT);afT=setTimeout(()=>{const o=$("#aOut");if(o)o.innerHTML=afResult()},250);return}
-  if(t.id==="aLt")settings.lt=v;else if(t.id==="aLtc")settings.ltc=v;else if(t.id==="aSec")settings.sec[AF.sk]=v;else if(t.id==="aH")AF.h=v;else return;saveSet();afSave();afSoon()});
+  if(t.id==="aLt"){if(ltSet(t.value))afSoon();return}
+  if(t.id==="aSec")settings.sec[AF.sk]=v;else if(t.id==="aH")AF.h=v;else return;saveSet();afSave();afSoon()});
 $("#view").addEventListener("change",e=>{const t=e.target;if(t.dataset.afc){AF[t.dataset.afc]=t.checked?1:0;afSave();afPaint()}else if(t.id==="aVp"){settings.vp=t.checked;saveSet();afPaint()}
   else if(t.dataset.wmin){const w=WATCH[t.dataset.wmin];if(w){w.n=Math.max(1,Math.floor(+t.value||1));const m=mkt(t.dataset.wmin);w.f=m&&m[1]>=w.n?1:0;wSave();watchDraw(t.dataset.wmin)}}});
-$("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[data-afs],[data-afa],[data-afx],[data-afopen],[data-watch],[data-mk]");if(!x)return;const D=x.dataset;
+$("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[data-afs],[data-afopen],[data-watch],[data-mk]");if(!x)return;const D=x.dataset;
   /* the calculator and the list follow the plan: made ingredients are crafted, the others bought */
   if("mk"in D){for(const k of D.mk.split(","))if(k)buy[k]=false;for(const k of D.by.split(","))if(k&&recipe(k))buy[k]=true;LS.set("bdoct-buy",buy);if(D.sladd)return}
   if(D.watch){e.preventDefault();toggleWatch(D.watch);return}
   if(D.afopen){settings.qty=+D.q;saveSet();const k=D.afopen;qtyFor=k;location.hash=k;return}
   if(D.afk){AF.sk=D.afk;afSave();const y=$("#view").scrollTop;renderAfk();$("#view").scrollTop=y;return}
   if(D.afs){AF.sort=D.afs;document.querySelectorAll("[data-afs]").forEach(b=>{const on=b.dataset.afs===AF.sort;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
-  if(D.afa){AF.have[D.afa]=0;$("#aHave").value="";$("#aSug").innerHTML="";$("#aHave").focus()}
-  if(D.afx){const k=D.afx,n=AF.have[k];delete AF.have[k];undoBar(`${nm(k)} removed`,()=>{if(!(k in AF.have))AF.have[k]=n;afSave();afPaint()})}afSave();afPaint()});
+  afSave();afPaint()});
 
 /* ---- stock alerts: a notification when an item is for sale again (while the site or the app is open: there is no push server) */
 let WATCH=LS.get("bdoct-watch",{});const wSave=()=>{for(const k in WATCH){const it=DB[k];if(it&&it.gid){WATCH[k].g=it.gid;WATCH[k].t=it.n}}LS.set("bdoct-watch",WATCH)},watchOn=()=>Object.keys(WATCH).length>0;

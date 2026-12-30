@@ -1127,7 +1127,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .ctime{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.ctb{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
 .afq{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .afc{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}.afc .chk{display:flex;align-items:center;gap:7px}
-.afh{margin-top:14px}.afh>label{display:block;max-width:420px}.afh>label input{display:block;width:100%;margin-top:4px}#aSug{margin-top:8px}
+.afh{margin-top:14px}.afh>label{display:block;max-width:420px}.afh>label input{display:block;width:100%;margin-top:4px}#qhSug:not(:empty){margin-top:8px}.afh .note{margin:6px 0 0}.afh .note:empty{display:none}#qhChips>button{align-self:center}
 .afx{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.afx>div{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#0f1218}.afx input{width:92px}.afx button{padding:4px 9px}
 #aOut>.cltout{margin:14px 0 10px}
 .afr{border:1px solid var(--line);border-radius:4px;background:var(--panel);margin-bottom:8px}.afr[open]{border-color:#8a733f}
@@ -1173,7 +1173,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .dym b{color:#f0d48f}
 #tipBox{position:fixed;z-index:170;width:300px;max-width:calc(100vw - 20px);padding:14px 16px;background:#1a1e27;border:1px solid var(--gold);box-shadow:0 14px 40px #000c}#tipBox>b{color:#f0d48f;font-size:16px}#tipBox p{margin:5px 0 12px;font-size:14px;line-height:1.45}#tipBox div{display:flex;align-items:center;gap:8px}#tipBox small{margin-right:auto;color:var(--mute)}
 .tipmark{outline:2px solid var(--gold)!important;outline-offset:3px}
-.cx h4{margin:18px 0 8px;color:var(--gold);font-size:15px;font-weight:600}.cx1{display:flex;align-items:flex-end;gap:16px}.cx1 label:first-child{flex:1;max-width:220px;font-size:14px}.cx1 #cQty{font-size:20px;font-weight:600;min-height:46px;width:100%}.cxv{flex-direction:row!important;display:flex;align-items:center;gap:6px;min-height:46px}
+.cx h4{margin:18px 0 8px;color:var(--gold);font-size:15px;font-weight:600}.cx1{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}.cx1 label:not(.cxv){flex:1 1 140px;max-width:220px;font-size:14px}.cx1 #cQty,.cx1 #cLt{font-size:20px;font-weight:600;min-height:46px;width:100%}.cxv{flex-direction:row!important;display:flex;align-items:center;gap:6px;min-height:46px}
 #cSum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:14px 0;background:#3a4150;border:1px solid #3a4150}#cSum>div{padding:10px 14px;background:#171b23}#cSum small,#cBar small{display:block;color:var(--mute);font-size:12.5px}#cSum b{font-size:21px;font-weight:600}.cx .ctime{border:0;margin:0;padding:0}
 #cBar{position:fixed;z-index:6;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));display:none;align-items:center;justify-content:space-around;padding:8px 10px;background:#1a1e27;border-top:1px solid #6d5c33;box-shadow:0 -8px 24px #0009}#cBar.on{display:flex}#cBar .cbi b{display:none}#cBar b{font-size:17px}
 @media(max-width:800px){#cSum>div{padding:9px 10px}#cSum b{font-size:18px}body.cbon #undoBar{bottom:calc(152px + env(safe-area-inset-bottom))!important}body.cbon #view{padding-bottom:70px}}
@@ -1185,6 +1185,8 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .bar h1 .logo{flex:none}
 /* no picture from the official site: our own instead of an empty frame */
 .evpic:empty{background:url(/hero/patch-events.webp) 70% 40%/cover}.hnews a:not(:has(img)){background:url(/hero/patch-events.webp) 70% 40%/cover}.hnews a:not(:has(img))+a:not(:has(img)){background-image:url(/hero/treasures.webp)}
+.afh+.afc{margin-top:16px;padding-top:14px;border-top:1px solid #2b303b}
+@media(max-width:800px){.cx1 #cLt{font-size:16px;padding-left:10px;padding-right:6px}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2632,7 +2634,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;paintTime(id);if(
   /* "have": what you already own of a material (e.g. zone loot you are farming) — only the rest is bought */
   const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||autoPrice(k),h=Math.min(+have[k]||0,tot[k]),left=tot[k]-h,sub=p?p*left:0;cost+=sub;if(!p&&left)missing++;
     return `<div class="bcard${left?"":" got"}">${slot(k,40,fmt(tot[k]))}<div class="bt"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><span class="bq"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${autoPrice(k)?fmt(autoPrice(k)):"price"}" aria-label="Unit price" title="${vendorPrice(k)?"NPC vendor price":mkt(k)?"Central Market price":"No price yet"} — type to use your own"><b>${p?fmt(sub):"—"}</b></span>
-      ${left?farmHint(k):""}<span class="bh"><label>Have <input type="number" min="0" inputmode="numeric" data-have="${esc(k)}" value="${have[k]||""}" placeholder="0" aria-label="How many you have"></label><small>${left?`${fmt(left)} to go`:"✓ enough"}</small><i style="--p:${Math.round(h/tot[k]*100)}%"></i></span></div></div>`}).join("");
+      ${left?farmHint(k):""}<span class="bh"><label>Have <input type="number" min="0" inputmode="numeric" data-have="${esc(k)}" value="${haveV(k)}" placeholder="${havePh(k)}" aria-label="How many you have"></label><small>${left?`${fmt(left)} to go`:"✓ enough"}</small><i style="--p:${Math.round(h/tot[k]*100)}%"></i></span></div></div>`}).join("");
   /* a craft can make more than asked (10 Twilight per Apeiron, mass ×10): every item made is sold */
   const made=tree.crafts&&recipe(id)?Math.max(settings.qty,tree.crafts*outPer(recipe(id))):settings.qty;
   const sell=prices[id]||(mkt(id)?mkt(id)[0]:0),tax=settings.vp?.845:.65,rev=sell*made*tax,profit=rev-cost;
@@ -2735,12 +2737,10 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${r?`<div id="baseOut"></div>`:""}
   ${longD?`<h3>In-game description</h3><p class="note gdesc">${esc(it.d)}</p>`:""}
   </div><div class="colB">
-  ${r?`<h3>Calculator</h3><div class="panel cx"><div class="cx1"><label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label><label class="cxv"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
+  ${r?`<h3>Calculator</h3><div class="panel cx"><div class="cx1"><label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>${ltHtml("cLt","or by weight (LT)")}<label class="cxv"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div><p class="cltout" id="cLtOut" hidden></p>
       <div id="cSum"></div><div id="cExp"></div>
       <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button><button data-share="${esc(id)}">🔗 Share</button><button data-failed="${esc(id)}">This recipe failed</button></div>
       <h4>What goes in</h4><div id="calcOut"></div><p class="note" id="cNote">${procNote(id)}</p>
-      <h4>Weight</h4><div class="prow"><label title="The second number of your inventory's weight. The amount is set to the most you can carry the ingredients for.">Weight limit (LT)<input type="number" id="cLt" min="0" step="any" value="${settings.lt||""}" placeholder="e.g. 3310"></label>
-      <label title="What your inventory weighs before you take the ingredients: gear, potions and the rest.">Already carrying (LT)<input type="number" id="cLtc" min="0" step="any" value="${settings.ltc||""}" placeholder="0"></label></div><p class="cltout" id="cLtOut" hidden></p>
       ${ctSkill(id)?`<h4>Time</h4>${timeHtml(id)}`:""}</div>`:""}
   <div id="buffBox" data-id="${esc(id)}" hidden></div>
   </div></div>
@@ -3673,7 +3673,7 @@ $("#view").addEventListener("change",e=>{if(e.target.id==="cBf"){settings.secBf=
 $("#view").addEventListener("click",e=>{const b=e.target.closest("[data-cfill]");if(!b)return;const id=location.hash.slice(1);settings.qty=+b.dataset.cfill;saveSet();$("#cQty").value=settings.qty;renderCalc(id);pinSync(id)});
 
 /* ---- the planner */
-const afHave=()=>new Map(Object.entries(AF.have).filter(([k])=>DB[k]).map(([k,n])=>[k,n>0?n:Infinity]));
+const afHave=()=>new Map(Object.entries(have).filter(([k,n])=>DB[k]&&n>0).map(([k,n])=>[k,n>=PLENTY?Infinity:n]));
 let AFM={k:"",s:null};const afMats=()=>{const n=Object.keys(DB).length+AF.sk;if(AFM.k!==n){const s=new Set();for(const k in DB)for(const r of DB[k].r||[])if(r.sk===AFN[AF.sk]&&(AF.sk==="processing"||!r.pt))for(const x of r.i){s.add(x[0]);for(const a of x[2]||[])s.add(a)}AFM={k:n,s}}return AFM.s};
 function afRun(){const sk=AF.sk,name=AFN[sk],bf=AF.bf?bfSum(bfRows(sk,BF.goal,null),sk).lt:0,lt=ltFree()+bf,s=ctSec(sk,0),max=s&&AF.h?Math.floor(AF.h*3600/s):0,o={mk:AF.mk,deep:AF.deep,time:s&&AF.h?AF.h*3600:0,secs:settings.sec},lvl=SKILLS[sk]||0,xp=1+(LDB?skillNow(sk).exp:0)/100,have=afHave(),L=[],gone={};COST={};
   for(const k in DB){const r=recipe(k);if(!r||r.sk!==name||(sk!=="processing"&&r.pt)||r.fx||r.self||r.pt==="Guild Processing"||/lightstone/.test(k))continue;if(lvl&&r.lv&&lvToN(r.lv)>lvl)continue;
@@ -3700,29 +3700,27 @@ function renderAfk(){const v=$("#view"),sk=AF.sk;if(!LDB)loadLife().then(()=>{if
   const seg=(at,v,cur,t)=>`<button data-${at}="${v}" class="${v===cur?"on":""}" aria-pressed="${v===cur}">${t}</button>`,chk=(k,t)=>`<label class="chk"><input type="checkbox" data-afc="${k}"${AF[k]?" checked":""}> ${t}</label>`,num=(id,t,val,ph,tt)=>`<label title="${tt}">${t}<input type="number" id="${id}" min="0" step="any" value="${val||""}" placeholder="${ph}"></label>`;
   v.innerHTML=`<div class="home"><h2>${AFT}</h2><p class="note lnote">What to leave crafting with the weight and time you have, using only ingredients you can get right now.</p>
   <div class="lbar"><div class="seg" role="group" aria-label="Life skill">${AFSK.map(k=>seg("afk",k,sk,AFN[k])).join("")}</div><div class="seg" role="group" aria-label="Sort by">${seg("afs","profit",AF.sort,"Most profit")}${seg("afs","exp",AF.sort,"Most EXP")}${seg("afs","time",AF.sort,"Most crafts")}</div></div>
-  <div class="afq"><div class="prow">${num("aLt","Weight limit (LT)",settings.lt,"e.g. 3469","The second number of your inventory's weight")}${num("aLtc","Already carrying (LT)",settings.ltc,"0","What your inventory weighs before the ingredients")}${num("aH","Hours",AF.h,"8","How long you will be away")}${num("aSec","Seconds per craft",settings.sec[sk]&&+settings.sec[sk].toFixed(2),"e.g. 1.6","The time the game shows for one craft")}</div>
-  <div class="afc">${chk("mk","Central Market only (no NPC)")}${chk("bf","Add the LT of my ticked buffs")}${chk("deep","Make missing ingredients first")}${chk("big","Only batches of 500+ crafts")}${chk("loss","Show losses")}<label class="chk"><input type="checkbox" id="aVp"${settings.vp?" checked":""}> Value Pack</label></div>
-  <div class="afh"><label>I already have<input id="aHave" type="search" autocomplete="off" placeholder="Search an ingredient…"></label><div id="aSug" class="lchips"></div><div id="aChips" class="afx"></div></div></div>
+  <div class="afq"><div class="prow">${ltHtml("aLt","Weight (LT): carrying / limit")}${num("aH","Hours",AF.h,"8","How long you will be away")}${num("aSec","Seconds per craft",settings.sec[sk]&&+settings.sec[sk].toFixed(2),"e.g. 1.6","The time the game shows for one craft")}</div>
+  ${qhHtml()}
+  <div class="afc">${chk("mk","Central Market only (no NPC)")}${chk("bf","Add the LT of my ticked buffs")}${chk("deep","Make missing ingredients first")}${chk("big","Only batches of 500+ crafts")}${chk("loss","Show losses")}<label class="chk"><input type="checkbox" id="aVp"${settings.vp?" checked":""}> Value Pack</label></div></div>
   <div id="aOut"></div><div id="aWatch"></div></div>`;afPaint()}
 function afPaint(){const o=$("#aOut");if(!o)return;const open=[...o.querySelectorAll("details[open] [data-afopen]")].map(b=>b.dataset.afopen);o.innerHTML=afResult();for(const k of open){const b=o.querySelector(`[data-afopen="${CSS.escape(k)}"]`);if(b)b.closest("details").open=true}
-  $("#aChips").innerHTML=Object.keys(AF.have).filter(k=>DB[k]).map(k=>`<div>${slot(k,30)}<span>${esc(nm(k))}</span><input type="number" min="0" data-afn="${esc(k)}" value="${AF.have[k]||""}" placeholder="plenty" aria-label="How many ${esc(nm(k))}"><button data-afx="${esc(k)}" aria-label="Remove ${esc(nm(k))}">✕</button></div>`).join("");
+  qhChips();
   paintWatch()}
 let afT=0;const afSoon=()=>{clearTimeout(afT);afT=setTimeout(afPaint,250)};
 $("#view").addEventListener("input",e=>{const t=e.target,v=Math.max(0,+t.value||0);
-  if(t.id==="aHave"){const q=norm(t.value),M=afMats();$("#aSug").innerHTML=q.length<2?"":[...M].filter(k=>DB[k]&&norm(nm(k)).includes(q)&&!(k in AF.have)).sort((a,b)=>norm(nm(a)).indexOf(q)-norm(nm(b)).indexOf(q)||nm(a).length-nm(b).length).slice(0,8).map(k=>`<button data-afa="${esc(k)}">${esc(nm(k))}</button>`).join("");return}
-  if(t.dataset.afn){AF.have[t.dataset.afn]=v;afSave();clearTimeout(afT);afT=setTimeout(()=>{const o=$("#aOut");if(o)o.innerHTML=afResult()},250);return}
-  if(t.id==="aLt")settings.lt=v;else if(t.id==="aLtc")settings.ltc=v;else if(t.id==="aSec")settings.sec[AF.sk]=v;else if(t.id==="aH")AF.h=v;else return;saveSet();afSave();afSoon()});
+  if(t.id==="aLt"){if(ltSet(t.value))afSoon();return}
+  if(t.id==="aSec")settings.sec[AF.sk]=v;else if(t.id==="aH")AF.h=v;else return;saveSet();afSave();afSoon()});
 $("#view").addEventListener("change",e=>{const t=e.target;if(t.dataset.afc){AF[t.dataset.afc]=t.checked?1:0;afSave();afPaint()}else if(t.id==="aVp"){settings.vp=t.checked;saveSet();afPaint()}
   else if(t.dataset.wmin){const w=WATCH[t.dataset.wmin];if(w){w.n=Math.max(1,Math.floor(+t.value||1));const m=mkt(t.dataset.wmin);w.f=m&&m[1]>=w.n?1:0;wSave();watchDraw(t.dataset.wmin)}}});
-$("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[data-afs],[data-afa],[data-afx],[data-afopen],[data-watch],[data-mk]");if(!x)return;const D=x.dataset;
+$("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[data-afs],[data-afopen],[data-watch],[data-mk]");if(!x)return;const D=x.dataset;
   /* the calculator and the list follow the plan: made ingredients are crafted, the others bought */
   if("mk"in D){for(const k of D.mk.split(","))if(k)buy[k]=false;for(const k of D.by.split(","))if(k&&recipe(k))buy[k]=true;LS.set("bdoct-buy",buy);if(D.sladd)return}
   if(D.watch){e.preventDefault();toggleWatch(D.watch);return}
   if(D.afopen){settings.qty=+D.q;saveSet();const k=D.afopen;qtyFor=k;location.hash=k;return}
   if(D.afk){AF.sk=D.afk;afSave();const y=$("#view").scrollTop;renderAfk();$("#view").scrollTop=y;return}
   if(D.afs){AF.sort=D.afs;document.querySelectorAll("[data-afs]").forEach(b=>{const on=b.dataset.afs===AF.sort;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
-  if(D.afa){AF.have[D.afa]=0;$("#aHave").value="";$("#aSug").innerHTML="";$("#aHave").focus()}
-  if(D.afx){const k=D.afx,n=AF.have[k];delete AF.have[k];undoBar(`${nm(k)} removed`,()=>{if(!(k in AF.have))AF.have[k]=n;afSave();afPaint()})}afSave();afPaint()});
+  afSave();afPaint()});
 
 /* ---- stock alerts: a notification when an item is for sale again (while the site or the app is open: there is no push server) */
 let WATCH=LS.get("bdoct-watch",{});const wSave=()=>{for(const k in WATCH){const it=DB[k];if(it&&it.gid){WATCH[k].g=it.gid;WATCH[k].t=it.n}}LS.set("bdoct-watch",WATCH)},watchOn=()=>Object.keys(WATCH).length>0;
@@ -3794,18 +3792,18 @@ function slRun(){const tot={};for(const k of slKeys())leaves(calc(k,SL.i[k],new 
   R.stops.sort((a,b)=>a.km-b.km);return R}
 function slRow([k,need,left],how){const m=mkt(k),v=vendorPrice(k),p=how==="npc"?v:m?prices[k]||m[0]:0,low=how==="market"&&left&&m[1]<left;
   return `<div class="slr${left?"":" ok"}"><input type="checkbox" data-slgot="${esc(k)}" data-need="${need}"${left?"":" checked"} aria-label="Got all ${esc(nm(k))}">${slot(k,36)}<span class="sln"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><small>${left?`${fmt(left)} to get${left<need?` of ${fmt(need)}`:""}`:`${fmt(need)}, you have them`}${p&&left?` · ${short(p)} each`:""}</small>${low?`<small class="low">${m[1]?`only ${fmt(m[1])} for sale`:"none for sale now"}</small>`:""}${how==="other"&&left?farmHint(k)||(recipe(k)?`<small>Has a recipe: open it to craft it</small>`:""):""}</span>
-    <label class="slh">Have<input type="number" min="0" inputmode="numeric" data-slhave="${esc(k)}" value="${have[k]||""}" placeholder="0"></label><b>${p&&left?short(Math.round(p*left)):""}</b>${low?watchBtn(k):""}</div>`}
+    <label class="slh">Have<input type="number" min="0" inputmode="numeric" data-slhave="${esc(k)}" value="${haveV(k)}" placeholder="${havePh(k)}"></label><b>${p&&left?short(Math.round(p*left)):""}</b>${low?watchBtn(k):""}</div>`}
 function renderList2(){if(location.hash.startsWith("#share/"))return renderShare(libSub());const v=$("#view"),K=slKeys(),R=K.length?slRun():null,n=R?Object.keys(R.tot).length:0,sec=(t,note,L,how)=>L.length?`<h3>${t}</h3>${note?`<p class="note">${note}</p>`:""}<div class="slb">${L.map(e=>slRow(e,how)).join("")}</div>`:"";
   if(!K.length){v.innerHTML=`<div class="home"><h2>${SLT}</h2><p class="note lnote">Everything you still need for the recipes you choose, split by where to buy it.</p><div class="afq"><p class="note">Your list is empty. Open a recipe, set the amount and press <b>Add to shopping list</b>. The AFK Planner has the same button.</p><div class="acts"><button class="pri" data-go="afk">Open the AFK Planner</button></div></div></div>`;return}
   const pinned=PIN&&PIN.k==="list";
   v.innerHTML=`<div class="home"><h2>${SLT}</h2><p class="note lnote">Everything you still need for the recipes you choose, split by where to buy it.</p>
   <div class="lbar"><label class="slt">I'm in<select id="slTown">${slTowns().map(t=>`<option${t===SL.town?" selected":""}>${esc(t)}</option>`).join("")}</select></label>${PINAPP?`<button id="slPinB" class="${pinned?"on":""}" aria-pressed="${!!pinned}">${pinHtml(pinned)}</button>`:""}<button data-share="list">Share</button><button id="slClear">Empty the list</button></div>
   <div class="afq"><b>To craft</b><div class="afx">${K.map(k=>`<div>${slot(k,30)}<a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a><input type="number" min="1" data-slq="${esc(k)}" value="${SL.i[k]}" aria-label="How many ${esc(nm(k))}"><button data-slx="${esc(k)}" aria-label="Remove ${esc(nm(k))}">✕</button></div>`).join("")}</div>
-  <p class="cltout">${fmt(n)} material${n>1?"s":""}: <b>${short(Math.round(R.silver.m))}</b> on the market and <b>${short(Math.round(R.silver.n))}</b> at NPCs. What is left weighs <b>${fmtLT(R.lt)}</b>.</p></div>
+  <p class="cltout">${fmt(n)} material${n>1?"s":""}: <b>${short(Math.round(R.silver.m))}</b> on the market and <b>${short(Math.round(R.silver.n))}</b> at NPCs. What is left weighs <b>${fmtLT(R.lt)}</b>.</p>${qhHtml()}</div>
   ${sec("Central Market",MARKET?`EU stock and base prices, updated ${ago(MARKET.t)}.`:"",R.market,"market")}
   ${R.stops.length?`<h3>NPCs</h3><p class="note">The fewest and nearest stops from ${esc(SL.town)}.</p>${R.stops.map((s,i)=>`<div class="sls"><div class="slsh"><b>${esc(s.n[0])}</b><span>${esc([s.n[1],s.n[4]].filter(Boolean).join(", "))}</span><small>${s.km<.05?"in town":`${s.km.toFixed(1)} km in a straight line`}</small><button data-slmap="${i}">Show on map</button></div><div class="slb">${s.L.map(e=>slRow(e,"npc")).join("")}</div></div>`).join("")}`:""}
   ${sec("Not sold","Gather, farm or craft these.",R.other,"other")}
-  <p class="note">The amounts follow the calculator: what you set to "buy instead", the ingredients you swapped and what you typed in "Have" count here too.</p></div>`}
+  <p class="note">The amounts follow the calculator: what you set to "buy instead", the ingredients you swapped and what you typed in "Have" count here too.</p></div>`;qhChips()}
 const slRe=()=>{if(tab===SLT&&!DB[location.hash.slice(1)]){const v=$("#view"),y=v.scrollTop;renderList2();v.scrollTop=y}};
 $("#view").addEventListener("change",e=>{const t=e.target,D=t.dataset;
   if(t.id==="slTown"){SL.town=t.value}
@@ -3835,7 +3833,7 @@ const newBF=o=>Object.assign({goal:"lt",off:{},on:{},pick:{}},o),newSL=o=>Object
 const syMap=(k,id)=>v=>{MAP[k]=v;$(id).checked=v;if(MAP.meta){buildMarks();redraw()}};
 /* puts a value into the running page; no value = as on a new device */
 const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rsel=v||{},grp:v=>{GROUP_PICK=v||{};applyGroups();rebuild()},
-  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>AF=newAF(v),watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},tips:()=>{},"cpn-notify":()=>{},
+  set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>{AF=newAF(v);setTimeout(haveMig)},watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},tips:()=>{},"cpn-notify":()=>{},
   grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},"codex-sel":()=>{},
   fzones:v=>{if(MAP.meta)setZones(!!v);else FZ.on=!!v},mapothers:v=>syMap("others","#mapOthers")(!!v),mapcities:v=>syMap("cities","#mapCities")(v!==false),mapnodes:v=>syMap("nodes","#mapNodes")(v!==false),
   mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
@@ -3937,6 +3935,46 @@ function cbSee(){const b=$("#cBar"),c=$("#cSum");if(!b||!c)return;const r=c.getB
   if(b.classList.contains("on")!==on){b.classList.toggle("on",on);document.body.classList.toggle("cbon",on)}}
 let cbR=0;addEventListener("scroll",()=>{if(!cbR&&$("#cBar"))cbR=requestAnimationFrame(()=>{cbR=0;cbSee()})},{passive:true});addEventListener("resize",()=>{const b=$("#cBar");if(b&&!mobile()){b.remove();document.body.classList.remove("cbon")}else cbSee()});
 addEventListener("hashchange",()=>setTimeout(()=>{if(!$("#cBar"))document.body.classList.remove("cbon")},50));
+/* ================= TYPE IT ONCE =================
+   What you already have, in one line: "wheat 500, sugar 300" + Enter. One list (have) for the calculator, the shopping list and the AFK Planner;
+   an item without an amount means plenty (PLENTY). And the weight as the game shows it: "1200 / 3469". */
+const PLENTY=1e9,haveV=k=>have[k]>=PLENTY?"":have[k]||"",havePh=k=>have[k]>=PLENTY?"plenty":"0",saveHave=()=>LS.set("bdoct-have",have);
+/* "1,200 / 3,469" → used and limit; one number is the limit; null while the second one is still missing */
+const ltNum=s=>+s.replace(/,/g,"").replace(/^(\d{1,3})\.(\d{3})$/,"$1$2")||0;
+function ltParse(s){const N=String(s).match(/\d[\d.,]*/g)||[];if(!N.length)return {lt:0,ltc:0};if(N.length===1)return /\d\s*[^\d.,\sLlTt]\s*$/.test(s)?null:{lt:ltNum(N[0]),ltc:0};const a=ltNum(N[0]),b=ltNum(N[1]);return {lt:Math.max(a,b),ltc:Math.min(a,b)}}
+const ltVal=()=>settings.lt?(settings.ltc?`${settings.ltc} / ${settings.lt}`:String(settings.lt)):"";
+const ltHtml=(id,t)=>`<label title="As the game shows it in your inventory: what you carry now / your limit. The limit alone works too.">${t}<input type="text" id="${id}" autocomplete="off" value="${ltVal()}" placeholder="1200 / 3469"></label>`;
+function ltSet(s){const p=ltParse(s);if(!p)return false;settings.lt=p.lt;settings.ltc=p.ltc;LS.set("bdoct-set",settings);return true}
+/* the text → [[name, amount or 0]…]. Commas inside a number are thousands, the others separate items */
+const qhNum=s=>{const k=/k$/i.test(s),n=k?parseFloat(s):+s.replace(/^(\d{1,3})((?:\.\d{3})+)$/,x=>x.replace(/\./g,""));return Math.min(PLENTY-1,Math.floor((n||0)*(k?1000:1)))};
+function qhParse(t){const out=[];for(const g of String(t).replace(/(\d),(?=\d{3}(?!\d))/g,(m,d,i,s)=>/^\d{3}\s*[a-z]/i.test(s.slice(i+2))&&/[a-z]/i.test(s.slice(0,i).split(/[,;\n]/).pop())?m:d).split(/[,;\n\t]+/)){const s=g.trim();if(!s)continue;
+    if(/^\d/.test(s))for(const m of s.matchAll(/(\d[\d.]*k?)(?:\s*[×]\s*|\s+x\s+|\s*)([^\d]+)/gi))out.push([m[2].trim(),qhNum(m[1])]);
+    else for(const m of s.matchAll(/([^\d]+?)(?:(?:\s*[×:=(]\s*|\s+x?\s*)(\d[\d.]*k?)\)?|$)/gi))if(m[1].trim())out.push([m[1].trim(),m[2]?qhNum(m[2]):0])}
+  return out}
+const qhCand=()=>tab===AFT?afMats():new Set(slKeys().length?Object.keys(slRun().tot):[]);
+/* best items for a name: the exact one first, then the ones of this page, then any ingredient, a typo last */
+function qhFind(name,C,max){const q=norm(name),W=q.split(" "),L=[];if(q.length<2)return [];
+  for(const k in DB){const c=C.has(k);if(!c&&!USED[k])continue;const n=norm(nm(k)),i=n.indexOf(q),s=n===q?0:i===0?1:i>0?2:W.every(w=>n.includes(w))?3:-1;if(s>=0)L.push([k,s*10+(s&&!c?15:c?0:1)+Math.min(9,n.length/10)])}
+  if(!L.length)for(const [k,c] of searchNear(name))if(C.has(k)||USED[k])L.push([k,c+(C.has(k)?0:1)]);
+  return L.sort((a,b)=>a[1]-b[1]).slice(0,max).map(x=>x[0])}
+const qhHtml=()=>`<div class="afh"><label>I already have<input id="qhIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="wheat 500, sugar 300"></label><p class="note">Press Enter to add. Several at once with commas; no amount means plenty.</p><div id="qhSug" class="lchips"></div><p class="note" id="qhMsg" role="status"></p><div id="qhChips" class="afx"></div></div>`;
+function qhChips(){const b=$("#qhChips");if(!b)return;const K=Object.keys(have).filter(k=>DB[k]&&have[k]>0).sort((a,b)=>nm(a).localeCompare(nm(b)));
+  b.innerHTML=K.map(k=>`<div>${slot(k,30)}<span>${esc(nm(k))}</span><input type="number" min="0" inputmode="numeric" data-qhn="${esc(k)}" value="${haveV(k)}" placeholder="plenty" aria-label="How many ${esc(nm(k))}"><button data-qhx="${esc(k)}" aria-label="Remove ${esc(nm(k))}">✕</button></div>`).join("")+(K.length>1?`<button data-qhx="*">Clear all</button>`:"")}
+/* the page counts again; the field keeps its text and the cursor */
+function qhDone(){saveHave();qhChips();if(tab===AFT){const o=$("#aOut");if(o)afPaint()}else if(tab===SLT){const i=$("#qhIn"),v=i&&i.value,m=$("#qhMsg")&&$("#qhMsg").textContent;slRe();const n=$("#qhIn");if(n&&i){n.value=v;$("#qhMsg").textContent=m;n.focus()}}}
+function qhSug(){const i=$("#qhIn"),P=qhParse(i.value),l=P[P.length-1],b=$("#qhSug");b.innerHTML=l&&!/[,;]\s*$/.test(i.value)?qhFind(l[0],qhCand(),6).map((k,j)=>`<button type="button" data-qha="${esc(k)}" class="${j?"":"on"}">${esc(nm(k))}${l[1]?` × ${fmt(l[1])}`:""}</button>`).join(""):""}
+function qhAdd(text,pick){const P=qhParse(text),C=qhCand(),ok=[],no=[];P.forEach(([n,q],j)=>{const k=pick&&j===P.length-1?pick:qhFind(n,C,1)[0];if(!k){no.push(q?`${n} ${q}`:n);return}have[k]=q||PLENTY;ok.push(q?`${nm(k)} × ${fmt(q)}`:`${nm(k)} (plenty)`)});
+  const i=$("#qhIn");i.value=no.join(", ");$("#qhSug").innerHTML="";$("#qhMsg").textContent=[ok.length?`Added ${ok.join(", ")}.`:"",no.length?`Not found: ${no.join(", ")}.`:""].filter(Boolean).join(" ");if(ok.length)qhDone();const f=$("#qhIn");if(f)f.focus()}
+$("#view").addEventListener("input",e=>{if(e.target.id==="qhIn"){$("#qhMsg").textContent="";qhSug()}});
+/* a list copied from a sheet or a chat comes with line breaks, which a one-line field would glue together */
+$("#view").addEventListener("paste",e=>{if(e.target.id!=="qhIn")return;const t=(e.clipboardData||window.clipboardData).getData("text");if(!/[\r\n]/.test(t))return;e.preventDefault();qhAdd((e.target.value?e.target.value+", ":"")+t.replace(/\t+/g," ").replace(/[\r\n]+/g,", "))});
+$("#view").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return;const t=e.target;if(t.id==="qhIn"){e.preventDefault();if(t.value.trim())qhAdd(t.value)}else if(t.id==="aLt"||t.id==="aH"||t.id==="aSec"){const n=$("#qhIn");if(n){e.preventDefault();n.focus()}}});
+$("#view").addEventListener("change",e=>{const k=e.target.dataset.qhn;if(k===undefined)return;const v=Math.max(0,Math.floor(+e.target.value||0));have[k]=v||PLENTY;qhDone()});
+$("#view").addEventListener("click",e=>{const x=e.target.closest("[data-qha],[data-qhx]");if(!x)return;if(x.dataset.qha){qhAdd($("#qhIn").value,x.dataset.qha);return}
+  const was={...have},k=x.dataset.qhx;if(k==="*")have={};else delete have[k];qhDone();undoBar(k==="*"?"What you have was cleared":`${nm(k)} removed`,()=>{have={...was,...have};qhDone()})});
+/* the planner had a list of its own (AF.have, 0 = plenty) until 29/12/2026: it joins the common one */
+function haveMig(){const o=AF.have||{},K=Object.keys(o);if(!K.length)return;for(const k of K)if(!have[k])have[k]=o[k]>0?o[k]:PLENTY;AF.have={};saveHave();afSave()}
+setTimeout(haveMig);
 /* ================= ADS & DONATIONS =================
    Ads: Google AdSense, filled in once the AdSense account for bdocraft.com is approved (ADS.client / ADS.slot).
    Never shown to donors, in the desktop app, or before the account is known. */
@@ -4754,7 +4792,7 @@ $("#mnav").addEventListener("click",e=>{const b=e.target.closest("[data-mn]");if
   if(k==="map")$("#mapBtn").click();else if(k==="sug")$("#sugBtn").click();else if(k==="me")$("#authBtn").click();
   else if(k==="fav"){openTab(MYR);renderMCats()}}); // the star opens My Recipes
 addEventListener("resize",()=>renderMCats());
-$("#view").addEventListener("input",e=>{const k={cLt:"lt",cLtc:"ltc"}[e.target.id];if(!k)return;settings[k]=Math.max(0,+e.target.value||0);LS.set("bdoct-set",settings);useLt(location.hash.slice(1));paintBuffs(location.hash.slice(1))}); // as you type
+$("#view").addEventListener("input",e=>{if(e.target.id!=="cLt"||!ltSet(e.target.value))return;useLt(location.hash.slice(1));paintBuffs(location.hash.slice(1))}); // as you type
 $("#view").addEventListener("click",e=>{const id=location.hash.slice(1);
   const bl=e.target.closest("[data-bell]");if(bl){toggleBell(bl.dataset.bell);return}
   const bm=e.target.closest("[data-bossmap]");if(bm){openBossMap(bm.dataset.bossmap);return}
@@ -4894,7 +4932,7 @@ if(APP){document.body.classList.add("inapp");
     if(e.target.id==="upGo"){e.preventDefault();APP.open(APP.update.url)}
     if(e.target.id==="upNow"){e.preventDefault();APP.win("restart-update")}},true)}
 /* tests (tests/*.mjs) reach the app's functions through this hook — only on a local dev server */
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={near:searchNear,lsUse,get LSETS(){return LSETS},get LSS(){return LSS},lSet,get DB(){return DB},get GG(){return GG},get BOSS(){return BOSS},get NODE_ITEMS(){return NODE_ITEMS},gBs,rankNodes,recipe,usedIn,nearTown,get VNPC(){return VNPC},get NODES(){return NODES},get GMEM(){return window.GMEM},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__T={near:searchNear,qhParse,ltParse,lsUse,get LSETS(){return LSETS},get LSS(){return LSS},lSet,get DB(){return DB},get GG(){return GG},get BOSS(){return BOSS},get NODE_ITEMS(){return NODE_ITEMS},gBs,rankNodes,recipe,usedIn,nearTown,get VNPC(){return VNPC},get NODES(){return NODES},get GMEM(){return window.GMEM},get MYGEAR(){return MYGEAR},get LIFE(){return LIFE},get ME(){return ME},calc,craftCost,isBuy,procOf,outPer,chainExp,search,renderList,renderItem,route,calcGear,lifeStats,lifeSkill,lifeProgress,setGear,setSkills,loadGear,loadLife,lifeLoad,myAP,get SKILLS(){return SKILLS}};
 /* boss week on phones: swipe left/right on the day list to change the day */
 {let sx=0,sy=0;document.addEventListener("touchstart",e=>{if(!e.target.closest("[data-bswipe]"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  document.addEventListener("touchend",e=>{if(!sx||!e.target.closest("[data-bswipe]")){sx=0;return}const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;

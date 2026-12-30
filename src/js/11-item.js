@@ -73,12 +73,10 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${r?`<div id="baseOut"></div>`:""}
   ${longD?`<h3>In-game description</h3><p class="note gdesc">${esc(it.d)}</p>`:""}
   </div><div class="colB">
-  ${r?`<h3>Calculator</h3><div class="panel cx"><div class="cx1"><label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label><label class="cxv"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div>
+  ${r?`<h3>Calculator</h3><div class="panel cx"><div class="cx1"><label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label>${ltHtml("cLt","or by weight (LT)")}<label class="cxv"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div><p class="cltout" id="cLtOut" hidden></p>
       <div id="cSum"></div><div id="cExp"></div>
       <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button><button data-share="${esc(id)}">🔗 Share</button><button data-failed="${esc(id)}">This recipe failed</button></div>
       <h4>What goes in</h4><div id="calcOut"></div><p class="note" id="cNote">${procNote(id)}</p>
-      <h4>Weight</h4><div class="prow"><label title="The second number of your inventory's weight. The amount is set to the most you can carry the ingredients for.">Weight limit (LT)<input type="number" id="cLt" min="0" step="any" value="${settings.lt||""}" placeholder="e.g. 3310"></label>
-      <label title="What your inventory weighs before you take the ingredients: gear, potions and the rest.">Already carrying (LT)<input type="number" id="cLtc" min="0" step="any" value="${settings.ltc||""}" placeholder="0"></label></div><p class="cltout" id="cLtOut" hidden></p>
       ${ctSkill(id)?`<h4>Time</h4>${timeHtml(id)}`:""}</div>`:""}
   <div id="buffBox" data-id="${esc(id)}" hidden></div>
   </div></div>
