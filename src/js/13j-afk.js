@@ -4,33 +4,27 @@ const newAF=o=>Object.assign({sk:"alchemy",h:8,sort:"profit",have:{},mk:0,bf:0,l
 settings.sec=settings.sec||{};
 const saveSet=()=>LS.set("bdoct-set",settings),afSave=()=>LS.set("bdoct-afk",AF);
 const secTxt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h${m?` ${m} min`:""}`:m?`${m} min`:`${s} s`};
-/* ---- how long a batch takes. The time of one craft depends on tool, clothes, stone and buffs, so the player gives it: per craft, or
-   the total the game shows for the amount in the calculator */
+/* ---- how long the amount in the calculator takes, shown next to the EXP (a box with seconds and hours to type was tried and he had it removed).
+   A cooking or alchemy craft takes 10 s and never less than 1 s; tool, clothes, stone and buffs take seconds off. The tool counts as an
+   Advanced or Supreme one (1 s). Clothes: seconds off by enhancement, from community tables (the game texts don't list them).
+   Processing depends on the material and the stone, so it has a time only when the player typed one in the AFK Planner */
 const ctSkill=id=>{const r=recipe(id),s=r&&String(r.sk).toLowerCase();return r&&AFSK.includes(s)&&!/^Imperial/.test(r.pt||"")?s:""};
-const ctBuff=id=>{const r=recipe(id),sk=ctSkill(id);return bfTimed(sk,r)?bfSum(bfRows(sk,BF.goal,r),sk).t:0};
-const ctSec=(sk,cut)=>{const s=+settings.sec[sk]||0;return s&&cut?Math.max(Math.min(s,1),s-cut):s};
-function timeHtml(id){const sk=ctSkill(id);if(!sk)return "";
-  return `<div class="ctime"><div class="prow"><label title="Depends on your tool, clothes, alchemy stone and buffs">Seconds per craft<input type="number" id="cSec" min="0" step="any" value="${settings.sec[sk]?+settings.sec[sk].toFixed(2):""}" placeholder="e.g. 1.6"></label>
-    <label title="The time the game shows for the amount above: the seconds per craft are worked out from it">or total the game shows (s)<input type="number" id="cTot" min="0" step="any" placeholder="e.g. 4587"></label>
-    <label>Hours to fill<input type="number" id="cHrs" min="0" step="any" value="${AF.h||""}" placeholder="8"></label></div>
-    <label class="ctb" id="cBfL" hidden><input type="checkbox" id="cBf"${settings.secBf?" checked":""}> <span></span></label><p class="cltout" id="cTimeOut"></p></div>`}
-function paintTime(id){const o=$("#cTimeOut");if(!o)return;const sk=ctSkill(id),cut=ctBuff(id),L=$("#cBfL");L.hidden=!cut;L.lastElementChild.textContent=`Take off the ${+cut.toFixed(1)} s of the buffs ticked below (never under 1 s)`;
-  const s=ctSec(sk,settings.secBf?cut:0);if(!s){o.innerHTML="Type how long one craft takes, or the total the game shows, to see how long the batch lasts.";return}
-  const n=calc(id,settings.qty,new Set()).crafts||1,fill=AF.h>0?Math.floor(AF.h*3600/s):0;let t=`<b>${fmt(n)} craft${n>1?"s":""}</b> at ${+s.toFixed(2)} s: <b>${secTxt(n*s)}</b>.`;
-  if(fill){const f=loadOf(id,fill);t+=` To fill ${+(+AF.h).toFixed(1)} h: <b>${fmt(fill)} crafts</b>, ${fmtLT(f.mat)} of ingredients${settings.lt>0?ltFree()>=f.mat?" (it fits)":` (you have ${fmtLT(ltFree())} free)`:""}.${f.q!==settings.qty?` <button data-cfill="${f.q}">Make ${fmt(f.q)}</button>`:""}`}
-  o.innerHTML=t}
-$("#view").addEventListener("input",e=>{const t=e.target,id=location.hash.slice(1),v=Math.max(0,+t.value||0);
-  if(t.id==="cSec"){settings.sec[ctSkill(id)]=v;$("#cTot").value=""}
-  else if(t.id==="cTot"){const n=calc(id,settings.qty,new Set()).crafts||1;settings.sec[ctSkill(id)]=v/n;$("#cSec").value=v?+(v/n).toFixed(2):""}
-  else if(t.id==="cHrs"){AF.h=v;afSave()}else return;
-  saveSet();paintTime(id)});
-$("#view").addEventListener("change",e=>{if(e.target.id==="cBf"){settings.secBf=e.target.checked;saveSet();paintTime(location.hash.slice(1))}});
-$("#view").addEventListener("click",e=>{const b=e.target.closest("[data-cfill]");if(!b)return;const id=location.hash.slice(1);settings.qty=+b.dataset.cfill;saveSet();$("#cQty").value=settings.qty;renderCalc(id);pinSync(id)});
+const ctSec=sk=>+settings.sec[sk]||0;
+const CT_BASE=10,CT_CL=[[/^Silver Embroidered/,[1,2,3,4,5,7]],[/^Manos/,"111122222223333344557"],[/^(Roroju|Gorgath)/,"000011111112222233445"],[/^Loggia/,"000011111112222222334"]];
+const ctCloth=(n,lv)=>{const t=(CT_CL.find(x=>x[0].test(n))||[])[1];return t?+t[Math.max(0,Math.min(t.length-1,lv||0))]:0};
+function ctAuto(sk,r){if(!bfTimed(sk,r)||!LDB)return 0;const B=lSet(sk),e=B.eq.armor,it=e&&LDB.it[e[0]],mine=new Set([...(B.cons||[]),(B.eq.alch||[])[0]].map(Number));let cut=1+(it?ctCloth(it[0],+e[1]):0);
+  const on=BF.calc?bfRows(sk,BF.goal,r):[];
+  for(const [k,,,L] of BUFFS){const p=L.find(a=>a[0]&&mine.has(a[0])),x=on.find(y=>y.k===k&&y.on);cut+=Math.max(p&&p[2].t||0,x&&x.cur[2].t||0)}
+  return Math.max(1,CT_BASE-cut)}
+function ctBox(id,crafts){const r=recipe(id),sk=ctSkill(id);if(!sk||!crafts)return "";const own=ctSec(sk),s=own||ctAuto(sk,r);if(!s)return "";
+  /* Mass Cooking does 10 crafts in the time of one */
+  const mass=sk==="cooking"&&!r.pt?1+9*massC(skillNow(sk).mast):1,geared=own||((lSet(sk).eq||{}).armor);
+  return `<div class="ctbx"><small>Time (about)</small><b>${secTxt(crafts/mass*s)}</b><small>${fmt(crafts)} craft${crafts>1?"s":""} at ${+s.toFixed(1)} s each${mass>1.005?", with your Mass Cooking chance":""}.${geared?"":` Set your ${esc(LSKN[sk])} clothes in Profile › Life skills for your own time.`}</small></div>`}
 
 /* ---- the planner */
 const afHave=()=>new Map(Object.entries(have).filter(([k,n])=>DB[k]&&n>0).map(([k,n])=>[k,n>=PLENTY?Infinity:n]));
 let AFM={k:"",s:null};const afMats=()=>{const n=Object.keys(DB).length+AF.sk;if(AFM.k!==n){const s=new Set();for(const k in DB)for(const r of DB[k].r||[])if(r.sk===AFN[AF.sk]&&(AF.sk==="processing"||!r.pt))for(const x of r.i){s.add(x[0]);for(const a of x[2]||[])s.add(a)}AFM={k:n,s}}return AFM.s};
-function afRun(){const sk=AF.sk,name=AFN[sk],bf=AF.bf?bfSum(bfRows(sk,BF.goal,null),sk).lt:0,lt=ltFree()+bf,s=ctSec(sk,0),max=s&&AF.h?Math.floor(AF.h*3600/s):0,o={mk:AF.mk,deep:AF.deep,time:s&&AF.h?AF.h*3600:0,secs:settings.sec},lvl=SKILLS[sk]||0,xp=1+(LDB?skillNow(sk).exp:0)/100,have=afHave(),L=[],gone={};COST={};
+function afRun(){const sk=AF.sk,name=AFN[sk],bf=AF.bf?bfSum(bfRows(sk,BF.goal,null),sk).lt:0,lt=ltFree()+bf,s=ctSec(sk),max=s&&AF.h?Math.floor(AF.h*3600/s):0,o={mk:AF.mk,deep:AF.deep,time:s&&AF.h?AF.h*3600:0,secs:settings.sec},lvl=SKILLS[sk]||0,xp=1+(LDB?skillNow(sk).exp:0)/100,have=afHave(),L=[],gone={};COST={};
   for(const k in DB){const r=recipe(k);if(!r||r.sk!==name||(sk!=="processing"&&r.pt)||r.fx||r.self||r.pt==="Guild Processing"||/lightstone/.test(k))continue;if(lvl&&r.lv&&lvToN(r.lv)>lvl)continue;
     const x=aplPlan(k,lt,have,o);if(!x)continue;if(x.miss){gone[x.miss]=(gone[x.miss]||0)+1;continue}
     x.xp*=xp;x.pt=r.pt;if(AF.sort==="exp"?!x.xp:!AF.loss&&x.total<=0)continue;L.push(x)}

@@ -235,6 +235,6 @@ function openSwap(btn){document.querySelectorAll(".swappop").forEach(p=>p.remove
 /* the same list for an ingredient that only changes with the recipe: picking one switches the recipe */
 function openRSwap(btn){document.querySelectorAll(".swappop").forEach(p=>p.remove());const [k,j]=btn.dataset.rswap.split("|");
   btn.closest(".mat,.tn").insertAdjacentHTML("beforeend",`<div class="swappop" role="listbox"><div class="sh">Use in this recipe</div>${recipeSwaps(k,+j).map(([n,m,q],i)=>{const p=unitPrice(m);return `<button data-rpick="${n}" data-rid="${esc(k)}" class="${i?"":"on"}">${slot(m,26)}<span class="n${(DB[m]||{}).gr||0}">${fmt(q)}× ${esc(nm(m))}</span><small>${p?fmt(p*q):""}</small></button>`}).join("")}</div>`)}
-document.addEventListener("click",e=>{if(!e.target.closest(".swappop,[data-swap],[data-rswap]"))document.querySelectorAll(".swappop").forEach(p=>p.remove())});
+document.addEventListener("click",e=>{if(!e.target.closest(".swappop,[data-swap],[data-rswap],[data-bfslot]"))document.querySelectorAll(".swappop").forEach(p=>p.remove())});
 /* nearest town/main node, for naming spots */
 function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)){if(!n.main)continue;const d=(n.x-x)**2+(n.z-z)**2;if(d<bd){bd=d;best=n}}return best&&bd<200000**2?best.n:""}

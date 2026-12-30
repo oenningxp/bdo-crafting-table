@@ -1112,19 +1112,17 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .bfs{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .bfs h4{margin:18px 0 6px;font-size:15px;color:#f0d48f}
 .bfs .seg button{flex:1;min-height:42px}
+.bfs h4{margin:14px 0 6px}.bfs .note{margin:4px 0 8px}
+.bfg{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.bfq{display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;min-height:74px;padding:6px 2px;white-space:normal;text-align:center}.bfq small{font-size:12px;line-height:1.2;color:#c9cedb}.bfq .bfi{width:40px;height:40px}.bfq:not(.off){border-color:#8a7440}.bfq.off .bfi{filter:grayscale(1);opacity:.4}.bfq.off small{color:#8f97a8}
+.bfpop{max-height:380px;scroll-margin:70px 0 24px}.bfs .chk{display:block;margin-top:10px}@media(max-width:800px){.bfpop{scroll-margin:120px 0 150px}}.bfpop .sh{display:flex;justify-content:space-between;gap:12px;font-size:13px}.bfpop button{height:auto;min-height:44px;padding:6px;white-space:normal}.bfpop .bfi{flex:none;width:36px;height:36px}.bfpop em{font-style:normal;font-size:12px;color:#d9c08a}.swappop .bft small{margin:0}.bft{display:flex;flex-direction:column}
 .bfsum{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;font-size:17px;color:#f0d48f}
-.bfr{display:grid;grid-template-columns:auto 44px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
-.bfr>input{margin-top:14px;width:18px;height:18px}
-.bfr.off .bfi,.bfr.off .bft>:not(select){opacity:.55}
 .bfi{position:relative;width:44px;height:44px;border:1px solid #3d4453;border-radius:4px;background:#0f1218;display:grid;place-items:center}
 .bfi i{font-style:normal;font-size:13px;color:#a9b1c1}.bfi img{position:absolute;inset:0;width:100%;height:100%;background:#0f1218}
 .bft{min-width:0;overflow-wrap:anywhere}.bft small{color:#a9b1c1;font-size:13px}.bft .bfl{display:block}
 .bfx{display:flex;flex-wrap:wrap;gap:0 12px;font-size:14px}.bfx b{font-weight:500;color:#d9dce4}.bfx b.hi{color:#79c35a;font-weight:600}
-.bfo{margin-top:6px}.bfo summary{cursor:pointer;color:#d9c08a;font-size:14px;padding:6px 0}
-.bfo button{display:block;width:100%;text-align:left;margin-top:4px;padding:8px 10px;height:auto;white-space:normal}.bfo button.on{border-color:var(--gold);background:#2a2620}
 
 /* craft time, AFK planner, stock alerts (13j-afk.js) */
-.ctime{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.ctb{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
 .afq{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .afc{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}.afc .chk{display:flex;align-items:center;gap:7px}
 .afh{margin-top:14px}.afh>label{display:block;max-width:420px}.afh>label input{display:block;width:100%;margin-top:4px}#qhSug:not(:empty){margin-top:8px}.afh .note{margin:6px 0 0}.afh .note:empty{display:none}#qhChips>button{align-self:center}
@@ -2630,7 +2628,7 @@ function farmHint(k){const it=DB[k];if(!it)return "";
     return `<small class="farm">Farm: <a href="#grind-${sp.id}">${esc(sp.n)}</a> · ${num(r)}/h${it.gg.length>1?` · +${it.gg.length-1} more`:""}</small>`}
   if(it.oz&&it.oz.length)return `<small class="farm">Drops at: ${it.oz.slice(0,2).map(z=>z.sp?`<a href="#grind-${z.sp.id}">${esc(z.n)}</a>`:esc(z.n)).join(", ")}${it.oz.length>2?` +${it.oz.length-2}`:""}</small>`;
   return ""}
-function renderCalc(id){const box=$("#calcOut");if(!box)return;paintTime(id);if(!LDB){loadLife().then(d=>{if(d&&$("#calcOut"))renderCalc(id)})}{const n=$("#cNote");if(n)n.innerHTML=procNote(id);const l=$("#cLtOut");if(l){const h=ltNote(id);l.innerHTML=h;l.hidden=!h}}const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
+function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife().then(d=>{if(d&&$("#calcOut"))renderCalc(id)})}{const n=$("#cNote");if(n)n.innerHTML=procNote(id);const l=$("#cLtOut");if(l){const h=ltNote(id);l.innerHTML=h;l.hidden=!h}}const tree=calc(id,settings.qty,new Set()),tot=leaves(tree,{});let cost=0,missing=0;
   /* "have": what you already own of a material (e.g. zone loot you are farming) — only the rest is bought */
   const rows=Object.keys(tot).sort((a,b)=>nm(a).localeCompare(nm(b))).map(k=>{const p=prices[k]||autoPrice(k),h=Math.min(+have[k]||0,tot[k]),left=tot[k]-h,sub=p?p*left:0;cost+=sub;if(!p&&left)missing++;
     return `<div class="bcard${left?"":" got"}">${slot(k,40,fmt(tot[k]))}<div class="bt"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><span class="bq"><input type="number" min="0" inputmode="numeric" data-price="${esc(k)}" value="${prices[k]||""}" placeholder="${autoPrice(k)?fmt(autoPrice(k)):"price"}" aria-label="Unit price" title="${vendorPrice(k)?"NPC vendor price":mkt(k)?"Central Market price":"No price yet"} — type to use your own"><b>${p?fmt(sub):"—"}</b></span>
@@ -2648,7 +2646,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;paintTime(id);if(
   const expHtml=(()=>{const X=chainExp(tree,{}),K=Object.keys(X).sort((a,b)=>X[b]-X[a]);if(!K.length)return "";
     const one=k=>{const key=k.toLowerCase(),L=LSK[key]?skillNow(key):null,b=L?L.exp:0,g=X[k]*(1+b/100),P=LSK[key]?lifeProgress(key,g):null;
       return `<div><small>${esc(k)} EXP${b?` (base ${fmt(Math.round(X[k]))} +${fmt(b)}%)`:""}</small><b>${fmt(Math.round(g))}</b>${P?`<small>${esc(nToLv(P.n0))} ${fmtPct(P.p0)} → <b>${esc(nToLv(P.n))} ${fmtPct(P.p)}</b></small>`:LSK[key]?`<small>Set your ${esc(k)} level in Profile › Life skills to see where you end up.</small>`:""}</div>`};
-    return `<div class="sum">${K.map(one).join("")}</div>`})();{const ce=$("#cExp");if(ce)ce.innerHTML=expHtml}
+    return `<div class="sum">${K.map(one).join("")}</div>`})();{const ce=$("#cExp");if(ce){const t=ctBox(id,tree.crafts);ce.innerHTML=t&&expHtml?expHtml.replace(/<\/div>$/,t+"</div>"):t?`<div class="sum">${t}</div>`:expHtml}}
   {const S=(t,v,c)=>`<div><small>${t}</small><b class="${c||""}">${v}</b></div>`,h=S("Cost",short(Math.round(cost)))+S("Profit",sell?(profit<0?"−":"")+short(Math.abs(Math.round(profit))):"—",sell?profit>=0?"pos":"neg":"")+S("Weight",wIn?fmtLT(wIn):"—");const c=$("#cSum");if(c)c.innerHTML=h;let bar=$("#cBar");if(!mobile()){if(bar)bar.remove()}else{if(!bar){bar=document.createElement("div");bar.id="cBar";$("#view").prepend(bar)}bar.innerHTML=`<div class="cbi">${slot(id,34)}<b class="n${(DB[id]||{}).gr||0}">${fmt(settings.qty)}× ${esc(nm(id))}</b></div>${h}`;cbSee()}}
   box.innerHTML=(subs>0?`<div class="tacts"><button data-tall="1">Expand all</button><button data-tall="0">Collapse all</button></div>`:"")+`<ul class="tree">${treeHTML(tree,true)}</ul>`;CUR_TREE=tree;const bo=$("#baseOut");if(!bo)return;
   bo.innerHTML=`<h3>Base materials for ${fmt(settings.qty)}× ${esc(nm(id))}</h3>${Math.floor(tree.crafts*outPer(recipe(id))+1e-6)>settings.qty?`<p class="note">${fmt(tree.crafts)} craft${tree.crafts>1?"s":""} make${tree.crafts>1?"":"s"} ${fmt(made)} — the extra ones are counted in the sale.</p>`:""}<div class="bcards">${rows}</div>
@@ -2740,8 +2738,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${r?`<h3>Calculator</h3><div class="panel cx"><div class="cx1"><label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label><label class="cxv"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div><div class="cx1 cx2">${ltHtml("c","or by weight limit (LT)")}</div><p class="cltout" id="cLtOut" hidden></p>
       <div id="cSum"></div><div id="cExp"></div>
       <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button><button data-share="${esc(id)}">🔗 Share</button><button data-failed="${esc(id)}">This recipe failed</button></div>
-      <h4>What goes in</h4><div id="calcOut"></div><p class="note" id="cNote">${procNote(id)}</p>
-      ${ctSkill(id)?`<h4>Time</h4>${timeHtml(id)}`:""}</div>`:""}
+      <h4>What goes in</h4><div id="calcOut"></div><p class="note" id="cNote">${procNote(id)}</p></div>`:""}
   <div id="buffBox" data-id="${esc(id)}" hidden></div>
   </div></div>
   <footer>Data: read from the game client (Dec 24, 2026 patch). Market tax 35%, Value Pack returns 30% of it.</footer>`;
@@ -2749,7 +2746,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
 }
 /* ================= BUFFS FOR LIFE SKILLS (on the page of every life skill item) =================
    Two sets, picked with a switch: the most weight (and mastery) or the most EXP. One row per slot of buffs that don't stack with
-   each other; every row can be switched to another option or left out. Effects: the game's item texts, plus the official event pages.
+   each other, shown as one square: a click lists its options, like swapping an ingredient, or leaves it out. Effects: the game's item texts, plus the official event pages.
    Option: [game item id (0 = no page), name, {lt, exp, m (mastery), t (seconds off a cooking/alchemy craft), <skill>: EXP of that skill}, minutes, note, end] */
 const BFAC=["cooking","alchemy"],BFE=(y,m,d,h)=>Date.UTC(y,m-1,d,h||0);
 const BUFFS=[
@@ -2775,7 +2772,6 @@ const BUFFS=[
 ];
 /* left out until ticked: what may already be in your weight limit, and items of past events */
 const bfOpt=(k,kind)=>kind==="on"||k==="ev3"||k==="ev4";
-const BFT={use:"Use before you start",ev:"Events and event items",on:"Worn or always active"};
 let BF=Object.assign({goal:"lt",off:{},on:{},pick:{}},LS.get("bdoct-buff",{}));
 const bfExp=(e,sk)=>(e.exp||0)+(e[sk]||0),bfTimed=(sk,r)=>BFAC.includes(sk)&&r&&!r.pt,bfM=(e,sk)=>(e.m||0)+(sk==="fishing"?e.mf||0:0),bfMast=sk=>!!(LSK[sk]&&LSK[sk][0]);
 /* which life skill an item's page is about */
@@ -2789,7 +2785,7 @@ function bfRows(sk,goal,r){const n=Date.now(),timed=bfTimed(sk,r),o=[];
   return o}
 function bfFx(e,sk,timed,goal){const p=[];if(e.lt)p.push(["lt",`+${fmt(e.lt)} LT`]);const x=bfExp(e,sk);if(x)p.push(["exp",`+${x}% EXP`]);if(bfMast(sk)&&bfM(e,sk))p.push(["m",`+${bfM(e,sk)} mastery`]);if(timed&&e.t)p.push(["t",`−${e.t} s per craft`]);
   return p.sort((a,b)=>(b[0]===goal)-(a[0]===goal)).map(([k,t])=>`<b class="${k===goal?"hi":""}">${t}</b>`).join(" ")}
-let bfOpen="",bfWas=0;
+let bfWas=0;
 const bfDur=m=>!m?"":m>=120&&m%60===0?m/60+" h":m+" min";
 /* active events of the news feed that talk about life EXP, weight or mastery and aren't in the table above */
 function bfNews(){try{return activeEvents().filter(x=>{const s=(steamEvents().find(y=>y.s.title===x.s.title)||x).s;return /life exp|life skill mastery|weight limit/i.test((s.html||"")+" "+(s.title||""))&&!/hot time|grim reaper/i.test(s.title)&&!BUFFS.some(b=>b[3].some(y=>y[6]&&String(x.i)===y[6]))}).slice(0,4)}catch{return []}}
@@ -2802,21 +2798,25 @@ function bfExtra(sk){const c=BFX[sk];if(c&&Date.now()-c.at<60000)return c;const 
   return BFX[sk]=o}
 const skillNow=sk=>{const x=lifeSkill(sk);if(!BF.calc)return x;const b=bfExtra(sk);return Object.assign({},x,{mast:Math.min(3000,x.mast+b.m),exp:x.exp+b.exp})};
 function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const g=BF.goal,timed=bfTimed(sk,r),R=bfRows(sk,g,r),sum=bfSum(R,sk);
-  const row=x=>{const [gid,name,e,min,note,end,ev]=x.cur,pid=gid&&GID2[gid],m=pid&&mkt(pid),ini=name.replace(/^\[[^\]]*\] /,"").split(" ").map(w=>w[0]).join("").slice(0,2);
-    const info=[bfDur(min)+(min?` (${fmt(Math.ceil(480/min))} for 8 h)`:""),m?`${short(m[0])} · ${m[1]?fmt(m[1])+" for sale":"none for sale"}`:"",end?`ends in ${dur(end-Date.now())}`:"",note||""].filter(Boolean).map(esc).join(" · ");
-    return `<div class="bfr${x.on?"":" off"}"><input type="checkbox" data-bfon="${x.k}"${x.on?" checked":""} aria-label="Count ${esc(name)}"><span class="bfi"><i>${esc(ini)}</i>${gid?`<img src="icons/${gid}.webp" alt="" loading="lazy" data-oe="rm">`:""}</span>
-      <div class="bft"><small class="bfl">${esc(x.label)}</small>${pid?`<a href="#${esc(pid)}" class="n${(DB[pid]||{}).gr||0}">${esc(name)}</a>`:ev?`<a href="https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=${ev}" target="_blank" rel="noopener">${esc(name)}</a>`:`<span>${esc(name)}</span>`}
-      <div class="bfx">${bfFx(e,sk,timed,g)}</div>${info?`<small>${info}</small>`:""}
-      ${x.A.length>1?`<details class="bfo"${bfOpen===x.k?" open":""} data-bfd="${x.k}"><summary>Other options (${x.A.length-1})</summary>${x.A.map((a,i)=>`<button type="button" data-bfpick="${x.k}" data-n="${esc(a[1])}" class="${a===x.cur?"on":""}" aria-pressed="${a===x.cur}"><span>${esc(a[1])}${i?"":" <small>best</small>"}</span><span class="bfx">${bfFx(a[2],sk,timed,g)}</span></button>`).join("")}</details>`:""}</div></div>`};
-  const sec=k=>{const L=R.filter(x=>x.kind===k),N=k==="ev"?bfNews():[];return L.length||N.length?`<h4>${BFT[k]}</h4>${k==="on"?`<p class="note">Not counted at first: your weight limit in the game already includes the ones you have. Tick what you would add.</p>`:""}${L.map(row).join("")}${N.length?`<p class="note">These events also mention life EXP, mastery or weight: ${N.map(x=>`<a href="#ev-${esc(x.p.id)}-${esc(x.i)}">${esc(x.s.title)}</a>`).join(", ")}.</p>`:""}`:""};
+  const tile=x=>{const n=x.cur[1];return `<button type="button" class="bfq${x.on?"":" off"}" data-bfslot="${x.k}" aria-haspopup="listbox" title="${esc(x.label)}: ${x.on?esc(n):"none"}" aria-label="${esc(x.label)}: ${x.on?esc(n):"none"}. Change">${bfIco(x.cur)}<small>${esc(x.label)}</small></button>`};
+  const N=bfNews(),A=R.filter(x=>x.kind!=="on"),W=R.filter(x=>x.kind==="on"),grid=L=>`<div class="bfg">${L.map(tile).join("")}</div>`;
   let out=[];if(r){const lt=ltFree();
     if(g==="lt"){if(settings.lt>0){const a=fitLt(id),b=fitLt(id,lt+sum.lt);if(b&&b.q)out.push(`${fmtLT(lt)} → <b>${fmtLT(lt+sum.lt)}</b> free: <b>${fmt(b.crafts)} crafts</b>${a&&a.crafts?` instead of ${fmt(a.crafts)}`:""}. <button data-bfmake="${b.q}">Make ${fmt(b.q)}</button>`)}else out.push("Type your weight limit in the calculator to see how many crafts this set lets you carry.")}
     else if(r.exp)out.push(`One craft: ${fmt(r.exp)} → <b>${fmt(Math.round(r.exp*(1+sum.exp/100)))} EXP</b> with the ticked buffs alone.`);else out.push("The game data has no EXP for this recipe.")}
   return `<h3>Recommended buffs · ${esc(LSKN[sk])}</h3><section class="bfs"><div class="seg" role="group" aria-label="What to maximize"><button data-bfgoal="lt" class="${g==="lt"?"on":""}" aria-pressed="${g==="lt"}">Maximize LT</button><button data-bfgoal="exp" class="${g==="exp"?"on":""}" aria-pressed="${g==="exp"}">Maximize EXP</button></div>
     <p class="bfsum"><b>+${fmt(sum.lt)} LT</b><b>+${fmt(sum.exp)}% EXP</b>${bfMast(sk)?`<b>+${fmt(sum.m)} mastery</b>`:""}${timed&&sum.t?`<b>−${+sum.t.toFixed(1)} s per craft</b>`:""}</p>${out.map(t=>`<p class="cltout">${t}</p>`).join("")}
-    ${r?`<label class="chk"><input type="checkbox" data-bfcalc${BF.calc?" checked":""}> Use these buffs in the calculator (mastery and EXP)</label>`:""}
-    ${sec("use")}${sec("ev")}${sec("on")}
-    <p class="note">Only one buff of each row counts at a time. Mastery makes more items per craft. Your fairy can use the buffs again when they run out, so bring enough of them for the whole batch.</p></section>`}
+    ${r?`<label class="chk"><input type="checkbox" data-bfcalc${BF.calc?" checked":""}> Use these buffs in the calculator (mastery, EXP and time)</label>`:""}
+    ${A.length?`<h4>Use before you start</h4>${grid(A)}`:""}${W.length?`<h4>Worn or always active</h4><p class="note">Your weight limit in the game already includes the ones you have. Turn on what you would add.</p>${grid(W)}`:""}
+    ${N.length?`<p class="note">These events also mention life EXP, mastery or weight: ${N.map(x=>`<a href="#ev-${esc(x.p.id)}-${esc(x.i)}">${esc(x.s.title)}</a>`).join(", ")}.</p>`:""}</section>`}
+const bfIco=([gid,name])=>`<span class="bfi"><i>${esc(name.replace(/^\[[^\]]*\] /,"").split(" ").map(w=>w[0]).join("").slice(0,2))}</i>${gid?`<img src="icons/${gid}.webp" alt="" loading="lazy" data-oe="rm">`:""}</span>`;
+/* the options of one square */
+function bfList(btn){const was=btn.parentNode.querySelector(`.swappop[data-k="${btn.dataset.bfslot}"]`);document.querySelectorAll(".swappop").forEach(p=>p.remove());if(was)return;
+  const id=$("#buffBox").dataset.id,r=recipe(id),sk=bfSkill(id,r),g=BF.goal,timed=bfTimed(sk,r),x=bfRows(sk,g,r).find(y=>y.k===btn.dataset.bfslot);if(!x)return;
+  const opt=(a,i)=>{const [gid,name,e,min,note,end]=a,m=gid&&GID2[gid]&&mkt(GID2[gid]),on=x.on&&a===x.cur;
+    const info=[bfDur(min)+(min?` (${fmt(Math.ceil(480/min))} for 8 h)`:""),m?`${short(m[0])}, ${m[1]?fmt(m[1])+" for sale":"none for sale"}`:"",end?`ends in ${dur(end-Date.now())}`:"",note||""].filter(Boolean).map(esc).join(" · ");
+    return `<button type="button" role="option" aria-selected="${on}" class="${on?"on":""}" data-bfpick="${x.k}" data-n="${esc(name)}">${bfIco(a)}<span class="bft"><span>${esc(name)}${!i&&x.A.length>1?" <em>best</em>":""}</span><span class="bfx">${bfFx(e,sk,timed,g)}</span>${info?`<small>${info}</small>`:""}</span></button>`};
+  const [cg,,,,,,ev]=x.cur,pid=cg&&GID2[cg],go=pid?`<a href="#${esc(pid)}">Open item page</a>`:ev?`<a href="https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=${ev}" target="_blank" rel="noopener">Open event page</a>`:"";
+  btn.insertAdjacentHTML("afterend",`<div class="swappop bfpop" role="listbox" data-k="${x.k}" style="top:${btn.offsetTop+btn.offsetHeight+4}px"><div class="sh"><span>${esc(x.label)}: pick one</span>${go}</div>${x.A.map(opt).join("")}<button type="button" role="option" aria-selected="${!x.on}" class="${x.on?"":"on"}" data-bfpick="${x.k}" data-n="">None</button></div>`);btn.nextElementSibling.scrollIntoView({block:"nearest"})}
 /* the buffs of new events, read by the server from the official event pages (worker/buffs.js). What the table above already has stays as we wrote it */
 let bfAt=0;
 function bfMerge(L){const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,""),num=n=>Math.max(0,Math.min(1000,+n||0));
@@ -2825,15 +2825,16 @@ function bfMerge(L){const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"
   for(const x of L||[]){if(!x||!x.e||!(x.end>Date.now())||have.has(key(x.name))||x.hot&&have.has("no"+x.no))continue;const e={};for(const k in x.e)if(/^[a-z]{1,12}$/.test(k))e[k]=num(x.e[k]);
     BUFFS.find(b=>b[0]===(x.hot?"ev2":"ev1"))[3].push([0,String(x.name),e,num(x.min),x.hot?"Read from the event page":`From “${x.title}”, read from the event page`,x.end,String(+x.no||0),1])}BFX={}}
 function bfLoad(){if(Date.now()-bfAt<6e5)return;bfAt=Date.now();const c=LS.get("bdoct-evbuffs",null);if(c)bfMerge(c.L);if(c&&Date.now()-c.at<(c.wait?6e5:4*36e5))return;
-  fetch("/api/buffs").then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.L))return;if(d.wait&&!d.L.length&&c&&c.L)d.L=c.L;LS.set("bdoct-evbuffs",{at:Date.now(),wait:d.wait,L:d.L});bfMerge(d.L);const b=$("#buffBox");if(b&&!b.hidden&&!bfOpen)paintBuffs(b.dataset.id)}).catch(()=>{})}
+  fetch("/api/buffs").then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.L))return;if(d.wait&&!d.L.length&&c&&c.L)d.L=c.L;LS.set("bdoct-evbuffs",{at:Date.now(),wait:d.wait,L:d.L});bfMerge(d.L);const b=$("#buffBox");if(b&&!b.hidden&&!b.querySelector(".swappop"))paintBuffs(b.dataset.id)}).catch(()=>{})}
 function paintBuffs(id){if(bfSkill(id,recipe(id)))bfLoad();const b=$("#buffBox");if(b){b.innerHTML=buffHtml(id);b.hidden=!b.innerHTML}}
-function bfSave(){BF.m=Date.now();BFX={};LS.set("bdoct-buff",BF);pfPush();const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);if(BF.calc||bfWas)renderCalc(b.dataset.id);else paintTime(b.dataset.id)}bfWas=BF.calc}
-document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick]");if(!x)return;
-  if(x.dataset.bfpick){const b=$("#buffBox").dataset.id,key=BF.goal+bfSkill(b,recipe(b));(BF.pick[key]=BF.pick[key]||{})[x.dataset.bfpick]=x.dataset.n;bfOpen=x.dataset.bfpick;bfSave();bfOpen="";return}
+function bfSave(){BF.m=Date.now();BFX={};LS.set("bdoct-buff",BF);pfPush();const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);if(BF.calc||bfWas)renderCalc(b.dataset.id)}bfWas=BF.calc}
+document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick],[data-bfslot]");if(!x)return;
+  if(x.dataset.bfslot){bfList(x);return}
+  if(x.dataset.bfpick){const k=x.dataset.bfpick,n=x.dataset.n,b=$("#buffBox").dataset.id,key=BF.goal+bfSkill(b,recipe(b)),opt=bfOpt(k,BUFFS.find(y=>y[0]===k)[2]),S=opt?BF.on:BF.off;
+    if(n)(BF.pick[key]=BF.pick[key]||{})[k]=n;if(opt===!!n)S[k]=1;else delete S[k];bfSave();const q=document.querySelector(`[data-bfslot="${k}"]`);if(q)q.focus();return}
   if(x.dataset.bfgoal){BF.goal=x.dataset.bfgoal;bfSave();const b=document.querySelector(`[data-bfgoal="${BF.goal}"]`);if(b)b.focus();return}
   const id=$("#buffBox").dataset.id;settings.qty=+x.dataset.bfmake;LS.set("bdoct-set",settings);const i=$("#cQty");if(i)i.value=settings.qty;renderCalc(id);pinSync(id)});
-document.addEventListener("change",e=>{const t=e.target,k=t.dataset&&t.dataset.bfon;if(t.dataset&&"bfcalc"in t.dataset){BF.calc=t.checked?1:0;bfSave();return}if(!k)return;
-  const on=bfOpt(k,BUFFS.find(b=>b[0]===k)[2]),S=on?BF.on:BF.off;if(on?t.checked:!t.checked)S[k]=1;else delete S[k];bfSave()});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&"bfcalc"in t.dataset){BF.calc=t.checked?1:0;bfSave()}});
 /* ================= GRIND ================= */
 /* links every grind drop to its item page (it.gg) */
 function linkGG(){for(const it of Object.values(BASE)){if(it.gg)it.gg=null;if(it.oz)it.oz=null}
@@ -3649,33 +3650,27 @@ const newAF=o=>Object.assign({sk:"alchemy",h:8,sort:"profit",have:{},mk:0,bf:0,l
 settings.sec=settings.sec||{};
 const saveSet=()=>LS.set("bdoct-set",settings),afSave=()=>LS.set("bdoct-afk",AF);
 const secTxt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h${m?` ${m} min`:""}`:m?`${m} min`:`${s} s`};
-/* ---- how long a batch takes. The time of one craft depends on tool, clothes, stone and buffs, so the player gives it: per craft, or
-   the total the game shows for the amount in the calculator */
+/* ---- how long the amount in the calculator takes, shown next to the EXP (a box with seconds and hours to type was tried and he had it removed).
+   A cooking or alchemy craft takes 10 s and never less than 1 s; tool, clothes, stone and buffs take seconds off. The tool counts as an
+   Advanced or Supreme one (1 s). Clothes: seconds off by enhancement, from community tables (the game texts don't list them).
+   Processing depends on the material and the stone, so it has a time only when the player typed one in the AFK Planner */
 const ctSkill=id=>{const r=recipe(id),s=r&&String(r.sk).toLowerCase();return r&&AFSK.includes(s)&&!/^Imperial/.test(r.pt||"")?s:""};
-const ctBuff=id=>{const r=recipe(id),sk=ctSkill(id);return bfTimed(sk,r)?bfSum(bfRows(sk,BF.goal,r),sk).t:0};
-const ctSec=(sk,cut)=>{const s=+settings.sec[sk]||0;return s&&cut?Math.max(Math.min(s,1),s-cut):s};
-function timeHtml(id){const sk=ctSkill(id);if(!sk)return "";
-  return `<div class="ctime"><div class="prow"><label title="Depends on your tool, clothes, alchemy stone and buffs">Seconds per craft<input type="number" id="cSec" min="0" step="any" value="${settings.sec[sk]?+settings.sec[sk].toFixed(2):""}" placeholder="e.g. 1.6"></label>
-    <label title="The time the game shows for the amount above: the seconds per craft are worked out from it">or total the game shows (s)<input type="number" id="cTot" min="0" step="any" placeholder="e.g. 4587"></label>
-    <label>Hours to fill<input type="number" id="cHrs" min="0" step="any" value="${AF.h||""}" placeholder="8"></label></div>
-    <label class="ctb" id="cBfL" hidden><input type="checkbox" id="cBf"${settings.secBf?" checked":""}> <span></span></label><p class="cltout" id="cTimeOut"></p></div>`}
-function paintTime(id){const o=$("#cTimeOut");if(!o)return;const sk=ctSkill(id),cut=ctBuff(id),L=$("#cBfL");L.hidden=!cut;L.lastElementChild.textContent=`Take off the ${+cut.toFixed(1)} s of the buffs ticked below (never under 1 s)`;
-  const s=ctSec(sk,settings.secBf?cut:0);if(!s){o.innerHTML="Type how long one craft takes, or the total the game shows, to see how long the batch lasts.";return}
-  const n=calc(id,settings.qty,new Set()).crafts||1,fill=AF.h>0?Math.floor(AF.h*3600/s):0;let t=`<b>${fmt(n)} craft${n>1?"s":""}</b> at ${+s.toFixed(2)} s: <b>${secTxt(n*s)}</b>.`;
-  if(fill){const f=loadOf(id,fill);t+=` To fill ${+(+AF.h).toFixed(1)} h: <b>${fmt(fill)} crafts</b>, ${fmtLT(f.mat)} of ingredients${settings.lt>0?ltFree()>=f.mat?" (it fits)":` (you have ${fmtLT(ltFree())} free)`:""}.${f.q!==settings.qty?` <button data-cfill="${f.q}">Make ${fmt(f.q)}</button>`:""}`}
-  o.innerHTML=t}
-$("#view").addEventListener("input",e=>{const t=e.target,id=location.hash.slice(1),v=Math.max(0,+t.value||0);
-  if(t.id==="cSec"){settings.sec[ctSkill(id)]=v;$("#cTot").value=""}
-  else if(t.id==="cTot"){const n=calc(id,settings.qty,new Set()).crafts||1;settings.sec[ctSkill(id)]=v/n;$("#cSec").value=v?+(v/n).toFixed(2):""}
-  else if(t.id==="cHrs"){AF.h=v;afSave()}else return;
-  saveSet();paintTime(id)});
-$("#view").addEventListener("change",e=>{if(e.target.id==="cBf"){settings.secBf=e.target.checked;saveSet();paintTime(location.hash.slice(1))}});
-$("#view").addEventListener("click",e=>{const b=e.target.closest("[data-cfill]");if(!b)return;const id=location.hash.slice(1);settings.qty=+b.dataset.cfill;saveSet();$("#cQty").value=settings.qty;renderCalc(id);pinSync(id)});
+const ctSec=sk=>+settings.sec[sk]||0;
+const CT_BASE=10,CT_CL=[[/^Silver Embroidered/,[1,2,3,4,5,7]],[/^Manos/,"111122222223333344557"],[/^(Roroju|Gorgath)/,"000011111112222233445"],[/^Loggia/,"000011111112222222334"]];
+const ctCloth=(n,lv)=>{const t=(CT_CL.find(x=>x[0].test(n))||[])[1];return t?+t[Math.max(0,Math.min(t.length-1,lv||0))]:0};
+function ctAuto(sk,r){if(!bfTimed(sk,r)||!LDB)return 0;const B=lSet(sk),e=B.eq.armor,it=e&&LDB.it[e[0]],mine=new Set([...(B.cons||[]),(B.eq.alch||[])[0]].map(Number));let cut=1+(it?ctCloth(it[0],+e[1]):0);
+  const on=BF.calc?bfRows(sk,BF.goal,r):[];
+  for(const [k,,,L] of BUFFS){const p=L.find(a=>a[0]&&mine.has(a[0])),x=on.find(y=>y.k===k&&y.on);cut+=Math.max(p&&p[2].t||0,x&&x.cur[2].t||0)}
+  return Math.max(1,CT_BASE-cut)}
+function ctBox(id,crafts){const r=recipe(id),sk=ctSkill(id);if(!sk||!crafts)return "";const own=ctSec(sk),s=own||ctAuto(sk,r);if(!s)return "";
+  /* Mass Cooking does 10 crafts in the time of one */
+  const mass=sk==="cooking"&&!r.pt?1+9*massC(skillNow(sk).mast):1,geared=own||((lSet(sk).eq||{}).armor);
+  return `<div class="ctbx"><small>Time (about)</small><b>${secTxt(crafts/mass*s)}</b><small>${fmt(crafts)} craft${crafts>1?"s":""} at ${+s.toFixed(1)} s each${mass>1.005?", with your Mass Cooking chance":""}.${geared?"":` Set your ${esc(LSKN[sk])} clothes in Profile › Life skills for your own time.`}</small></div>`}
 
 /* ---- the planner */
 const afHave=()=>new Map(Object.entries(have).filter(([k,n])=>DB[k]&&n>0).map(([k,n])=>[k,n>=PLENTY?Infinity:n]));
 let AFM={k:"",s:null};const afMats=()=>{const n=Object.keys(DB).length+AF.sk;if(AFM.k!==n){const s=new Set();for(const k in DB)for(const r of DB[k].r||[])if(r.sk===AFN[AF.sk]&&(AF.sk==="processing"||!r.pt))for(const x of r.i){s.add(x[0]);for(const a of x[2]||[])s.add(a)}AFM={k:n,s}}return AFM.s};
-function afRun(){const sk=AF.sk,name=AFN[sk],bf=AF.bf?bfSum(bfRows(sk,BF.goal,null),sk).lt:0,lt=ltFree()+bf,s=ctSec(sk,0),max=s&&AF.h?Math.floor(AF.h*3600/s):0,o={mk:AF.mk,deep:AF.deep,time:s&&AF.h?AF.h*3600:0,secs:settings.sec},lvl=SKILLS[sk]||0,xp=1+(LDB?skillNow(sk).exp:0)/100,have=afHave(),L=[],gone={};COST={};
+function afRun(){const sk=AF.sk,name=AFN[sk],bf=AF.bf?bfSum(bfRows(sk,BF.goal,null),sk).lt:0,lt=ltFree()+bf,s=ctSec(sk),max=s&&AF.h?Math.floor(AF.h*3600/s):0,o={mk:AF.mk,deep:AF.deep,time:s&&AF.h?AF.h*3600:0,secs:settings.sec},lvl=SKILLS[sk]||0,xp=1+(LDB?skillNow(sk).exp:0)/100,have=afHave(),L=[],gone={};COST={};
   for(const k in DB){const r=recipe(k);if(!r||r.sk!==name||(sk!=="processing"&&r.pt)||r.fx||r.self||r.pt==="Guild Processing"||/lightstone/.test(k))continue;if(lvl&&r.lv&&lvToN(r.lv)>lvl)continue;
     const x=aplPlan(k,lt,have,o);if(!x)continue;if(x.miss){gone[x.miss]=(gone[x.miss]||0)+1;continue}
     x.xp*=xp;x.pt=r.pt;if(AF.sort==="exp"?!x.xp:!AF.loss&&x.total<=0)continue;L.push(x)}
@@ -4275,7 +4270,7 @@ function openSwap(btn){document.querySelectorAll(".swappop").forEach(p=>p.remove
 /* the same list for an ingredient that only changes with the recipe: picking one switches the recipe */
 function openRSwap(btn){document.querySelectorAll(".swappop").forEach(p=>p.remove());const [k,j]=btn.dataset.rswap.split("|");
   btn.closest(".mat,.tn").insertAdjacentHTML("beforeend",`<div class="swappop" role="listbox"><div class="sh">Use in this recipe</div>${recipeSwaps(k,+j).map(([n,m,q],i)=>{const p=unitPrice(m);return `<button data-rpick="${n}" data-rid="${esc(k)}" class="${i?"":"on"}">${slot(m,26)}<span class="n${(DB[m]||{}).gr||0}">${fmt(q)}× ${esc(nm(m))}</span><small>${p?fmt(p*q):""}</small></button>`}).join("")}</div>`)}
-document.addEventListener("click",e=>{if(!e.target.closest(".swappop,[data-swap],[data-rswap]"))document.querySelectorAll(".swappop").forEach(p=>p.remove())});
+document.addEventListener("click",e=>{if(!e.target.closest(".swappop,[data-swap],[data-rswap],[data-bfslot]"))document.querySelectorAll(".swappop").forEach(p=>p.remove())});
 /* nearest town/main node, for naming spots */
 function nearTown(x,z){let best=null,bd=1e18;for(const n of Object.values(NODES)){if(!n.main)continue;const d=(n.x-x)**2+(n.z-z)**2;if(d<bd){bd=d;best=n}}return best&&bd<200000**2?best.n:""}
 /* map squares that are copies of another one: picture → zoom,column,first row,last row (written by tools/dedupe_map.py) */

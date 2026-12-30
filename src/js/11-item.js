@@ -76,8 +76,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${r?`<h3>Calculator</h3><div class="panel cx"><div class="cx1"><label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label><label class="cxv"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div><div class="cx1 cx2">${ltHtml("c","or by weight limit (LT)")}</div><p class="cltout" id="cLtOut" hidden></p>
       <div id="cSum"></div><div id="cExp"></div>
       <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button><button data-share="${esc(id)}">🔗 Share</button><button data-failed="${esc(id)}">This recipe failed</button></div>
-      <h4>What goes in</h4><div id="calcOut"></div><p class="note" id="cNote">${procNote(id)}</p>
-      ${ctSkill(id)?`<h4>Time</h4>${timeHtml(id)}`:""}</div>`:""}
+      <h4>What goes in</h4><div id="calcOut"></div><p class="note" id="cNote">${procNote(id)}</p></div>`:""}
   <div id="buffBox" data-id="${esc(id)}" hidden></div>
   </div></div>
   <footer>Data: read from the game client (Dec 24, 2026 patch). Market tax 35%, Value Pack returns 30% of it.</footer>`;

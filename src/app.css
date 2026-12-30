@@ -1097,19 +1097,17 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .bfs{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .bfs h4{margin:18px 0 6px;font-size:15px;color:#f0d48f}
 .bfs .seg button{flex:1;min-height:42px}
+.bfs h4{margin:14px 0 6px}.bfs .note{margin:4px 0 8px}
+.bfg{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.bfq{display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;min-height:74px;padding:6px 2px;white-space:normal;text-align:center}.bfq small{font-size:12px;line-height:1.2;color:#c9cedb}.bfq .bfi{width:40px;height:40px}.bfq:not(.off){border-color:#8a7440}.bfq.off .bfi{filter:grayscale(1);opacity:.4}.bfq.off small{color:#8f97a8}
+.bfpop{max-height:380px;scroll-margin:70px 0 24px}.bfs .chk{display:block;margin-top:10px}@media(max-width:800px){.bfpop{scroll-margin:120px 0 150px}}.bfpop .sh{display:flex;justify-content:space-between;gap:12px;font-size:13px}.bfpop button{height:auto;min-height:44px;padding:6px;white-space:normal}.bfpop .bfi{flex:none;width:36px;height:36px}.bfpop em{font-style:normal;font-size:12px;color:#d9c08a}.swappop .bft small{margin:0}.bft{display:flex;flex-direction:column}
 .bfsum{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;font-size:17px;color:#f0d48f}
-.bfr{display:grid;grid-template-columns:auto 44px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
-.bfr>input{margin-top:14px;width:18px;height:18px}
-.bfr.off .bfi,.bfr.off .bft>:not(select){opacity:.55}
 .bfi{position:relative;width:44px;height:44px;border:1px solid #3d4453;border-radius:4px;background:#0f1218;display:grid;place-items:center}
 .bfi i{font-style:normal;font-size:13px;color:#a9b1c1}.bfi img{position:absolute;inset:0;width:100%;height:100%;background:#0f1218}
 .bft{min-width:0;overflow-wrap:anywhere}.bft small{color:#a9b1c1;font-size:13px}.bft .bfl{display:block}
 .bfx{display:flex;flex-wrap:wrap;gap:0 12px;font-size:14px}.bfx b{font-weight:500;color:#d9dce4}.bfx b.hi{color:#79c35a;font-weight:600}
-.bfo{margin-top:6px}.bfo summary{cursor:pointer;color:#d9c08a;font-size:14px;padding:6px 0}
-.bfo button{display:block;width:100%;text-align:left;margin-top:4px;padding:8px 10px;height:auto;white-space:normal}.bfo button.on{border-color:var(--gold);background:#2a2620}
 
 /* craft time, AFK planner, stock alerts (13j-afk.js) */
-.ctime{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.ctb{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
 .afq{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .afc{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}.afc .chk{display:flex;align-items:center;gap:7px}
 .afh{margin-top:14px}.afh>label{display:block;max-width:420px}.afh>label input{display:block;width:100%;margin-top:4px}#qhSug:not(:empty){margin-top:8px}.afh .note{margin:6px 0 0}.afh .note:empty{display:none}#qhChips>button{align-self:center}
