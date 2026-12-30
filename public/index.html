@@ -1185,6 +1185,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .evpic:empty{background:url(/hero/patch-events.webp) 70% 40%/cover}.hnews a:not(:has(img)){background:url(/hero/patch-events.webp) 70% 40%/cover}.hnews a:not(:has(img))+a:not(:has(img)){background-image:url(/hero/treasures.webp)}
 .afh+.afc{margin-top:16px;padding-top:14px;border-top:1px solid #2b303b}
 .cx2{margin-top:12px}
+#aFairy{height:40.8px;min-width:130px}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2541,8 +2542,11 @@ let MARKET=null;const mkt=id=>{const g=DB[id]&&DB[id].gid,x=MARKET&&g&&MARKET.p[
 const lootValue=id=>{const it=DB[id],x=it&&it.gm;return x&&x.sv&&!mkt(id)&&(it.gg||it.oz||x.gs)?x.sv:0};
 const autoPrice=id=>vendorPrice(id)||(mkt(id)?mkt(id)[0]:0)||lootValue(id);
 /* prices: the server refreshes them every 30 min; this browser keeps its copy 30 min too (shared by its tabs) */
-let mktAt=0;function loadMarket(){const c=LS.get("bdoct-mkt",null);if(c&&c.d&&Date.now()-c.at<30*60000){mktAt=c.at;MARKET=c.d;watchCheck();listDirty();render();return}
-  mktAt=Date.now();getPart("p","/api/prices").then(d=>{MARKET=d;LS.set("bdoct-mkt",{at:Date.now(),d});watchCheck();listDirty();render()}).catch(()=>{mktAt=Date.now()-28*60000})} // failed: keep what we have, try again in 2 min
+/* a redraw that nobody asked for (prices arrived, another window or device changed something) waits while a field of the page is being
+   typed in: it would replace the field and take the cursor away (29/12/2026) */
+let calmT=null;function calm(fn){const a=document.activeElement;if(a&&a.matches("input:not([type=checkbox]):not([type=radio]),textarea")&&$("#view").contains(a)){clearTimeout(calmT);calmT=setTimeout(()=>calm(fn),700);return}fn()}
+let mktAt=0;function loadMarket(){const c=LS.get("bdoct-mkt",null);if(c&&c.d&&Date.now()-c.at<30*60000){mktAt=c.at;MARKET=c.d;watchCheck();calm(()=>{listDirty();render()});return}
+  mktAt=Date.now();getPart("p","/api/prices").then(d=>{MARKET=d;LS.set("bdoct-mkt",{at:Date.now(),d});watchCheck();calm(()=>{listDirty();render()})}).catch(()=>{mktAt=Date.now()-28*60000})} // failed: keep what we have, try again in 2 min
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
 /* Buy or craft? Unless the user ticks it, each sub-material is bought when the market price is
    lower than crafting it (or when its recipe can't be priced), crafted otherwise. */
@@ -2611,7 +2615,9 @@ const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};
 const fmtLT=n=>(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})+" LT";
 /* what is in the bag when crafting starts: the recipe's own ingredients (a Lump of Raw Sugar, not the raw sugar it is made of) */
 function bagOf(tree){let w=0,miss=0;for(const k of tree.kids||[]){const x=wtOf(k.id);if(x)w+=x*k.qty;else miss++}return {w,miss}}
-const ltFree=()=>Math.max(0,(settings.lt||0)-(settings.ltc||0));
+/* Feathery Steps, the fairy's skill: no weight penalty up to 105% (I) … 125% (V) of the limit. The limit the game shows doesn't include it */
+const fairyP=()=>1+.05*Math.max(0,Math.min(5,+settings.fairy||0)),fairyT=()=>settings.fairy?` with your fairy (${Math.round(fairyP()*100)}%)`:"",FYR=["","I","II","III","IV","V"];
+const ltFree=more=>Math.max(0,((settings.lt||0)+(more||0))*fairyP()-(settings.ltc||0));
 /* how much fits in a weight limit: the most crafts whose ingredients, and what they make on average, both stay within it */
 function loadOf(id,crafts){const r=recipe(id),q=Math.max(1,Math.floor(crafts*outPer(r)+1e-6)),{w:mat,miss}=bagOf(calc(id,q,new Set()));
   const P=procOf(r),rare=!r.fx&&P.rc>0?rareOf(id):null;return {crafts,q,mat,miss,out:wtOf(id)*crafts*outPer(r)+(rare?wtOf(rare)*crafts*P.rare:0)}}
@@ -2621,7 +2627,7 @@ function fitLt(id,free){const r=recipe(id),lt=free||ltFree();if(!r||!(free||sett
 function useLt(id){const f=fitLt(id);if(f&&f.q){settings.qty=f.q;LS.set("bdoct-set",settings);const i=$("#cQty");if(i)i.value=f.q}renderCalc(id);pinSync(id)}
 function ltNote(id){const f=fitLt(id),fr=fmtLT(ltFree());if(!f)return "";if(f.none)return "The game data has no weight for these materials.";
   if(f.over)return `One craft needs ${fmtLT(Math.max(f.over.mat,f.over.out))}: it doesn't fit in ${fr}.`;
-  return `<b>${fr}</b>${settings.ltc?" free":""} carries the ingredients for <b>${fmt(f.crafts)} craft${f.crafts>1?"s":""}</b> (≈${fmt(f.q)} made): ${fmtLT(f.mat)} of ingredients${f.out>f.mat?`, ${fmtLT(f.out)} once crafted`:""}.${f.miss?` ${f.miss} ingredient${f.miss>1?"s have":" has"} no weight in the game data and ${f.miss>1?"aren't":"isn't"} counted.`:""}${settings.qty!==f.q?` <button data-uselt>Make ${fmt(f.q)}</button>`:""}`}
+  return `<b>${fr}</b>${settings.ltc||settings.fairy?" free":""}${fairyT()} carries the ingredients for <b>${fmt(f.crafts)} craft${f.crafts>1?"s":""}</b> (≈${fmt(f.q)} made): ${fmtLT(f.mat)} of ingredients.${f.out>f.mat+.005?` They get heavier once crafted (${fmtLT(f.out)}), so the final weight is what sets this limit.`:""}${f.miss?` ${f.miss} ingredient${f.miss>1?"s have":" has"} no weight in the game data and ${f.miss>1?"aren't":"isn't"} counted.`:""}${settings.qty!==f.q?` <button data-uselt>Make ${fmt(f.q)}</button>`:""}`}
 /* where a material drops while grinding (best community rate first, else the game's own drop list) */
 function farmHint(k){const it=DB[k];if(!it)return "";
   if(it.gg&&it.gg.length){const [sp,rate]=[...it.gg].sort((a,b)=>gRate(b[0],b[1],false)-gRate(a[0],a[1],false))[0],r=gRate(sp,rate,false);
@@ -2799,24 +2805,29 @@ function bfExtra(sk){const c=BFX[sk];if(c&&Date.now()-c.at<60000)return c;const 
 const skillNow=sk=>{const x=lifeSkill(sk);if(!BF.calc)return x;const b=bfExtra(sk);return Object.assign({},x,{mast:Math.min(3000,x.mast+b.m),exp:x.exp+b.exp})};
 function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const g=BF.goal,timed=bfTimed(sk,r),R=bfRows(sk,g,r),sum=bfSum(R,sk);
   const tile=x=>{const n=x.cur[1];return `<button type="button" class="bfq${x.on?"":" off"}" data-bfslot="${x.k}" aria-haspopup="listbox" title="${esc(x.label)}: ${x.on?esc(n):"none"}" aria-label="${esc(x.label)}: ${x.on?esc(n):"none"}. Change">${bfIco(x.cur)}<small>${esc(x.label)}</small></button>`};
-  const N=bfNews(),A=R.filter(x=>x.kind!=="on"),W=R.filter(x=>x.kind==="on"),grid=L=>`<div class="bfg">${L.map(tile).join("")}</div>`;
+  const N=bfNews(),A=R.filter(x=>x.kind!=="on"),W=R.filter(x=>x.kind==="on"),grid=(L,x)=>`<div class="bfg">${L.map(tile).join("")}${x||""}</div>`,fl=+settings.fairy||0,
+    fairy=r?`<button type="button" class="bfq${fl?"":" off"}" data-bfslot="fairy" aria-haspopup="listbox" title="Fairy: ${fl?"Feathery Steps "+FYR[fl]:"none"}" aria-label="Fairy: ${fl?"Feathery Steps "+FYR[fl]:"none"}. Change">${FAIRYI}<small>Fairy${fl?" "+FYR[fl]:""}</small></button>`:"";
   let out=[];if(r){const lt=ltFree();
-    if(g==="lt"){if(settings.lt>0){const a=fitLt(id),b=fitLt(id,lt+sum.lt);if(b&&b.q)out.push(`${fmtLT(lt)} → <b>${fmtLT(lt+sum.lt)}</b> free: <b>${fmt(b.crafts)} crafts</b>${a&&a.crafts?` instead of ${fmt(a.crafts)}`:""}. <button data-bfmake="${b.q}">Make ${fmt(b.q)}</button>`)}else out.push("Type your weight limit in the calculator to see how many crafts this set lets you carry.")}
+    if(g==="lt"){if(settings.lt>0){const a=fitLt(id),l2=ltFree(sum.lt),b=fitLt(id,l2);if(b&&b.q)out.push(`${fmtLT(lt)} → <b>${fmtLT(l2)}</b> free${fairyT()}: <b>${fmt(b.crafts)} crafts</b>${a&&a.crafts?` instead of ${fmt(a.crafts)}`:""} (${b.out>b.mat+.005?`${fmtLT(b.out)} once crafted`:`${fmtLT(b.mat)} of ingredients`}). <button data-bfmake="${b.q}">Make ${fmt(b.q)}</button>`)}else out.push("Type your weight limit in the calculator to see how many crafts this set lets you carry.")}
     else if(r.exp)out.push(`One craft: ${fmt(r.exp)} → <b>${fmt(Math.round(r.exp*(1+sum.exp/100)))} EXP</b> with the ticked buffs alone.`);else out.push("The game data has no EXP for this recipe.")}
   return `<h3>Recommended buffs · ${esc(LSKN[sk])}</h3><section class="bfs"><div class="seg" role="group" aria-label="What to maximize"><button data-bfgoal="lt" class="${g==="lt"?"on":""}" aria-pressed="${g==="lt"}">Maximize LT</button><button data-bfgoal="exp" class="${g==="exp"?"on":""}" aria-pressed="${g==="exp"}">Maximize EXP</button></div>
     <p class="bfsum"><b>+${fmt(sum.lt)} LT</b><b>+${fmt(sum.exp)}% EXP</b>${bfMast(sk)?`<b>+${fmt(sum.m)} mastery</b>`:""}${timed&&sum.t?`<b>−${+sum.t.toFixed(1)} s per craft</b>`:""}</p>${out.map(t=>`<p class="cltout">${t}</p>`).join("")}
     ${r?`<label class="chk"><input type="checkbox" data-bfcalc${BF.calc?" checked":""}> Use these buffs in the calculator (mastery, EXP and time)</label>`:""}
-    ${A.length?`<h4>Use before you start</h4>${grid(A)}`:""}${W.length?`<h4>Worn or always active</h4><p class="note">Your weight limit in the game already includes the ones you have. Turn on what you would add.</p>${grid(W)}`:""}
+    ${A.length?`<h4>Use before you start</h4>${grid(A)}`:""}${W.length||fairy?`<h4>Worn or always active</h4><p class="note">Your weight limit in the game already includes the ones you have${fairy?", except the fairy":""}. Turn on what you would add.</p>${grid(W,fairy)}`:""}
     ${N.length?`<p class="note">These events also mention life EXP, mastery or weight: ${N.map(x=>`<a href="#ev-${esc(x.p.id)}-${esc(x.i)}">${esc(x.s.title)}</a>`).join(", ")}.</p>`:""}</section>`}
 const bfIco=([gid,name])=>`<span class="bfi"><i>${esc(name.replace(/^\[[^\]]*\] /,"").split(" ").map(w=>w[0]).join("").slice(0,2))}</i>${gid?`<img src="icons/${gid}.webp" alt="" loading="lazy" data-oe="rm">`:""}</span>`;
+const FAIRYI=`<span class="bfi"><img src="icons/fairy-feathery-steps.webp" alt=""></span>`;
 /* the options of one square */
 function bfList(btn){const was=btn.parentNode.querySelector(`.swappop[data-k="${btn.dataset.bfslot}"]`);document.querySelectorAll(".swappop").forEach(p=>p.remove());if(was)return;
+  const show=h=>{btn.insertAdjacentHTML("afterend",`<div class="swappop bfpop" role="listbox" data-k="${btn.dataset.bfslot}" style="top:${btn.offsetTop+btn.offsetHeight+4}px">${h}</div>`);btn.nextElementSibling.scrollIntoView({block:"nearest"})};
+  if(btn.dataset.bfslot==="fairy"){const c=+settings.fairy||0,o=(n,h)=>`<button type="button" role="option" aria-selected="${n===c}" class="${n===c?"on":""}" data-bfairy="${n}">${h}</button>`;
+    return show(`<div class="sh"><span>Your fairy's Feathery Steps: counted in every weight calculation</span></div>${[5,4,3,2,1].map(n=>o(n,`${FAIRYI}<span class="bft"><span>Feathery Steps ${FYR[n]}</span><span class="bfx"><b class="hi">Carry up to ${100+n*5}% of your limit</b></span></span>`)).join("")}${o(0,"None")}`)}
   const id=$("#buffBox").dataset.id,r=recipe(id),sk=bfSkill(id,r),g=BF.goal,timed=bfTimed(sk,r),x=bfRows(sk,g,r).find(y=>y.k===btn.dataset.bfslot);if(!x)return;
   const opt=(a,i)=>{const [gid,name,e,min,note,end]=a,m=gid&&GID2[gid]&&mkt(GID2[gid]),on=x.on&&a===x.cur;
     const info=[bfDur(min)+(min?` (${fmt(Math.ceil(480/min))} for 8 h)`:""),m?`${short(m[0])}, ${m[1]?fmt(m[1])+" for sale":"none for sale"}`:"",end?`ends in ${dur(end-Date.now())}`:"",note||""].filter(Boolean).map(esc).join(" · ");
     return `<button type="button" role="option" aria-selected="${on}" class="${on?"on":""}" data-bfpick="${x.k}" data-n="${esc(name)}">${bfIco(a)}<span class="bft"><span>${esc(name)}${!i&&x.A.length>1?" <em>best</em>":""}</span><span class="bfx">${bfFx(e,sk,timed,g)}</span>${info?`<small>${info}</small>`:""}</span></button>`};
   const [cg,,,,,,ev]=x.cur,pid=cg&&GID2[cg],go=pid?`<a href="#${esc(pid)}">Open item page</a>`:ev?`<a href="https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=${ev}" target="_blank" rel="noopener">Open event page</a>`:"";
-  btn.insertAdjacentHTML("afterend",`<div class="swappop bfpop" role="listbox" data-k="${x.k}" style="top:${btn.offsetTop+btn.offsetHeight+4}px"><div class="sh"><span>${esc(x.label)}: pick one</span>${go}</div>${x.A.map(opt).join("")}<button type="button" role="option" aria-selected="${!x.on}" class="${x.on?"":"on"}" data-bfpick="${x.k}" data-n="">None</button></div>`);btn.nextElementSibling.scrollIntoView({block:"nearest"})}
+  show(`<div class="sh"><span>${esc(x.label)}: pick one</span>${go}</div>${x.A.map(opt).join("")}<button type="button" role="option" aria-selected="${!x.on}" class="${x.on?"":"on"}" data-bfpick="${x.k}" data-n="">None</button>`)}
 /* the buffs of new events, read by the server from the official event pages (worker/buffs.js). What the table above already has stays as we wrote it */
 let bfAt=0;
 function bfMerge(L){const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,""),num=n=>Math.max(0,Math.min(1000,+n||0));
@@ -2828,7 +2839,10 @@ function bfLoad(){if(Date.now()-bfAt<6e5)return;bfAt=Date.now();const c=LS.get("
   fetch("/api/buffs").then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.L))return;if(d.wait&&!d.L.length&&c&&c.L)d.L=c.L;LS.set("bdoct-evbuffs",{at:Date.now(),wait:d.wait,L:d.L});bfMerge(d.L);const b=$("#buffBox");if(b&&!b.hidden&&!b.querySelector(".swappop"))paintBuffs(b.dataset.id)}).catch(()=>{})}
 function paintBuffs(id){if(bfSkill(id,recipe(id)))bfLoad();const b=$("#buffBox");if(b){b.innerHTML=buffHtml(id);b.hidden=!b.innerHTML}}
 function bfSave(){BF.m=Date.now();BFX={};LS.set("bdoct-buff",BF);pfPush();const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);if(BF.calc||bfWas)renderCalc(b.dataset.id)}bfWas=BF.calc}
-document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick],[data-bfslot]");if(!x)return;
+/* an amount that was the most that fit stays the most that fits */
+function fairySet(n){const id=$("#buffBox").dataset.id,f=fitLt(id),full=f&&f.q===settings.qty;settings.fairy=n;LS.set("bdoct-set",settings);if(full)useLt(id);else renderCalc(id);paintBuffs(id)}
+document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick],[data-bfslot],[data-bfairy]");if(!x)return;
+  if(x.dataset.bfairy){fairySet(+x.dataset.bfairy);const q=document.querySelector('[data-bfslot="fairy"]');if(q)q.focus();return}
   if(x.dataset.bfslot){bfList(x);return}
   if(x.dataset.bfpick){const k=x.dataset.bfpick,n=x.dataset.n,b=$("#buffBox").dataset.id,key=BF.goal+bfSkill(b,recipe(b)),opt=bfOpt(k,BUFFS.find(y=>y[0]===k)[2]),S=opt?BF.on:BF.off;
     if(n)(BF.pick[key]=BF.pick[key]||{})[k]=n;if(opt===!!n)S[k]=1;else delete S[k];bfSave();const q=document.querySelector(`[data-bfslot="${k}"]`);if(q)q.focus();return}
@@ -3613,7 +3627,7 @@ function pinData(id){const r=recipe(id);if(!r)return null;const t=calc(id,settin
   const body=rows(t,"/"+id,0);
   return {k:String(id),q:settings.qty,css:PINCSS+(deep?PINDEEP:""),html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small>${pinHow(r)}</div>${PINX}</div><div class="l">${body}</div>`}}
 /* the quantity, the recipe variant or the tree changed on the page of the pinned item: the window follows */
-function pinSync(id){if(PINAPP&&PIN&&PIN.k===String(id)){const d=pinData(id);if(d)PINAPP.set(d)}}
+function pinSync(id){if(PINAPP&&PIN&&PIN.k===String(id)){const d=pinData(id);if(d)PINAPP.set(d).then(pinLog)}}
 function pinDraw(){const b=$("#pinBtn");if(b)b.outerHTML=pinBtn(b.dataset.pin)}
 /* the button in the top bar: what is pinned, with its ×, and the recipes pinned before (in the account) */
 let PINS=LS.get("bdoct-pins",[]);
@@ -3626,7 +3640,7 @@ function pinMenu(){const m=$("#pinM");if(!m)return;const L=PINS.filter(x=>recipe
   $("#pinTop").classList.toggle("on",!!PIN);
   m.innerHTML=`<h4>On your screen</h4>${PIN?`<div class="pmr">${pinIc(PIN.k)}<a href="#${esc(PIN.k)}">${esc(pinNm(PIN.k))}${PIN.k==="list"?"":`<small>${fmt(PIN.q)}×</small>`}</a><button data-pmx="now" title="Unpin" aria-label="Unpin ${esc(pinNm(PIN.k))}">×</button></div>`:`<p>Nothing pinned.</p>`}
     <h4>Pinned before</h4>${L.length?L.map(x=>`<div class="pmr">${pinIc(x.k)}<a href="#${esc(x.k)}">${esc(nm(x.k))}<small>${fmt(x.q)}×</small></a><button class="pmp" data-pmk="${esc(x.k)}" data-pmq="${+x.q||1}">Pin</button><button data-pmx="${esc(x.k)}" title="Remove from this list" aria-label="Remove ${esc(nm(x.k))} from this list">×</button></div>`).join(""):`<p>Recipes you pin will be listed here.</p>`}`}
-if(PINAPP){const got=s=>{PIN=s;pinLog(s);pinDraw();pinMenu();if(tab===SLT&&$("#slPinB"))slRe()};PINAPP.get().then(got);PINAPP.on(got);
+if(PINAPP){/* only the window that pinned it writes the history: two windows writing it redrew each other */const seen=s=>{PIN=s;pinDraw();pinMenu();if(tab===SLT&&$("#slPinB"))slRe()},got=s=>{pinLog(s);seen(s)};PINAPP.get().then(seen);PINAPP.on(seen);
   $("#mapBtn").insertAdjacentHTML("beforebegin",`<button id="pinTop" title="Pinned recipes" aria-label="Pinned recipes" aria-expanded="false" aria-controls="pinM">${pinHtml(0).replace(/<\/svg>.*/,"</svg>")}</button>`);
   document.body.insertAdjacentHTML("beforeend",`<div id="pinM" hidden></div>`);
   const shut=()=>{$("#pinM").hidden=true;$("#pinTop").setAttribute("aria-expanded","false")};
@@ -3670,7 +3684,7 @@ function ctBox(id,crafts){const r=recipe(id),sk=ctSkill(id);if(!sk||!crafts)retu
 /* ---- the planner */
 const afHave=()=>new Map(Object.entries(have).filter(([k,n])=>DB[k]&&n>0).map(([k,n])=>[k,n>=PLENTY?Infinity:n]));
 let AFM={k:"",s:null};const afMats=()=>{const n=Object.keys(DB).length+AF.sk;if(AFM.k!==n){const s=new Set();for(const k in DB)for(const r of DB[k].r||[])if(r.sk===AFN[AF.sk]&&(AF.sk==="processing"||!r.pt))for(const x of r.i){s.add(x[0]);for(const a of x[2]||[])s.add(a)}AFM={k:n,s}}return AFM.s};
-function afRun(){const sk=AF.sk,name=AFN[sk],bf=AF.bf?bfSum(bfRows(sk,BF.goal,null),sk).lt:0,lt=ltFree()+bf,s=ctSec(sk),max=s&&AF.h?Math.floor(AF.h*3600/s):0,o={mk:AF.mk,deep:AF.deep,time:s&&AF.h?AF.h*3600:0,secs:settings.sec},lvl=SKILLS[sk]||0,xp=1+(LDB?skillNow(sk).exp:0)/100,have=afHave(),L=[],gone={};COST={};
+function afRun(){const sk=AF.sk,name=AFN[sk],bf=AF.bf?bfSum(bfRows(sk,BF.goal,null),sk).lt:0,lt=ltFree(bf),s=ctSec(sk),max=s&&AF.h?Math.floor(AF.h*3600/s):0,o={mk:AF.mk,deep:AF.deep,time:s&&AF.h?AF.h*3600:0,secs:settings.sec},lvl=SKILLS[sk]||0,xp=1+(LDB?skillNow(sk).exp:0)/100,have=afHave(),L=[],gone={};COST={};
   for(const k in DB){const r=recipe(k);if(!r||r.sk!==name||(sk!=="processing"&&r.pt)||r.fx||r.self||r.pt==="Guild Processing"||/lightstone/.test(k))continue;if(lvl&&r.lv&&lvToN(r.lv)>lvl)continue;
     const x=aplPlan(k,lt,have,o);if(!x)continue;if(x.miss){gone[x.miss]=(gone[x.miss]||0)+1;continue}
     x.xp*=xp;x.pt=r.pt;if(AF.sort==="exp"?!x.xp:!AF.loss&&x.total<=0)continue;L.push(x)}
@@ -3681,13 +3695,13 @@ const afBy=x=>x.by==="time"?"your hours":x.by?`stock of ${nm(x.by)}`:"your weigh
 function afRow(x,s){const src={npc:"NPC",market:"market",have:"you have it",make:"make it first, see below"};
   return `<details class="afr"><summary>${slot(x.id,40)}<span class="afn"><b class="n${DB[x.id].gr||0}">${esc(nm(x.id))}</b><small>${x.pt?esc(x.pt)+" · ":""}${x.steps.length?`make ${esc(x.steps.map(z=>nm(z.k)).join(", "))} first · `:""}limited by ${esc(afBy(x))}</small></span>
     <span class="afvs"><span class="afv"><small>Crafts</small><b>${fmt(x.c)}</b></span><span class="afv"><small>Time</small><b>${s?secTxt(x.sec):"—"}</b></span><span class="afv"><small>Profit</small><b class="${x.total>=0?"pos":"neg"}">${x.total<0?"−":""}${short(Math.round(Math.abs(x.total)))}</b></span><span class="afv"><small>EXP</small><b>${x.xp?short(Math.round(x.xp)):"—"}</b></span></span></summary>
-    <div class="afb"><p class="note">Bring ${fmtLT(x.w*x.c)} of ingredients. Makes about ${fmt(Math.floor(x.c*x.out))}.${x.stock?` ${fmt(x.stock)} already for sale on the market.`:""}</p>
+    <div class="afb"><p class="note">Bring ${fmtLT(x.w*x.c)} of ingredients. Makes about ${fmt(Math.floor(x.c*x.out))}.${wtOf(x.id)*x.out>x.w+1e-9?` Once crafted it weighs ${fmtLT(wtOf(x.id)*x.out*x.c)}, more than the ingredients: that is the weight the plan fits in your limit.`:""}${x.stock?` ${fmt(x.stock)} already for sale on the market.`:""}</p>
     <ul>${x.L.map(b=>{const need=b.q*x.c,m=mkt(b.k);return `<li>${slot(b.k,32)}<span><a href="#${esc(b.k)}" class="n${DB[b.k].gr||0}">${fmt(need)}× ${esc(nm(b.k))}</a><small>${src[b.from]}${b.from==="market"?`, ${fmt(m[1])} for sale at ${short(m[0])}`:b.from==="npc"?`, ${fmt(b.c)} each`:""}${b.own&&b.from!=="have"?`, you have ${fmt(b.own)}`:""}</small></span></li>`}).join("")}</ul>
     ${x.steps.map(z=>`<div class="afst"><b>Make first: ${fmt(z.want)}× ${esc(nm(z.k))}</b><p class="note">${fmt(z.n)} crafts, ${esc(pinWhere(z.r)||z.r.sk)}. The ingredients weigh ${fmtLT(z.w)}.</p><ul>${z.subs.map(y=>`<li>${slot(y.k,32)}<span><a href="#${esc(y.k)}" class="n${DB[y.k].gr||0}">${fmt(y.q*z.n)}× ${esc(nm(y.k))}</a><small>${src[y.from]}${y.from==="market"?`, ${fmt(mkt(y.k)[1])} for sale at ${short(mkt(y.k)[0])}`:y.from==="npc"?`, ${fmt(y.c)} each`:""}</small></span></li>`).join("")}</ul></div>`).join("")}
     <div class="acts"><button class="pri" data-mk="${esc(x.steps.map(z=>z.k).join(","))}" data-by="${esc(x.L.filter(b=>!b.mk).map(b=>b.k).join(","))}" data-afopen="${esc(x.id)}" data-q="${Math.max(1,Math.floor(x.c*x.out))}">Open in the calculator</button><button data-mk="${esc(x.steps.map(z=>z.k).join(","))}" data-by="${esc(x.L.filter(b=>!b.mk).map(b=>b.k).join(","))}" data-sladd="${esc(x.id)}" data-q="${Math.max(1,Math.floor(x.c*x.out))}">🛒 Add to shopping list</button></div></div></details>`}
 function afResult(){if(!MARKET)return `<p class="note">Loading the market prices…</p>`;if(!(settings.lt>0))return `<p class="cltout">Type your weight limit to see what you can craft.</p>`;
   const R=afRun(),n=R.L.length;
-  return `<p class="cltout"><b>${fmtLT(R.lt)}</b> free${R.bf?` (with ${fmt(R.bf)} LT of buffs)`:""}${R.max?`, up to <b>${fmt(R.max)} crafts</b> in ${+(+AF.h).toFixed(1)} h`:""}. ${n?`${fmt(n)} recipe${n>1?"s":""} with every ingredient available now${R.few?", but none reaches 500 crafts":""}.`:""}${R.s?"":" Type the seconds per craft to see the time."}</p>
+  return `<p class="cltout"><b>${fmtLT(R.lt)}</b> free${R.bf?` (with ${fmt(R.bf)} LT of buffs)`:""}${fairyT()}${R.max?`, up to <b>${fmt(R.max)} crafts</b> in ${+(+AF.h).toFixed(1)} h`:""}. ${n?`${fmt(n)} recipe${n>1?"s":""} with every ingredient available now${R.few?", but none reaches 500 crafts":""}.`:""}${R.s?"":" Type the seconds per craft to see the time."}</p>
   ${n?R.L.slice(0,30).map(x=>afRow(x,R.s)).join(""):`<p class="note">Nothing${AF.sort!=="exp"&&!AF.loss?" makes a profit":""} with what is available right now.${AF.sort!=="exp"&&!AF.loss?" Tick \"Show losses\", or sort by EXP.":""}</p>`}
   ${R.gone.length?`<h3>Out of stock right now</h3><p class="note">Ingredients that hold the most ${AFN[AF.sk]} recipes back. Turn on an alert to know when one is for sale again.</p><div class="afg">${R.gone.map(([k,c])=>`<div>${slot(k,36)}<span><a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a><small>${c} recipe${c>1?"s":""}</small></span>${mkt(k)?watchBtn(k):""}</div>`).join("")}</div>`:""}
   <p class="note">EU market prices and stock${MARKET.t?`, updated ${ago(MARKET.t)}`:""}. Profit counts the sale of everything at the base price${settings.vp?" with Value Pack":""}; what you already have costs nothing. Selling a big batch can take a while.</p>`}
@@ -3695,7 +3709,7 @@ function renderAfk(){const v=$("#view"),sk=AF.sk;if(!LDB)loadLife().then(()=>{if
   const seg=(at,v,cur,t)=>`<button data-${at}="${v}" class="${v===cur?"on":""}" aria-pressed="${v===cur}">${t}</button>`,chk=(k,t)=>`<label class="chk"><input type="checkbox" data-afc="${k}"${AF[k]?" checked":""}> ${t}</label>`,num=(id,t,val,ph,tt)=>`<label title="${tt}">${t}<input type="number" id="${id}" min="0" step="any" value="${val||""}" placeholder="${ph}"></label>`;
   v.innerHTML=`<div class="home"><h2>${AFT}</h2><p class="note lnote">What to leave crafting with the weight and time you have, using only ingredients you can get right now.</p>
   <div class="lbar"><div class="seg" role="group" aria-label="Life skill">${AFSK.map(k=>seg("afk",k,sk,AFN[k])).join("")}</div><div class="seg" role="group" aria-label="Sort by">${seg("afs","profit",AF.sort,"Most profit")}${seg("afs","exp",AF.sort,"Most EXP")}${seg("afs","time",AF.sort,"Most crafts")}</div></div>
-  <div class="afq"><div class="prow">${ltHtml("a","Weight limit (LT)")}${num("aH","Hours",AF.h,"8","How long you will be away")}${num("aSec","Seconds per craft",settings.sec[sk]&&+settings.sec[sk].toFixed(2),"e.g. 1.6","The time the game shows for one craft")}</div>
+  <div class="afq"><div class="prow">${ltHtml("a","Weight limit (LT)")}${num("aH","Hours",AF.h,"8","How long you will be away")}${num("aSec","Seconds per craft",settings.sec[sk]&&+settings.sec[sk].toFixed(2),"e.g. 1.6","The time the game shows for one craft")}<label title="The weight your fairy lets you carry above the limit">Fairy: Feathery Steps<select id="aFairy">${FYR.map((x,n)=>`<option value="${n}"${n===(+settings.fairy||0)?" selected":""}>${n?`${x} (${100+n*5}%)`:"None"}</option>`).join("")}</select></label></div>
   ${qhHtml()}
   <div class="afc">${chk("mk","Central Market only (no NPC)")}${chk("bf","Add the LT of my ticked buffs")}${chk("deep","Make missing ingredients first")}${chk("big","Only batches of 500+ crafts")}${chk("loss","Show losses")}<label class="chk"><input type="checkbox" id="aVp"${settings.vp?" checked":""}> Value Pack</label></div></div>
   <div id="aOut"></div><div id="aWatch"></div></div>`;afPaint()}
@@ -3706,7 +3720,7 @@ let afT=0;const afSoon=()=>{clearTimeout(afT);afT=setTimeout(afPaint,250)};
 $("#view").addEventListener("input",e=>{const t=e.target,v=Math.max(0,+t.value||0);
   if(t.id==="aLt"||t.id==="aLtc"){ltSet(t);afSoon();return}
   if(t.id==="aSec")settings.sec[AF.sk]=v;else if(t.id==="aH")AF.h=v;else return;saveSet();afSave();afSoon()});
-$("#view").addEventListener("change",e=>{const t=e.target;if(t.dataset.afc){AF[t.dataset.afc]=t.checked?1:0;afSave();afPaint()}else if(t.id==="aVp"){settings.vp=t.checked;saveSet();afPaint()}
+$("#view").addEventListener("change",e=>{const t=e.target;if(t.dataset.afc){AF[t.dataset.afc]=t.checked?1:0;afSave();afPaint()}else if(t.id==="aFairy"){settings.fairy=+t.value;saveSet();afPaint()}else if(t.id==="aVp"){settings.vp=t.checked;saveSet();afPaint()}
   else if(t.dataset.wmin){const w=WATCH[t.dataset.wmin];if(w){w.n=Math.max(1,Math.floor(+t.value||1));const m=mkt(t.dataset.wmin);w.f=m&&m[1]>=w.n?1:0;wSave();watchDraw(t.dataset.wmin)}}});
 $("#view").addEventListener("click",e=>{const x=e.target.closest("[data-afk],[data-afs],[data-afopen],[data-watch],[data-mk]");if(!x)return;const D=x.dataset;
   /* the calculator and the list follow the plan: made ingredients are crafted, the others bought */
@@ -3858,9 +3872,9 @@ function pfUser(u,off){puUser(u,off);const keep=()=>{LS.set("bdoct-buff",BF);LS.
 const syStr=x=>x&&typeof x==="object"&&!Array.isArray(x)?"{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+syStr(x[k]))+"}":Array.isArray(x)?"["+x.map(syStr)+"]":JSON.stringify(x);
 const sySame=(a,b)=>syStr(a)===syStr(b);
 /* another window of this device changed something; back after 5+ minutes away: maybe another device did */
-let syT=0,syAway=0;const syDraw=()=>{clearTimeout(syT);syT=setTimeout(()=>{const v=$("#view"),y=v.scrollTop;listDirty();render();v.scrollTop=y},200)};
+let syT=0,syAway=0;const syDraw=()=>{clearTimeout(syT);syT=setTimeout(()=>calm(()=>{const v=$("#view"),y=v.scrollTop;listDirty();render();v.scrollTop=y}),200)};
 addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-list"){SL=newSL(LS.get("bdoct-list",{}));slRe()}else if(e.key==="bdoct-buff"){BF=newBF(LS.get("bdoct-buff",{}));BFX={}}
-  else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex/.test(k))syDraw()}});
+  else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex|^pins$/.test(k))syDraw()}});
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){syAway=Date.now();return}if(!ME||!syAway||Date.now()-syAway<3e5)return;syAway=0;
   api("me").then(d=>{if(d.user&&ME&&d.user.key===ME.key&&pfUser(d.user))syDraw()}).catch(()=>{})});
 /* ================= SHARE A RECIPE OR A SHOPPING LIST BY LINK (#share/…) =================

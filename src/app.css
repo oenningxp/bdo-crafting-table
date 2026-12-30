@@ -1170,3 +1170,4 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .evpic:empty{background:url(/hero/patch-events.webp) 70% 40%/cover}.hnews a:not(:has(img)){background:url(/hero/patch-events.webp) 70% 40%/cover}.hnews a:not(:has(img))+a:not(:has(img)){background-image:url(/hero/treasures.webp)}
 .afh+.afc{margin-top:16px;padding-top:14px;border-top:1px solid #2b303b}
 .cx2{margin-top:12px}
+#aFairy{height:40.8px;min-width:130px}

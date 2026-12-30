@@ -89,8 +89,8 @@ function pfUser(u,off){puUser(u,off);const keep=()=>{LS.set("bdoct-buff",BF);LS.
 const syStr=x=>x&&typeof x==="object"&&!Array.isArray(x)?"{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+syStr(x[k]))+"}":Array.isArray(x)?"["+x.map(syStr)+"]":JSON.stringify(x);
 const sySame=(a,b)=>syStr(a)===syStr(b);
 /* another window of this device changed something; back after 5+ minutes away: maybe another device did */
-let syT=0,syAway=0;const syDraw=()=>{clearTimeout(syT);syT=setTimeout(()=>{const v=$("#view"),y=v.scrollTop;listDirty();render();v.scrollTop=y},200)};
+let syT=0,syAway=0;const syDraw=()=>{clearTimeout(syT);syT=setTimeout(()=>calm(()=>{const v=$("#view"),y=v.scrollTop;listDirty();render();v.scrollTop=y}),200)};
 addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-list"){SL=newSL(LS.get("bdoct-list",{}));slRe()}else if(e.key==="bdoct-buff"){BF=newBF(LS.get("bdoct-buff",{}));BFX={}}
-  else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex/.test(k))syDraw()}});
+  else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex|^pins$/.test(k))syDraw()}});
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){syAway=Date.now();return}if(!ME||!syAway||Date.now()-syAway<3e5)return;syAway=0;
   api("me").then(d=>{if(d.user&&ME&&d.user.key===ME.key&&pfUser(d.user))syDraw()}).catch(()=>{})});

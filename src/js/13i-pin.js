@@ -31,7 +31,7 @@ function pinData(id){const r=recipe(id);if(!r)return null;const t=calc(id,settin
   const body=rows(t,"/"+id,0);
   return {k:String(id),q:settings.qty,css:PINCSS+(deep?PINDEEP:""),html:`<div class="h">${ic(id)}<div><b class="${gr(id)}">${esc(nm(id))}</b><small>${fmt(settings.qty)}× · ${fmt(n)} ${ex}${n>1?"s":""}</small>${pinHow(r)}</div>${PINX}</div><div class="l">${body}</div>`}}
 /* the quantity, the recipe variant or the tree changed on the page of the pinned item: the window follows */
-function pinSync(id){if(PINAPP&&PIN&&PIN.k===String(id)){const d=pinData(id);if(d)PINAPP.set(d)}}
+function pinSync(id){if(PINAPP&&PIN&&PIN.k===String(id)){const d=pinData(id);if(d)PINAPP.set(d).then(pinLog)}}
 function pinDraw(){const b=$("#pinBtn");if(b)b.outerHTML=pinBtn(b.dataset.pin)}
 /* the button in the top bar: what is pinned, with its ×, and the recipes pinned before (in the account) */
 let PINS=LS.get("bdoct-pins",[]);
@@ -44,7 +44,7 @@ function pinMenu(){const m=$("#pinM");if(!m)return;const L=PINS.filter(x=>recipe
   $("#pinTop").classList.toggle("on",!!PIN);
   m.innerHTML=`<h4>On your screen</h4>${PIN?`<div class="pmr">${pinIc(PIN.k)}<a href="#${esc(PIN.k)}">${esc(pinNm(PIN.k))}${PIN.k==="list"?"":`<small>${fmt(PIN.q)}×</small>`}</a><button data-pmx="now" title="Unpin" aria-label="Unpin ${esc(pinNm(PIN.k))}">×</button></div>`:`<p>Nothing pinned.</p>`}
     <h4>Pinned before</h4>${L.length?L.map(x=>`<div class="pmr">${pinIc(x.k)}<a href="#${esc(x.k)}">${esc(nm(x.k))}<small>${fmt(x.q)}×</small></a><button class="pmp" data-pmk="${esc(x.k)}" data-pmq="${+x.q||1}">Pin</button><button data-pmx="${esc(x.k)}" title="Remove from this list" aria-label="Remove ${esc(nm(x.k))} from this list">×</button></div>`).join(""):`<p>Recipes you pin will be listed here.</p>`}`}
-if(PINAPP){const got=s=>{PIN=s;pinLog(s);pinDraw();pinMenu();if(tab===SLT&&$("#slPinB"))slRe()};PINAPP.get().then(got);PINAPP.on(got);
+if(PINAPP){/* only the window that pinned it writes the history: two windows writing it redrew each other */const seen=s=>{PIN=s;pinDraw();pinMenu();if(tab===SLT&&$("#slPinB"))slRe()},got=s=>{pinLog(s);seen(s)};PINAPP.get().then(seen);PINAPP.on(seen);
   $("#mapBtn").insertAdjacentHTML("beforebegin",`<button id="pinTop" title="Pinned recipes" aria-label="Pinned recipes" aria-expanded="false" aria-controls="pinM">${pinHtml(0).replace(/<\/svg>.*/,"</svg>")}</button>`);
   document.body.insertAdjacentHTML("beforeend",`<div id="pinM" hidden></div>`);
   const shut=()=>{$("#pinM").hidden=true;$("#pinTop").setAttribute("aria-expanded","false")};

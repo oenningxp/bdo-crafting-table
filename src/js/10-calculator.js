@@ -8,8 +8,11 @@ let MARKET=null;const mkt=id=>{const g=DB[id]&&DB[id].gid,x=MARKET&&g&&MARKET.p[
 const lootValue=id=>{const it=DB[id],x=it&&it.gm;return x&&x.sv&&!mkt(id)&&(it.gg||it.oz||x.gs)?x.sv:0};
 const autoPrice=id=>vendorPrice(id)||(mkt(id)?mkt(id)[0]:0)||lootValue(id);
 /* prices: the server refreshes them every 30 min; this browser keeps its copy 30 min too (shared by its tabs) */
-let mktAt=0;function loadMarket(){const c=LS.get("bdoct-mkt",null);if(c&&c.d&&Date.now()-c.at<30*60000){mktAt=c.at;MARKET=c.d;watchCheck();listDirty();render();return}
-  mktAt=Date.now();getPart("p","/api/prices").then(d=>{MARKET=d;LS.set("bdoct-mkt",{at:Date.now(),d});watchCheck();listDirty();render()}).catch(()=>{mktAt=Date.now()-28*60000})} // failed: keep what we have, try again in 2 min
+/* a redraw that nobody asked for (prices arrived, another window or device changed something) waits while a field of the page is being
+   typed in: it would replace the field and take the cursor away (29/12/2026) */
+let calmT=null;function calm(fn){const a=document.activeElement;if(a&&a.matches("input:not([type=checkbox]):not([type=radio]),textarea")&&$("#view").contains(a)){clearTimeout(calmT);calmT=setTimeout(()=>calm(fn),700);return}fn()}
+let mktAt=0;function loadMarket(){const c=LS.get("bdoct-mkt",null);if(c&&c.d&&Date.now()-c.at<30*60000){mktAt=c.at;MARKET=c.d;watchCheck();calm(()=>{listDirty();render()});return}
+  mktAt=Date.now();getPart("p","/api/prices").then(d=>{MARKET=d;LS.set("bdoct-mkt",{at:Date.now(),d});watchCheck();calm(()=>{listDirty();render()})}).catch(()=>{mktAt=Date.now()-28*60000})} // failed: keep what we have, try again in 2 min
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
 /* Buy or craft? Unless the user ticks it, each sub-material is bought when the market price is
    lower than crafting it (or when its recipe can't be priced), crafted otherwise. */
@@ -78,7 +81,9 @@ const wtOf=k=>{const g=DB[k]&&DB[k].gm;return g&&g.wt?g.wt:0};
 const fmtLT=n=>(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})+" LT";
 /* what is in the bag when crafting starts: the recipe's own ingredients (a Lump of Raw Sugar, not the raw sugar it is made of) */
 function bagOf(tree){let w=0,miss=0;for(const k of tree.kids||[]){const x=wtOf(k.id);if(x)w+=x*k.qty;else miss++}return {w,miss}}
-const ltFree=()=>Math.max(0,(settings.lt||0)-(settings.ltc||0));
+/* Feathery Steps, the fairy's skill: no weight penalty up to 105% (I) … 125% (V) of the limit. The limit the game shows doesn't include it */
+const fairyP=()=>1+.05*Math.max(0,Math.min(5,+settings.fairy||0)),fairyT=()=>settings.fairy?` with your fairy (${Math.round(fairyP()*100)}%)`:"",FYR=["","I","II","III","IV","V"];
+const ltFree=more=>Math.max(0,((settings.lt||0)+(more||0))*fairyP()-(settings.ltc||0));
 /* how much fits in a weight limit: the most crafts whose ingredients, and what they make on average, both stay within it */
 function loadOf(id,crafts){const r=recipe(id),q=Math.max(1,Math.floor(crafts*outPer(r)+1e-6)),{w:mat,miss}=bagOf(calc(id,q,new Set()));
   const P=procOf(r),rare=!r.fx&&P.rc>0?rareOf(id):null;return {crafts,q,mat,miss,out:wtOf(id)*crafts*outPer(r)+(rare?wtOf(rare)*crafts*P.rare:0)}}
@@ -88,7 +93,7 @@ function fitLt(id,free){const r=recipe(id),lt=free||ltFree();if(!r||!(free||sett
 function useLt(id){const f=fitLt(id);if(f&&f.q){settings.qty=f.q;LS.set("bdoct-set",settings);const i=$("#cQty");if(i)i.value=f.q}renderCalc(id);pinSync(id)}
 function ltNote(id){const f=fitLt(id),fr=fmtLT(ltFree());if(!f)return "";if(f.none)return "The game data has no weight for these materials.";
   if(f.over)return `One craft needs ${fmtLT(Math.max(f.over.mat,f.over.out))}: it doesn't fit in ${fr}.`;
-  return `<b>${fr}</b>${settings.ltc?" free":""} carries the ingredients for <b>${fmt(f.crafts)} craft${f.crafts>1?"s":""}</b> (≈${fmt(f.q)} made): ${fmtLT(f.mat)} of ingredients${f.out>f.mat?`, ${fmtLT(f.out)} once crafted`:""}.${f.miss?` ${f.miss} ingredient${f.miss>1?"s have":" has"} no weight in the game data and ${f.miss>1?"aren't":"isn't"} counted.`:""}${settings.qty!==f.q?` <button data-uselt>Make ${fmt(f.q)}</button>`:""}`}
+  return `<b>${fr}</b>${settings.ltc||settings.fairy?" free":""}${fairyT()} carries the ingredients for <b>${fmt(f.crafts)} craft${f.crafts>1?"s":""}</b> (≈${fmt(f.q)} made): ${fmtLT(f.mat)} of ingredients.${f.out>f.mat+.005?` They get heavier once crafted (${fmtLT(f.out)}), so the final weight is what sets this limit.`:""}${f.miss?` ${f.miss} ingredient${f.miss>1?"s have":" has"} no weight in the game data and ${f.miss>1?"aren't":"isn't"} counted.`:""}${settings.qty!==f.q?` <button data-uselt>Make ${fmt(f.q)}</button>`:""}`}
 /* where a material drops while grinding (best community rate first, else the game's own drop list) */
 function farmHint(k){const it=DB[k];if(!it)return "";
   if(it.gg&&it.gg.length){const [sp,rate]=[...it.gg].sort((a,b)=>gRate(b[0],b[1],false)-gRate(a[0],a[1],false))[0],r=gRate(sp,rate,false);

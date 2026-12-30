@@ -53,24 +53,29 @@ function bfExtra(sk){const c=BFX[sk];if(c&&Date.now()-c.at<60000)return c;const 
 const skillNow=sk=>{const x=lifeSkill(sk);if(!BF.calc)return x;const b=bfExtra(sk);return Object.assign({},x,{mast:Math.min(3000,x.mast+b.m),exp:x.exp+b.exp})};
 function buffHtml(id){const r=recipe(id),sk=bfSkill(id,r);if(!sk)return "";const g=BF.goal,timed=bfTimed(sk,r),R=bfRows(sk,g,r),sum=bfSum(R,sk);
   const tile=x=>{const n=x.cur[1];return `<button type="button" class="bfq${x.on?"":" off"}" data-bfslot="${x.k}" aria-haspopup="listbox" title="${esc(x.label)}: ${x.on?esc(n):"none"}" aria-label="${esc(x.label)}: ${x.on?esc(n):"none"}. Change">${bfIco(x.cur)}<small>${esc(x.label)}</small></button>`};
-  const N=bfNews(),A=R.filter(x=>x.kind!=="on"),W=R.filter(x=>x.kind==="on"),grid=L=>`<div class="bfg">${L.map(tile).join("")}</div>`;
+  const N=bfNews(),A=R.filter(x=>x.kind!=="on"),W=R.filter(x=>x.kind==="on"),grid=(L,x)=>`<div class="bfg">${L.map(tile).join("")}${x||""}</div>`,fl=+settings.fairy||0,
+    fairy=r?`<button type="button" class="bfq${fl?"":" off"}" data-bfslot="fairy" aria-haspopup="listbox" title="Fairy: ${fl?"Feathery Steps "+FYR[fl]:"none"}" aria-label="Fairy: ${fl?"Feathery Steps "+FYR[fl]:"none"}. Change">${FAIRYI}<small>Fairy${fl?" "+FYR[fl]:""}</small></button>`:"";
   let out=[];if(r){const lt=ltFree();
-    if(g==="lt"){if(settings.lt>0){const a=fitLt(id),b=fitLt(id,lt+sum.lt);if(b&&b.q)out.push(`${fmtLT(lt)} → <b>${fmtLT(lt+sum.lt)}</b> free: <b>${fmt(b.crafts)} crafts</b>${a&&a.crafts?` instead of ${fmt(a.crafts)}`:""}. <button data-bfmake="${b.q}">Make ${fmt(b.q)}</button>`)}else out.push("Type your weight limit in the calculator to see how many crafts this set lets you carry.")}
+    if(g==="lt"){if(settings.lt>0){const a=fitLt(id),l2=ltFree(sum.lt),b=fitLt(id,l2);if(b&&b.q)out.push(`${fmtLT(lt)} → <b>${fmtLT(l2)}</b> free${fairyT()}: <b>${fmt(b.crafts)} crafts</b>${a&&a.crafts?` instead of ${fmt(a.crafts)}`:""} (${b.out>b.mat+.005?`${fmtLT(b.out)} once crafted`:`${fmtLT(b.mat)} of ingredients`}). <button data-bfmake="${b.q}">Make ${fmt(b.q)}</button>`)}else out.push("Type your weight limit in the calculator to see how many crafts this set lets you carry.")}
     else if(r.exp)out.push(`One craft: ${fmt(r.exp)} → <b>${fmt(Math.round(r.exp*(1+sum.exp/100)))} EXP</b> with the ticked buffs alone.`);else out.push("The game data has no EXP for this recipe.")}
   return `<h3>Recommended buffs · ${esc(LSKN[sk])}</h3><section class="bfs"><div class="seg" role="group" aria-label="What to maximize"><button data-bfgoal="lt" class="${g==="lt"?"on":""}" aria-pressed="${g==="lt"}">Maximize LT</button><button data-bfgoal="exp" class="${g==="exp"?"on":""}" aria-pressed="${g==="exp"}">Maximize EXP</button></div>
     <p class="bfsum"><b>+${fmt(sum.lt)} LT</b><b>+${fmt(sum.exp)}% EXP</b>${bfMast(sk)?`<b>+${fmt(sum.m)} mastery</b>`:""}${timed&&sum.t?`<b>−${+sum.t.toFixed(1)} s per craft</b>`:""}</p>${out.map(t=>`<p class="cltout">${t}</p>`).join("")}
     ${r?`<label class="chk"><input type="checkbox" data-bfcalc${BF.calc?" checked":""}> Use these buffs in the calculator (mastery, EXP and time)</label>`:""}
-    ${A.length?`<h4>Use before you start</h4>${grid(A)}`:""}${W.length?`<h4>Worn or always active</h4><p class="note">Your weight limit in the game already includes the ones you have. Turn on what you would add.</p>${grid(W)}`:""}
+    ${A.length?`<h4>Use before you start</h4>${grid(A)}`:""}${W.length||fairy?`<h4>Worn or always active</h4><p class="note">Your weight limit in the game already includes the ones you have${fairy?", except the fairy":""}. Turn on what you would add.</p>${grid(W,fairy)}`:""}
     ${N.length?`<p class="note">These events also mention life EXP, mastery or weight: ${N.map(x=>`<a href="#ev-${esc(x.p.id)}-${esc(x.i)}">${esc(x.s.title)}</a>`).join(", ")}.</p>`:""}</section>`}
 const bfIco=([gid,name])=>`<span class="bfi"><i>${esc(name.replace(/^\[[^\]]*\] /,"").split(" ").map(w=>w[0]).join("").slice(0,2))}</i>${gid?`<img src="icons/${gid}.webp" alt="" loading="lazy" data-oe="rm">`:""}</span>`;
+const FAIRYI=`<span class="bfi"><img src="icons/fairy-feathery-steps.webp" alt=""></span>`;
 /* the options of one square */
 function bfList(btn){const was=btn.parentNode.querySelector(`.swappop[data-k="${btn.dataset.bfslot}"]`);document.querySelectorAll(".swappop").forEach(p=>p.remove());if(was)return;
+  const show=h=>{btn.insertAdjacentHTML("afterend",`<div class="swappop bfpop" role="listbox" data-k="${btn.dataset.bfslot}" style="top:${btn.offsetTop+btn.offsetHeight+4}px">${h}</div>`);btn.nextElementSibling.scrollIntoView({block:"nearest"})};
+  if(btn.dataset.bfslot==="fairy"){const c=+settings.fairy||0,o=(n,h)=>`<button type="button" role="option" aria-selected="${n===c}" class="${n===c?"on":""}" data-bfairy="${n}">${h}</button>`;
+    return show(`<div class="sh"><span>Your fairy's Feathery Steps: counted in every weight calculation</span></div>${[5,4,3,2,1].map(n=>o(n,`${FAIRYI}<span class="bft"><span>Feathery Steps ${FYR[n]}</span><span class="bfx"><b class="hi">Carry up to ${100+n*5}% of your limit</b></span></span>`)).join("")}${o(0,"None")}`)}
   const id=$("#buffBox").dataset.id,r=recipe(id),sk=bfSkill(id,r),g=BF.goal,timed=bfTimed(sk,r),x=bfRows(sk,g,r).find(y=>y.k===btn.dataset.bfslot);if(!x)return;
   const opt=(a,i)=>{const [gid,name,e,min,note,end]=a,m=gid&&GID2[gid]&&mkt(GID2[gid]),on=x.on&&a===x.cur;
     const info=[bfDur(min)+(min?` (${fmt(Math.ceil(480/min))} for 8 h)`:""),m?`${short(m[0])}, ${m[1]?fmt(m[1])+" for sale":"none for sale"}`:"",end?`ends in ${dur(end-Date.now())}`:"",note||""].filter(Boolean).map(esc).join(" · ");
     return `<button type="button" role="option" aria-selected="${on}" class="${on?"on":""}" data-bfpick="${x.k}" data-n="${esc(name)}">${bfIco(a)}<span class="bft"><span>${esc(name)}${!i&&x.A.length>1?" <em>best</em>":""}</span><span class="bfx">${bfFx(e,sk,timed,g)}</span>${info?`<small>${info}</small>`:""}</span></button>`};
   const [cg,,,,,,ev]=x.cur,pid=cg&&GID2[cg],go=pid?`<a href="#${esc(pid)}">Open item page</a>`:ev?`<a href="https://www.naeu.playblackdesert.com/en-US/News/Detail?groupContentNo=${ev}" target="_blank" rel="noopener">Open event page</a>`:"";
-  btn.insertAdjacentHTML("afterend",`<div class="swappop bfpop" role="listbox" data-k="${x.k}" style="top:${btn.offsetTop+btn.offsetHeight+4}px"><div class="sh"><span>${esc(x.label)}: pick one</span>${go}</div>${x.A.map(opt).join("")}<button type="button" role="option" aria-selected="${!x.on}" class="${x.on?"":"on"}" data-bfpick="${x.k}" data-n="">None</button></div>`);btn.nextElementSibling.scrollIntoView({block:"nearest"})}
+  show(`<div class="sh"><span>${esc(x.label)}: pick one</span>${go}</div>${x.A.map(opt).join("")}<button type="button" role="option" aria-selected="${!x.on}" class="${x.on?"":"on"}" data-bfpick="${x.k}" data-n="">None</button>`)}
 /* the buffs of new events, read by the server from the official event pages (worker/buffs.js). What the table above already has stays as we wrote it */
 let bfAt=0;
 function bfMerge(L){const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,""),num=n=>Math.max(0,Math.min(1000,+n||0));
@@ -82,7 +87,10 @@ function bfLoad(){if(Date.now()-bfAt<6e5)return;bfAt=Date.now();const c=LS.get("
   fetch("/api/buffs").then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.L))return;if(d.wait&&!d.L.length&&c&&c.L)d.L=c.L;LS.set("bdoct-evbuffs",{at:Date.now(),wait:d.wait,L:d.L});bfMerge(d.L);const b=$("#buffBox");if(b&&!b.hidden&&!b.querySelector(".swappop"))paintBuffs(b.dataset.id)}).catch(()=>{})}
 function paintBuffs(id){if(bfSkill(id,recipe(id)))bfLoad();const b=$("#buffBox");if(b){b.innerHTML=buffHtml(id);b.hidden=!b.innerHTML}}
 function bfSave(){BF.m=Date.now();BFX={};LS.set("bdoct-buff",BF);pfPush();const b=$("#buffBox");if(b){paintBuffs(b.dataset.id);if(BF.calc||bfWas)renderCalc(b.dataset.id)}bfWas=BF.calc}
-document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick],[data-bfslot]");if(!x)return;
+/* an amount that was the most that fit stays the most that fits */
+function fairySet(n){const id=$("#buffBox").dataset.id,f=fitLt(id),full=f&&f.q===settings.qty;settings.fairy=n;LS.set("bdoct-set",settings);if(full)useLt(id);else renderCalc(id);paintBuffs(id)}
+document.addEventListener("click",e=>{const x=e.target.closest("[data-bfgoal],[data-bfmake],[data-bfpick],[data-bfslot],[data-bfairy]");if(!x)return;
+  if(x.dataset.bfairy){fairySet(+x.dataset.bfairy);const q=document.querySelector('[data-bfslot="fairy"]');if(q)q.focus();return}
   if(x.dataset.bfslot){bfList(x);return}
   if(x.dataset.bfpick){const k=x.dataset.bfpick,n=x.dataset.n,b=$("#buffBox").dataset.id,key=BF.goal+bfSkill(b,recipe(b)),opt=bfOpt(k,BUFFS.find(y=>y[0]===k)[2]),S=opt?BF.on:BF.off;
     if(n)(BF.pick[key]=BF.pick[key]||{})[k]=n;if(opt===!!n)S[k]=1;else delete S[k];bfSave();const q=document.querySelector(`[data-bfslot="${k}"]`);if(q)q.focus();return}
