@@ -17,10 +17,12 @@ const GPOS={helmet:[36.4,9.9],armor:[63.4,9.9],ear1:[22.9,19.1],ring1:[76.8,19.1
 const gIt=id=>GDB&&GDB.it[id];
 const isAccLen=n=>n>0&&n<=11; /* accessories go base, I…X; weapons and armor base, +1…+15, I…X */
 const lvIdx=(it,lv)=>{const E=it&&it[4];if(!E)return -1;const i=isAccLen(E.length)?(lv>15?lv-15:0):lv;return Math.max(0,Math.min(E.length-1,i))};
+/* the names the game uses for I…X */
+const PRIS=["PRI","DUO","TRI","TET","PEN","HEX","SEP","OCT","NOV","DEC"];
 const ROM=["I","II","III","IV","V","VI","VII","VIII","IX","X"];
 const lvTxt=lv=>!lv?"":lv<=15?"+"+lv:ROM[lv-16];
 const lvOpts=it=>{const n=it&&it[4]?it[4].length:1;const L=isAccLen(n)?[0,...Array.from({length:n-1},(_,i)=>16+i)]:Array.from({length:n},(_,i)=>i);
-  return L.map(v=>[v,v?(v<=15?"+"+v:ROM[v-16]+(v<=20?" ("+["PRI","DUO","TRI","TET","PEN"][v-16]+")":"")):"Base"])};
+  return L.map(v=>[v,v?(v<=15?"+"+v:ROM[v-16]+" ("+PRIS[v-16]+")"):"Base"])};
 /*CALC*/
 /* shared by combat gear and life gear */
 /* the biggest lightstone set the stones complete; a required stone may be listed with alternatives */
