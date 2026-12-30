@@ -1186,6 +1186,12 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .afh+.afc{margin-top:16px;padding-top:14px;border-top:1px solid #2b303b}
 .cx2{margin-top:12px}
 #aFairy{height:40.8px;min-width:130px}
+/* import from the game: gear, crystals, levels */
+.gimps{margin:0 0 12px}.gimpb{display:inline-grid;gap:2px;padding:9px 16px;text-align:center;justify-self:start;background:#d2ad5e;color:#15181f;border:1px solid #d2ad5e;border-radius:4px;font-weight:600;text-decoration:none;white-space:normal}.gimpb:hover:not(:disabled){background:#e2c179}.gimpb small{font-weight:400;font-size:12.5px;color:#3b3322}.gimpb:disabled{background:#262b36;color:#b9c1cf;border-color:var(--line);opacity:1;cursor:default}.gimpb:disabled small{color:#8f97a8}
+#gImp{z-index:320}#gImp .gpin{width:min(760px,100%);max-height:90vh}.gist{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:#171b23}.gist .live::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#63c174}
+.gisec h4{margin:12px 0 4px;color:var(--gold)}.gir{display:grid;grid-template-columns:24px 36px minmax(110px,150px) minmax(0,1fr) 128px;gap:4px 10px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}.gir img{width:34px;height:34px}.gir>b{font-weight:500;overflow-wrap:anywhere}.gir select{width:100%;min-width:0}.gis small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}.gir.off>:not(.gic){opacity:.45}.gir.ask{border-left:3px solid var(--gold);background:#d2ad5e14}.giq{grid-column:3/-1;color:#e2c179;font-size:12.5px}.gir>p{grid-column:4/-1;margin:0}.gir>.gis:first-child{grid-column:3}
+.gicr{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.gicr img{width:34px;height:34px;display:block}.gir.ask>img:first-child{grid-column:2}.giul{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.gilv{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 14px}.gilv .chk{display:grid;grid-template-columns:20px 90px 1fr auto;gap:8px;align-items:center;padding:5px 0}.gilv small{color:var(--mute);font-size:12px}.gilv .off{opacity:.45}
+@media(max-width:640px){.gir{grid-template-columns:24px 34px minmax(0,1fr)}.gir>b,.gir>select{grid-column:3}.gir>i{display:none}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -1269,18 +1275,21 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
     <div class="clsgrid" id="auCls"></div>
     <h3>Life skills</h3>
     <p class="note">Set your levels and how far into the level you are (%) — recipes show whether you can make them, and the calculator shows where you end up.</p>
+    <div class="gimps"></div>
     <div class="skills" id="auSkills"></div>
     <div class="acts"><button class="pri" id="auSkSave">Save life skills</button><span class="note" id="auSkMsg"></span></div>
    </section>
    <section class="ptab" data-pt="lgear" hidden>
     <h3>Life skill gear &amp; buffs</h3>
     <p class="note">Pick an activity and set the gear you wear for it — each life skill has its own board. Gear sets your <b>mastery</b> (more items per craft) and <b>EXP bonus</b>; the calculator uses the board of the skill it crafts with. Crystals, lightstones, buffs and guild buffs below belong to the activity picked on the board.</p>
+    <div class="gimps"></div>
     <div id="lGear"></div>
     <div class="gxs" id="lXs"></div>
         <div class="acts"><button class="pri" id="lSave">Save life gear</button><span class="note" id="lMsg"></span></div>
    </section>
    <section class="ptab" data-pt="gear" hidden>
     <h3>Equipment</h3>
+    <div class="gimps"></div>
     <div class="gcard"><div class="ghead" id="gHead"></div><div class="gboard" id="gBoard"></div><div class="gstats" id="gStats"></div></div>
     <p class="note" id="gSub"></p>
     <div class="gextra"><div class="glvs"><label class="glv">Character level<input type="number" id="gLv" min="1" max="80" placeholder="e.g. 63"></label><label class="glv">Card shows<select id="gView"></select></label></div><div class="gxs" id="gXs"></div></div>
@@ -1292,6 +1301,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 <div id="gPick" class="gpick" hidden><div class="gpin"><div class="atabs"><b id="gPickT"></b><button class="x" id="gPickX" aria-label="Close">✕</button></div>
   <input id="gPickQ" placeholder="Search…" autocomplete="off"><div class="gplv"><label>Enhancement <select id="gPickLv"></select></label><label id="gPickCapL" hidden>Caphras <select id="gPickCap"></select></label><span id="gPickSock" class="gsel" hidden></span><button id="gPickClr">Empty slot</button></div><div id="gPickLs"></div><div id="gPickL" class="gpl"></div></div></div>
 <div id="gSet" class="gpick" hidden><div class="gpin"><div class="atabs"><b id="gSetT"></b><button class="x" id="gSetX" aria-label="Close">✕</button></div><div id="gSetB" class="gsetb"></div></div></div>
+<div id="gImp" class="gpick" hidden><div class="gpin" role="dialog" aria-label="Import from the game"><div class="atabs"><b>Import from the game</b><button class="x" data-gi="close" aria-label="Close">✕</button></div><div id="gImpB" class="gsetb"></div></div></div>
 <div class="dlg" id="setDlg"><div>
   <div class="atabs"><b style="color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
   <h3>Shortcuts</h3>
@@ -2515,7 +2525,7 @@ function paintLifeSet(){const B=$("#gSetB"),q=($("#gSetQ")||{}).value||"",search
   if(gSetK==="lsum"){B.innerHTML=lifeSumHtml();return}
   if(gSetK==="lgb"){B.innerHTML=`<p class="note">Guild skills your guild casts for 2–3 hours. Turn on the ones that are active now.</p><div class="gjr">${LDB.gb.map(([k,n,st,note])=>`<label class="chk"><input type="checkbox" data-lgb="${k}"${lSet().gb.includes(k)?" checked":""}> ${esc(n)} <small class="note">${esc(note)}</small></label>`).join("")}</div>`;return}
   if(gSetK==="lcons"){B.innerHTML=`<p class="note">Food, draughts, elixirs, perfumes, villa and scrolls with life EXP or mastery. Tap to turn on or off (only the best food counts).</p><div class="gsel">${lSet().cons.map(id=>{const c=LDB.cons[id];return `<button data-li="${id}" title="Remove">${crIcon(id)}${esc(c?c[0]:id)} ✕</button>`}).join("")||`<span class="note">No buffs yet.</span>`}</div>${search("Search buffs or stats…")}`;return}
-  if(gSetK==="lcr"){B.innerHTML=`<p class="note">Life crystals in your life gear. Tap a crystal to add it, tap an added one to remove it (${lSet().cr.length}/24).</p><div class="gsel">${lSet().cr.map((id,i)=>{const c=LDB.cr[id];return `<button data-lcx="${i}" title="Remove">${crIcon(id)}${esc(c?c[0]:id)} ✕</button>`}).join("")||`<span class="note">No crystals yet.</span>`}</div>${search("Search crystals…")}`;return}
+  if(gSetK==="lcr"){B.innerHTML=`<p class="note">Life crystals in your life gear. Tap a crystal to add it, tap an added one to remove it (${lSet().cr.length}/24).</p>${giBtn()}<div class="gsel">${lSet().cr.map((id,i)=>{const c=LDB.cr[id];return `<button data-lcx="${i}" title="Remove">${crIcon(id)}${esc(c?c[0]:id)} ✕</button>`}).join("")||`<span class="note">No crystals yet.</span>`}</div>${search("Search crystals…")}`;return}
   const S=lifeStats();B.innerHTML=`<p class="note">Lightstones of Flora in your life artifacts — four of them can complete a set. Pick a whole set, or tap a slot and then a lightstone.</p>${lsPick(1)}<div class="glsl">${[0,1,2,3].map(i=>{const id=lSet().ls[i],c=id&&LDB.cr[id];return `<button class="${i===lLsSlot?"on":""}" data-lls="${i}">${id?crIcon(id):"✨"}<span>${c?esc(c[0]):"Slot "+(i+1)}</span>${id?`<small data-llx="${i}" title="Remove">✕</small>`:""}</button>`}).join("")}</div>${S.combo?`<div class="gcombo">Set active: <b>${esc(S.combo)}</b> — ${esc(stTxtL((LDB.ls.find(x=>x[0]===S.combo)||[])[2]))}</div>`:`<div class="note">No lightstone set active.</div>`}${search("Search lightstones…")}`}
 const lDirty=()=>{paintLife();paintLifeSet();$("#lMsg").textContent="Not saved yet."};
 function lifeSetClick(e){const c=e.target.closest("[data-li]"),id=c&&+c.dataset.li;
@@ -3125,10 +3135,90 @@ if(JIS)JIS.on(m=>{if(!JI||!JI.on)return;let all=0;
   jiPaint(all)});
 const jiHave=(s,b)=>{const S=JX&&JX.s.find(x=>x[1]===s),B=S&&S[3].find(x=>x[0]===b);return B?jN(B[3]):0};
 document.addEventListener("click",async e=>{const x=e.target.closest("[data-ji]");if(!x)return;const d=x.dataset.ji;
-  if(d==="start"&&JIS){JI={on:true,st:"ready",add:[],log:[],books:{},page:"",why:""};jiPaint(1);setTimeout(()=>{const b=document.querySelector(".jimp");if(b)b.scrollIntoView({block:"center"})},450);const r=await JIS.start({js:"scan-e3bc304f.js",lib:JLIB,done:[...JDONE]}).catch(()=>null);if(!r||!r.ok){JI.on=false;JI.why="reader";jiPaint()}else JI.checks=r.checks}
+  if(d==="start"&&JIS){JI={on:true,st:"ready",add:[],log:[],books:{},page:"",why:""};jiPaint(1);setTimeout(()=>{const b=document.querySelector(".jimp");if(b)b.scrollIntoView({block:"center"})},450);const r=await JIS.start({js:"scan-c8ff5817.js",lib:JLIB,done:[...JDONE]}).catch(()=>null);if(!r||!r.ok){JI.on=false;JI.why="reader";jiPaint()}else JI.checks=r.checks}
   if(d==="stop"&&JIS){await JIS.stop();if(JI)JI.on=false;jiPaint(1)}
   if(d==="undo"&&JI){JI.add.forEach(i=>JDONE.delete(i));JI=null;jnSave();jiPaint(1)}
   if(d==="close"){JI=null;jiPaint()}});
+/* ================= IMPORT GEAR, CRYSTALS AND LIFE SKILL LEVELS FROM THE GAME (desktop app 1.16+, Windows) =================
+   The app's reader (src/scan/gear.js) says what is in the game's Equipment, Transfusion and My Information windows. Here the player checks
+   it, picks where there is a doubt and applies: nothing is saved before that. Artifacts and lightstones are set by hand (his decision,
+   30/12/2026); a Sovereign weapon comes in as the plain one, and whoever has Garmoth's Heart switches it. Undo puts everything back. */
+let GI=null; // {on, st, why, combat:{slot:row}, cr:{o,name}, life:{skill:[row]}, lv:{skill:{lv,pct}}, ch:{row key:{id,lv,off}}, use:{c,l}, done, back}
+const giBtn=()=>!JIA?`<a class="gimpb" href="#download">Import from the game<small>Only in the Windows app</small></a>`:!JIS?`<button type="button" class="gimpb" disabled>Import from the game<small>${JIA.platform&&JIA.platform!=="windows"?"Only in the Windows app":"Update the app to 1.16"}</small></button>`:`<button type="button" class="gimpb" data-gi="open">Import from the game</button>`;
+const giPut=()=>document.querySelectorAll(".gimps").forEach(e=>{e.innerHTML=giBtn()});
+const GIW={ready:"Getting ready…",nogame:"Open Black Desert to start.",minimized:"The game is minimized.",game:"Looking for the windows…",seeing:"Looking for the windows…",lost:"Looking for the windows…",found:"Reading…",unsure:"Couldn't read this window yet. Keep it still for a second, with nothing over it.",screen:"Couldn't see the screen. Start again.",window:"Couldn't find the game's window. Start again.",reader:"The reader didn't open. Restart the app and try again.",look:"Something went wrong while reading. Start again."};
+/* the plain version of a weapon: "Fiery Sovereign X", "Storm Devoured Blackstar X" → "Sovereign X", "Blackstar X" */
+const giPlain=n=>String(n).replace(/^(Fiery|Storm Devoured|Earthshaking|Ultimate)\s+/,"");
+const giBest=(r,nameOf)=>{const L=r.ids.slice(0,Math.max(1,r.n||1)).filter(nameOf);return L.sort((a,b)=>nameOf(a).length-nameOf(b).length)[0]};
+/* ---- what was read, as rows: {k, lab, ids, id, lvs, lv, old:[id,lv], doubt} */
+function giCombat(){const o=[];if(!GDB||!GI.combat)return o;const E=giGear().eq||{},name=i=>(GDB.it[i]||[])[0];
+  for(const [k,lab] of GSLOTS){const r=GI.combat[k];if(!r)continue;const ids=r.ids.filter(name),c=GI.ch["c:"+k]||{},old=E[k];if(!ids.length){if(r.nocls)o.push({k:"c:"+k,slot:k,lab,none:"Pick your main class in Life skills, then import again."});continue}
+    let id=c.id||giBest({...r,ids},name);if(!c.id&&old&&GDB.it[old[0]]&&giPlain(name(old[0]))===giPlain(name(id)))id=old[0]; // it already says Fiery: stays Fiery
+    const all=[...new Set([id,...ids])],lvs=lvOpts(GDB.it[id]),has=v=>lvs.some(x=>x[0]===v),read=r.lv?15+r.lv:null,lv=c.lv!=null&&has(c.lv)?c.lv:read!=null&&has(read)?read:old&&old[0]===id&&has(old[1])?old[1]:0;
+    o.push({k:"c:"+k,slot:k,lab,ids:all,id,name,lvs,lv,old,off:c.off,doubt:c.id?0:ids.length>1&&giPlain(name(ids[0]))!==giPlain(name(ids[ids.length-1]))||!r.sure&&r.v<.6,lvd:c.lv==null&&lvs.length>1&&(!r.lv||!r.ls)})}
+  return o}
+function giLife(sk){const o=[];if(!LDB)return o;const S=lSet(sk),used=new Set(),name=i=>(LDB.it[i]||[])[0];(GI.life[sk]||[]).forEach((r,n)=>{
+    for(const [k,lab,t,f] of lBoard(sk)){if(used.has(k)||k.slice(0,3)==="art")continue;const ids=r.ids.filter(i=>LDB.it[i]&&t.includes(LDB.it[i][1])&&(!f||lFits(LDB.it[i],f)));if(!ids.length)continue;used.add(k);
+      const c=GI.ch[`l:${sk}:${k}`]||{},id=c.id||ids[0],N=LDB.it[id][3].length,lvs=N>1?lEnh(N).map((x,i)=>[i,x]):[[0,"Base"]],read=r.lv?(N>=21?15+r.lv:r.lv):null,old=S.eq[k],lv=c.lv!=null&&c.lv<N?c.lv:read!=null&&read<N?read:old&&old[0]===id&&old[1]<N?+old[1]||0:0;
+      o.push({k:`l:${sk}:${k}`,slot:k,lab,ids,id,name,lvs,lv,old,off:c.off,doubt:!c.id&&ids.length>1,lvd:c.lv==null&&N>1&&(!r.lv||!r.ls)});break}});
+  return o}
+function giCrystals(){const o=[];if(!GI.cr||!GDB||!LDB)return o;const name=i=>(GDB.st.cr[i]||LDB.cr[i]||[])[0];for(const n of CRS){const r=GI.cr.o[n];if(!r)continue;const ids=r.ids.filter(name),c=GI.ch["r:"+n]||{};if(ids.length)o.push({k:"r:"+n,n,ids,id:c.id||giBest({...r,n:1,ids},name),name,doubt:!c.id&&ids.length>1})}return o}
+const giIsLife=i=>!!(LDB.cr[i]&&!LDB.cr[i][1]);
+function giLevels(){return LS_NAMES.map(n=>{const k=n.toLowerCase(),r=GI.lv&&GI.lv[k];if(!r)return null;const c=GI.ch["v:"+k]||{};return{k:"v:"+k,sk:k,lab:n,n:lvToN(r.lv),pct:r.pct,old:SKILLS[k]||0,op:+((LIFE.pct||{})[k])||0,off:c.off}}).filter(Boolean)}
+/* the gear as it is now, with what was changed on the Gear tab and not saved yet */
+const giTab=t=>{const s=document.querySelector(`section.ptab[data-pt="${t}"]`);return !!s&&!s.hidden&&!$("#auIn").hidden};
+const giGear=()=>giTab("gear")?Object.assign({},MYGEAR,draftGear()):(MYGEAR||{});
+/* ---- the dialog */
+function giRow(r){if(r.none)return `<div class="gir"><span class="gis">${esc(r.lab)}</span><p class="note">${esc(r.none)}</p></div>`;const same=r.old&&r.old[0]===r.id&&(+r.old[1]||0)===r.lv;
+  return `<div class="gir${r.off?" off":""}${(r.doubt||r.lvd)&&!r.off?" ask":""}"><label class="gic"><input type="checkbox" data-gk="${r.k}" data-gf="off"${r.off?"":" checked"} aria-label="Import ${esc(r.lab)}"></label>${crIcon(r.id)}<span class="gis">${esc(r.lab)}${same?`<small>no change</small>`:r.old&&r.name(r.old[0])?`<small>was ${esc(r.name(r.old[0]))}</small>`:""}</span>
+    ${r.ids.length>1?`<select data-gk="${r.k}" data-gf="id" aria-label="${esc(r.lab)}">${r.ids.map(i=>`<option value="${i}"${i===r.id?" selected":""}>${esc(r.name(i))}</option>`).join("")}</select>`:`<b>${esc(r.name(r.id))}</b>`}
+    ${r.lvs.length>1?`<select class="gil" data-gk="${r.k}" data-gf="lv" aria-label="${esc(r.lab)} level">${r.lvs.map(([v,t])=>`<option value="${v}"${v===r.lv?" selected":""}>${esc(t)}</option>`).join("")}</select>`:"<i></i>"}
+    ${!r.off&&(r.doubt||r.lvd)?`<small class="giq">${r.doubt&&r.lvd?"Check the item and the level":r.doubt?"These look almost the same: pick yours":"Check the level"}</small>`:""}</div>`}
+function giHtml(){const C=giCombat(),V=giLevels(),R=giCrystals(),LK=Object.keys(GI.life||{}),any=C.length||V.length||R.length||LK.length,sec=(t,h,n)=>h?`<section class="gisec"><h4>${t}</h4>${n?`<p class="note">${n}</p>`:""}${h}</section>`:"";
+  const crs=()=>{const U=GI.use||(GI.use=R.filter(x=>giIsLife(x.id)).length>=4?{c:0,l:LIFE.act}:{c:1,l:""}),lk=crLocked(giEq(C)),lost=R.filter(x=>lk.includes(x.n)&&GDB.st.cr[x.id]).length,nl=R.filter(x=>giIsLife(x.id)).length;
+    return `<div class="gicr">${R.map(x=>`<span title="${esc(x.name(x.id))}">${crIcon(x.id)}</span>`).join("")}</div>${R.filter(x=>x.doubt).map(x=>`<div class="gir ask">${crIcon(x.id)}<span class="gis">Crystal</span><select data-gk="${x.k}" data-gf="id" aria-label="Crystal">${x.ids.map(i=>`<option value="${i}"${i===x.id?" selected":""}>${esc(x.name(i))}</option>`).join("")}</select><i></i><small class="giq">These look almost the same: pick yours</small></div>`).join("")}
+      <label class="chk"><input type="checkbox" data-gu="c"${U.c?" checked":""}> Use as my combat crystals</label>${U.c&&lost?`<p class="note">${lost} of them only count with the gear that opens their slot (a Fiery or Storm Devoured awakening weapon, purple accessories).</p>`:""}
+      ${nl?`<label class="giul">Use the ${nl} life crystals for <select data-gu="l"><option value="">nothing</option><option value="*"${U.l==="*"?" selected":""}>every life skill</option>${Object.entries(LSKN).map(([k,n])=>`<option value="${k}"${U.l===k?" selected":""}>${n}</option>`).join("")}</select></label>`:""}`};
+  return `<div class="gist" aria-live="polite"><span class="${GI.on?"live":""}">${esc(GI.done?"Applied and saved.":GI.err||(GI.on?GIW[GI.st]||GIW.ready:GI.why&&GIW[GI.why]||(any?"Stopped. Check what was read and apply.":"Stopped.")))}</span>${GI.on?`<button type="button" data-gi="stop">Stop reading</button>`:GI.done?"":`<button type="button" data-gi="start">${any?"Read more":"Start"}</button>`}</div>
+  ${any?"":`<ol class="jihow"><li>In the game, use windowed or borderless mode and English text.</li><li><b>Combat gear:</b> open your Inventory (I), with the Equipment window beside it.</li><li><b>Life gear:</b> in the same window, click the sickle and pick a life skill. Go through as many as you want.</li><li><b>Crystals:</b> open Transfusion and choose the preset you want.</li><li><b>Life skill levels:</b> open My Information (P) and click the sickle.</li><li>Move the mouse off the window. What was read gets a check over the game. Then come back here.</li></ol>`}
+  ${sec("Combat gear",C.map(giRow).join(""),"Sovereign weapons come in as the normal version. If yours has Garmoth's Heart, switch it here or later on the Gear tab.")}
+  ${LK.map(sk=>sec(`Life gear · ${esc(LSKN[sk])}`,giLife(sk).map(giRow).join(""))).join("")}
+  ${R.length?sec(`Crystals${GI.cr.name?` · ${esc(GI.cr.name)}`:""} (${R.length})`,crs()):""}
+  ${sec("Life skill levels",V.length?`<div class="gilv">${V.map(v=>`<label class="chk${v.off?" off":""}"><input type="checkbox" data-gk="${v.k}" data-gf="off"${v.off?"":" checked"}> <span>${esc(v.lab)}</span> <b>${esc(nToLv(v.n))}${v.pct!=null?` ${fmtPct(v.pct)}`:""}</b><small>${v.old?v.old===v.n?"same level":"was "+esc(nToLv(v.old)):""}</small></label>`).join("")}</div>`:"")}
+  ${any?`<p class="note">Artifacts and lightstones aren't imported: set them on the Gear and Life gear tabs. The ones you have there stay.</p><div class="acts">${GI.done?`<button type="button" data-gi="undo">Undo</button><button type="button" class="pri" data-gi="close">Done</button>`:`<button type="button" class="pri" data-gi="apply"${GI.busy?" disabled":""}>Apply and save</button><button type="button" data-gi="close">Cancel</button>`}</div>`:""}`}
+function giPaint(){const b=$("#gImpB");if(!b||!GI)return;const a=document.activeElement;if(a&&a.tagName==="SELECT"&&b.contains(a)&&GI.on){GI.late=1;return}GI.late=0;const y=b.scrollTop,f=a&&b.contains(a)&&a.dataset?[a.dataset.gk,a.dataset.gf]:null;b.innerHTML=giHtml();b.scrollTop=y;if(f&&f[0]){const e=b.querySelector(`[data-gk="${f[0]}"][data-gf="${f[1]}"]`);if(e)e.focus()}}
+/* ---- applying */
+function giEq(C){const eq=Object.assign({},giGear().eq||{});for(const r of C){if(r.none||r.off)continue;const o=eq[r.slot];eq[r.slot]=o&&o[0]===r.id?[r.id,r.lv,...o.slice(2)]:[r.id,r.lv]}return eq}
+async function giSave(gear,skills){if(skills){const d=await api("skills",{skills});ME.skills=d.skills;setSkills(d.skills)}const g=await api("gear",{gear});ME.gear=g.gear;setGear(g.gear);paintSkills();paintLife();const t=document.querySelector('button[data-pt="gear"]');if(giTab("gear")&&t)t.click()}
+async function giApply(){const C=giCombat(),R=giCrystals(),V=giLevels().filter(v=>!v.off&&v.n),U=GI.use||{},copy=o=>JSON.parse(JSON.stringify(o)),G=copy(giGear()),life=copy(LIFE);
+  G.eq=giEq(C);if(U.c&&R.length){G.crs={};for(const x of R)if(GDB.st.cr[x.id])G.crs[x.n]=x.id}
+  for(const sk of Object.keys(GI.life))for(const r of giLife(sk))if(!r.off)lSet(sk,life).eq[r.slot]=[r.id,r.lv];
+  if(U.l){const L=R.map(x=>x.id).filter(giIsLife).slice(0,24);for(const sk of U.l==="*"?Object.keys(LSKN):[U.l])lSet(sk,life).cr=[...L]}
+  for(const v of V)if(v.pct!=null)life.pct[v.sk]=v.pct;G.life=life;const T=gearCalc(G);Object.assign(G,{ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T),gv:"gear-d4d947e1.json"});delete G._u;
+  GI.back={gear:copy(MYGEAR||{}),skills:V.length?copy(SKILLS):null};delete GI.back.gear._u;await giSave(G,V.length?Object.assign({},SKILLS,Object.fromEntries(V.map(v=>[v.sk,v.n]))):null)}
+async function giStart(){GI.on=true;GI.st="ready";GI.why=GI.err="";giPaint();await Promise.all([loadGear(),loadLife()]);const c=myClsId();const r=await JIS.start({js:"scan-c8ff5817.js",lib:JLIB,done:["@gear",...(c===null?[]:["@c"+c])]}).catch(()=>null);if(!r||!r.ok){GI.on=false;GI.why="reader"}giPaint()}
+if(JIS)JIS.on(m=>{if(!GI||!GI.on)return;
+  if(m.t==="g-combat"){GI.combat=Object.assign({},GI.combat,m.o);GI.st="found"}
+  else if(m.t==="g-life"){GI.life[m.sk]=m.L;GI.st="found"}
+  else if(m.t==="g-crystals"){GI.cr={o:m.o,name:m.name};GI.use=null;for(const k in GI.ch)if(k[0]==="r")delete GI.ch[k];GI.st="found"}
+  else if(m.t==="g-levels"){GI.lv=Object.assign({},GI.lv,m.o);GI.st="found"}
+  else if(m.t==="error"){GI.st=GIW[m.why]?m.why:"screen"}
+  else if(m.t==="stopped"){GI.on=false;GI.why=["window","crash"].includes(m.why)?(m.why==="crash"?"reader":"window"):""}
+  else if(GIW[m.t])GI.st=m.t;else return;
+  giPaint()});
+const giClose=()=>{if(GI&&GI.on&&JIS)JIS.stop();GI=null;$("#gImp").hidden=true};
+document.addEventListener("click",async e=>{if(e.target.id==="gImp"&&!(GI&&(GI.combat||GI.cr||GI.lv||Object.keys(GI.life).length)&&!GI.done)){giClose();return}const x=e.target.closest("[data-gi]");if(!x||x.disabled||x.closest("#gPickL"))return;const d=x.dataset.gi;
+  if(d==="open"){if(JI&&JI.on)await JIS.stop();GI={life:{},ch:{}};$("#gImp").hidden=false;giStart()}
+  else if(!GI)return;
+  else if(d==="start")giStart();
+  else if(d==="stop"){await JIS.stop();GI.on=false;giPaint()}
+  else if(d==="close")giClose();
+  else if(d==="apply"){if(GI.busy)return;GI.busy=1;GI.err="";giPaint();if(GI.on){await JIS.stop();GI.on=false}try{await giApply();GI.done=1}catch(err){GI.err="Couldn't save: "+err.message}GI.busy=0;giPaint()}
+  else if(d==="undo"&&GI.back){try{await giSave(GI.back.gear,GI.back.skills);giClose()}catch(err){GI.err="Couldn't undo: "+err.message;GI.done=0;giPaint()}}});
+document.addEventListener("change",e=>{const t=e.target;if(!GI||!t.closest||!t.closest("#gImp"))return;const {gk,gf,gu}=t.dataset;if(gu)GI.use[gu]=gu==="c"?+t.checked:t.value;else if(gk){const c=GI.ch[gk]=GI.ch[gk]||{};if(gf==="off")c.off=!t.checked;else{c[gf]=+t.value}}t.blur();giPaint()});
+document.addEventListener("focusout",()=>{if(GI&&GI.late)setTimeout(giPaint,50)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&GI&&!$("#gImp").hidden){e.preventDefault();e.stopImmediatePropagation();giClose()}},true);
+giPut();
 /* ================= BOSS TIMER =================
    EU schedule from garmoth.com (Dec 2026), stored as minutes from Monday 00:00 Europe/Berlin time,
    so it follows the EU server through summer time and shows in the user's own time zone. */
@@ -4204,7 +4294,7 @@ function paintSet(){const B=$("#gSetB"),st=GDB&&GDB.st;if(!B)return;if(!st){B.in
   if(gSetK==="cons"){B.innerHTML=`<p class="note">Food, draughts, perfumes, villa and other buffs you keep up while grinding. Tap to turn on or off (food and offensive elixirs don't stack with their own kind — the best one counts).</p><div class="gsel">${CONS.map(id=>{const c=st.cons[id];return `<button data-ci="${id}" title="Remove">${crIcon(id)}${esc(c?c[0]:id)} ✕</button>`}).join("")||`<span class="note">No buffs yet.</span>`}</div>${search("Search buffs or stats…")}`;return}
   if(gSetK==="rf"){const L=gRfSlots();B.innerHTML=`<p class="note">Reforge stones in your Sovereign gear. Tap a socket to choose a stone.</p>${L.map(k=>{const it=gIt(EQ[k][0]),a=GCR[k]||[];return `<div class="grf"><div>${crIcon(EQ[k][0])}<b>${esc(it[0])}</b></div><div class="gsel">${Array.from({length:it[7]},(_,i)=>{const id=a[i],c=id&&st.cr[id];return `<button data-rfs="${k}:${i}" title="${c?esc(c[0]):"Empty socket"}">${id?crIcon(id)+esc(c[0].replace(/^Reforge Stone - /,"")):"＋ empty"}</button>`}).join("")}</div></div>`}).join("")||`<span class="note">Equip a Sovereign weapon first.</span>`}<div class="acts"><button data-rfcopy="1">Copy the first weapon's stones to the others</button></div>`;return}
   if(gSetK==="sock"){const it=gSock&&EQ[gSock[0]]&&gIt(EQ[gSock[0]][0]);B.innerHTML=`<p class="note">${it?esc(it[0]):""} — socket ${gSock?gSock[1]+1:""}.</p><div class="acts"><button data-sockclr="1">Empty socket</button></div>${search("Search reforge stones…")}`;return}
-  if(gSetK==="cr"){const lk=crLocked(EQ);B.innerHTML=`<p class="note">Your crystal preset: 17 slots plus 6 Kharazad slots. Tap a slot, then a crystal. Grey slots are locked by your gear (Kharazad slots need Kharazad accessories; slots 1–2 need a Fiery / Storm Devoured awakening).</p><div class="gcrs">${CRS.map(n=>{const id=CRSV[n],c=id&&st.cr[id],L=lk.includes(n);return `<button class="${n===gCrSlot?"on":""}${L?" lock":""}" data-crs="${n}" title="${c?esc(c[0]):n>=30?"Kharazad slot":n===15?"Ancient Spirit slot":"Slot "+n}">${id?crIcon(id):`<small>${n>=30?"K":n}</small>`}${id?`<i data-crsx="${n}">✕</i>`:""}</button>`}).join("")}</div><div class="note">${(()=>{const id=CRSV[gCrSlot],c=id&&st.cr[id];return `Slot ${gCrSlot>=30?"K"+(gCrSlot-29):gCrSlot}: ${c?`<b>${esc(c[0])}</b> — ${esc(stTxt(c[5]))}`:"empty"}`})()}</div>${search("Search crystals or stats…")}`;return}
+  if(gSetK==="cr"){const lk=crLocked(EQ);B.innerHTML=`<p class="note">Your crystal preset: 17 slots plus 6 Kharazad slots. Tap a slot, then a crystal. Grey slots are locked by your gear (Kharazad slots need Kharazad accessories; slots 1–2 need a Fiery / Storm Devoured awakening).</p>${giBtn()}<div class="gcrs">${CRS.map(n=>{const id=CRSV[n],c=id&&st.cr[id],L=lk.includes(n);return `<button class="${n===gCrSlot?"on":""}${L?" lock":""}" data-crs="${n}" title="${c?esc(c[0]):n>=30?"Kharazad slot":n===15?"Ancient Spirit slot":"Slot "+n}">${id?crIcon(id):`<small>${n>=30?"K":n}</small>`}${id?`<i data-crsx="${n}">✕</i>`:""}</button>`}).join("")}</div><div class="note">${(()=>{const id=CRSV[gCrSlot],c=id&&st.cr[id];return `Slot ${gCrSlot>=30?"K"+(gCrSlot-29):gCrSlot}: ${c?`<b>${esc(c[0])}</b> — ${esc(stTxt(c[5]))}`:"empty"}`})()}</div>${search("Search crystals or stats…")}`;return}
   const T=gearTotals(),art=k=>EQ[k]&&gIt(EQ[k][0]);B.innerHTML=`<p class="note">Two lightstones per artifact. Pick a whole set, or tap a slot and then a lightstone.${!art("art1")||!art("art2")?" Equip both artifacts on the board — lightstones only count in an artifact.":""}</p>${lsPick(0)}<div class="glsl">${["art1","art2"].flatMap(k=>[0,1].map(n=>{const id=LSS[k][n],c=id&&st.cr[id],on=gLsSlot[0]===k&&gLsSlot[1]===n;return `<button class="${on?"on":""}" data-lss="${k}:${n}">${id?crIcon(id):"✨"}<span>${c?esc(c[0]):`Artifact ${k.slice(3)} · slot ${n+1}`}</span>${id?`<small data-lsx="${k}:${n}" title="Remove">✕</small>`:""}</button>`})).join("")}</div>${T.combo?`<div class="gcombo">Set active: <b>${esc(T.combo)}</b> — ${esc(stTxt((st.ls.find(x=>x[0]===T.combo)||[])[3]))}</div>`:`<div class="note">No lightstone set active.</div>`}${search("Search lightstones or stats…")}`}
 async function openSet(k){gSetK=k;$("#gSetT").textContent=SETT[k]||k;const Q=$("#gSetQ");if(Q)Q.value="";$("#gSet").hidden=false;paintSet();await loadGear();paintSet()}
 const gDirty=()=>{paintBoard();paintSet();$("#gEqMsg").textContent="Not saved yet."};

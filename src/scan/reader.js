@@ -129,5 +129,5 @@ let f=null;for(const e of [0,.015,-.015,.03,-.03,.045,-.045,.06,-.06]){const z=s
     if(sel&&listSig&&diff(listSig,l)<=1.6&&still("shelf",b)&&!(shelfSig&&diff(shelfSig,b)<=1.6)){await readShelf(sel);shelfSig=b}
     return out()}finally{busy=false}}
   return{look,get where(){return loc},debug:{state,open,get sel(){return sel}}}}
-root.JournalReader={Reader,words,hash,plain};
+root.JournalReader={Reader,words,hash,plain,sim};
 })(typeof window==="undefined"?globalThis:window);

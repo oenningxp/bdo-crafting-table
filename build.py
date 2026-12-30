@@ -49,7 +49,8 @@ if lsrc.exists():
     (root / "public" / lifefile).write_bytes(lsrc.read_bytes())
 t = t.replace("%%LIFEFILE%%", lifefile)
 # the journal import's screen reader: only the desktop app loads it (desktop/scan.html)
-_sr = (root / "src/scan/reader.js").read_bytes(); scanfile = "scan-" + hashlib.sha1(_sr).hexdigest()[:8] + ".js"
+_sf = _js.loads((root / "src/scan/files.json").read_text())  # the gear import's icons (tools/make_scan_icons.py)
+_sr = ((root / "src/scan/reader.js").read_text() + (root / "src/scan/gear.js").read_text().replace("%%SCANIMG%%", _sf["img"]).replace("%%SCANDATA%%", _sf["data"])).encode(); scanfile = "scan-" + hashlib.sha1(_sr).hexdigest()[:8] + ".js"
 for old in (root / "public").glob("scan-*.js"):
     if old.name != scanfile: old.unlink()
 (root / "public" / scanfile).write_bytes(_sr); t = t.replace("%%SCANFILE%%", scanfile)
