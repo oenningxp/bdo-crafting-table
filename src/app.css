@@ -1198,3 +1198,8 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .fio{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}.fio>div{border:1px solid var(--line);border-radius:4px;padding:9px 12px;min-width:0}.fio small{display:block;color:var(--mute)}.fio b{font-size:18px;color:#f1d79a}
 @media(max-width:1300px){.stp.fis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.stp.fis{grid-template-columns:minmax(0,1fr)}.fio{grid-template-columns:repeat(2,minmax(0,1fr))}.fif label{flex:1 1 45%}.fif input{width:100%}}
 @media(max-width:640px){.stg .seg button[data-fik]{flex:1 1 30%}}
+
+/* royal workshop guide */
+.rwt td{vertical-align:middle;text-align:left!important;white-space:normal!important}.rwt th{text-align:left!important}.rwt td small{color:var(--mute)}.rws{display:block}.rwm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px;min-width:330px}
+.stw.rw5{grid-template-columns:repeat(5,minmax(0,1fr))}.rwp.r .sti span b{font-weight:600}.rwp.r{border-left:2px solid var(--gold);padding-left:8px}.sti .slot{position:relative}
+@media(max-width:1300px){.stw.rw5{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.stw.rw5{grid-template-columns:minmax(0,1fr)}.rwm{grid-template-columns:minmax(0,1fr);min-width:0}.rwt td{grid-column:1/-1}}

@@ -4,7 +4,7 @@ const libD={};let libQ={},libT=0;
 const libGet=(f,then)=>{if(libD[f])return libD[f];lazyJson(LIB+f+".json").then(d=>{libD[f]=d;then()}).catch(()=>{const p=$("#view .libload");if(p)p.textContent="Couldn't load this page. Try again in a moment."});return null};
 const libWait=t=>{$("#view").innerHTML=`<div class="home"><h2>${t}</h2><p class="note libload">Loading…</p></div>`};
 const libCrumb=(t,h,x)=>`<div class="crumb"><a href="#${h}">${t}</a> › <b>${esc(x)}</b></div>`;
-function renderLib(sub){const s=sub||"";({[LST]:renderLs,[STN]:renderStones,[FTT]:renderFit,[TCX]:()=>{history.replaceState(null,"","#codex");renderCodex()} /* the tab without an address */,[SKL]:renderSkills,[JNL]:renderJournals,[AFT]:renderAfk,[SLT]:renderList2})[tab](s)}
+function renderLib(sub){const s=sub||"";({[LST]:renderLs,[STN]:renderStones,[FTT]:renderFit,[RWK]:renderRw,[TCX]:()=>{history.replaceState(null,"","#codex");renderCodex()} /* the tab without an address */,[SKL]:renderSkills,[JNL]:renderJournals,[AFT]:renderAfk,[SLT]:renderList2})[tab](s)}
 const libSub=()=>{const m=/^#\w+\/(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]):""};
 const libRe=()=>{if(LIBTABS.includes(tab)&&!DB[location.hash.slice(1)])renderLib(libSub())};
 /* ---- class skills */
