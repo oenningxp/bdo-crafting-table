@@ -13,7 +13,7 @@ const JOURNALS=[["igor2","Igor Bartali's Adventure Log — Book 2",1,1],["igor3"
 /* Land of the Morning Light server buffs (toggle like Garmoth); stored in JR */
 const SBUFF=[["sb-sun","Server buff — All AP +1",1,0],["sb-moon","Server buff — All DP +1",0,1],["sb-earth","Server buff — Item Drop Rate +20%",0,0]];
 const GPOS={helmet:[36.4,9.9],armor:[63.4,9.9],ear1:[22.9,19.1],ring1:[76.8,19.1],ear2:[14.6,34],ring2:[85.4,34],art1:[12,48.8],art2:[87.8,48.8],
-  shoes:[14.6,63.9],gloves:[85.4,63.9],neck:[22.9,78.6],belt:[76.8,78.6],main:[36.4,88],sub:[63.5,88],awak:[49.8,90.6],alch:[49.8,45.3],book:[11.1,92.5]}; /* same spots as the Garmoth / in-game gear view */
+  shoes:[14.6,63.9],gloves:[85.4,63.9],belt:[22.9,78.6],neck:[76.8,78.6],main:[36.4,88],sub:[63.5,88],awak:[49.8,90.6],alch:[49.8,45.3],book:[11.1,92.5]}; /* same spots as the Garmoth / in-game gear view */
 const gIt=id=>GDB&&GDB.it[id];
 const isAccLen=n=>n>0&&n<=11; /* accessories go base, I…X; weapons and armor base, +1…+15, I…X */
 const lvIdx=(it,lv)=>{const E=it&&it[4];if(!E)return -1;const i=isAccLen(E.length)?(lv>15?lv-15:0):lv;return Math.max(0,Math.min(E.length-1,i))};
