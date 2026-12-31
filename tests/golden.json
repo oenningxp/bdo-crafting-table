@@ -3064,152 +3064,152 @@
    "exp": "{}",
    "kids": 6
   },
-  "violet-primordial-pigment-edana": {
-   "cost": 12178000000,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+  "violet-crystal": {
+   "cost": 2740,
+   "buy": false,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{}",
-   "kids": 3
+   "kids": 1
   },
-  "volcanic-rock-decorated-wardrobe": {
-   "cost": 75116200,
+  "volcanic-rock-decorated-table": {
+   "cost": 63527650,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 6
   },
-  "walnut-floor": {
-   "cost": 53204060,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":666800}",
-   "kids": 5
-  },
-  "wave-residue-adhesive": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "white-baduk-stone": {
-   "cost": 317250,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "white-primordial-pigment-edana": {
-   "cost": 12178000000,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 3
-  },
-  "wildsoul": {
-   "cost": 2839600000,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{}",
-   "kids": 2
-  },
-  "winter-wood-furnace": {
-   "cost": 53321000,
+  "wagon-registration-white-wagon": {
+   "cost": 429000,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "witch-garnier-troupe-garb": {
-   "cost": 3354350,
-   "buy": true,
+  "wave-coral-carpet": {
+   "cost": 46185120,
+   "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "wizard-serendian-soldier-armor": {
-   "cost": 1273750,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+  "wheat-flour": {
+   "cost": 1120,
+   "buy": false,
+   "per": 2.5,
+   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
    "exp": "{}",
-   "kids": 5
+   "kids": 1
   },
-  "wood-star-floor": {
-   "cost": 47251624,
-   "buy": false,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":266800}",
-   "kids": 5
-  },
-  "woosa-delphe-knight-armor": {
-   "cost": 0,
+  "white-kimchi": {
+   "cost": 14385,
    "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":134000}",
-   "kids": 5
-  },
-  "wukong-delphe-knight-armor": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":134000}",
-   "kids": 5
-  },
-  "yukjo-gukbap": {
-   "cost": 2013708,
-   "buy": false,
    "per": 2.615926,
    "proc": "{\"n\":2.615926,\"rare\":0.039389235200000004,\"sk\":\"Cooking\",\"m\":625,\"c\":0.077284,\"rc\":0.0256}",
+   "exp": "{\"Cooking\":27300}",
+   "kids": 5
+  },
+  "wild-berry-sack": {
+   "cost": 14100,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "winter-wood-engraving-c": {
+   "cost": 49114500,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
-  "yuria-blade-of-temptation": {
+  "witch-delphe-knight-armor": {
    "cost": 0,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
+   "exp": "{\"Alchemy\":134000}",
    "kids": 5
   },
-  "yuria-longbow-of-temptation": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "yuria-shortsword-of-destruction": {
-   "cost": 0,
-   "buy": true,
-   "per": 1,
-   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":27600}",
-   "kids": 5
-  },
-  "zereth-gloves-of-agility": {
-   "cost": 71470,
+  "wizard-serendian-smith-garb": {
+   "cost": 814950,
    "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 5
+  },
+  "won-wandering-origin-crystal": {
+   "cost": 1889000000,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 3
+  },
+  "woosa-calpheon-noble-dress": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 3
+  },
+  "wukong-calpheon-noble-suit": {
+   "cost": 3490000,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 3
+  },
+  "youngji-mushroom-sack": {
+   "cost": 287150,
+   "buy": false,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{}",
+   "kids": 2
+  },
+  "yuria-blade-of-destruction": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "yuria-longbow-of-destruction": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "yuria-shortsword-of-crimson-flame": {
+   "cost": 0,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":27600}",
+   "kids": 5
+  },
+  "zereth-gloves": {
+   "cost": 228140,
+   "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
-  "zinc-ore-crate-55846": {
-   "cost": 12950,
+  "zinc-ore-crate": {
+   "cost": 65150,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
@@ -3880,7 +3880,7 @@
   "list:Home": "794788e48b23",
   "list:Nodes": "f346407ff181",
   "list:Fishing": "0fbb62f6bee2",
-  "list:Alchemy": "0d4320698519",
+  "list:Alchemy": "27a1ff661605",
   "list:Cooking": "e819b1476a02",
   "list:Processing": "207c91bb593c",
   "list:Gathering": "cbbf10b60938",
@@ -3891,6 +3891,7 @@
   "list:Vendors": "29c58e67c727",
   "list:Grind": "818b7195415a",
   "list:Lightstones": "da39a3ee5e6b",
+  "list:Alchemy Stones": "da39a3ee5e6b",
   "list:Class Skills": "da39a3ee5e6b",
   "list:Journals": "da39a3ee5e6b",
   "list:My Recipes": "c3c9034d6ed7"

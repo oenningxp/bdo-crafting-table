@@ -1181,3 +1181,14 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .gils{grid-column:4/-1;display:grid;gap:4px;min-width:0}.gils span{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}.gils img{width:26px;height:26px;flex:none}
 @media(max-width:640px){.gils{grid-column:3}}
 .gils .giq{grid-column:auto}
+
+/* alchemy stone guide */
+.stg h3{margin-top:22px}.stp{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.stp li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 13px;font-size:13.5px;line-height:1.45}
+.stp b{color:#f1d79a;font-size:14.5px}.stp b::before{content:counter(s) ". "}.stp p{margin:5px 0 0;color:#c4cad6}
+.stw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.str{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 13px;min-width:0}.str h4{margin:0;font-size:15px;color:#f1d79a}.str>small{color:var(--mute);margin-bottom:9px}
+.stm,.sto{display:grid;gap:7px}.stm{flex:1;align-content:start}.sto{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.sti{display:flex;gap:9px;align-items:center;min-width:0;text-decoration:none}.sti>:first-child{flex:none}.sti span b{display:block;font-weight:500;font-size:13.5px;line-height:1.25}.sti span small{color:var(--mute);line-height:1.3;display:block}
+.sttab{max-width:1200px}.stn{display:flex;gap:8px;align-items:center;text-decoration:none}.sttab .sth td{background:#2a262055}.stl{margin-top:10px;max-width:900px}
+.stg .note+.stpo{margin-top:9px}
+.stpo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+@media(max-width:1300px){.stp,.stw,.stpo{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.stp,.stw,.stpo{grid-template-columns:minmax(0,1fr)}.stg .seg{width:100%}.stg .seg button{flex:1 1 45%}.sttab td:first-child{grid-column:1/-1}}

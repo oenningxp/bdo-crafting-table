@@ -1196,6 +1196,17 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .gils{grid-column:4/-1;display:grid;gap:4px;min-width:0}.gils span{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}.gils img{width:26px;height:26px;flex:none}
 @media(max-width:640px){.gils{grid-column:3}}
 .gils .giq{grid-column:auto}
+
+/* alchemy stone guide */
+.stg h3{margin-top:22px}.stp{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.stp li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 13px;font-size:13.5px;line-height:1.45}
+.stp b{color:#f1d79a;font-size:14.5px}.stp b::before{content:counter(s) ". "}.stp p{margin:5px 0 0;color:#c4cad6}
+.stw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.str{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 13px;min-width:0}.str h4{margin:0;font-size:15px;color:#f1d79a}.str>small{color:var(--mute);margin-bottom:9px}
+.stm,.sto{display:grid;gap:7px}.stm{flex:1;align-content:start}.sto{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.sti{display:flex;gap:9px;align-items:center;min-width:0;text-decoration:none}.sti>:first-child{flex:none}.sti span b{display:block;font-weight:500;font-size:13.5px;line-height:1.25}.sti span small{color:var(--mute);line-height:1.3;display:block}
+.sttab{max-width:1200px}.stn{display:flex;gap:8px;align-items:center;text-decoration:none}.sttab .sth td{background:#2a262055}.stl{margin-top:10px;max-width:900px}
+.stg .note+.stpo{margin-top:9px}
+.stpo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+@media(max-width:1300px){.stp,.stw,.stpo{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.stp,.stw,.stpo{grid-template-columns:minmax(0,1fr)}.stg .seg{width:100%}.stg .seg button{flex:1 1 45%}.sttab td:first-child{grid-column:1/-1}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2254,10 +2265,10 @@ addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"||!t.datas
 const nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){const p=img.parentNode;img.remove();if(p)p.classList.remove("hasimg");return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
 
 /* ================= STATE ================= */
-const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List","Craft House","Vendors","Grind","Lightstones","Class Skills","Journals","Boss Timer","Coupons","Patch & Events","My Recipes"];
+const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List","Craft House","Vendors","Grind","Lightstones","Alchemy Stones","Class Skills","Journals","Boss Timer","Coupons","Patch & Events","My Recipes"];
 /* tabs that share one place in the row; the menu opens under it */
-const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List"]};
-const LST="Lightstones",SKL="Class Skills",JNL="Journals",AFT="AFK Planner",SLT="Shopping List",LIBTABS=[LST,SKL,JNL,AFT,SLT];
+const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List"],"Stones":["Lightstones","Alchemy Stones"]};
+const LST="Lightstones",SKL="Class Skills",JNL="Journals",AFT="AFK Planner",SLT="Shopping List",STN="Alchemy Stones",LIBTABS=[LST,STN,SKL,JNL,AFT,SLT];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{const t=JSON.stringify(v),ch=localStorage.getItem(k)!==t;localStorage.setItem(k,t);if(ch)syncMark(k)}catch(e){}}}; // syncMark (13l-list.js): what a player sets goes to the account
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),have=LS.get("bdoct-have",{}),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
 let tab=location.hash.length>1?LS.get("bdoct-tab","Alchemy"):"Home"; // the app opens on Home; a link to a page keeps its tab
@@ -2686,7 +2697,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
 /* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
 const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Class Skills":40,"Journals":30,"AFK Planner":45,"Shopping List":4};
 /* tabs without a picture of their own use a region's */
-const HEROPIC={"AFK Planner":"alchemy","Shopping List":"vendors","Lightstones":"r-outer-edania","Class Skills":"r-calpheon","Journals":"r-balenos"};
+const HEROPIC={"AFK Planner":"alchemy","Shopping List":"vendors","Lightstones":"r-outer-edania","Alchemy Stones":"alchemy","Class Skills":"r-calpheon","Journals":"r-balenos"};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -2735,7 +2746,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   const isFav=fav.includes(id);
   v.innerHTML=crumbHTML(id)+`<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
    <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${skillChip(r)}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<span class="chip" title="Item ID in the game">#${it.gid}</span>`:""}${mkt(id)?`<span class="chip mkt" title="Central Market EU · ${fmt(mkt(id)[2])} sold in total">Market EU ${fmt(mkt(id)[0])} · stock ${fmt(mkt(id)[1])}</span>`:""}${it.gm&&it.gm.sv?`<span class="chip npc" title="What a vendor (NPC) pays you for one — trash loot from grindspots is sold this way">Sell to NPC ${fmt(it.gm.sv)} each</span>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span></div>
-   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?(longD?"":`<p class="fx">${esc(it.d.replace(/\s*\n\s*/g," "))}</p>`):needText(it)}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}${mkt(id)?`<div class="watp">${watchBtn(id)}</div>`:""}</div>
+   ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?(longD?"":`<p class="fx">${esc(it.d.replace(/\s*\n\s*/g," "))}</p>`):needText(it)}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}${it.gid&&stOf(it.gid)?`<p class="fx"><a href="#stones/${stOf(it.gid)}">Alchemy stone guide: fusing and growing it ›</a></p>`:""}${mkt(id)?`<div class="watp">${watchBtn(id)}</div>`:""}</div>
    ${PINAPP&&r?`<div class="tipb">${pinBtn(id)}`:""}<button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} My recipes" title="${isFav?"In My recipes — tap to remove":"Add to My recipes (top of the list, on every device you log in on)"}">${isFav?"★":"☆"}</button>${PINAPP&&r?"</div>":""}</div>
   <div class="cols"><div class="colA">
   ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · ${r.sk==="Exchange"?`gives ${esc(r.o||1)} per exchange`:r.fx?`always makes ${esc(r.o)} per craft`:`makes ${esc(r.o||1)} per craft (base, before mastery)`}</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
@@ -2983,7 +2994,7 @@ const libD={};let libQ={},libT=0;
 const libGet=(f,then)=>{if(libD[f])return libD[f];lazyJson(LIB+f+".json").then(d=>{libD[f]=d;then()}).catch(()=>{const p=$("#view .libload");if(p)p.textContent="Couldn't load this page. Try again in a moment."});return null};
 const libWait=t=>{$("#view").innerHTML=`<div class="home"><h2>${t}</h2><p class="note libload">Loading…</p></div>`};
 const libCrumb=(t,h,x)=>`<div class="crumb"><a href="#${h}">${t}</a> › <b>${esc(x)}</b></div>`;
-function renderLib(sub){const s=sub||"";({[LST]:renderLs,[SKL]:renderSkills,[JNL]:renderJournals,[AFT]:renderAfk,[SLT]:renderList2})[tab](s)}
+function renderLib(sub){const s=sub||"";({[LST]:renderLs,[STN]:renderStones,[SKL]:renderSkills,[JNL]:renderJournals,[AFT]:renderAfk,[SLT]:renderList2})[tab](s)}
 const libSub=()=>{const m=/^#\w+\/(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]):""};
 const libRe=()=>{if(LIBTABS.includes(tab)&&!DB[location.hash.slice(1)])renderLib(libSub())};
 /* ---- class skills */
@@ -3248,6 +3259,67 @@ document.addEventListener("change",e=>{const t=e.target;if(!GI||!t.closest||!t.c
 document.addEventListener("focusout",()=>{if(GI&&GI.late)setTimeout(giPaint,50)});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&GI&&!$("#gImp").hidden){e.preventDefault();e.stopImmediatePropagation();giClose()}},true);
 giPut();
+/* ================= ALCHEMY STONES (#stones/<vell|khan|protection|life>) =================
+   How to get a heart, fuse it with an alchemy stone and grow it to Shining. Recipes, effects, chances' materials and polishing points:
+   game files (alchemystonechange, alchemyupgrade). Success rates and Ancient Anvil: patch notes of 15 Jan 2026. */
+/* polishing materials: [item, points, item, points…] per kind of stone */
+const STPOL=[[4264,142857,4256,125000,4259,125000,4090,111111,4083,100000,4087,100000,4080,90909,4253,83333,4065,76923,4053,71429,4056,71429,4062,71429,4059,66667,4263,47619,4258,41667,4255,40000,4082,30303,4086,29412,4079,28571,4089,27778,4252,27027,4064,23256,4055,21739,4052,20408,4061,20408,4066,20408,4067,19231,4058,18182],[4723,250000,4659,250000,4668,250000,4672,250000,4675,250000,4678,250000,4682,250000,4696,250000,4699,250000,4703,250000,4712,250000,4653,200000,4656,200000,4662,200000,4665,200000,4686,200000,4674,28571,4695,27778,4698,27778,4681,27027,4722,26316,4711,26316,4671,25641,4677,25641,4702,25641,4667,24390,4658,23256,4664,21739,4661,20408,4655,19231,4652,18182],[7322,6623,5508,6173,5509,6061,5507,5917,5506,5650,5537,5587,5553,5587,5555,5587,5557,5587,5559,5587,5471,5495,5473,5495,5477,5495,5479,5495,5481,5495,5472,5236,5474,5236,5475,5236,5478,5236,5480,5102,5470,4950,5476,4950,5482,4132,7342,4000,7343,4000,7341,3861,7362,3861,5503,3717,7336,3717,7346,3717,820122,3717,820125,3717,5469,3584,5505,3584,7337,3584,7345,3584,5504,3448,7340,3448,54005,3448,54022,3448,7339,3378,7335,3247,820128,3247,5465,3165,5466,3030,5467,2890,5464,2755,5468,2755,7015,2618,7011,2481,7012,2481,820130,2481,7013,2208,7014,2208,7321,1946,5501,1825,5502,1786,5536,1751,5552,1751,5554,1751,5556,1751,5558,1751,5500,1742,5499,1664,5451,1623,5453,1623,5457,1623,5459,1623,5461,1623,5452,1541,5454,1541,5455,1541,5458,1541,5460,1502,5450,1460,5456,1460,5462,1217,7330,1176,7331,1176,7329,1136,7361,1136,5496,1095,7324,1095,7334,1095,820121,1095,820124,1095,5498,1055,7325,1055,7333,1055,5497,1014,7328,1014,54004,1014,54021,1014,7327,998,7323,957,820127,957,5445,933,5446,893,5447,852,5444,812,5448,812,7010,771,7006,730,7007,730,820129,730,7008,649,7009,649]];
+/* tier, success with 150% polishing, Ancient Anvil, essences per try */
+const STG=[["Imperfect","Sturdy",55.06,2,2],["Sturdy","Sharp",20.06,5,3],["Sharp","Resplendent",3.32,30,10],["Resplendent","Splendid",1.26,80,20],["Splendid","Shining",.4,250,30]];
+const STT=["Imperfect","Sturdy","Sharp","Resplendent","Splendid","Shining"];
+const STAK=["AP","Accuracy","Attack / Casting Speed"],STDK=["Damage Reduction","Evasion","Max HP","All Resistance"],STLK=["Alchemy / Cooking Time","Processing Success","Weight Limit","Gathering / Fishing Speed","Gathering Drop Rate"];
+const STAS=[["+2","+2","+1%"],["+6","+8","+4%"],["+8","+10","+5%"],["+10","+12","+6%"],["+13","+14","+8%"],["+16","+16","+10%"]];
+/* k, tab, heart, its magic, spirit stone, fused (Resplendent, Splendid, Shining), the six stones, polish list, what the heart keeps, stat names, stats per tier, stats of the heart alone */
+const STH=[
+  {k:"vell",t:"Vell's Heart",h:45332,f:[761839,761840,761841],s:[45201,45216,45220,45224,45228,45232],p:0,kind:"Destruction",keep:"displayed AP +3",sk:STAK,st:STAS,hs:["+8","+10","+5%"]},
+  {k:"khan",t:"Khan: Destruction",h:45503,sp:45298,f:[761842,761843,761844],s:[45201,45216,45220,45224,45228,45232],p:0,kind:"Destruction",keep:"displayed AP +2",sk:STAK,st:STAS,hs:["+7","+9","+4%"]},
+  {k:"protection",t:"Khan: Protection",h:45513,sp:45300,f:[761845,761846,761847],s:[45233,45248,45252,45256,45260,45264],p:1,kind:"Protection",keep:"displayed DP +1",sk:STDK,st:[["+2","+2","+50","+1%"],["+6","+8","+110","+4%"],["+8","+10","+140","+5%"],["+10","+12","+170","+6%"],["+13","+14","+210","+7%"],["+16","+16","+250","+8%"]],hs:["+7","+9","+130","+4%"]},
+  {k:"life",t:"Khan: Life",h:45514,sp:45302,f:[761848,761849,761850],s:[45265,45280,45284,45288,45292,45296],p:2,kind:"Life",keep:"All Life Skill Mastery +25 and Life EXP +30%",sk:STLK,st:[["-0.5 sec","+5%","+15 LT","+1","+3%"],["-1.1 sec","+11%","+60 LT","+2","+10%"],["-1.4 sec","+14%","+75 LT","+2","+13%"],["-1.7 sec","+17%","+90 LT","+2","+16%"],["-2 sec","+20%","+105 LT","+3","+20%"],["-2.5 sec","+25%","+120 LT","+3","+25%"]],hs:["-1.3 sec","+13%","+70 LT","+2","+12%"]}];
+/* average tries until it works, with the sure one after n fails */
+const stAvg=([,,p,n])=>(1-Math.pow(1-p/100,n+1))/(p/100);
+const stSh=n=>n>=1e12?(n/1e12).toFixed(2)+"T":short(n);
+const stPr=g=>{const m=GID2[g]&&mkt(GID2[g]);return m?m[0]:0};
+const stI=(g,q,sub)=>{const id=GID2[g];return id?`<a class="sti" href="#${esc(id)}">${slot(id,44,q)}<span><b class="n${DB[id].gr||0}">${esc(nm(id))}</b><small>${sub||(q>1?"×"+fmt(q):"×1")}</small></span></a>`:""};
+const stRec=(t,how,I,out)=>`<div class="str"><h4>${t}</h4><small>${how}</small><div class="stm">${I.map(([g,q,s])=>stI(g,q,s)).join("")}</div>${out?`<div class="sto">${out.map(([g,s])=>stI(g,1,s)).join("")}</div>`:""}</div>`;
+/* the guide of an item: its heart's page */
+const stOf=g=>{const x=STH.find(h=>h.h===g||h.f.includes(g))||STH.find(h=>h.sp===g||h.s.includes(g));return x?x.k:g===44335||g===761075||g>=761869&&g<=761871?"vell":[45505,45517].includes(g)?"khan":[821321,821322,8421,8432].includes(g)?"vell":""};
+function renderStones(sub){const H=STH.find(x=>x.k===sub)||STH.find(x=>x.k===LS.get("bdoct-stone","vell"))||STH[0],v=$("#view"),vell=H.k==="vell",life=H.k==="life";
+  if(sub===H.k)LS.set("bdoct-stone",H.k);if(!GID2[821322]||!DB[GID2[821322]]){v.innerHTML=`<div class="home"><h2>${STN}</h2><p class="note">Loading…</p></div>`;return} /* drawn again when the game data arrives (19-events.js) */
+  const heart=nm(GID2[H.h]),P=[];for(let i=0;i<STPOL[H.p].length;i+=2){const g=STPOL[H.p][i],q=STPOL[H.p][i+1],m=stPr(g);P.push([g,q,m?m/q*1e5:0])}
+  const cheap=P.some(x=>x[2]);if(cheap)P.sort((a,b)=>(a[2]||1e99)-(b[2]||1e99));
+  const S=[[`Get ${esc(heart)}`,vell?"Vell's Concentrated Magic is a rare drop from the world boss Vell. Turn it into the heart with 1,500 Alchemy Stone Shards, or buy the finished heart on the Central Market.":"Khan's Concentrated Magic is a rare drop from the guild boss Khan. Three of Khan's Dim Magic do the same job. A quest line, once per family, gives one heart of your choice."],
+    [`Get a Resplendent stone of ${H.kind}`,"Buy it on the Central Market or grow one from a lower tier. Splendid and Shining stones work too."],
+    ["Fuse them",`One Simple Alchemy with 1 Brimming Essence of Aether. The result has the effects of the stone and keeps the heart's own bonus: ${H.keep}.`],
+    ["Polish and grow",`The fused heart grows like any stone: Resplendent, then Splendid, then Shining. Open the menu at the bottom right of your inventory, polish it to 150% and try. It never breaks or drops a tier.`],
+    life?["Keep it charged","Every use costs 1 charge. Blood, oils and reagents refill it."]:["Bless it last","A Blessed and then an Exalted Soul Fragment add Damage Reduction. A stone that already has one can't be fused, so leave this for the end."]];
+  const row=(g,n,a,cls)=>`<tr class="${cls||""}"><td><a class="stn" href="#${esc(GID2[g])}">${slot(GID2[g],30)}<span class="n${DB[GID2[g]].gr||0}">${esc(n)}</span></a></td>${a.map(x=>`<td>${x}</td>`).join("")}<td>${stPr(g)?stSh(stPr(g)):"—"}</td></tr>`;
+  v.innerHTML=`<div class="home stg"><h2>${STN}</h2><p class="note lnote">How to turn a heart into its Resplendent, Splendid or Shining version, step by step.</p>
+  <div class="lbar"><div class="seg">${STH.map(x=>`<button data-stk="${x.k}" class="${x===H?"on":""}">${x.t}</button>`).join("")}</div></div>
+  <ol class="stp">${S.map(([t,d])=>`<li><b>${t}</b><p>${d}</p></li>`).join("")}</ol>
+  <h3>Recipes</h3><div class="stw">
+  ${vell?stRec("Vell's Heart","Simple Alchemy",[[44335,1],[44336,1500]],[[45332]]):stRec(esc(heart),"Simple Alchemy",[[45505,1,"×1, or 3 Khan's Dim Magic"],[4918,200],[5960,100],[44336,400],[H.sp,1]],[[H.h]])}
+  ${stRec("Fuse","Simple Alchemy",[[H.h,1],[H.s[3],1,"or Splendid, or Shining"],[821322,1]],[[H.f[0],"the tier follows the stone"]])}
+  ${stRec("Separate","Simple Alchemy · only if it isn't Blessed or Exalted",[[H.f[0],1,"any tier"],[821322,1]],[[H.h],[H.s[3],"the tier you had"]])}
+  ${stRec("Brimming Essence of Aether","Simple Alchemy · ×10 at once with 1 Black Stone Powder",[[821321,1,"×20 from each Dark Rift boss"],[4998,20],[8901,2,"×2, instead of the shards"]],[[821322]])}
+  </div>
+  <h3>Growth</h3><div class="tscroll"><table class="gtab sttab"><thead><tr><th>From</th><th>To</th><th>Success at 150%</th><th>Certain after</th><th>Essences per try</th><th>Tries on average</th><th>Essences on average</th><th>Essences at worst</th></tr></thead><tbody>${STG.map(g=>{const a=stAvg(g);return `<tr><td>${g[0]}</td><td><b>${g[1]}</b></td><td>${g[2]}%</td><td>${g[3]} fails</td><td>${g[4]}</td><td>${a<10?a.toFixed(1):fmt(a)}</td><td>${fmt(a*g[4])}</td><td>${fmt((g[3]+1)*g[4])}</td></tr>`}).join("")}</tbody></table></div>
+  <ul class="plain stl"><li>You can try from 80% polishing, but the chance is lower. These numbers are for 150%.</li><li>A fail takes half of the polishing. The stone keeps its tier.</li><li>Each fail fills the Ancient Anvil, and when it is full the next try can't fail. Destruction, Protection and Life stones each have their own.</li><li>You can grow the stone while it is equipped.</li></ul>
+  <h3>What each tier gives</h3><div class="tscroll"><table class="gtab sttab"><thead><tr><th>Stone</th>${H.sk.map(x=>`<th>${x}</th>`).join("")}<th>Market EU</th></tr></thead><tbody>${row(H.h,heart,H.hs,"sth")}${H.s.map((g,i)=>row(g,STT[i],H.st[i])).join("")}${H.f.map((g,i)=>row(g,nm(GID2[g]),H.st[i+3],"sth")).join("")}</tbody></table></div>
+  <p class="note">Every ${vell?"":"version of "}${esc(heart)}${vell?", fused or not,":""} also has its own bonus: ${H.keep}.</p>
+  <h3>Polishing materials</h3><p class="note">${cheap?"Cheapest first, by what the same amount of polishing costs on the Central Market (EU).":"Sorted by how much each one gives."} Points are per item.</p>
+  <div class="stpo">${P.slice(0,12).map(([g,q,c])=>stI(g,1,`${fmt(q)} points${c?` · ${short(c)} per 100k`:""}`)).join("")}</div>
+  ${life?"":`<h3>Blessed and Exalted</h3><div class="stw">
+  ${stRec("Blessed Soul Fragment","Heating",[[4917,10],[4918,50],[8411,200],[16001,100]],[[8421,"Damage Reduction +2, Monster Damage Reduction +1%, All Resistance +2%"]])}
+  ${stRec("Exalted Soul Fragment","Heating",[[4917,5],[4918,25],[8411,100],[44336,50]],[[8432,"another Damage Reduction +2"]])}</div>
+  <ul class="plain stl"><li>Right-click the fragment to use it. It always works.</li><li>Blessed works on ${esc(heart)}, its fused versions and Sharp or better stones. Exalted needs a Blessed one.</li><li>The Mirror of Equilibrium takes the fragment out again, so the stone can be fused or separated.</li></ul>`}
+  <h3>Recharging</h3><ul class="plain stl"><li>${esc(heart)}: 2 Mystical Spirit Powder for 1 charge.</li><li>Resplendent, Splendid and Shining: 6, 7 and 8 Mystical Spirit Powder for 4 charges.</li><li>Alchemy stones of ${H.kind}: blood gives 4 charges, elixir oils give 10, Clear Liquid Reagent and Pure Powder Reagent give 1.</li></ul></div>`}
+document.addEventListener("click",e=>{const x=e.target.closest("[data-stk]");if(!x)return;history.replaceState(null,"","#stones/"+x.dataset.stk);const st=$("#view").scrollTop;renderStones(x.dataset.stk);$("#view").scrollTop=st});
+
+/* Ancient Adventurer: "how do I make a shining Vell's Heart", "como upar a pedra de alquimia" */
+function aiStone(q,P){const t=norm(q);if(!/\b(alchemy stones?|pedras? de alquimia|(vell|khan)s?\b.{0,3}\b(heart|coracao)|coracao d[oe] (vell|khan)|hearts?)\b/.test(t)||!/\b(how|como|upar?|grow\w*|upgrade\w*|fus\w*|fund\w*|combin\w*|melhora\w*|evolu\w*|make|get|faz\w*|consig\w*|chance|polish\w*|poli\w*|resplendent|splendid|shining|guide|guia)\b/.test(t))return null;
+  if(!/\b(alchemy stones?|pedras?|vells?|khans?)\b/.test(t)||/\b(drops?|dropa|price|preco|custa|vende|sells?)\b/.test(t))return null;
+  const H=/\bkhans?\b/.test(t)?/\b(life|vida)\b/.test(t)?STH[3]:/\b(protection|protecao|defen[cs]e|defesa)\b/.test(t)?STH[2]:STH[1]:STH[0],I=g=>aiI(GID2[g]),G=STG.slice(2);
+  return AIM("stone",null,`<p>${P?`Você funde ${I(H.h)} com uma ${I(H.s[3])} (ou Splendid, ou Shining) e 1 ${I(821322)} em Simple Alchemy. O resultado fica com os efeitos da pedra e mantém o bônus do coração.`:`Fuse ${I(H.h)} with a ${I(H.s[3])} (or Splendid, or Shining) and 1 ${I(821322)} in Simple Alchemy. The result has the effects of the stone and keeps the heart's own bonus.`}</p><p>${P?"Depois é polir até 150% e tentar o Growth:":"Then polish it to 150% and try Growth:"}</p><ul>${G.map(g=>`<li>${g[0]} → <b>${g[1]}</b>: ${g[2]}%, ${P?`garantido depois de ${g[3]} falhas, ${g[4]} essências por tentativa`:`certain after ${g[3]} fails, ${g[4]} essences per try`}</li>`).join("")}</ul><p>${P?"Falhar não quebra nem rebaixa, só tira metade do polimento.":"A fail never breaks or downgrades it, it only takes half of the polishing."} <a href="#stones/${H.k}">${P?"Ver o guia completo":"See the full guide"}</a></p>`)}
 /* ================= BOSS TIMER =================
    EU schedule from garmoth.com (Dec 2026), stored as minutes from Monday 00:00 Europe/Berlin time,
    so it follows the EU server through summer time and shows in the user's own time zone. */
@@ -4368,7 +4440,7 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
   [id=>/^codex(\/|$)/.test(id),id=>{setTabVar(HOME);renderCodex(id)}],
   [id=>/^tab\//.test(id),id=>{const t=decodeURIComponent(id.slice(4));history.replaceState(null,"","#");if(TABS.includes(t))setTabVar(t);renderItem("")},1],
-  [id=>/^(lightstones|skills|journals|afk|list|share)(\/|$)/.test(id),id=>{const a=id.split("/")[0],b=id.slice(a.length+1);setTabVar({lightstones:LST,skills:SKL,journals:JNL,afk:AFT,list:SLT,share:SLT}[a]);renderLib(b?decodeURIComponent(b):"")}],
+  [id=>/^(lightstones|stones|skills|journals|afk|list|share)(\/|$)/.test(id),id=>{const a=id.split("/")[0],b=id.slice(a.length+1);setTabVar({lightstones:LST,stones:STN,skills:SKL,journals:JNL,afk:AFT,list:SLT,share:SLT}[a]);renderLib(b?decodeURIComponent(b):"")}],
   [id=>/^cpn-./.test(id),id=>{setTabVar(CPN);renderCoupons(id.slice(4))}],
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],
@@ -5624,7 +5696,7 @@ const now0=()=>Date.now();
 function aiMore(q,P){const raw=aiRaw(aiFix(String(q)).trim()===""?q:q),t=aiFix(q).replace(/[^a-z0-9%' ]+/g," ").replace(/\s+/g," ").trim();
   const has=re=>re.test(t),bN=()=>aiBossIn(q);let k;
   {const c=aChat(t,raw,P);if(c)return c}
-  {const c=aiPlan(q,P)||aiPlayer(q,P)||aiBowl(q,P)||aiJournal(q,P)||aiLightSet(q,P)||aiLight(q,P)||aiCodex(q,P)||aiClass(q,P);if(c&&c.h!=null)return c}
+  {const c=aiPlan(q,P)||aiPlayer(q,P)||aiBowl(q,P)||aiJournal(q,P)||aiLightSet(q,P)||aiLight(q,P)||aiCodex(q,P)||aiStone(q,P)||aiClass(q,P);if(c&&c.h!=null)return c}
   for(const [re,pt,en] of AIHOW)if(has(re)&&(has(/\b(como|onde|how|where|consigo|posso|can i)\b/)||has(/\bativa\b|hot ?spot|value pack/)))return AIM("howto",null,`<p>${P?pt:en}</p>`);
   /* sums */
   {const m=new RegExp("^(?:tira|tirar|tirando|desconta\\w*|menos|minus|take|subtrai)\\s+(\\d[\\d.,]*)\\s*%\\s+(?:de|do|da|of|off|from)\\s+"+AINUMRE+"$").exec(raw);if(m){const a=aiNum(m[1]),b=aiNum(m[2]),v=b*(1-a/100);if(isFinite(v))return AIM("calc",null,`<p>${aiS(b)} − ${m[1]}% = <b>${aiS(v)}</b> <small>(${P?"saem":"minus"} ${aiS(b-v)})</small></p>`)}}

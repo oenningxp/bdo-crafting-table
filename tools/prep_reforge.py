@@ -14,5 +14,6 @@ for i in [*STONES, *HAN]:
     g["items"][str(i)] = {**g["items"].get(str(i), {}), **e}
 for h, s in zip(HAN, STONES):  # 5 of the same stone, Nev's Fragment, Caphras Stone, Magical Shard, Magical Lightstone Crystal → always 1
     if (h, "HEAT") not in have: g["recipes"].append([h, "HEAT", "", [[s, 5], [821460, 30], [721003, 100], [4918, 100], [766108, 200]], 1, 1])
+if (45332, "SIMPLE_ALCHEMY") not in have: g["recipes"].append([45332, "SIMPLE_ALCHEMY", "", [[44335, 1], [44336, 1500]]])  # Vell's Heart: only in the description of Vell's Concentrated Magic
 for f, v in (("public/game.json", g), ("public/item-text.json", tx)): json.dump(v, open(T(f), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("reforge stones:", len(STONES), "+", len(HAN))
