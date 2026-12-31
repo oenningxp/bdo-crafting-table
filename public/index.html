@@ -910,7 +910,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* a Grind region's page: the crumb over the picture, the title where the tabs have it */
 .rpage .crumb{position:absolute;top:12px;margin:0;text-shadow:0 1px 6px #000}
 /* wide screens: a tab's picture keeps to the right and fades out under the title, so the scene isn't cut to a thin strip */
-@media(min-width:1000px){.home:not(.rpage):before{background:linear-gradient(180deg,#12141a00 55%,#12141a),linear-gradient(90deg,#12141a 36%,#12141a99 50%,#12141a00 68%),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/65% auto no-repeat}}
+@media(min-width:1000px){.home:not(.rpage):before{background:linear-gradient(180deg,#12141a00 55%,#12141a),linear-gradient(90deg,#12141a 36%,#12141a99 var(--heroF,50%),#12141a00 calc(var(--heroF,50%)*1.36 - var(--heroG,0%))),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/65% auto no-repeat}}
 @media(max-width:800px){.home:before{background:linear-gradient(180deg,#12141a33 40%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}}
 /* grindspot cards: all the same size, on every region */
 .gtiles{grid-auto-rows:1fr}.gtile{min-height:132px}.gtile b{line-height:1.2}
@@ -2711,9 +2711,9 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   ${missing?`<p class="note">${missing} material${missing>1?"s have":" has"} no price — cost is incomplete.</p>`:""}`}
 
 /* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
-const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Class Skills":40,"Journals":30,"AFK Planner":45,"Shopping List":4};
+const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Alchemy Stones":35,"Fitness":42,"Royal Workshop":30,"Carrack":9,"Treasure Codex":45,"Class Skills":40,"Journals":30,"AFK Planner":45,"Shopping List":4};
 /* tabs without a picture of their own use a region's */
-const HEROPIC={"AFK Planner":"alchemy","Shopping List":"vendors","Lightstones":"r-outer-edania","Alchemy Stones":"alchemy","Fitness":"r-land-of-the-morning-light","Royal Workshop":"craft-house","Carrack":"fishing","Class Skills":"r-calpheon","Journals":"r-balenos"};
+const HEROPIC={"Treasure Codex":"treasures","AFK Planner":"alchemy","Shopping List":"vendors","Lightstones":"r-outer-edania","Class Skills":"r-calpheon","Journals":"r-balenos"};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -2722,7 +2722,8 @@ let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fish
 function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB[b].gr||0}">${esc(nm(b))}</a>`;
   return `<h3>Where to fish</h3><p class="note">Dried from ${a}${f.length?` — fish it at its ${f.length} spot${f.length>1?"s":""}. Nearby: ${esc([...new Set(f.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}`:" — its exact spots aren't known yet; the zones show where it lives"}.</p>
   <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
-function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%")}
+function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%");
+  const all=t==="Carrack";v.style.setProperty("--heroF",all?"40%":"50%");v.style.setProperty("--heroG",all?"7%":"0%")}   // the four ships: the fade ends before the first one
 /* the title picture has one height on every page and the first cards start right under it, never over it */
 const HERO_FIRST=".lbar,.afq,.ccls,.jimpw,.jwin,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
 function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(":scope>.home");if(!h||!h.offsetParent||h.dataset.fit===innerWidth+"")return;
@@ -3473,7 +3474,7 @@ const krLeft=(g,n)=>{const l=Math.max(0,n-krHave(g));return l?`${fmt(l)}<small c
 function renderCar(sub){const S=KRS.find(x=>x.k===sub)||KRS.find(x=>x.k===CAR.s)||KRS[0],V=KRV[S.v],v=$("#view"),d=krDone(S.v);
   if(!GID2[5809]||!DB[GID2[5809]]){v.innerHTML=`<div class="home"><h2>${KRT}</h2><p class="note">Loading…</p></div>`;return}
   const N=krNeed(S),nm1=S.n,steps=[[`Get an ${V.a}`,`Buy its license on the Central Market, or build it in the shipyard at Port Epheria 3-5, 2F.`],[`Turn it into an ${V.b}`,"Do it at any Wharf Manager with four +10 Old pieces and the materials below."],["Make the four blue pieces","Take the green pieces to +10, craft the blue ones at Port Epheria 1-4, 2F (level 4 Ship Part Workshop), then take those to +10. This is the longest part."],[`Upgrade to the ${nm1}`,"Same Wharf Manager menu. The gear needs full max durability, and the ship can't have equipment, cargo or sailors on it."],["Equip it","Toro gear from Ravinia first, then Chiro, then Falasi."]];
-  v.innerHTML=`<div class="home stg"><h2>${KRT}</h2><p class="note lnote">Every step from the first ship to an Epheria Carrack, with a list of what you still need. Pick the one you want.</p>
+  v.innerHTML=`<div class="home stg"><h2>${KRT}</h2><p class="note lnote">Every step from the first ship to an Epheria Carrack,<br>with a list of what you still need. Pick the one you want.</p>
   <div class="lbar"><div class="seg">${KRS.map(x=>`<button data-crs="${x.k}" class="${x===S?"on":""}">${x.n}</button>`).join("")}</div></div>
   <ol class="stp">${steps.map(([t,x])=>`<li><b>${t}</b><p>${x}</p></li>`).join("")}</ol>
   <h3>Which one</h3><div class="tscroll"><table class="gtab rwt krw"><thead><tr><th>Carrack</th><th>Good for</th><th>First ship</th><th>Slots</th><th>Speed</th><th>Turn</th><th>Weight, no gear</th><th>With Toro +10</th><th>With Chiro +10</th><th>With Falasi +10</th></tr></thead><tbody>${KRS.map(x=>`<tr${x===S?` class="sth"`:""}><td><a class="sti" href="#carrack/${x.k}">${slot(GID2[x.l],44)}<span><b class="n3">${x.n}</b><small>${x===S?"open now":"see its guide"}</small></span></a></td><td>${x.use}</td><td>${KRV[x.v].a}</td><td>${x.i}</td><td>${x.s}%</td><td>${x.tn}%</td><td>${fmt(x.w)} LT</td>${x.sw.map((w,j)=>`<td>${fmt(x.w+w)} LT<small class="rws">Speed +${x.ss[j]}%</small></td>`).join("")}</tr>`).join("")}</tbody></table></div>

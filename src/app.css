@@ -895,7 +895,7 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* a Grind region's page: the crumb over the picture, the title where the tabs have it */
 .rpage .crumb{position:absolute;top:12px;margin:0;text-shadow:0 1px 6px #000}
 /* wide screens: a tab's picture keeps to the right and fades out under the title, so the scene isn't cut to a thin strip */
-@media(min-width:1000px){.home:not(.rpage):before{background:linear-gradient(180deg,#12141a00 55%,#12141a),linear-gradient(90deg,#12141a 36%,#12141a99 50%,#12141a00 68%),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/65% auto no-repeat}}
+@media(min-width:1000px){.home:not(.rpage):before{background:linear-gradient(180deg,#12141a00 55%,#12141a),linear-gradient(90deg,#12141a 36%,#12141a99 var(--heroF,50%),#12141a00 calc(var(--heroF,50%)*1.36 - var(--heroG,0%))),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/65% auto no-repeat}}
 @media(max-width:800px){.home:before{background:linear-gradient(180deg,#12141a33 40%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}}
 /* grindspot cards: all the same size, on every region */
 .gtiles{grid-auto-rows:1fr}.gtile{min-height:132px}.gtile b{line-height:1.2}
