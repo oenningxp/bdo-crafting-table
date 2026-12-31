@@ -82,8 +82,8 @@ const fmtLT=n=>(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDi
 /* what is in the bag when crafting starts: the recipe's own ingredients (a Lump of Raw Sugar, not the raw sugar it is made of) */
 function bagOf(tree){let w=0,miss=0;for(const k of tree.kids||[]){const x=wtOf(k.id);if(x)w+=x*k.qty;else miss++}return {w,miss}}
 /* Feathery Steps, the fairy's skill: no weight penalty up to 105% (I) … 125% (V) of the limit. The limit the game shows doesn't include it */
-/* 1% under what the fairy allows (105–125%): right at it the game already slows the character down (his test, 30/12/2026) */
-const fairyOf=n=>n?1.05-.01+.05*(Math.min(5,n)-1):1,fairyP=()=>fairyOf(Math.max(0,+settings.fairy||0)),fairyT=()=>settings.fairy?` with your fairy (${Math.round(fairyP()*100)}%)`:"",FYR=["","I","II","III","IV","V"];
+/* 1% under what the fairy allows (105–125%): right at it the game already slows the character down (his test, 30/12/2026). What is shown stays the fairy's own number */
+const fairyOf=n=>n?1.05-.01+.05*(Math.min(5,n)-1):1,fairyP=()=>fairyOf(Math.max(0,+settings.fairy||0)),fairyT=()=>settings.fairy?` with your fairy (${100+5*Math.min(5,+settings.fairy)}%)`:"",FYR=["","I","II","III","IV","V"];
 const ltFree=more=>Math.max(0,((settings.lt||0)+(more||0))*fairyP()-(settings.ltc||0));
 /* how much fits in a weight limit: the most crafts whose ingredients, and what they make on average, both stay within it */
 function loadOf(id,crafts){const r=recipe(id),q=Math.max(1,Math.floor(crafts*outPer(r)+1e-6)),{w:mat,miss}=bagOf(calc(id,q,new Set()));
