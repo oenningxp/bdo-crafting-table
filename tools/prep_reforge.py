@@ -9,7 +9,7 @@ STONES, HAN = range(820953, 820964), range(821260, 821271)
 have = {(r[0], r[1]) for r in g["recipes"]}
 for i in [*STONES, *HAN]:
     e = dict(X[str(i)]); tx[str(i)] = e.pop("d", tx.get(str(i), ""))
-    e.update(ic=1, wt=W[str(i)])
+    e.update(ic=1, wt=W[str(i)], ms="Reforge")
     e["xs"] = ["World boss rewards in the Land of the Morning Light: Bulgasal, Golden Pig King, Sangoon, Uturi", "Black Shrine party boss rewards", "Central Market"] if i in STONES else ["Crafted only: it can't be bought on the Central Market"]
     g["items"][str(i)] = {**g["items"].get(str(i), {}), **e}
 for h, s in zip(HAN, STONES):  # 5 of the same stone, Nev's Fragment, Caphras Stone, Magical Shard, Magical Lightstone Crystal → always 1

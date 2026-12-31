@@ -1,0 +1,4 @@
+Client 3569 (31/12/2026): the game dropped the *offset.dbss index files; each table is now one <name>.bss with the same records as the old .dbss.
+These scripts rebuild the index by lining the new table up with the last extraction (folders old/ and new/ side by side, each with gamecommondata/binary):
+  python3 gen.py itemsubgroup mentalcard characterspawntype characterstatic skill skilltype buff mentaltheme detail_dialog itemenchant
+Every line must say "total N want N". itemmaxlevel: fixed 5-byte rows from byte 8. Tables whose bytes did not change reuse the old index.
