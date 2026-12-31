@@ -1192,3 +1192,9 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .stg .note+.stpo{margin-top:9px}
 .stpo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 @media(max-width:1300px){.stp,.stw,.stpo{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.stp,.stw,.stpo{grid-template-columns:minmax(0,1fr)}.stg .seg{width:100%}.stg .seg button{flex:1 1 45%}.sttab td:first-child{grid-column:1/-1}}
+
+/* fitness guide */
+.stp.fis{grid-template-columns:repeat(4,minmax(0,1fr))}.fif{display:flex;flex-wrap:wrap;gap:12px}.fif label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.fif input{width:170px}
+.fio{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}.fio>div{border:1px solid var(--line);border-radius:4px;padding:9px 12px;min-width:0}.fio small{display:block;color:var(--mute)}.fio b{font-size:18px;color:#f1d79a}
+@media(max-width:1300px){.stp.fis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.stp.fis{grid-template-columns:minmax(0,1fr)}.fio{grid-template-columns:repeat(2,minmax(0,1fr))}.fif label{flex:1 1 45%}.fif input{width:100%}}
+@media(max-width:640px){.stg .seg button[data-fik]{flex:1 1 30%}}

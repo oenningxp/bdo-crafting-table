@@ -1207,6 +1207,12 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .stg .note+.stpo{margin-top:9px}
 .stpo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 @media(max-width:1300px){.stp,.stw,.stpo{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.stp,.stw,.stpo{grid-template-columns:minmax(0,1fr)}.stg .seg{width:100%}.stg .seg button{flex:1 1 45%}.sttab td:first-child{grid-column:1/-1}}
+
+/* fitness guide */
+.stp.fis{grid-template-columns:repeat(4,minmax(0,1fr))}.fif{display:flex;flex-wrap:wrap;gap:12px}.fif label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.fif input{width:170px}
+.fio{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}.fio>div{border:1px solid var(--line);border-radius:4px;padding:9px 12px;min-width:0}.fio small{display:block;color:var(--mute)}.fio b{font-size:18px;color:#f1d79a}
+@media(max-width:1300px){.stp.fis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.stp.fis{grid-template-columns:minmax(0,1fr)}.fio{grid-template-columns:repeat(2,minmax(0,1fr))}.fif label{flex:1 1 45%}.fif input{width:100%}}
+@media(max-width:640px){.stg .seg button[data-fik]{flex:1 1 30%}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2265,10 +2271,10 @@ addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"||!t.datas
 const nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean);if(!rest.length){const p=img.parentNode;img.remove();if(p)p.classList.remove("hasimg");return}img.dataset.alt=rest.slice(1).join("|");img.src=rest[0]};
 
 /* ================= STATE ================= */
-const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List","Craft House","Vendors","Grind","Lightstones","Alchemy Stones","Class Skills","Journals","Boss Timer","Coupons","Patch & Events","My Recipes"];
+const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List","Craft House","Vendors","Grind","Lightstones","Alchemy Stones","Fitness","Class Skills","Journals","Boss Timer","Coupons","Patch & Events","My Recipes"];
 /* tabs that share one place in the row; the menu opens under it */
-const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List"],"Stones":["Lightstones","Alchemy Stones"]};
-const LST="Lightstones",SKL="Class Skills",JNL="Journals",AFT="AFK Planner",SLT="Shopping List",STN="Alchemy Stones",LIBTABS=[LST,STN,SKL,JNL,AFT,SLT];
+const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List"],"Guides":["Lightstones","Alchemy Stones","Fitness"]};
+const LST="Lightstones",SKL="Class Skills",JNL="Journals",AFT="AFK Planner",SLT="Shopping List",STN="Alchemy Stones",FTT="Fitness",LIBTABS=[LST,STN,FTT,SKL,JNL,AFT,SLT];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{const t=JSON.stringify(v),ch=localStorage.getItem(k)!==t;localStorage.setItem(k,t);if(ch)syncMark(k)}catch(e){}}}; // syncMark (13l-list.js): what a player sets goes to the account
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),have=LS.get("bdoct-have",{}),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
 let tab=location.hash.length>1?LS.get("bdoct-tab","Alchemy"):"Home"; // the app opens on Home; a link to a page keeps its tab
@@ -2697,7 +2703,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
 /* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
 const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"My Recipes":5,"Lightstones":35,"Class Skills":40,"Journals":30,"AFK Planner":45,"Shopping List":4};
 /* tabs without a picture of their own use a region's */
-const HEROPIC={"AFK Planner":"alchemy","Shopping List":"vendors","Lightstones":"r-outer-edania","Alchemy Stones":"alchemy","Class Skills":"r-calpheon","Journals":"r-balenos"};
+const HEROPIC={"AFK Planner":"alchemy","Shopping List":"vendors","Lightstones":"r-outer-edania","Alchemy Stones":"alchemy","Fitness":"r-land-of-the-morning-light","Class Skills":"r-calpheon","Journals":"r-balenos"};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
 let FBN=null;function fishBase(id){const it=DB[id];if(!it)return null;const fishy=k=>DB[k]&&((DB[k].fish&&DB[k].fish.length)||inTab(k,"Fishing"));
   for(const r of it.r||[])if(r.i&&r.i.length===1&&fishy(r.i[0][0]))return r.i[0][0];
@@ -2994,7 +3000,7 @@ const libD={};let libQ={},libT=0;
 const libGet=(f,then)=>{if(libD[f])return libD[f];lazyJson(LIB+f+".json").then(d=>{libD[f]=d;then()}).catch(()=>{const p=$("#view .libload");if(p)p.textContent="Couldn't load this page. Try again in a moment."});return null};
 const libWait=t=>{$("#view").innerHTML=`<div class="home"><h2>${t}</h2><p class="note libload">Loading…</p></div>`};
 const libCrumb=(t,h,x)=>`<div class="crumb"><a href="#${h}">${t}</a> › <b>${esc(x)}</b></div>`;
-function renderLib(sub){const s=sub||"";({[LST]:renderLs,[STN]:renderStones,[SKL]:renderSkills,[JNL]:renderJournals,[AFT]:renderAfk,[SLT]:renderList2})[tab](s)}
+function renderLib(sub){const s=sub||"";({[LST]:renderLs,[STN]:renderStones,[FTT]:renderFit,[SKL]:renderSkills,[JNL]:renderJournals,[AFT]:renderAfk,[SLT]:renderList2})[tab](s)}
 const libSub=()=>{const m=/^#\w+\/(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]):""};
 const libRe=()=>{if(LIBTABS.includes(tab)&&!DB[location.hash.slice(1)])renderLib(libSub())};
 /* ---- class skills */
@@ -3320,6 +3326,59 @@ function aiStone(q,P){const t=norm(q);if(!/\b(alchemy stones?|pedras? de alquimi
   if(!/\b(alchemy stones?|pedras?|vells?|khans?)\b/.test(t)||/\b(drops?|dropa|price|preco|custa|vende|sells?)\b/.test(t))return null;
   const H=/\bkhans?\b/.test(t)?/\b(life|vida)\b/.test(t)?STH[3]:/\b(protection|protecao|defen[cs]e|defesa)\b/.test(t)?STH[2]:STH[1]:STH[0],I=g=>aiI(GID2[g]),G=STG.slice(2);
   return AIM("stone",null,`<p>${P?`Você funde ${I(H.h)} com uma ${I(H.s[3])} (ou Splendid, ou Shining) e 1 ${I(821322)} em Simple Alchemy. O resultado fica com os efeitos da pedra e mantém o bônus do coração.`:`Fuse ${I(H.h)} with a ${I(H.s[3])} (or Splendid, or Shining) and 1 ${I(821322)} in Simple Alchemy. The result has the effects of the stone and keeps the heart's own bonus.`}</p><p>${P?"Depois é polir até 150% e tentar o Growth:":"Then polish it to 150% and try Growth:"}</p><ul>${G.map(g=>`<li>${g[0]} → <b>${g[1]}</b>: ${g[2]}%, ${P?`garantido depois de ${g[3]} falhas, ${g[4]} essências por tentativa`:`certain after ${g[3]} fails, ${g[4]} essences per try`}</li>`).join("")}</ul><p>${P?"Falhar não quebra nem rebaixa, só tira metade do polimento.":"A fail never breaks or downgrades it, it only takes half of the polishing."} <a href="#stones/${H.k}">${P?"Ver o guia completo":"See the full guide"}</a></p>`)}
+/* ================= FITNESS (#fitness/<breath|strength|health>) =================
+   How to raise Breath, Strength and Health, and how many gukbaps a level takes. EXP per level: game file fitnesslevel (patch of 31 Dec 2026,
+   cap 50 → 70). Item EXP: the items' own descriptions. FITX[skill][level] = EXP from that level to the next. */
+const FITX=[[0,1000,1050,1100,1150,1200,1250,1300,1350,1400,1450,1700,2000,2500,3000,3500,4000,4500,5000,5500,6000,7000,8000,9000,10000,11000,12000,13000,14000,16500,20000,50000,100000,150000,200000,250000,300000,350000,400000,450000,500000,1000000,1500000,2000000,2500000,3000000,3500000,4000000,4500000,5000000,5500000,6000000,6500000,7000000,7500000,8000000,8500000,9000000,9500000,10000000,10500000,11000000,11500000,12000000,12500000,13000000,13500000,14000000,14500000,15000000,15500000],[0,500,525,550,575,600,625,650,675,700,725,800,1000,1200,1400,1600,1900,2200,2500,2800,3300,3800,4300,4800,5300,6000,6500,7000,7500,8500,10000,30000,50000,100000,150000,200000,250000,300000,350000,400000,450000,1000000,1500000,2000000,2500000,3000000,3500000,4000000,4500000,5000000,5500000,6000000,6500000,7000000,7500000,8000000,8500000,9000000,9500000,10000000,10500000,11000000,11500000,12000000,12500000,13000000,13500000,14000000,14500000,15000000,15500000],[0,500,575,650,725,800,900,1000,1100,1125,1250,1400,1500,1600,1700,1800,1900,2000,2100,2200,2400,2600,2800,3000,3200,3400,3600,3800,4000,4500,5000,20000,50000,80000,110000,140000,170000,200000,230000,260000,290000,500000,750000,1000000,1250000,1500000,1750000,2000000,2250000,2500000,2750000,3000000,3250000,3500000,3750000,4000000,4250000,4500000,4750000,5000000,5250000,5500000,5750000,6000000,6250000,6500000,6750000,7000000,7250000,7500000,7750000]];
+/* guk: [item, EXP, from level, to level]; juice: the (L) one, up to level 29 */
+const FITS=[
+  {k:"breath",t:"Breath",u:"Max Stamina",g:[[820856,1200,1,29],[821483,9000,30,40],[821489,90000,41,50],[821492,110000,51,70]],j:["Finto's Sweet Juice",800,4000],b:[1192,9644,1185],e:9313,sea:"Agar",
+   how:[["Run on foot","Every step on foot gives Breath EXP, so it grows by itself while you play."],["Leave it on a loop","Open the map, hold Alt and right-click a route inside a safe zone, close it on your own position, then press T. The character runs back and forth while you are away."]]},
+  {k:"strength",t:"Strength",u:"Weight Limit",g:[[820857,450,1,29],[821484,9000,30,40],[821490,90000,41,50],[821493,110000,51,70]],j:["Finto's Fresh Juice",300,1500],b:[1194,9645,1189],e:0,sea:"Seaweed",
+   how:[["Carry a trade pack","Buy the cheapest trade item from a Trade Manager and keep it on your character, not on the mount. You gain Strength EXP while you move on foot."],["Leave it on a loop","Open the map, hold Alt and right-click a route inside a safe zone, close it on your own position, then press T. Breath doesn't grow while you carry the pack."]]},
+  {k:"health",t:"Health",u:"Max HP",g:[[820858,600,1,29],[821485,6000,30,40],[821491,45000,41,50],[821494,55000,51,70]],j:["Finto's Filling Juice",400,2000],b:[],e:9315,sea:"Tangleweed",
+   how:[["Eat food","Any food gives Health EXP, and a higher grade gives more. Eat again each time the 30 min cooldown ends."],["Eat what you already use","Your usual buff food counts, so keep it up while you grind or craft."]]}];
+let FIT=LS.get("bdoct-fit",{})||{};
+/* total bonus at a level */
+const fitB=(a,l)=>{const lo=Math.min(l,50),hi=Math.max(0,l-50),v=(x,y)=>l<2?0:(lo-1+Math.floor(lo/10))*x+(hi+Math.floor(hi/10))*y;return a===0?v(15,10):a===1?v(3,3):v(10,6)};
+const fitU=(a,l)=>(a===1?`+${fmt(fitB(1,l))} LT`:`+${fmt(fitB(a,l))}`);
+const fitSum=(a,x,y)=>{let s=0;for(let l=x;l<y;l++)s+=FITX[a][l];return s};
+const fitGet=a=>{const v=FIT[FITS[a].k]||{},l=Math.min(69,Math.max(1,v.l||1));return {l,p:Math.min(99.999,Math.max(0,v.p||0)),t:Math.min(70,Math.max(l+1,v.t||(l<50?50:70)))}};
+/* eats one gukbap at a time, always the best one for the level */
+function fitRun(a,s){let l=s.l,x=FITX[a][l]*s.p/100;const n=[0,0,0,0];
+  while(l<s.t){const i=FITS[a].g.findIndex(g=>l<=g[3]);n[i]++;x+=FITS[a].g[i][1];while(l<s.t&&x>=FITX[a][l]){x-=FITX[a][l];l++}}
+  return {n,sum:n.reduce((p,q)=>p+q,0),exp:fitSum(a,s.l,s.t)-FITX[a][s.l]*s.p/100}}
+function fitOut(a){const F=FITS[a],s=fitGet(a),r=fitRun(a,s),d=Math.ceil(r.sum/6);let c=0,no=0;
+  const L=r.n.map((n,i)=>{if(!n)return "";const g=F.g[i],p=stPr(g[0]);if(p)c+=p*n;else no=1;return stI(g[0],n,`${fmt(n)} at Lv. ${Math.max(s.l,g[2])} to ${Math.min(s.t,g[3]+1)}${p?` · ${stSh(p*n)}`:""}`)}).join("");
+  return `<div class="fio"><div><small>EXP to go</small><b>${fmt(Math.ceil(r.exp))}</b></div><div><small>${F.u}</small><b>+${fmt(fitB(a,s.t)-fitB(a,s.l))}${a===1?" LT":""}</b></div><div><small>With gukbap only</small><b>${fmt(r.sum)} ${r.sum===1?"bowl":"bowls"}</b></div><div><small>At 6 a day</small><b>${fmt(d)} ${d===1?"day":"days"}</b></div>${c&&MARKET?`<div><small>Market EU</small><b>${stSh(c)}${no?"+":""}</b></div>`:""}</div><div class="stpo fig">${L}</div>`}
+function renderFit(sub){const v=$("#view");let a=FITS.findIndex(x=>x.k===sub);if(a<0)a=Math.max(0,FITS.findIndex(x=>x.k===FIT.on));const F=FITS[a],s=fitGet(a);
+  if(!GID2[821483]||!DB[GID2[821483]]){v.innerHTML=`<div class="home"><h2>${FTT}</h2><p class="note">Loading…</p></div>`;return}
+  const M=[1,10,20,30,40,50,60,70],row=(n,x)=>`<li><b>${n}</b><p>${x}</p></li>`;
+  const steps=[...F.how,["Eat gukbap",`The biggest jump, and it works while you do anything else. One every 4 hours, so 6 a day for ${F.t}. Buy it on the Central Market or cook it.`],["Drink juice",`${F.j[0]} gives ${fmt(F.j[1])} EXP and the (L) one ${fmt(F.j[2])}. The (L) only works up to Lv. 29, so use it on a lower character.`]];
+  v.innerHTML=`<div class="home stg"><h2>${FTT}</h2><p class="note lnote">How to raise Breath, Strength and Health. Since 31 December 2026 they go up to Lv. 70 and the new gukbaps make it much faster. Each character has its own levels.</p>
+  <div class="lbar"><div class="seg">${FITS.map((x,i)=>`<button data-fik="${x.k}" class="${i===a?"on":""}">${x.t}</button>`).join("")}</div></div>
+  <h3>How long it takes</h3><div class="afq fic"><div class="fif"><label>${F.t} level<input type="number" id="fiL" min="1" max="69" value="${s.l}"></label><label>EXP in this level (%)<input type="number" id="fiP" min="0" max="99.9" step="0.1" value="${s.p||0}"></label><label>Level you want<input type="number" id="fiT" min="2" max="70" value="${s.t}"></label></div><div id="fiO">${fitOut(a)}</div></div>
+  <p class="note">Gukbap alone, with the best one for each level. Running, trade packs and food on top make it shorter. Your level is in My Information (P); hover it to see the EXP.</p>
+  <h3>How to train ${F.t}</h3><ol class="stp fis">${steps.map(x=>row(...x)).join("")}</ol>
+  <h3>Gukbap</h3><div class="stw">${F.g.map(([g,x,lo,hi],i)=>`<div class="str"><h4>${i?`Lv. ${lo} to ${hi}`:"Lv. 1 to 29"}</h4><small>${fmt(x)} EXP each${i?"":" · works up to Lv. 40"}</small><div class="stm">${stI(g,1,i%2?"Made in Simple Cooking":"Made in Cooking")}</div></div>`).join("")}</div>
+  <ul class="plain stl"><li>To cook one you need Cooking Master 1 and its knowledge, which costs 200 Energy with the Big Auntie of that town. Without the knowledge it fails and you lose the materials.</li><li>Every Big Auntie sells ${stL(821499)} (1,000,000 silver) and ${stL(821498)} (2,500,000 silver).</li><li>Buffs that raise Fitness EXP don't change what these new gukbaps give.</li></ul>
+  ${F.b.length?`<h3>Buffs for ${F.t} EXP</h3><p class="note">They help while you ${a?"carry a trade pack":"run"}.</p><div class="stpo">${F.b.map((g,i)=>stI(g,1,`${F.t} EXP +${[30,20,20][i]}%`)).join("")}</div>`:""}
+  <h3>What each level gives</h3><div class="tscroll"><table class="gtab sttab"><thead><tr><th>Level</th><th>${F.u}</th>${a===2?"<th>Max MP / WP / SP</th>":""}<th>EXP for the next level</th><th>EXP from Lv. 1</th></tr></thead><tbody>${M.map(l=>`<tr><td><b>${l}</b></td><td>${fitU(a,l)}</td>${a===2?`<td>+${fitMp(l)}</td>`:""}<td>${l<70?fmt(FITX[a][l]):"Max"}</td><td>${fmt(fitSum(a,1,l))}</td></tr>`).join("")}</tbody></table></div>
+  <p class="note">Small extras: ${F.sea}, gathered underwater with a hoe, gives a little ${F.t} EXP every 30 min${F.e?`, and so does ${stL(F.e)}`:""}. A ${F.t} EXP Exchange Coupon swaps the EXP between two of your characters.</p></div>`}
+const stL=g=>GID2[g]?`<a href="#${esc(GID2[g])}">${esc(nm(GID2[g]))}</a>`:"";
+const fitMp=l=>l<2?0:(Math.min(l,50)-1+Math.floor(Math.min(l,50)/10))*7+(Math.max(0,l-50)+Math.floor(Math.max(0,l-50)/10))*4;
+document.addEventListener("click",e=>{const x=e.target.closest("[data-fik]");if(!x)return;FIT.on=x.dataset.fik;LS.set("bdoct-fit",FIT);history.replaceState(null,"","#fitness/"+FIT.on);const st=$("#view").scrollTop;renderFit(FIT.on);$("#view").scrollTop=st});
+/* only the result is drawn again, so the field keeps the focus */
+document.addEventListener("input",e=>{if(!/^fi[LPT]$/.test(e.target.id))return;const b=document.querySelector("[data-fik].on"),a=b?FITS.findIndex(x=>x.k===b.dataset.fik):0,n=i=>parseFloat($("#"+i).value)||0;
+  FIT[FITS[a].k]={l:Math.floor(n("fiL"))||1,p:n("fiP"),t:Math.floor(n("fiT"))};LS.set("bdoct-fit",FIT);$("#fiO").innerHTML=fitOut(a)});
+document.addEventListener("change",e=>{if(!/^fi[LPT]$/.test(e.target.id))return;const b=document.querySelector("[data-fik].on"),s=fitGet(b?FITS.findIndex(x=>x.k===b.dataset.fik):0);$("#fiL").value=s.l;$("#fiT").value=s.t;$("#fiP").value=s.p});
+
+/* Ancient Adventurer: "como aumentar breath", "how to level strength" */
+function aiFit(q,P){const t=norm(q),i=/\b(breath|respiracao|folego)\b/.test(t)?0:/\b(strength|forca)\b/.test(t)?1:/\bhealth\b/.test(t)&&!/\bpotions?\b/.test(t)?2:/\bfitness\b/.test(t)?-1:null;
+  if(i===null||!/\b(como|how|upar?|aumenta\w*|train\w*|trein\w*|level\w*|raise|increase|max|nivel|exp|xp|guide|guia|fitness)\b/.test(t)||/\b(elixir|draught|coupon)\b/.test(t))return null;
+  const say=a=>{const F=FITS[a],w=P?[["correndo a pé","com o personagem em loop"],["andando a pé com um trade pack comprado de um Trade Manager",""],["comendo qualquer comida; grade maior dá mais",""]][a][0]:["running on foot","walking with a trade pack from a Trade Manager","eating any food; a higher grade gives more"][a];
+    return `<p><b>${F.t}</b> (${F.u}): ${w}. ${P?"O mais rápido é gukbap, um a cada 4 horas:":"The fastest is gukbap, one every 4 hours:"}</p><ul>${F.g.slice(1).map(g=>`<li>Lv. ${g[2]}–${g[3]}: ${aiI(GID2[g[0]])}, ${fmt(g[1])} EXP</li>`).join("")}</ul>`};
+  return AIM("fitness",null,(i<0?[0,1,2]:[i]).map(say).join("")+`<p><a href="#fitness/${FITS[Math.max(0,i)].k}">${P?"Ver o guia e calcular quantos faltam":"See the guide and work out how many you need"}</a></p>`)}
 /* ================= BOSS TIMER =================
    EU schedule from garmoth.com (Dec 2026), stored as minutes from Monday 00:00 Europe/Berlin time,
    so it follows the EU server through summer time and shows in the user's own time zone. */
@@ -4036,7 +4095,7 @@ const syMap=(k,id)=>v=>{MAP[k]=v;$(id).checked=v;if(MAP.meta){buildMarks();redra
 /* puts a value into the running page; no value = as on a new device */
 const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rsel=v||{},grp:v=>{GROUP_PICK=v||{};applyGroups();rebuild()},
   set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>{AF=newAF(v);setTimeout(haveMig)},watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},tips:()=>{},"cpn-notify":()=>{},
-  grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},"codex-sel":()=>{},
+  grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},fit:v=>FIT=v||{},"codex-sel":()=>{},
   fzones:v=>{if(MAP.meta)setZones(!!v);else FZ.on=!!v},mapothers:v=>syMap("others","#mapOthers")(!!v),mapcities:v=>syMap("cities","#mapCities")(v!==false),mapnodes:v=>syMap("nodes","#mapNodes")(v!==false),
   mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
 const syLoad=k=>{try{const v=LS.get("bdoct-"+k,null);SYL[k](v===null?undefined:v)}catch(e){}};
@@ -4440,7 +4499,7 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
   [id=>/^codex(\/|$)/.test(id),id=>{setTabVar(HOME);renderCodex(id)}],
   [id=>/^tab\//.test(id),id=>{const t=decodeURIComponent(id.slice(4));history.replaceState(null,"","#");if(TABS.includes(t))setTabVar(t);renderItem("")},1],
-  [id=>/^(lightstones|stones|skills|journals|afk|list|share)(\/|$)/.test(id),id=>{const a=id.split("/")[0],b=id.slice(a.length+1);setTabVar({lightstones:LST,stones:STN,skills:SKL,journals:JNL,afk:AFT,list:SLT,share:SLT}[a]);renderLib(b?decodeURIComponent(b):"")}],
+  [id=>/^(lightstones|stones|fitness|skills|journals|afk|list|share)(\/|$)/.test(id),id=>{const a=id.split("/")[0],b=id.slice(a.length+1);setTabVar({lightstones:LST,stones:STN,fitness:FTT,skills:SKL,journals:JNL,afk:AFT,list:SLT,share:SLT}[a]);renderLib(b?decodeURIComponent(b):"")}],
   [id=>/^cpn-./.test(id),id=>{setTabVar(CPN);renderCoupons(id.slice(4))}],
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],
@@ -4746,7 +4805,7 @@ const QR=(()=>{
 let ME=null,authMode="login",pending=null;
 const api=(path,body)=>fetch(`/api/${path}`,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw Object.assign(new Error(d.error||"Something went wrong."),{data:d});return d});
-const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","tips","pins","bossbell","cpn-notify","grind","fgr","gview","lsf","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
+const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","tips","pins","bossbell","cpn-notify","grind","fgr","gview","lsf","fit","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
 const CLASSES=SCHEMA.classes;
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
 function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:`<i class="mi" style="--mi:url(/ui/mn-me.png)"></i>`;mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Log in / Register";return}
@@ -5696,7 +5755,7 @@ const now0=()=>Date.now();
 function aiMore(q,P){const raw=aiRaw(aiFix(String(q)).trim()===""?q:q),t=aiFix(q).replace(/[^a-z0-9%' ]+/g," ").replace(/\s+/g," ").trim();
   const has=re=>re.test(t),bN=()=>aiBossIn(q);let k;
   {const c=aChat(t,raw,P);if(c)return c}
-  {const c=aiPlan(q,P)||aiPlayer(q,P)||aiBowl(q,P)||aiJournal(q,P)||aiLightSet(q,P)||aiLight(q,P)||aiCodex(q,P)||aiStone(q,P)||aiClass(q,P);if(c&&c.h!=null)return c}
+  {const c=aiPlan(q,P)||aiPlayer(q,P)||aiBowl(q,P)||aiJournal(q,P)||aiLightSet(q,P)||aiLight(q,P)||aiCodex(q,P)||aiStone(q,P)||aiFit(q,P)||aiClass(q,P);if(c&&c.h!=null)return c}
   for(const [re,pt,en] of AIHOW)if(has(re)&&(has(/\b(como|onde|how|where|consigo|posso|can i)\b/)||has(/\bativa\b|hot ?spot|value pack/)))return AIM("howto",null,`<p>${P?pt:en}</p>`);
   /* sums */
   {const m=new RegExp("^(?:tira|tirar|tirando|desconta\\w*|menos|minus|take|subtrai)\\s+(\\d[\\d.,]*)\\s*%\\s+(?:de|do|da|of|off|from)\\s+"+AINUMRE+"$").exec(raw);if(m){const a=aiNum(m[1]),b=aiNum(m[2]),v=b*(1-a/100);if(isFinite(v))return AIM("calc",null,`<p>${aiS(b)} − ${m[1]}% = <b>${aiS(v)}</b> <small>(${P?"saem":"minus"} ${aiS(b-v)})</small></p>`)}}
