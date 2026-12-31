@@ -228,7 +228,7 @@ function GearReader(env,data,emit,flags){
     return{o,M}}
   const at=(w,[x,y],ok)=>({t:ok?"ok":"no",x:(w.x+(x+15)*w.s)/fr.width,y:(w.y+(y+15)*w.s)/fr.height,r:8*w.s/fr.height,k:w.s/fr.height});
   const grey=p=>{let s=0,n=0;for(let y=14;y<42;y++)for(let x=14;x<42;x++){const i=(y*56+x)*4;s+=Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2]);n++}return s/n<9};
-  async function readLife(w){const q=crop(w.x+14*w.s,w.y+36*w.s,w.x+150*w.s,w.y+62*w.s,2.4/w.s),t=plain((await env.ocr(q.c,"line")).map(l=>l.text).join(" ")),sk=SK.find(s=>t.includes(s))||SK.map(s=>[s,Math.max(...t.split(" ").map(w=>J.sim(w,s)))]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>.7).map(x=>x[0])[0];if(!sk){emit({t:"log",msg:"life skill name not read: "+t.slice(0,40)});return null}const L=[],M=[];
+  async function readLife(w){const q=crop(w.x+14*w.s,w.y+36*w.s,w.x+150*w.s,w.y+62*w.s,2.4/w.s),t=plain((await env.ocr(q.c,"line")).map(l=>l.text).join(" ")),sk=SK.find(s=>t.includes(s))||SK.find(s=>t.split(" ").some(w=>w.slice(0,4)===s.slice(0,4)))/* the menu says "Trade" */||SK.map(s=>[s,Math.max(...t.split(" ").map(w=>J.sim(w,s)))]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>.7).map(x=>x[0])[0];if(!sk){emit({t:"log",msg:"life skill name not read: "+t.slice(0,40)});return null}const L=[],M=[];
     for(const k in LF_AT){const p=slot(w,LF_AT[k]);if(k!=="alch"&&grey(p))continue;const [lv,ls]=level(p,spot(w,LF_AT[k])),r=pick(p,D.life.filter(x=>x[2]!==17),lv,.66,Math.max(0,grade(p)-1));if(!r)continue;L.push({...r,lv,ls});M.push(at(w,LF_AT[k],r.sure&&ls))}
     return{sk,L,M}}
   function readCrystals(w){const o={},M=[],in1=new Set(D.cr.map(x=>x[0])),all=[...D.cr,...D.lcr.filter(x=>!in1.has(x[0])).map(x=>[x[0],x[1],"life"])];let free=0;

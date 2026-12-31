@@ -3136,7 +3136,7 @@ if(JIS)JIS.on(m=>{if(!JI||!JI.on)return;let all=0;
   jiPaint(all)});
 const jiHave=(s,b)=>{const S=JX&&JX.s.find(x=>x[1]===s),B=S&&S[3].find(x=>x[0]===b);return B?jN(B[3]):0};
 document.addEventListener("click",async e=>{const x=e.target.closest("[data-ji]");if(!x)return;const d=x.dataset.ji;
-  if(d==="start"&&JIS){JI={on:true,st:"ready",add:[],log:[],books:{},page:"",why:""};jiPaint(1);setTimeout(()=>{const b=document.querySelector(".jimp");if(b)b.scrollIntoView({block:"center"})},450);const r=await JIS.start({js:"scan-9d108976.js",lib:JLIB,done:[...JDONE]}).catch(()=>null);if(!r||!r.ok){JI.on=false;JI.why="reader";jiPaint()}else JI.checks=r.checks}
+  if(d==="start"&&JIS){JI={on:true,st:"ready",add:[],log:[],books:{},page:"",why:""};jiPaint(1);setTimeout(()=>{const b=document.querySelector(".jimp");if(b)b.scrollIntoView({block:"center"})},450);const r=await JIS.start({js:"scan-91d8a86c.js",lib:JLIB,done:[...JDONE]}).catch(()=>null);if(!r||!r.ok){JI.on=false;JI.why="reader";jiPaint()}else JI.checks=r.checks}
   if(d==="stop"&&JIS){await JIS.stop();if(JI)JI.on=false;jiPaint(1)}
   if(d==="undo"&&JI){JI.add.forEach(i=>JDONE.delete(i));JI=null;jnSave();jiPaint(1)}
   if(d==="close"){JI=null;jiPaint()}});
@@ -3197,7 +3197,7 @@ async function giApply(){const C=giCombat(),R=giCrystals(),V=giLevels().filter(v
   if(U.l){const L=R.map(x=>x.id).filter(giIsLife).slice(0,24);for(const sk of U.l==="*"?Object.keys(LSKN):[U.l])lSet(sk,life).cr=[...L]}
   for(const v of V)if(v.pct!=null)life.pct[v.sk]=v.pct;G.life=life;const T=gearCalc(G);Object.assign(G,{ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T),gv:"gear-d4d947e1.json"});delete G._u;
   GI.back={gear:copy(MYGEAR||{}),skills:V.length?copy(SKILLS):null};delete GI.back.gear._u;await giSave(G,V.length?Object.assign({},SKILLS,Object.fromEntries(V.map(v=>[v.sk,v.n]))):null)}
-async function giStart(){GI.on=true;GI.st="ready";GI.why=GI.err="";giPaint();await Promise.all([loadGear(),loadLife()]);const c=myClsId();const r=await JIS.start({js:"scan-9d108976.js",lib:JLIB,done:["@gear",...(c===null?[]:["@c"+c])]}).catch(()=>null);if(!r||!r.ok){GI.on=false;GI.why="reader"}giPaint()}
+async function giStart(){GI.on=true;GI.st="ready";GI.why=GI.err="";giPaint();await Promise.all([loadGear(),loadLife()]);const c=myClsId();const r=await JIS.start({js:"scan-91d8a86c.js",lib:JLIB,done:["@gear",...(c===null?[]:["@c"+c])]}).catch(()=>null);if(!r||!r.ok){GI.on=false;GI.why="reader"}giPaint()}
 if(JIS)JIS.on(m=>{if(!GI||!GI.on)return;
   if(m.t==="g-combat"){GI.combat=Object.assign({},GI.combat,m.o);GI.st="found"}
   else if(m.t==="g-life"){GI.life[m.sk]=m.L;GI.st="found"}
