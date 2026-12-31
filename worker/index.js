@@ -63,7 +63,7 @@ async function start(request, env, url) {
   const add = async (l, key, get) => {
     if (swept || !w.includes(l)) return;
     let t = await cached(key); const before = sweeps;
-    if (l === "n" && t && t.includes('"official":{"error"')) t = null; // news() looks whether another city could read the official site
+    if (l === "n") t = null; // news() uses the same copy, with the newest coupons in it
     if (!t) { try { const r = await get(); if (r.ok) t = await r.text(); } catch { /* asked again on its own */ } if (l === "p" && sweeps !== before) swept = true; }
     if (t) out.push(`"${l}":${t}`);
   };

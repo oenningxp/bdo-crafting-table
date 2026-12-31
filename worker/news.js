@@ -1,4 +1,4 @@
-// News for the "Coupons" and "Patch & Events" tabs, gathered by the server every 4 hours (0h, 4h, 8h, 12h, 16h, 20h Brasília, UTC-3)
+// News for the "Coupons" (every hour) and "Patch & Events" tabs, gathered by the server every 4 hours (0h, 4h, 8h, 12h, 16h, 20h Brasília, UTC-3)
 // (shared by every visitor through the edge cache):
 //   coupons  — garmoth.com/coupons (the page's own data block), NA/EU and global codes
 //   patches  — garmoth.com/patch-notes (date, title, first class change); the full notes are on the official site
@@ -41,6 +41,18 @@ export async function keepOfficial(b) {
   await keep("official", { t, o: { patch: one(o.patch), shop: one(o.shop), events } }); return true;
 }
 
+/* coupons don't wait for the 4-hour slot: read once an hour by whoever asks first, and kept in one place, so every city, the pages and the phone
+   notices (push.js) show the same list. Each city asks that place at most every 5 minutes */
+const CPN_KEY = "https://cache.bdoct/coupons-v1";
+async function coupons() {
+  const key = new Request(CPN_KEY), hit = await caches.default.match(key); if (hit) return hit.json();
+  let S = await recall("cpn"); const now = Date.now();
+  if (!S || now - S.t > 55 * 6e4) { try { S = { t: now, L: await getCoupons() }; await keep("cpn", S); } catch (e) { console.error("coupons:", e && e.message); } } // no answer: asked again in 5 minutes
+  await caches.default.put(key, new Response(JSON.stringify(S), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } }));
+  return S;
+}
+async function withCoupons(t) { let S = null; try { S = await coupons(); } catch { /* the copy that came with the news stays */ } if (!S || !S.L || !S.L.length) return t; const j = JSON.parse(t); return j.at > S.t ? t : JSON.stringify({ ...j, coupons: S.L, cpAt: S.t }); }
+
 export const NEWS_KEY = "https://cache.bdoct/news-v6";
 export async function news() {
   const cache = caches.default;
@@ -51,13 +63,13 @@ export async function news() {
     let t = await hit.text();
     // this city was refused, but another one may have read the site since then
     if (t.includes('"official":{"error"')) { const o = await lastOfficial(); if (o) { t = JSON.stringify({ ...JSON.parse(t), official: o }); await cache.put(key, new Response(t, { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } })); } }
-    return new Response(t, { headers: head });
+    return new Response(await withCoupons(t), { headers: head });
   }
-  const [coupons, patches, events, official] = await Promise.all([getCoupons().catch(() => null), getPatches().catch(() => null), getEvents().catch(() => null),
+  const [cpn, patches, events, official] = await Promise.all([coupons().then((S) => S && S.L).catch(() => null), getPatches().catch(() => null), getEvents().catch(() => null),
     officialOrLast()]);
-  const ok = !!(coupons || patches || events);
-  const body = JSON.stringify({ at: Date.now(), coupons: coupons || [], patches: patches || [], events: events || [], official });
-  await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${coupons && events && official && !official.error && !official.saved ? Math.max(60, Math.round((nextSlot(Date.now()) - Date.now()) / 1000) + 60) : official.saved || official.error ? 3600 : 600}` } }));
+  const ok = !!(cpn || patches || events);
+  const body = JSON.stringify({ at: Date.now(), coupons: cpn || [], patches: patches || [], events: events || [], official });
+  await cache.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${cpn && events && official && !official.error && !official.saved ? Math.max(60, Math.round((nextSlot(Date.now()) - Date.now()) / 1000) + 60) : official.saved || official.error ? 3600 : 600}` } }));
   return new Response(body, { headers: head, status: ok ? 200 : 502 });
 }
 

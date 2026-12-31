@@ -7,7 +7,7 @@ let NEWS=LS.get("bdoct-news",null),newsAt=NEWS?LS.get("bdoct-news-at",0):0,newsB
 const NSLOT=4*36e5,NOFF=3*36e5,slotStart=t=>Math.floor((t-NOFF)/NSLOT)*NSLOT+NOFF;
 /* a saved copy without the official site's list (older version, or the site did not answer) is fetched again, at most every 10 min */
 let newsTry=0;
-const newsStale=()=>!NEWS||newsAt<slotStart(Date.now()-3*6e4)+3*6e4||(!offEvents().length&&Date.now()-newsTry>6e5);
+const newsStale=max=>!NEWS||newsAt<slotStart(Date.now()-3*6e4)+3*6e4||Date.now()-Math.max(newsAt,newsTry)>(max||36e5)||(!offEvents().length&&Date.now()-newsTry>6e5);
 /* the official site didn't let the server read it: the list this browser already had (pictures too) stays, for up to 6 days. The owner's browser also
    gives it back to the server, for everyone */
 let offBack=null;
@@ -15,11 +15,13 @@ function offKeep(j){const o=NEWS&&NEWS.official;if(j.official&&j.official.events
   const mine=o.events[0].d0!==undefined,t=mine?o.saved:NEWS.at||newsAt,raw=o.events.map(e=>({...e,days:e.d0!==undefined?e.d0:e.days})),gone=Math.floor((Date.now()-t)/864e5);if(!(gone<=6))return;
   j.official={...o,saved:t,events:raw.map(e=>({...e,d0:e.days,days:e.days==null?null:e.days-gone})).filter(e=>e.days==null||e.days>=0)};if(!o.saved||mine){offBack={t,o:{patch:o.patch,shop:o.shop,events:raw}};offGive()}}
 function offGive(){if(!offBack||!ME||!ME.admin)return;const b=offBack;offBack=null;api("news-keep",b).catch(()=>{})}
-function loadNews(){if(newsBusy)return newsBusy;if(!newsStale())return Promise.resolve(NEWS);
-  newsTry=Date.now();newsBusy=getPart("n","/api/news?v=2&s="+slotStart(Date.now()-3*6e4)).then(j=>{if(j&&(j.coupons||j.events)){cpnNotify(j);offKeep(j);NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
+/* coupons change at any hour: asked again after an hour, or after 3 minutes when the Coupons tab is opened */
+function loadNews(max){if(newsBusy)return newsBusy;if(!newsStale(max))return Promise.resolve(NEWS);
+  newsTry=Date.now();newsBusy=getPart("n","/api/news?v=2&s="+Math.floor(Date.now()/18e4)).then(j=>{if(j&&(j.coupons||j.events)){cpnNotify(j);offKeep(j);NEWS=j;newsAt=Date.now();LS.set("bdoct-news",j);LS.set("bdoct-news-at",newsAt);
     renderTabs();if(tab===CPN||tab===PEV){listDirty();render()}}return NEWS}).catch(()=>NEWS).finally(()=>{newsBusy=null});return newsBusy}
 setTimeout(loadNews,2500);
 (function newsTimer(){const n=Date.now(),t=slotStart(n)+NSLOT+3*6e4+Math.random()*12e4;setTimeout(()=>{if(document.visibilityState==="visible"||cpnOn())loadNews();newsTimer()},Math.min(t-n,2**31-1))})();
+setInterval(()=>{if(document.visibilityState==="visible"||cpnOn())loadNews()},6e5);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadNews(tab===CPN?18e4:0)});
 /* new-coupon notifications while the site/app is open; with it closed: 13k-push.js */
 const cpnOn=()=>LS.get("bdoct-cpn-notify",0)===1&&"Notification"in window&&Notification.permission==="granted";
 function cpnNotify(j){const codes=(j.coupons||[]).filter(c=>!c.exp||c.exp>Date.now()).map(c=>c.code),seen=LS.get("bdoct-cpn-seen",null);
@@ -31,7 +33,6 @@ function cpnNotify(j){const codes=(j.coupons||[]).filter(c=>!c.exp||c.exp>Date.n
 async function cpnToggle(){if(!("Notification"in window))return;
   if(cpnOn()){LS.set("bdoct-cpn-notify",0)}else{const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();if(p==="granted")LS.set("bdoct-cpn-notify",1)}
   if(tab===CPN)render()}
-const slotTimes=()=>{const s=slotStart(Date.now());return [0,1,2,3,4,5].map(i=>s+i*NSLOT).sort((a,b)=>new Date(a).getHours()-new Date(b).getHours()).map(t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false})).join(", ")};
 const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
 const dDate=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
 const activeCoupons=()=>((NEWS&&NEWS.coupons)||[]).filter(c=>!c.exp||c.exp>Date.now());
@@ -59,7 +60,7 @@ const newsWait=t=>`<div class="home"><h2>${t}</h2><p class="note">Loading…</p>
 /* ---- Coupons ---- */
 function couponList(){if(!NEWS)return `<div class="hint">Loading…</div>`;const cur=location.hash.slice(1),a=activeCoupons();
   return `<div class="hint">${a.length} active code${a.length===1?"":"s"} · click to copy</div>`+a.map(c=>`<div class="row ${"cpn-"+c.code===cur?"on":""}" data-go="cpn-${esc(c.code)}" data-copy="${esc(c.code)}"><span class="nm code">${esc(c.code)}</span><span class="sub">${c.exp?dur(c.exp-Date.now()):""}</span></div>`).join("")}
-function renderCoupons(code){const v=$("#view");loadNews();if(!NEWS){v.innerHTML=newsWait("Coupons");return}
+function renderCoupons(code){const v=$("#view");loadNews(18e4);if(!NEWS){v.innerHTML=newsWait("Coupons");return}
   const n=Date.now(),act=activeCoupons(),old=(NEWS.coupons||[]).filter(c=>c.exp&&c.exp<=n);
   const card=c=>{const gone=c.exp&&c.exp<=n,left=c.exp-n;
     /* one reward: icon and name side by side; several: the icons in a line and the names under them */
@@ -70,7 +71,7 @@ function renderCoupons(code){const v=$("#view");loadNews();if(!NEWS){v.innerHTML
       <div class="cpis${many?" many":""}">${many?`<div class="cpics">${c.items.map(x=>newsItem(x).replace(/^<(a|span) class="cpi"/,`<$1 class="cpi" title="${esc(x[2])}" aria-label="${esc(x[2])}"`)).join("")}</div><p>${names}</p>`:c.items.map(newsItem).join("")}</div>
       ${gone?"":`<div class="cpb"><button data-copy="${esc(c.code)}">Copy</button><button class="pri" data-redeem="${esc(c.code)}" title="${RDTIP}">Redeem</button></div>`}</div>`};
   /* the last card takes whatever is left of the last row */
-  const bellBox=`<div class="cpn cpbell"><div><b>New coupons</b><p>Checked every 4 hours (${slotTimes()} your time).${"Notification"in window?(Notification.permission==="denied"?" Notifications are blocked: allow them in your system or browser settings.":""):""}</p></div>${"Notification"in window?`<button id="cpnBell" class="${cpnOn()?"":"pri"}">${cpnOn()?"🔔 Notifications on: turn off":"🔔 Notify me"}</button>`:""}</div>`;
+  const bellBox=`<div class="cpn cpbell"><div><b>New coupons</b><p>Checked every hour.${"Notification"in window?(Notification.permission==="denied"?" Notifications are blocked: allow them in your system or browser settings.":""):""}</p></div>${"Notification"in window?`<button id="cpnBell" class="${cpnOn()?"":"pri"}">${cpnOn()?"🔔 Notifications on: turn off":"🔔 Notify me"}</button>`:""}</div>`;
   v.innerHTML=`<div class="home"><h2>Coupons</h2>
     <p class="note">Codes for the NA/EU servers. Redeem in game: <b>ESC › Adventurer Support › Redeem Coupon Code</b>, or press <b>Redeem</b> to use the official website.</p>
     ${act.length?"":`<p class="note">No active codes right now.</p>`}<div class="cpgrid" id="cpAct">${act.map(card).join("")}${bellBox}</div>${puHtml()}
