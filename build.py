@@ -60,7 +60,7 @@ t = t.replace("%%LIB%%", next((f"lib/{d.name}/" for d in (root / "public/lib").i
 # fetch a picture again when it changed on the site (a fixed icon, a new boss picture…)
 import json as _json
 man = {}
-for d in ("icons", "bosses", "buffs", "classes", "ui", "regions/city", "hero", "codex", "gather", "map/icons", "map/grind"):
+for d in ("icons", "bosses", "buffs", "classes", "ui", "regions/city", "hero", "carrack", "codex", "gather", "map/icons", "map/grind"):
     base = root / "public" / d
     if base.exists():
         for f in sorted(base.rglob("*")):
