@@ -196,7 +196,7 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>id==="donate"||id==="donate-thanks",id=>renderDonate(id==="donate-thanks"),1],
   [id=>/^boss-/.test(id)&&BBY[id.slice(5)],id=>{setTabVar("Boss Timer");renderBosses(id.slice(5))}],
   [id=>/^cat\//.test(id),id=>{const [,t,g]=id.split("/").map(x=>{try{return decodeURIComponent(x)}catch{return x}});if(TABS.includes(t))setTabVar(t);renderCat(tab,g||"")},1],
-  [id=>/^codex(\/|$)/.test(id),id=>{setTabVar(HOME);renderCodex(id)}],
+  [id=>/^codex(\/|$)/.test(id),id=>{setTabVar(TCX);renderCodex(id)}],
   [id=>/^tab\//.test(id),id=>{const t=decodeURIComponent(id.slice(4));history.replaceState(null,"","#");if(TABS.includes(t))setTabVar(t);renderItem("")},1],
   [id=>/^(lightstones|stones|fitness|skills|journals|afk|list|share)(\/|$)/.test(id),id=>{const a=id.split("/")[0],b=id.slice(a.length+1);setTabVar({lightstones:LST,stones:STN,fitness:FTT,skills:SKL,journals:JNL,afk:AFT,list:SLT,share:SLT}[a]);renderLib(b?decodeURIComponent(b):"")}],
   [id=>/^cpn-./.test(id),id=>{setTabVar(CPN);renderCoupons(id.slice(4))}],
