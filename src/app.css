@@ -1180,3 +1180,4 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .gslot.gsame{border:1.5px solid #ffffff30}.gsame img{filter:grayscale(1);opacity:.55}
 .gils{grid-column:4/-1;display:grid;gap:4px;min-width:0}.gils span{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}.gils img{width:26px;height:26px;flex:none}
 @media(max-width:640px){.gils{grid-column:3}}
+.gils .giq{grid-column:auto}

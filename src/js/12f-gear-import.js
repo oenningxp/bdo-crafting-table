@@ -8,23 +8,38 @@ const GIW={ready:"Getting ready…",nogame:"Open Black Desert to start.",minimiz
 /* the plain version of a weapon: "Fiery Sovereign X", "Storm Devoured Blackstar X" → "Sovereign X", "Blackstar X" */
 const giPlain=n=>String(n).replace(/^(Fiery|Storm Devoured|Earthshaking|Ultimate)\s+/,"");
 const giBest=(r,nameOf)=>{const L=r.ids.slice(0,Math.max(1,r.n||1)).filter(nameOf);return L.sort((a,b)=>nameOf(a).length-nameOf(b).length)[0]};
+/* what a piece's description said: its name and level, "HEX: Fiery Sovereign Kriegsmesser" → {id, lv: roman number, pl: +number} */
+const giNorm=t=>norm(String(t)).replace(/['’`´]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+function giSim(a,b){const m=a.length,n=b.length;if(!m||!n)return 0;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return 1-p[n]/Math.max(m,n)}
+function giTitle(L,items){let best=null;for(const l of L){const t=giNorm(l),m=/^(?:\S{1,2} )?(pri|duo|tri|tet|pen|hex|sep|oct|nov|dec|\d{1,2}) (.+)$/.exec(t),T=[[t,null],...(m?[[m[2],m[1]]]:[])];for(const [id,name] of items){const n=giNorm(name);for(const [x,pre] of T){if(Math.abs(x.length-n.length)>6)continue;const v=giSim(x,n);if(v>.84&&(!best||v>best.v)){const k=pre?PRIS.indexOf(pre.toUpperCase()):-1;best={v,id:+id,lv:k>=0?k+1:0,pl:pre&&k<0?+pre:0}}}}}return best}
+function giTipIn(m){const T=GI.tip=GI.tip||{},on=T[m.on]=T[m.on]||{};let at=m.at,hit=null;
+  if(m.on==="combat"){const c=myClsId(),L=GDB?Object.entries(GDB.it).filter(([id,it])=>+id<1e9&&(!it[3]||c===null||it[3].includes(c))):[],slot=GSLOTS.find(x=>x[0]===at);
+    hit=giTitle(m.L,L.filter(([,it])=>!slot||slot[2].includes(it[1])).map(([id,it])=>[id,it[0]]));if(hit&&!at){const S=GSLOTS.filter(x=>x[2].includes(GDB.it[hit.id][1]));at=S.length===1?S[0][0]:null}}
+  else if(LDB){hit=giTitle(m.L,Object.entries(LDB.it).map(([id,it])=>[id,it[0]]));if(hit&&!at){const R=(GI.life[m.on]||[]).filter(r=>r.ids.includes(hit.id));at=R.length===1?R[0].at||R[0].slot:null}}
+  if(hit&&at)on[at]=hit}
+const giTipped=(r,t)=>t?{...(r||{}),ids:[t.id],n:1,sure:true,v:1,lv:t.lv||(r&&!t.pl?r.lv:0)||0,pl:t.pl,ls:1}:r;
 /* ---- what was read, as rows: {k, lab, ids, id, lvs, lv, old:[id,lv], doubt} */
 function giCombat(){const o=[];if(!GDB||!GI.combat)return o;const E=giGear().eq||{},name=i=>(GDB.it[i]||[])[0];
-  for(const [k,lab] of GSLOTS){const r=GI.combat[k];if(!r)continue;const ids=r.ids.filter(name),c=GI.ch["c:"+k]||{},old=E[k];if(!ids.length){if(r.nocls)o.push({k:"c:"+k,slot:k,lab,none:"Pick your main class in Life skills, then import again."});continue}
+  for(const [k,lab] of GSLOTS){const r=giTipped(GI.combat[k],((GI.tip||{}).combat||{})[k]);if(!r)continue;const ids=r.ids.filter(name),c=GI.ch["c:"+k]||{},old=E[k];if(!ids.length){if(r.nocls)o.push({k:"c:"+k,slot:k,lab,none:"Pick your main class in Life skills, then import again."});continue}
     let id=c.id||giBest({...r,ids},name);if(!c.id&&old&&GDB.it[old[0]]&&giPlain(name(old[0]))===giPlain(name(id)))id=old[0]; // it already says Fiery: stays Fiery
-    const all=[...new Set([id,...ids])],lvs=lvOpts(GDB.it[id]),has=v=>lvs.some(x=>x[0]===v),read=r.lv?15+r.lv:null,lv=c.lv!=null&&has(c.lv)?c.lv:read!=null&&has(read)?read:old&&old[0]===id&&has(old[1])?old[1]:0;
-    o.push({k:"c:"+k,slot:k,lab,ids:all,id,name,lvs,lv,old,off:c.off,doubt:c.id?0:ids.length>1&&giPlain(name(ids[0]))!==giPlain(name(ids[ids.length-1]))||!r.sure&&r.v<.6,lvd:c.lv==null&&lvs.length>1&&(!r.lv||!r.ls)})}
+    const all=[...new Set([id,...ids])],lvs=lvOpts(GDB.it[id]),has=v=>lvs.some(x=>x[0]===v),read=r.lv?15+r.lv:r.pl||null,lv=c.lv!=null&&has(c.lv)?c.lv:read!=null&&has(read)?read:old&&old[0]===id&&has(old[1])?old[1]:0;
+    o.push({k:"c:"+k,slot:k,lab,ids:all,id,name,lvs,lv,old,off:c.off,doubt:c.id?0:ids.length>1&&giPlain(name(ids[0]))!==giPlain(name(ids[ids.length-1]))||!r.sure&&r.v<.6,lvd:c.lv==null&&lvs.length>1&&(r.pl?r.pl<2:!r.lv||!r.ls)})}
   return o}
-function giLife(sk){const o=[];if(!LDB)return o;const S=lSet(sk),used=new Set(),name=i=>(LDB.it[i]||[])[0];(GI.life[sk]||[]).forEach((r,n)=>{
+function giLife(sk){const o=[];if(!LDB)return o;const S=lSet(sk),used=new Set(),name=i=>(LDB.it[i]||[])[0];(GI.life[sk]||[]).forEach(r0=>{const r=giTipped(r0,((GI.tip||{})[sk]||{})[r0.at||r0.slot]);
     for(const [k,lab,t,f] of lBoard(sk)){if(used.has(k)||(r.slot||"")!==(k.slice(0,3)==="art"?k:""))continue;const ids=r.ids.filter(i=>LDB.it[i]&&t.includes(LDB.it[i][1])&&(!f||lFits(LDB.it[i],f)));if(!ids.length)continue;used.add(k);
-      const c=GI.ch[`l:${sk}:${k}`]||{},id=c.id||ids[0],N=LDB.it[id][3].length,lvs=N>1?lEnh(N).map((x,i)=>[i,x]):[[0,"Base"]],read=r.lv?(N>=21?15+r.lv:r.lv):null,old=S.eq[k],lv=c.lv!=null&&c.lv<N?c.lv:read!=null&&read<N?read:old&&old[0]===id&&old[1]<N?+old[1]||0:0;
-      o.push({k:`l:${sk}:${k}`,slot:k,lab,ids,id,name,lvs,lv,old,off:c.off,doubt:!c.id&&ids.length>1,lvd:c.lv==null&&N>1&&(!r.lv||!r.ls)});break}});
+      const c=GI.ch[`l:${sk}:${k}`]||{},id=c.id||ids[0],N=LDB.it[id][3].length,lvs=N>1?lEnhOf(LDB.it[id]).map((x,i)=>[i,x]):[[0,"Base"]],read=r.lv?(N>=21?15+r.lv:r.lv):r.pl||null,old=S.eq[k],lv=c.lv!=null&&c.lv<N?c.lv:read!=null&&read<N?read:old&&old[0]===id&&old[1]<N?+old[1]||0:0;
+      o.push({k:`l:${sk}:${k}`,slot:k,lab,ids,id,name,lvs,lv,old,off:c.off,doubt:!c.id&&ids.length>1,lvd:c.lv==null&&N>1&&(r.pl?r.pl<2:!r.lv||!r.ls)});break}});
   return o}
 function giCrystals(){const o=[];if(!GI.cr||!GDB||!LDB)return o;const name=i=>(GDB.st.cr[i]||LDB.cr[i]||[])[0];for(const n of CRS){const r=GI.cr.o[n];if(!r)continue;const ids=r.ids.filter(name),c=GI.ch["r:"+n]||{};if(ids.length)o.push({k:"r:"+n,n,ids,id:c.id||giBest({...r,n:1,ids},name),name,doubt:!c.id&&ids.length>1})}return o}
 /* lightstones, read from the description of each artifact: [{k, on, art, lab, ids}] */
 const giStoneDb=on=>on==="combat"?GDB&&GDB.st.cr:LDB&&LDB.cr;
-function giStones(on){const o=[],S=(GI.ls||{})[on]||{},db=giStoneDb(on);if(!db)return o;for(const art of ["art1","art2"]){const ids=(S[art]||[]).filter(i=>db[i]);if(ids.length)o.push({k:`s:${on}:${art}`,art,lab:`Artifact ${art.slice(3)}`,ids,off:(GI.ch[`s:${on}:${art}`]||{}).off,name:i=>db[i][0]})}return o}
-const giStoneRows=on=>giStones(on).map(r=>`<div class="gir gist2${r.off?" off":""}"><label class="gic"><input type="checkbox" data-gk="${r.k}" data-gf="off"${r.off?"":" checked"} aria-label="Import the lightstones of ${r.lab.toLowerCase()}"></label><span></span><span class="gis">${r.lab}<small>lightstones</small></span><div class="gils">${r.ids.map(i=>`<span>${crIcon(i)}${esc(r.name(i))}</span>`).join("")}${r.ids.length<2?`<small class="giq">Only one was read. If it has two, point at it again.</small>`:""}</div></div>`).join("");
+const giStoneName=(on,i)=>((giStoneDb(on)||{})[i]||(GDB&&GDB.st.cr[i])||[])[0];
+/* the set's name says which stones the other artifact holds, when only one was read */
+function giStones(on){const o=[],S=(GI.ls||{})[on]||{},arts=["art1","art2"],set=(GI.lset||{})[on],own=on==="combat"?(GI.combat||{}):Object.fromEntries((GI.life[on]||[]).filter(r=>r.slot).map(r=>[r.slot,r]));if(!giStoneDb(on))return o;const V={};for(const a of arts)V[a]=(S[a]||[]).filter(i=>giStoneName(on,i));
+  const miss=arts.filter(a=>!V[a].length),C=set&&((on==="combat"?GDB.st.ls:LDB.ls).find(x=>x[0]===set)||[])[1];if(C&&miss.length===1&&own[miss[0]]){const have=arts.flatMap(a=>V[a]),amp=have.some(i=>/^Amplified/.test(giStoneName(on,i))),rest=C.map(q=>Array.isArray(q)?q:[q]);for(const i of have){const n=rest.findIndex(q=>q.includes(i));if(n>=0)rest.splice(n,1)}
+    const L=rest.map(q=>(amp&&q[1]&&giStoneName(on,q[1])?q[1]:q.find(i=>giStoneName(on,i)))).filter(Boolean);if(L.length&&L.length<=2){V[miss[0]]=L;o.fill1=miss[0]}}
+  for(const art of arts)if(V[art].length)o.push({k:`s:${on}:${art}`,art,lab:`Artifact ${art.slice(3)}`,ids:V[art],set:o.fill1===art,off:(GI.ch[`s:${on}:${art}`]||{}).off,name:i=>giStoneName(on,i)});return o}
+const giStoneRows=on=>{const L=giStones(on),set=(GI.lset||{})[on];return L.map(r=>`<div class="gir gist2${r.off?" off":""}${r.set&&!r.off?" ask":""}"><label class="gic"><input type="checkbox" data-gk="${r.k}" data-gf="off"${r.off?"":" checked"} aria-label="Import the lightstones of ${r.lab.toLowerCase()}"></label><span></span><span class="gis">${r.lab}<small>lightstones</small></span><div class="gils">${r.ids.map(i=>`<span>${crIcon(i)}${esc(r.name(i))}</span>`).join("")}${r.set?`<small class="giq">Filled in from the set. Point at this artifact in the game to be sure.</small>`:r.ids.length<2?`<small class="giq">Only one was read. If it has two, point at it again.</small>`:""}</div></div>`).join("")+(L.length&&set?`<p class="note giset">Lightstone set in the game: <b>${esc(set)}</b></p>`:"")};
 const giIsLife=i=>!!(LDB.cr[i]&&!LDB.cr[i][1]);
 function giLevels(){return LS_NAMES.map(n=>{const k=n.toLowerCase(),r=GI.lv&&GI.lv[k];if(!r)return null;const c=GI.ch["v:"+k]||{};return{k:"v:"+k,sk:k,lab:n,n:lvToN(r.lv),pct:r.pct,old:SKILLS[k]||0,op:+((LIFE.pct||{})[k])||0,off:c.off}}).filter(Boolean)}
 /* the gear as it is now, with what was changed on the Gear tab and not saved yet */
@@ -42,7 +57,7 @@ function giHtml(){const C=giCombat(),V=giLevels(),R=giCrystals(),LK=Object.keys(
       <label class="chk"><input type="checkbox" data-gu="c"${U.c?" checked":""}> Use as my combat crystals</label>${U.c&&lost?`<p class="note">${lost} of them only count with the gear that opens their slot (a Fiery or Storm Devoured awakening weapon, purple accessories).</p>`:""}
       ${nl?`<label class="giul">Use the ${nl} life crystals for <select data-gu="l"><option value="">nothing</option><option value="*"${U.l==="*"?" selected":""}>every life skill</option>${Object.entries(LSKN).map(([k,n])=>`<option value="${k}"${U.l===k?" selected":""}>${n}</option>`).join("")}</select></label>`:""}`};
   return `<div class="gist" aria-live="polite"><span class="${GI.on?"live":""}">${esc(GI.done?"Applied and saved.":GI.err||(GI.on?GIW[GI.st]||GIW.ready:GI.why&&GIW[GI.why]||(any?"Stopped. Check what was read and apply.":"Stopped.")))}</span>${GI.on?`<button type="button" data-gi="stop">Stop reading</button>`:GI.done?"":`<button type="button" data-gi="start">${any?"Read more":"Start"}</button>`}</div>
-  ${any?"":`<ol class="jihow"><li>In the game, use windowed or borderless mode and English text.</li><li><b>Combat gear:</b> open your Inventory (I), with the Equipment window beside it.</li><li><b>Life gear:</b> in the same window, click the sickle and pick a life skill. Go through as many as you want.</li><li><b>Crystals:</b> open Transfusion and choose the preset you want.</li><li><b>Life skill levels:</b> open My Information (P) and click the sickle.</li><li><b>Lightstones:</b> with the gear or life gear open, keep the mouse on each artifact for two seconds.</li><li>For the rest, move the mouse off the window. What was read gets a check over the game. Then come back here.</li></ol>`}
+  ${any?"":`<ol class="jihow"><li>In the game, use windowed or borderless mode and English text.</li><li><b>Combat gear:</b> open your Inventory (I), with the Equipment window beside it.</li><li><b>Life gear:</b> in the same window, click the sickle and pick a life skill. Go through as many as you want.</li><li><b>Crystals:</b> open Transfusion and choose the preset you want.</li><li><b>Life skill levels:</b> open My Information (P) and click the sickle.</li><li><b>Lightstones:</b> with the gear or life gear open, keep the mouse on an artifact for two or three seconds. It also works on any piece that wasn't read right.</li><li>For the rest, move the mouse off the window. What was read gets a check over the game. Then come back here.</li></ol>`}
   ${sec("Combat gear",C.map(giRow).join("")+giStoneRows("combat"),"Sovereign weapons come in as the normal version. If yours has Garmoth's Heart, switch it here or later on the Gear tab.")}
   ${LK.map(sk=>sec(`Life gear · ${esc(LSKN[sk])}`,giLife(sk).map(giRow).join("")+giStoneRows(sk))).join("")}
   ${R.length?sec(`Crystals${GI.cr.name?` · ${esc(GI.cr.name)}`:""} (${R.length})`,crs()):""}
@@ -65,7 +80,8 @@ if(JIS)JIS.on(m=>{if(!GI||!GI.on)return;
   if(m.t==="g-combat"){GI.combat=Object.assign({},GI.combat,m.o);GI.st="found"}
   else if(m.t==="g-life"){GI.life[m.sk]=m.L;GI.st="found"}
   else if(m.t==="g-crystals"){GI.cr={o:m.o,name:m.name};GI.use=null;for(const k in GI.ch)if(k[0]==="r")delete GI.ch[k];GI.st="found"}
-  else if(m.t==="g-stones"){GI.ls=GI.ls||{};GI.ls[m.on]=Object.assign({},GI.ls[m.on],{[m.art]:m.ids});GI.st="found"}
+  else if(m.t==="g-tip"){giTipIn(m);GI.st="found"}
+  else if(m.t==="g-stones"){GI.ls=GI.ls||{};GI.ls[m.on]=Object.assign({},GI.ls[m.on],{[m.art]:m.ids});if(m.set){GI.lset=GI.lset||{};GI.lset[m.on]=m.set}GI.st="found"}
   else if(m.t==="g-levels"){GI.lv=Object.assign({},GI.lv,m.o);GI.st="found"}
   else if(m.t==="error"){GI.st=GIW[m.why]?m.why:"screen"}
   else if(m.t==="stopped"){GI.on=false;GI.why=["window","crash"].includes(m.why)?(m.why==="crash"?"reader":"window"):""}

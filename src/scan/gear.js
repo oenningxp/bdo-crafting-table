@@ -10,6 +10,7 @@ const J=root.JournalReader,plain=J.plain;
 const EQ_AT={helmet:[33,71],armor:[149,71],ear1:[-15,114],ear2:[-48,169],ring1:[197,114],ring2:[230,169],alch:[91,216],shoes:[-48,275],gloves:[230,275],belt:[-15,328],neck:[197,328],main:[33,369],awak:[91,379],sub:[149,369]};
 /* the life skill board sits lower and has its own circle; the two artifacts are skipped, the bottom row holds the orb and the skill's tool */
 const LF_AT={helmet:[55,116],armor:[126,116],ear1:[-7,150],ear2:[-49,204],ring1:[188,150],ring2:[229,204],alch:[91,257],shoes:[-49,311],gloves:[229,311],belt:[-7,365],neck:[188,365],knot:[91,399],orb:[-45,466],tool:[235,466]},GT_AT={t100:[-45,536],t101:[9,536],t104:[63,536],t105:[117,536],t103:[171,536],t102:[225,536]}; // gathering tools, the row under the board
+const FI_AT={t200:[-45,536],t201:[9,536],t202:[63,536]}; // fishing: rod, float, harpoon
 const ART={eq:{art1:[-59,221],art2:[239,221]},life:{art1:[-59,257],art2:[240,257]}};
 const EQ_T={helmet:[1],armor:[2],gloves:[3],shoes:[4],main:[5],awak:[6],sub:[7],neck:[9],ear1:[11],ear2:[11],ring1:[8],ring2:[8],belt:[10],alch:[12]};
 /* crystal slots, from the middle of "Preset List": the site's slot number → place. 15 is the one in the middle, 1 and 2 the two an awakening weapon opens, 30–35 the row of the accessories */
@@ -31,12 +32,13 @@ function readNumeral(T,p){/* p: 40x28 rgba → [level, points, lead over the nex
 const N=28,MASKS=[],SMALL=[];
 function masks(){for(let k=0;k<12;k++){const o=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(k&&y<10&&x<11||k&&y>=19&&x>=17)continue;if(k>1&&STROKES[k-2](20+(x-13.5)*1.19,14+(y-13.5)*1.19)<GL/2+1.9)continue;o.push(y*N+x)}MASKS[k]=o;
   const c=new Uint8Array(196);for(const i of o)c[(i/N>>1)*14+(i%N>>1)]++;const q=[];c.forEach((v,i)=>{if(v>=3)q.push(i)});SMALL[k]=q}
+  /* 13: without the band where +10 is written */{const o=[],c=new Uint8Array(196);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(y<9||y>18){o.push(y*N+x);c[(y>>1)*14+(x>>1)]++}MASKS[13]=o;SMALL[13]=[];c.forEach((v,i)=>{if(v>=3)SMALL[13].push(i)})}
   /* 12: only the corner where a Sethra's or Marsh's artifact says what it is for */MASKS[12]=[];SMALL[12]=[];for(let y=0;y<11;y++)for(let x=0;x<12;x++)MASKS[12].push(y*N+x);for(let y=0;y<6;y++)for(let x=0;x<6;x++)SMALL[12].push(y*14+x)}
 function normed(a,M){const n=M.length,o=new Float32Array(n*3);let q=0;for(let c=0;c<3;c++){let m=0;for(let i=0;i<n;i++)m+=a[M[i]*3+c];m/=n;for(let i=0;i<n;i++){const v=a[M[i]*3+c]-m;o[c*n+i]=v;q+=v*v}}q=1/Math.sqrt(q+1e-6);for(let i=0;i<o.length;i++)o[i]*=q;return o}
 const half=a=>{const o=new Float32Array(588);for(let y=0;y<14;y++)for(let x=0;x<14;x++)for(let c=0;c<3;c++){const i=(y*2*N+x*2)*3+c;o[(y*14+x)*3+c]=(a[i]+a[i+3]+a[i+N*3]+a[i+N*3+3])/4}return o};
 const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
 function Sheet(d,w,n){const raw=[],memo=new Map();const get=c=>raw[c]??=(()=>{const o=new Float32Array(N*N*3),X=c%w*32,Y=(c/w|0)*32;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=((Y+y+2)*w*32+X+x+2)*4,j=(y*N+x)*3;o[j]=d[i];o[j+1]=d[i+1];o[j+2]=d[i+2]}return o})();
-  return{mean:c=>{const a=get(c);let s=0,n=0;for(let y=4;y<24;y++)for(let x=4;x<24;x++)for(let k=0;k<3;k++){s+=a[(y*N+x)*3+k];n++}return s/n},full:(c,m)=>{const k=c*32+m;let v=memo.get(k);if(!v)memo.set(k,v=normed(get(c),MASKS[m]));return v},small:(c,m)=>{const k=c*32+16+m;let v=memo.get(k);if(!v)memo.set(k,v=normed(half(get(c)),SMALL[m]));return v}}}
+  return{full:(c,m)=>{const k=c*32+m;let v=memo.get(k);if(!v)memo.set(k,v=normed(get(c),MASKS[m]));return v},small:(c,m)=>{const k=c*32+16+m;let v=memo.get(k);if(!v)memo.set(k,v=normed(half(get(c)),SMALL[m]));return v}}}
 /* p: 56x56 rgba around the slot → the pictures that look most like it: [[cell, 0…1]…] */
 function look1(sheet,p,cells,m){const V=[],at=(x,y,c)=>{const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=(y0*56+x0)*4+c;return(p[i]*(1-fx)+p[i+4]*fx)*(1-fy)+(p[i+224]*(1-fx)+p[i+228]*fx)*fy};
   const cut=(dx,dy,r)=>{const o=new Float32Array(N*N*3);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=27.5+dx+(x-13.5)/16*r,Y=27.5+dy+(y-13.5)/16*r;for(let c=0;c<3;c++)o[(y*N+x)*3+c]=at(X,Y,c)}return o};
@@ -53,7 +55,7 @@ function grade(p){let best=null;for(let r=17;r<=23;r+=.5){const C=[];for(let t=-
   const [r,g,b]=best.m;if(best.v<28||best.near<.5)return 0;if(b>r&&r>g+15)return 6;if(b>g&&b>r+20)return 3;if(g>r&&g>b)return 2;if(r>g+45&&g-b<35)return 5;if(r>=g&&g>b+25)return 4;return 0}
 function GearReader(env,data,emit,flags){
   const cls=+((flags.find(f=>/^@c\d+$/.test(f))||"@c-1").slice(2));
-  let D=null,sheet=null,T=null,fr=null,g=null,busy=false,wins={},lastLook=-1e9,prev={},seen={},marks={},total={eq:0,cr:0,life:{},lv:0},arts={},stones={};
+  let D=null,sheet=null,T=null,fr=null,g=null,busy=false,wins={},lastLook=-1e9,prev={},seen={},marks={},total={eq:0,cr:0,life:{},lv:0},arts={},spots={},stones={},tip=null,told=0;
   const P=env.canvas(56,56),pg=P.getContext("2d",{willReadFrequently:true});
   const ready=(async()=>{D=await(await fetch("/"+FILES.data)).json();const b=await createImageBitmap(await(await fetch("/"+FILES.img)).blob()),c=env.canvas(b.width,b.height),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(b,0,0);
     sheet=Sheet(x.getImageData(0,0,b.width,b.height).data,D.w,D.n);T=numerals();masks()})();
@@ -87,29 +89,52 @@ function GearReader(env,data,emit,flags){
   const part=(w,a)=>sig(w.x+a[0]*w.s,w.y+a[1]*w.s,a[2]*w.s,a[3]*w.s);
   /* ---- the readers */
   const byCell=L=>{const M=new Map();for(const x of L){const a=M.get(x[1]);a?a.push(x):M.set(x[1],[x])}return M};
-  function pick(p,L,lv,min,G){if(!L.length)return null;const M=byCell(L),C=[...M.keys()];let R=null;R=look1(sheet,p,C,lv?lv+1:1);
-    if(R[0][1]<min)return null;let near=R.filter(x=>R[0][1]-x[1]<.035).slice(0,4);if(G){/* almost the same picture: the colour of the frame decides */const q=near.filter(x=>M.get(x[0]).some(i=>i[3]===G));if(q.length)near=q}return{ids:near.flatMap(x=>M.get(x[0]).map(i=>i[0])).slice(0,12),n:M.get(near[0][0]).length,sure:near.length===1&&M.get(near[0][0]).length===1,v:+near[0][1].toFixed(3)}}
+  function pick(p,L,lv,min,G,mk){if(!L.length)return null;const M=byCell(L),C=[...M.keys()];let R=null;R=look1(sheet,p,C,mk!=null?mk:lv?lv+1:1);
+    if(R[0][1]<min)return null;let near=R.filter(x=>R[0][1]-x[1]<.035).slice(0,4);if(G){/* almost the same picture: the colour of the frame decides */const q=near.filter(x=>M.get(x[0]).some(i=>i[3]===G));if(q.length)near=q}/* one picture shared by items of different grades: the same */const of=x=>{const a=M.get(x[0]),q=G?a.filter(i=>i[3]===G):[];return q.length?q:a};return{ids:near.flatMap(x=>of(x).map(i=>i[0])).slice(0,12),n:of(near[0]).length,sure:near.length===1&&of(near[0]).length===1,v:+near[0][1].toFixed(3)}}
   const level=(p,q)=>{let [n,v,d]=readNumeral(T,mid(p));if(q){const z=readNumeral(T,mid(q));if(z[1]>v)[n,v,d]=z}return v>-420?[n,d>60?1:0]:[0,1]};
-  function readCombat(w){const o={},M=[];for(const k in EQ_T){const p=slot(w,EQ_AT[k]),[lv,ls]=k==="alch"?[0,1]:level(p,spot(w,EQ_AT[k])),G=k==="alch"?0:grade(p),wep=["main","awak","sub"].includes(k),t=EQ_T[k];
-      let L=D.it.filter(x=>t.includes(x[2])&&(!x[4]||cls<0||x[4].includes(cls)));if(wep&&cls<0)L=[];const LG=G?L.filter(x=>x[3]===G):[];let r=null;
-      if(wep&&G===6&&LG.length&&lv)r={ids:LG.map(x=>x[0]),n:LG.length,v:1,sure:false,fam:1};else r=(LG.length&&pick(p,LG,lv,LG.length<4?.3:.5))||pick(p,L,lv,.6,G);
-      if(r){o[k]={...r,lv,ls,g:G};M.push(at(w,EQ_AT[k],r.sure&&ls))}else if(wep&&cls<0&&lv)o[k]={ids:[],lv,ls,g:G,nocls:1}}
+  /* "+7": white digits with a red outline. Only white next to red counts, so a pale icon isn't taken for a number */
+  async function plus(w,at){const a=await plus1(w,at,5);if(!a)return a===null?plus1(w,at,7).then(b=>b||0):0;if(a>1)return a;const b=await plus1(w,at,7);return b||a}
+  async function plus1(w,[x,y],z0){const k=z0/w.s,X=w.x+x*w.s,Y=w.y+y*w.s,W=Math.round(38*w.s*k),H=Math.round(17*w.s*k),c=env.canvas(W+40,H+40),z=c.getContext("2d",{willReadFrequently:true});z.fillStyle="#fff";z.fillRect(0,0,W+40,H+40);z.imageSmoothingQuality="high";z.drawImage(fr,X-19*w.s,Y-8.5*w.s,38*w.s,17*w.s,20,20,W,H);
+    const d=z.getImageData(20,20,W,H),q=d.data,R=new Uint8Array(W*H);let red=0;for(let i=0;i<R.length;i++)if(q[i*4]>140&&q[i*4+1]<100&&q[i*4+2]<95){R[i]=1;red++}if(red/R.length<.05)return 0;
+    const near=(a,b)=>{for(const m of [4,8,12])if(R[b*W+Math.min(W-1,a+m)]||R[b*W+Math.max(0,a-m)]||R[Math.min(H-1,b+m)*W+a]||R[Math.max(0,b-m)*W+a])return 1;return 0};
+    for(let b=0;b<H;b++)for(let a=0;a<W;a++){const i=(b*W+a)*4,v=Math.min(q[i],q[i+1],q[i+2]);q[i]=q[i+1]=q[i+2]=v>105&&near(a,b)?Math.max(0,255-(v-105)*3):255}z.putImageData(d,20,20);
+    const t=(await env.ocr(c,"line")).map(l=>l.text).join(" ").replace(/[Oo]/g,"0").replace(/[lI|]/g,"1"),m=/(\d{1,2})\s*$/.exec(t.replace(/[^\d+ ]/g,"").trim());if(!m)emit({t:"log",msg:"plus not read: "+t.slice(0,20)});return m&&+m[1]>0&&+m[1]<=15?+m[1]:null}
+  async function readCombat(w){const o={},M=[];for(const k in EQ_T){const p=slot(w,EQ_AT[k]),[lv,ls]=k==="alch"?[0,1]:level(p,spot(w,EQ_AT[k])),G=k==="alch"?0:grade(p),wep=["main","awak","sub"].includes(k),t=EQ_T[k];
+      const pl=!lv&&k!=="alch"?await plus(w,EQ_AT[k]):0;let L=D.it.filter(x=>t.includes(x[2])&&(!x[4]||cls<0||x[4].includes(cls)));if(wep&&cls<0)L=[];const LG=G?L.filter(x=>x[3]===G):[];let r=null;
+      if(wep&&G===6&&LG.length&&lv)r={ids:LG.map(x=>x[0]),n:LG.length,v:1,sure:false,fam:1};else r=(LG.length&&pick(p,LG,lv,LG.length<4?.3:.5))||pick(p,L,lv,.6,G,pl?13:null);
+      if(!grey(p)||r)spots[k]={q:EQ_AT[k]};if(r){o[k]={...r,lv,ls,g:G,pl};M.push(at(w,EQ_AT[k],r.sure&&ls))}else if(wep&&cls<0&&lv)o[k]={ids:[],lv,ls,g:G,nocls:1}}
     return{o,M}}
   /* the two artifacts: by their picture, then by the symbol in its corner (in the combat window a badge covers the symbol: the page asks) */
   function readArts(w,life){const o={},M=[],L=(life?D.life:D.it).filter(x=>x[2]===17),by=byCell(L);for(const k of ["art1","art2"]){const q=ART[life?"life":"eq"][k],p=slot(w,q);if(grey(p))continue;const R=look1(sheet,p,[...by.keys()],life?0:1);if(R[0][1]<.6)continue;let C=R.filter(x=>R[0][1]-x[1]<(life?.16:.05)).map(x=>x[0]),v=R[0][1];
       if(life&&C.length>1){const Z=look1(sheet,p,C,12);C=Z.filter(x=>Z[0][1]-x[1]<.035).map(x=>x[0])}
-      o[k]={ids:C.flatMap(c=>by.get(c).map(i=>i[0])).slice(0,12),n:1,sure:C.length===1,v:+v.toFixed(3),lv:0,ls:1};const m=by.get(C[0])[0][1];arts[k]={q,cell:m,life};M.push({...at(w,q,o[k].sure),art:k})}return{o,M}}
+      o[k]={ids:C.flatMap(c=>by.get(c).map(i=>i[0])).slice(0,12),n:1,sure:C.length===1,v:+v.toFixed(3),lv:0,ls:1};const m=by.get(C[0])[0][1];arts[k]=spots[k]={q,cell:m,life,art:1};M.push({...at(w,q,o[k].sure),art:k})}return{o,M}}
   const inner=(d,W,a,b)=>{let s=0,n=0;for(let y=a;y<b;y++)for(let x=a;x<b;x++){const i=(y*W+x)*4;s+=d[i]+d[i+1]+d[i+2];n+=3}return s/n};
-  /* pointing at an artifact lights it up and opens its description beside the window: the lightstones in it are read by name */
-  async function readStones(w){const W=w.f||w;for(const k in arts){const a=arts[k],p=spot(W,a.q),t=sheet.mean(a.cell);if(inner(p,56,16,40)<t*1.22){a.on=0;continue}if(a.done||(a.on=(a.on||0)+1)<2)continue;
-      const left=W.x-400*W.s>0,q=crop(W.x+(left?-352:345)*W.s,W.y-70*W.s,W.x+(left?-92:640)*W.s,W.y+430*W.s,2.4/W.s),ids=[],N=(a.life?D.lls:D.ls).map(x=>[x[0],plain(x[1])]);
-      for(const l of await env.ocr(q.c,"block")){const c=plain(l.text),i=c.search(/(amplified|ampl\w+) l|l\w{2,4}tst\w+ of|lightst/);if(i<0||/combination|effect/.test(c))continue;const s=a.life?c.slice(i).replace(/^ampl\w+ /,""):c.slice(i);let b=null,bv=0;for(const [id,n] of N){const v=J.sim(s,n);if(v>bv){bv=v;b=id}}if(bv>.8&&ids.length<2)ids.push(b);else emit({t:"log",msg:`stone ${bv.toFixed(2)} ${s.slice(0,50)}`})}
-      if(!ids.length){if(++a.bad>3)a.done=1;else a.bad=a.bad||1;continue}
-      a.done=1;stones[(a.sk||"combat")+k]=ids.length;emit({t:"g-stones",on:a.sk||"combat",art:k,ids});return true}return false}
+  /* an item's description is open beside the window: its frame is one coloured line, dark inside, right where the window begins */
+  function tipOpen(w){const x0=Math.round(w.x-97*w.s),n=Math.round(10*w.s);if(x0<4)return false;const y0=Math.round(w.y+80*w.s),h=Math.round(150*w.s),d=g.getImageData(x0,y0,n,h).data;let best=0;for(let x=2;x<n;x++){let c=0;for(let y=0;y<h;y+=3){const i=(y*n+x)*4,l=i-8;if(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>45&&Math.max(d[l],d[l+1],d[l+2])<100)c++}best=Math.max(best,c)}return best>h/3*.8}
+  /* pointing at a piece opens its description, and the piece glows: its name, its level and, in an artifact, the lightstones and the set they
+     make are read there. Which piece it is: the one that glows (the glow pulses, so its brightest moment counts) */
+  async function readTip(W){const w=W.f||W,K=Object.keys(spots);if(!K.length)return false;const open=tipOpen(w);
+    for(const k of K){const a=spots[k];a.b=inner(spot(w,a.q),56,14,42);a.min=Math.min(a.min||1e9,a.b)}
+    for(const k of K){const a=spots[k],o=a.art&&spots[k==="art1"?"art2":"art1"];a.now=Math.max(a.b/a.min,o&&o.cell===a.cell?a.b/o.b:1);a.max=open?Math.max(a.max||1,a.now):1}
+    if(!open){tip=null;return false}
+    const s=sig(w.x-352*w.s,w.y+30*w.s,255*w.s,300*w.s);if(!tip||diff(tip.s,s)>7){tip={s,n:0};return false}
+    tip.n++;const on=W.sk||"combat";
+    if(!tip.ids){const life=!!W.sk,q=crop(w.x-405*w.s,w.y-75*w.s,w.x-93*w.s,w.y+430*w.s,2.4/w.s),ids=[],N=(life?D.lls:D.ls).map(x=>[x[0],plain(x[1])]),S=(life?D.lsets:D.sets).map(x=>[x,plain(x)]);let combo=0;tip.ids=ids;tip.L=[];
+      const top=(t,L)=>{let b=null,v=0;for(const [id,n] of L){const z=J.sim(t,n);if(z>v){v=z;b=id}}return[b,v]};
+      for(const l of await env.ocr(q.c,"block")){const c=plain(l.text),i=c.search(/ampl\w* l|l\w{2,4}tst\w+ of|lightst|iridesc/);if(/equipped|ltem eq|item eq/.test(c)){tip.eq=1;continue}if(/combination|bination eff/.test(c)){combo=1;continue}
+        if(combo){combo=0;const [b,v]=top(c,S);if(v>.75)tip.set=b;else emit({t:"log",msg:`set ${v.toFixed(2)} ${c.slice(0,50)}`});continue}
+        if(i<0){if(c.length>5&&tip.L.length<16)tip.L.push(l.text.slice(0,80));continue}const [b,v]=top(life?c.slice(i).replace(/^ampl\w+ /,""):c.slice(i),N);if(v>.8&&ids.length<2)ids.push(b);else emit({t:"log",msg:`stone ${v.toFixed(2)} ${c.slice(i,i+50)}`})}}
+    const R=K.map(k=>[k,spots[k].max]).sort((a,b)=>b[1]-a[1]);let k=R[0][1]>1.05&&(R.length<2||R[0][1]>R[1][1]+.03)?R[0][0]:null;const AK=Object.keys(arts);
+    if(tip.k){/* moved to a piece with the same text, like the other artifact */if(!k||k===tip.k||spots[k].now<1.06||spots[tip.k].now>1.03){tip.o=0;return false}if((tip.o=(tip.o||0)+1)<2)return false}
+    else if(tip.told)return false;
+    if(!k&&tip.ids.length)k=AK.length===1?AK[0]:tip.n>7?AK.find(x=>!arts[x].done)||null:null;
+    if(!k&&(tip.n<8||!tip.eq))return false;
+    /* no glow seen: the page looks for the name among what it has */tip.told=1;tip.k=k;for(const x of K)spots[x].max=1;told++;emit({t:"g-tip",on,at:k,L:tip.L});
+    if(tip.ids.length&&k&&spots[k].art){spots[k].done=1;stones[on+k]=tip.ids.length;emit({t:"g-stones",on,art:k,ids:tip.ids,set:tip.set})}return true}
   const at=(w,[x,y],ok)=>({t:ok?"ok":"no",x:(w.x+(x+15)*w.s)/fr.width,y:(w.y+(y+15)*w.s)/fr.height,r:8*w.s/fr.height,k:w.s/fr.height});
   const grey=p=>{let s=0,n=0;for(let y=14;y<42;y++)for(let x=14;x<42;x++){const i=(y*56+x)*4;s+=Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2]);n++}return s/n<9};
   async function readLife(w){const q=crop(w.x+14*w.s,w.y+36*w.s,w.x+150*w.s,w.y+62*w.s,2.4/w.s),t=plain((await env.ocr(q.c,"line")).map(l=>l.text).join(" ")),sk=SK.find(s=>t.includes(s))||SK.find(s=>t.split(" ").some(w=>w.slice(0,4)===s.slice(0,4)))/* the menu says "Trade" */||SK.map(s=>[s,Math.max(...t.split(" ").map(w=>J.sim(w,s)))]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>.7).map(x=>x[0])[0];if(!sk){emit({t:"log",msg:"life skill name not read: "+t.slice(0,40)});return null}const L=[],M=[];
-    const AT=sk==="gathering"?{...LF_AT,...GT_AT}:LF_AT,isT=x=>x[2]>=100&&x[2]<=105;for(const k in AT){const p=slot(w,AT[k]);if(k!=="alch"&&grey(p))continue;const [lv,ls]=level(p,spot(w,AT[k])),r=pick(p,D.life.filter(x=>x[2]!==17&&isT(x)===!!GT_AT[k]),lv,.66,Math.max(0,grade(p)-1));if(!r)continue;L.push({...r,lv,ls});M.push(at(w,AT[k],r.sure&&ls))}
+    const X=sk==="gathering"?GT_AT:sk==="fishing"?FI_AT:{},AT={...LF_AT,...X},isT=x=>x[2]>=100&&x[2]<=105||x[2]>=200&&x[2]<=202;for(const k in AT){const p=slot(w,AT[k]);if(k!=="alch"&&(X[k]?!grade(p):grey(p)))continue;const n0=k[0]==="t"&&FI_AT[k],[lv,ls]=n0?[0,1]:level(p,spot(w,AT[k])),pl=lv?0:await plus(w,AT[k]),r=pick(p,D.life.filter(x=>x[2]!==17&&isT(x)===!!X[k]&&(!n0||"t"+x[2]===k)),lv,n0?.45:.66,Math.max(0,grade(p)-1),pl?13:n0?0:null);if(!r)continue;L.push({...r,lv,ls,pl,at:k});spots[k]={q:AT[k]};M.push(at(w,AT[k],r.sure&&ls))}
     return{sk,L,M}}
   function readCrystals(w){const o={},M=[],in1=new Set(D.cr.map(x=>x[0])),all=[...D.cr,...D.lcr.filter(x=>!in1.has(x[0])).map(x=>[x[0],x[1],"life"])];let free=0;
     for(const n in CR_AT){const p=spot(w,CR_AT[n]),L=all.filter(x=>+n===15?x[2]==="ancient-spirit":+n>=30?x[2]==="kharazad":!["ancient-spirit","kharazad","none","sovereign"].includes(x[2])),C=byCell(L),r=look1(sheet,p,[...C.keys()],0);
@@ -129,16 +154,16 @@ function GearReader(env,data,emit,flags){
     const tab=dy=>{const d=g.getImageData(Math.round(w.x-76*w.s),Math.round(w.y+(dy-8)*w.s),Math.max(4,Math.round(16*w.s)),Math.max(4,Math.round(16*w.s))).data;let r=0;for(let i=0;i<d.length;i+=4)r+=d[i]-d[i+2];return r/(d.length/4)},c=tab(46),l=tab(82);
     /* the title is read loosely (its ornament joins the word): the size also comes from the width of the word, then the frames settle it */
     const A=l>c?LF_AT:EQ_AT,s2=w.w/90.4;w=[w,{x:w.x,y:w.by-666*s2,s:s2},{x:w.x,y:w.by-666*w.s,s:w.s}].map(q=>fit(q,A)).filter(Boolean).sort((a,b)=>b.ok-a.ok)[0]||w;emit({t:"log",msg:`gear window ${w.x.toFixed(1)},${w.y.toFixed(1)} x${w.s.toFixed(3)}`});
-    wins.eq.f=w;arts={};
-    if(l>c){const r=await readLife(w);if(!r||!r.L.length)return false;const A=readArts(w,1);for(const k in A.o){r.L.push({...A.o[k],slot:k});arts[k].sk=r.sk}r.M.push(...A.M);total.life[r.sk]=r.L.length;marks.eq=r.M;emit({t:"g-life",sk:r.sk,L:r.L});return true}
-    const {o,M}=readCombat(w),n=Object.keys(o).length;if(n<2)return false;const Q=readArts(w,0);Object.assign(o,Q.o);M.push(...Q.M);total.eq=n+Object.keys(Q.o).length;marks.eq=M;emit({t:"g-combat",o});return true}
+    wins.eq.f=w;arts={};spots={};
+    if(l>c){const r=await readLife(w);if(!r||!r.L.length)return false;const A=readArts(w,1);for(const k in A.o){r.L.push({...A.o[k],slot:k});arts[k].sk=r.sk}r.M.push(...A.M);wins.eq.sk=r.sk;total.life[r.sk]=r.L.length;marks.eq=r.M;emit({t:"g-life",sk:r.sk,L:r.L});return true}
+    const {o,M}=await readCombat(w),n=Object.keys(o).length;if(n<2)return false;const Q=readArts(w,0);wins.eq.sk="";Object.assign(o,Q.o);M.push(...Q.M);total.eq=n+Object.keys(Q.o).length;marks.eq=M;emit({t:"g-combat",o});return true}
   const out=()=>{const L=[];for(const k in wins)L.push(...(marks[k]||[]));const a=[total.eq&&`${total.eq} gear`,total.cr&&`${total.cr} crystals`,...Object.entries(total.life).map(([k,n])=>`${n} ${k}`),total.lv&&`${total.lv} levels`,Object.keys(stones).length&&`${Object.values(stones).reduce((a,b)=>a+b,0)} lightstones`].filter(Boolean);
-    L.push({t:"tip",s:a.length?`Read: ${a.join(", ")}. ${Object.keys(arts).some(k=>!arts[k].done)&&wins.eq?"Point at each artifact to read its lightstones, or open another window":"Open another window, or go back to the app to check"}`:"Open Equipment, Crystals (Transfusion) or My Information"});return L};
+    L.push({t:"tip",s:a.length?`Read: ${a.join(", ")}. ${Object.keys(arts).some(k=>!arts[k].done)&&wins.eq?"Point at each artifact to read its lightstones, and at anything marked in yellow to read its name":"Open another window, or go back to the app to check"}`:"Open Equipment, Crystals (Transfusion) or My Information"});return L};
   async function look(frame){if(busy)return null;busy=true;try{await ready;fr=frame;g=fr.getContext("2d",{willReadFrequently:true});
     for(const k in wins)if(diff(part(wins[k],TITLE[k]),wins[k].p)>14){if(++wins[k].lost>2){delete wins[k];delete marks[k];delete prev[k];delete seen[k]}}else wins[k].lost=0;
     const idle=Object.keys(wins).every(k=>seen[k]);
     if(!Object.keys(wins).length||idle&&env.now()-lastLook>4500){const F=await findAll();lastLook=env.now();for(const k in F)if(!wins[k]){wins[k]={...F[k],lost:0};wins[k].p=part(wins[k],TITLE[k]);seen[k]=null;emit({t:"found",k,s:F[k].s})}return out()}
-    if(wins.eq&&seen.eq&&!wins.eq.lost&&await readStones(wins.eq))return out();
+    if(wins.eq&&seen.eq&&!wins.eq.lost&&await readTip(wins.eq))return out();
     for(const k in wins){if(wins[k].lost)continue;const s=part(wins[k],AREA[k]),p=prev[k];prev[k]=s;if(seen[k]&&diff(seen[k],s)<1.2)continue;if(diff(p,s)>=1.4&&(wins[k].w=(wins[k].w||0)+1)<4)continue;wins[k].w=0;if(seen[k])marks[k]=[];
       if(await read(k,wins[k]))wins[k].bad=0;else if((wins[k].bad=(wins[k].bad||0)+1)>2){emit({t:"unsure"});wins[k].bad=0}else continue;seen[k]=s;return out()}
     return out()}finally{busy=false}}

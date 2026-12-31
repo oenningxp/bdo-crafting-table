@@ -26,7 +26,8 @@ data = {
     "life": rows(L["it"], lambda v: [v[1], v[2] or 0, len(v[3])]),                                   # id, cell, slot type, grade, levels
     "lcr": rows({k: v for k, v in L["cr"].items() if not v[1]}, lambda v: []),
     "ls": [[int(k), v[0]] for k, v in G["st"]["cr"].items() if v[1] == 1],                           # lightstones: id, name (read as text)
-    "lls": [[int(k), v[0]] for k, v in L["cr"].items() if v[1] == 1],
+    "sets": [x[0] for x in G["st"]["ls"]], "lsets": [x[0] for x in L["ls"]],                          # lightstone sets
+    "lls": [[766101, "Iridescent Lightstone"]] + [[int(k), v[0]] for k, v in L["cr"].items() if v[1] == 1],
 }
 n = len(cells); w = math.ceil(math.sqrt(n)); sheet = Image.new("RGB", (w * 32, math.ceil(n / w) * 32))
 for i, a in enumerate(cells): sheet.paste(a, (i % w * 32, i // w * 32))

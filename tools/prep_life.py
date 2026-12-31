@@ -79,5 +79,8 @@ for t in prog:
         exp[TYPES[t["type"]]] = [l["requiredExperience"] for l in sorted(t["levels"], key=lambda l: l["level"])]
 
 out = {"it": it, "cr": cr, "ls": ls, "cons": cons, "gb": gb, "exp": exp}
+# fishing floats (201) and harpoons (202): in the game's fishing gear, with no life EXP or mastery of their own
+for i, n, t, g, lv in ((16167, "Ash Tree Float", 201, 2, 11), (16168, "Maple Float", 201, 2, 11), (16154, "Thin Harpoon", 202, 1, 1), (16155, "Thick Harpoon", 202, 2, 1)):
+    out["it"][str(i)] = [n, t, g, [{} for _ in range(lv)]]
 json.dump(out, open(T("public/life.json"), "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 print("life.json:", len(it), "gear,", len(cr), "crystals/lightstones,", len(ls), "sets,", len(cons), "buffs")
