@@ -1203,3 +1203,8 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .rwt td{vertical-align:middle;text-align:left!important;white-space:normal!important}.rwt th{text-align:left!important}.rwt td small{color:var(--mute)}.rws{display:block}.rwm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px;min-width:330px}
 .stw.rw5{grid-template-columns:repeat(5,minmax(0,1fr))}.rwp.r .sti span b{font-weight:600}.rwp.r{border-left:2px solid var(--gold);padding-left:8px}.sti .slot{position:relative}
 @media(max-width:1300px){.stw.rw5{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.stw.rw5{grid-template-columns:minmax(0,1fr)}.rwm{grid-template-columns:minmax(0,1fr);min-width:0}.rwt td{grid-column:1/-1}}
+
+/* carrack guide */
+.crt input{width:92px}.crok{color:#8fd08f;font-weight:500}.crd{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}.cr3{grid-template-columns:repeat(3,minmax(0,260px))}.stw.cr3c{grid-template-columns:repeat(3,minmax(0,1fr))}.stpo.cr2{gap:12px 14px}.sttab.cre{max-width:none}
+@media(max-width:1300px){.stw.cr3c{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.cr3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.gtab.krw tr{grid-template-columns:repeat(3,minmax(0,1fr))}.gtab.krw td{grid-column:auto;vertical-align:top}.gtab.krw td:first-child,.gtab.crt td:last-child{grid-column:1/-1}.crt input{width:100%}}
