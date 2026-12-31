@@ -16,7 +16,7 @@ function heroFor(t){const v=document.getElementById("view");if(!v)return;const k
 const HERO_FIRST=".lbar,.afq,.ccls,.jimpw,.jwin,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
 function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(":scope>.home");if(!h||!h.offsetParent||h.dataset.fit===innerWidth+"")return;
   /* the line where the cards start; a section title, when there is one, sits just above it */
-  const f=[...h.children].find(e=>e.matches(HERO_FIRST)),L=innerWidth>800?292:255;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",L-12+"px");return}
+  const f=[...h.children].find(e=>e.matches(HERO_FIRST)),L=innerWidth>800?(h.matches(".bosshome")?226:292):255;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",L-12+"px");return}
   const c=f.tagName==="H3"&&f.nextElementSibling||f,y=()=>c.getBoundingClientRect().top-h.getBoundingClientRect().top;
   f.style.marginTop="";const want=Math.max(L,Math.ceil(y()));h.style.setProperty("--heroH",want-12+"px");
   for(let k=0;k<2;k++){const d=want-y();if(Math.abs(d)>.5)f.style.marginTop=(parseFloat(getComputedStyle(f).marginTop)||0)+d+"px"}}   /* twice: margins of neighbours collapse */
@@ -36,7 +36,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>tab===MYR||r.sk===tab));
     const byGr=[0,1,2,3,4].map(g=>ids.filter(k=>(DB[k].gr||0)===g).length);
     const sec=(t,list)=>list.length?`<h3>${t}</h3><div class="slots big">${list.map(k=>`<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div>`:"";
-    v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">${tab===MYR?"Your saved recipes, on every device you log in on.":"Pick a category, or search any name (old names work too)."}<span class="kbdh"> Press <kbd>/</kbd> to search.</span></p>
+    v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">${tab===MYR?"Your saved recipes, on every device you log in on.":"Pick a category, or search any name (old names work too)."}<span class="kbdh"${SKEY?"":" hidden"}> Press <kbd data-skey>${esc(SKEY)}</kbd> to search.</span></p>
     <div class="msum"><p><b>${fmt(ids.length)}</b> items, <b>${fmt(withR.length)}</b> with a recipe</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
     ${tab===MYR?(fav.some(k=>DB[k])?sec("★ My recipes",fav.filter(k=>DB[k])):`<p class="note">No recipes saved yet. Open any item and tap ☆ to keep it here.</p>`):`${filterBar(tab==="Fishing"?`<button class="pri" data-fzone="">🗺 Open the fishing zones map</button>`:"")}${catTiles(tab)}`}</div>`;syncFilterBar();return}
   if(qtyFor!==id){qtyFor=id;settings.qty=typeof PIN!=="undefined"&&PIN&&PIN.k===id?PIN.q:1} /* every item opens at 1 (a pinned one at its own quantity) */

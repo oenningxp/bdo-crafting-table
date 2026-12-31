@@ -25,7 +25,7 @@
     <span class="navb"><button id="navBack" title="Back (Alt+←)" aria-label="Back"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3l-5 5 5 5"/></svg></button><button id="navFwd" title="Forward (Alt+→)" aria-label="Forward"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3l5 5-5 5"/></svg></button></span>
     <h1><img class="logo" src="logo-mark.png" alt="" width="46" height="46" data-oe="none">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn" aria-label="Categories"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-    <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd><button id="qClr" type="button" aria-label="Clear search" title="Clear">✕</button><button id="qClose" type="button" aria-label="Close search">✕</button></div>
+    <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd data-skey hidden></kbd><button id="qClr" type="button" aria-label="Clear search" title="Clear">✕</button><button id="qClose" type="button" aria-label="Close search">✕</button></div>
     <button id="rBtn" type="button" aria-label="Refresh the page"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.5V9h-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="qBtn" type="button" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <a id="dlBtn" class="btn" href="#download" title="Desktop app for Windows and Linux">⬇ Download APP</a>
@@ -126,25 +126,34 @@
 <div id="gImp" class="gpick" hidden><div class="gpin" role="dialog" aria-label="Import from the game"><div class="atabs"><b>Import from the game</b><button class="x" data-gi="close" aria-label="Close">✕</button></div><div id="gImpB" class="gsetb"></div></div></div>
 <div class="dlg" id="setDlg"><div>
   <div class="atabs"><b style="color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
-  <h3>Shortcuts</h3>
-  <p class="note">Work everywhere, even while you play. Click a box and press the keys (e.g. Alt+Q). Backspace clears it.</p>
-  <label>Open / close the overlay<input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
-  <label>Show the app window<input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
-  <label id="scPinL" hidden>Show / hide the pinned recipe<input id="scPin" class="sc" data-sc="pin" readonly placeholder="none"></label>
-  <p class="note" id="scMsg"></p>
-  <div id="pinSet" hidden><h3>Pinned recipe</h3>
-  <p class="note">Press Pin on a recipe to keep its materials over the game. Where on the screen?</p>
-  <div class="pinpos" id="pinPos" role="group" aria-label="Position of the pinned recipe"></div></div>
-  <h3>Assistant</h3>
-  <label class="chk"><input type="checkbox" id="setAi"> <span>Show Ancient Adventurer, the assistant in the corner of the screen</span></label>
-  <h3>Window</h3>
-  <p><button id="setNotiTest" type="button">🔔 Test notifications</button> <span id="setNotiMsg" class="note"></span></p>
-  <label class="chk" hidden><input type="checkbox" id="setMute"> Don't show boss notifications while Black Desert is open — the game has its own (coupon notices still come)</label>
-  <label class="chk"><input type="checkbox" id="setTray"> The ✕ button hides the app to the system tray (Alt+F4 always quits)</label>
-  <label class="chk"><input type="checkbox" id="setAdmin"> <span>Run as administrator — needed for the shortcuts to work while Black Desert (which runs as administrator) is in front. Windows asks for permission each time the app starts.</span></label>
-  <p class="note" id="setAdminMsg"></p>
-  <p class="note">The overlay stays on top of the game. Black Desert must be in <b>Windowed Fullscreen</b> (Borderless) mode — Windows doesn't let any app draw over true fullscreen.</p>
-  <div class="acts"><button class="pri" id="setOverlayNow">Open overlay now</button></div>
+  <div class="stabs" role="tablist"><button data-st="keys" class="on">Shortcuts</button><button data-st="pin">Pinned recipe</button><button data-st="ai">Assistant</button><button data-st="win">Window</button></div>
+  <section data-st="keys">
+    <p class="note">Click a box and press the keys (e.g. Alt+Q). Backspace clears it.</p>
+    <div class="trows">
+    <label class="trow"><span><b>Open / close the overlay</b><small>Works everywhere, even while you play.</small></span><input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
+    <label class="trow"><span><b>Show the app window</b><small>Works everywhere, even while you play.</small></span><input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
+    <label class="trow" id="scPinL" hidden><span><b>Show / hide the pinned recipe</b><small>Works everywhere, even while you play.</small></span><input id="scPin" class="sc" data-sc="pin" readonly placeholder="none"></label>
+    <label class="trow"><span><b>Search</b><small>Goes to the search box, with the app or the overlay in front.</small></span><input id="scSearch" class="sc" data-sc="search" readonly placeholder="none"></label>
+    </div>
+    <p class="note" id="scMsg" role="status"></p>
+  </section>
+  <section data-st="pin" hidden>
+    <p class="note">Press Pin on a recipe to keep its materials over the game. Where on the screen?</p>
+    <div class="pinpos" id="pinPos" role="group" aria-label="Position of the pinned recipe"></div>
+  </section>
+  <section data-st="ai" hidden>
+    <p class="note">Ancient Adventurer answers questions about recipes, gear, bosses and more.</p>
+    <div class="trows"><label class="trow"><span><b>Show Ancient Adventurer</b><small>The assistant in the corner of the screen.</small></span><input type="checkbox" class="tgl" role="switch" id="setAi"></label></div>
+  </section>
+  <section data-st="win" hidden>
+    <div class="trows">
+    <label class="trow" hidden><span><b>No boss notifications while you play</b><small>Black Desert has its own. Coupon notices still come.</small></span><input type="checkbox" class="tgl" role="switch" id="setMute"></label>
+    <label class="trow"><span><b>Close to the system tray</b><small>The ✕ button hides the app. Alt+F4 always quits.</small></span><input type="checkbox" class="tgl" role="switch" id="setTray"></label>
+    <label class="trow"><span><b>Run as administrator</b><small>Needed for the shortcuts to work with Black Desert in front. Windows asks for permission each time. <span id="setAdminMsg"></span></small></span><input type="checkbox" class="tgl" role="switch" id="setAdmin"></label>
+    <div class="trow"><span><b>Notifications</b><small id="setNotiMsg">Send a test to see how boss and coupon notices look.</small></span><button id="setNotiTest" type="button">Test</button></div>
+    <div class="trow"><span><b>Overlay</b><small>Black Desert must be in <b>Windowed Fullscreen</b> (Borderless). Windows doesn't let any app draw over true fullscreen.</small></span><button class="pri" id="setOverlayNow">Open now</button></div>
+    </div>
+  </section>
 </div></div>
 
 <div class="dlg" id="sugDlg"><div>

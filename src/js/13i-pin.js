@@ -61,4 +61,4 @@ if(PINAPP){/* only the window that pinned it writes the history: two windows wri
 const pinPos=v=>{$("#pinPos").innerHTML=[["tl","Top left"],["t","Top"],["tr","Top right"],["l","Left"],["r","Right"],["bl","Bottom left"],["b","Bottom"],["br","Bottom right"]]
   .map(([k,n])=>`<button type="button" class="pp-${k}" data-pinpos="${k}" aria-pressed="${k===v}" aria-label="${n}" title="${n}"><i></i><i></i><i></i><i></i></button>`).join("")};
 /* App settings opened: position and shortcut, only in app versions that can pin */
-function pinSet(st){if(!PINAPP)return;$("#pinSet").hidden=$("#scPinL").hidden=false;$("#scPin").value=st.shortcuts.pin||"";pinPos(st.pinPos||"r")}
+function pinSet(st){if(!PINAPP)return;document.querySelector('.stabs [data-st="pin"]').hidden=$("#scPinL").hidden=false;$("#scPin").value=st.shortcuts.pin||"";pinPos(st.pinPos||"r")}

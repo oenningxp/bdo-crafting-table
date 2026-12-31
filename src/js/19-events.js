@@ -26,7 +26,7 @@ $("#q").addEventListener("keydown",e=>{if(qT&&/^(Enter|ArrowUp|ArrowDown)$/.test
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();kbIndex=Math.max(0,Math.min(rows.length-1,kbIndex+(e.key==="ArrowDown"?1:-1)));rows.forEach((r,i)=>r.classList.toggle("kb",i===kbIndex));rows[kbIndex].scrollIntoView({block:"nearest"})}
   else if(e.key==="Enter"){location.hash=(rows[kbIndex]||rows[0]).dataset.go}
   else if(e.key==="Escape"){$("#q").value="";renderList()}});
-document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
+document.addEventListener("keydown",e=>{if(SKEY&&keyCombo(e)===SKEY&&!document.querySelector(".dlg.open")&&!(!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.key.length===1&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){e.preventDefault();$("#q").focus();$("#q").select()}
   if(e.key==="Escape")document.querySelectorAll(".dlg.open,.swappop").forEach(d=>d.classList.contains("swappop")?d.remove():d.classList.remove("open"))});
 $("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"));
 /* ---- phone layout: a narrow drawer with the tabs (a tab closes the drawer and opens its page) and a bottom icon bar */
@@ -156,7 +156,7 @@ if(APP){document.body.classList.add("inapp");
   else if(APP.getSettings){const bar=document.querySelector(".bar"),ref=document.querySelector(".wctl");
     if(ref)ref.insertAdjacentHTML("beforebegin",`<button id="setBtn" title="App settings & shortcuts" aria-label="App settings">⚙</button>`);
     const nice=a=>a||"";
-    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);pinSet(st);$("#setTray").checked=st.closeToTray!==false;{const mu=$("#setMute");if(APP.gameRunning){mu.closest("label").hidden=false;mu.checked=!!st.muteInGame}}$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
+    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#scSearch").value=SKEY;pinSet(st);$("#setTray").checked=st.closeToTray!==false;{const mu=$("#setMute");if(APP.gameRunning){mu.closest("label").hidden=false;mu.checked=!!st.muteInGame}}$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
     $("#setBtn").addEventListener("click",openSet);$("#setX").addEventListener("click",()=>$("#setDlg").classList.remove("open"));
     $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
     $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));
@@ -175,14 +175,16 @@ if(APP){document.body.classList.add("inapp");
       $("#setAdminMsg").textContent="Windows will ask for permission — the app restarts as administrator…";APP.win("relaunch")});
     if(APP.onNotice)APP.onNotice((kind,msg)=>{if(kind!=="admin-failed")return;$("#setAdmin").checked=false;APP.setSettings({admin:false});
       $("#setAdminMsg").textContent="Windows didn't start the app as administrator ("+msg+"). You can also right-click the app's shortcut › Properties › Compatibility › Run this program as an administrator.";$("#setDlg").classList.add("open")});
-    const keyName=e=>{const k=e.key;if(/^F\d{1,2}$/.test(k))return k;if(k===" ")return"Space";if(k.length===1)return k.toUpperCase();
-      return{ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right",Enter:"Return",Tab:"Tab",Insert:"Insert",Delete:"Delete",Home:"Home",End:"End",PageUp:"PageUp",PageDown:"PageDown"}[k]||null};
-    document.querySelectorAll(".sc").forEach(inp=>inp.addEventListener("keydown",async e=>{e.preventDefault();
+    /* the four pages of the settings: one at a time, the window keeps its size */
+    document.querySelectorAll(".stabs [data-st]").forEach(b=>b.addEventListener("click",()=>{for(const x of document.querySelectorAll("#setDlg [data-st]")){if(x.tagName==="SECTION")x.hidden=x.dataset.st!==b.dataset.st;else x.classList.toggle("on",x===b)}}));
+    if(!PINAPP)document.querySelector('.stabs [data-st="pin"]').hidden=true;
+    document.querySelectorAll(".sc").forEach(inp=>inp.addEventListener("keydown",async e=>{if(e.key==="Tab"&&!e.ctrlKey&&!e.altKey)return;e.preventDefault();const old=inp.value;
       if(e.key==="Backspace"||e.key==="Delete"&&!e.ctrlKey&&!e.altKey){inp.value="";}
-      else{if(["Control","Alt","Shift","Meta"].includes(e.key))return;const k=keyName(e);if(!k)return;
-        const mods=[e.ctrlKey&&"Control",e.altKey&&"Alt",e.shiftKey&&"Shift",e.metaKey&&"Super"].filter(Boolean);
-        if(!mods.length&&!/^F\d/.test(k)){$("#scMsg").textContent="Use Ctrl, Alt or Shift with a key (or an F-key alone).";return}
-        inp.value=[...mods,k].join("+")}
+      else{const c=keyCombo(e);if(!c)return;
+        if(!c.includes("+")&&!/^F\d/.test(c)){$("#scMsg").textContent="Use Ctrl, Alt or Shift with a key (or an F-key alone).";return}
+        const twin=[...document.querySelectorAll(".sc")].find(x=>x!==inp&&x.value===c);if(twin){$("#scMsg").textContent=`“${c}” is already used for “${twin.closest("label").querySelector("b").textContent}”. Pick another.`;return}
+        inp.value=c}
+      if(inp.dataset.sc==="search"){SKEY=inp.value;LS.set("bdoct-skey",SKEY);skPaint();if(inp.value!==old)$("#scMsg").textContent=inp.value?`Saved: ${inp.value}`:"Shortcut removed.";return}
       const r=await APP.setSettings({shortcuts:{[inp.dataset.sc]:inp.value}});
       $("#scMsg").textContent=r.ok[inp.dataset.sc]===false?(APP.platform==="linux"?`“${inp.value}” couldn't be set — another program uses it, or your desktop doesn't allow global shortcuts (Wayland). Try another, or use your desktop's own shortcut settings.`:`“${inp.value}” is already used by another program — pick another.`):inp.value?`Saved: ${inp.value}`:"Shortcut removed."}))}
   document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;const u=a.getAttribute("href");

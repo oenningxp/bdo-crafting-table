@@ -39,6 +39,6 @@ function gcReset(now,wd){const d=new Date(now);let t=Date.UTC(d.getUTCFullYear()
   /* the clock, the account name and the buttons take room from the search box: the longest hint that fits, so it is never cut */
   const q=srch.querySelector("input"),long=q&&q.placeholder,cx=document.createElement("canvas").getContext("2d"),hint=()=>{if(!q||!q.offsetWidth)return;const s=getComputedStyle(q),r=q.getBoundingClientRect(),k=srch.querySelector("kbd"),end=k&&k.offsetWidth?Math.min(r.right-parseFloat(s.paddingRight),k.getBoundingClientRect().left-6):r.right-parseFloat(s.paddingRight),w=end-r.left-parseFloat(s.paddingLeft)-6;
     cx.font=s.fontWeight+" "+s.fontSize+" "+s.fontFamily;const t=[long,"Search any item…","Search…","Search"].find(x=>cx.measureText(x).width<=w)||"";if(q.placeholder!==t)q.placeholder=t};
-  if(q){new ResizeObserver(hint).observe(q);document.fonts.ready.then(hint);hint()}
+  if(q){const ro=new ResizeObserver(hint);ro.observe(q);const kb=srch.querySelector("kbd");if(kb)ro.observe(kb);document.fonts.ready.then(hint);hint()}
   draw();setInterval(draw,1000);
 })();

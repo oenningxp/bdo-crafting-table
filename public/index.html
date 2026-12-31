@@ -1252,6 +1252,24 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .gtwo .gcard,#lGear .gtwo .gcard{margin:0 auto}.gtwo>.gcard{width:100%;max-width:min(380px,calc((96vh - 250px)*1.1))}.gtwo #lGear .gcard{margin:0 auto;max-width:min(380px,calc((96vh - 256px)*.79))}
 .gside .gxs{grid-template-columns:repeat(2,minmax(0,1fr))}.gside .gx{min-height:48px}.gside .acts{margin-top:12px}}
 @media(min-width:800px) and (max-height:720px){.clsgrid button{height:38px}.clsgrid img{width:28px;height:28px}.ptab[data-pt=life] .skills{gap:3px 26px}.ptab[data-pt=life] .sk input,.ptab[data-pt=life] .sk select{padding:4px 8px;min-height:0}}
+
+/* profile and App settings: every tab in a window of the same size, so the tabs never move under the mouse */
+#authDlg>div:has(#auIn:not([hidden])){width:min(900px,100%);height:min(764px,96vh);max-height:96vh}#authDlg>div:has(#auIn:not([hidden])) .atabs{position:sticky;top:-14px;z-index:5;margin:-14px -18px 10px;padding:14px 18px 6px;background:#1f232c}
+#setDlg>div{display:flex;flex-direction:column;width:min(760px,100%);height:min(590px,96vh);max-height:96vh}#setDlg section{flex:1;min-height:0;display:flex;flex-direction:column}#setDlg section[hidden]{display:none}#setDlg section>.note{margin:0 0 10px}
+.stabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 0 14px}.stabs button.on{border-color:var(--gold);color:#f1d79a;background:#2a2620}.stabs button[hidden]{display:none}
+.trows{display:grid;gap:8px;grid-auto-rows:78px}.trow,.dlg label.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin:0;padding:8px 14px;font-size:14px;color:var(--ink);background:#14171d;border:1px solid var(--line);border-radius:4px}.trow[hidden]{display:none!important}label.trow{cursor:pointer}label.trow:hover{border-color:#4a5263}
+.trow>span>b{display:block;font-size:15px;font-weight:600}.trow small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--mute)}.trow .sc{width:190px;text-align:center}.trow>button{min-width:110px}
+.tgl[type=checkbox]{appearance:none;position:relative;flex:none;width:48px;height:26px;min-height:0;margin:0;padding:0;border:1px solid #4a5263;border-radius:13px;background:#262b36;cursor:pointer;transition:background .15s,border-color .15s}.tgl::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#98a2b5;transition:transform .15s,background .15s}
+.tgl:checked{background:#8a6d2f;border-color:var(--gold)}.tgl:checked::after{transform:translateX(22px);background:#fff3d2}.tgl:focus-visible{outline:2px solid var(--steel);outline-offset:2px}@media(prefers-reduced-motion:reduce){.tgl,.tgl::after{transition:none}}
+#setDlg .pinpos{max-width:min(100%,calc((min(590px,96vh) - 190px)*1.7778));margin:auto}@media(min-width:801px){.srch input#q:placeholder-shown{padding-right:var(--kw,38px)}}[data-skey][hidden]{display:none!important}
+@media(max-width:640px){.trows{grid-auto-rows:auto}.trow .sc{width:120px}}
+
+/* Boss Timer on a computer: wide Notifications, low top row, one-line cells, so the page has no empty blocks */
+@media(min-width:1101px){.bhero{grid-template-columns:minmax(0,1fr) minmax(430px,36%);gap:12px}.bosshome .bstage{align-items:center;padding:14px}.bosshome .bcol{gap:6px}.bosshome .bcol.next .bport{--bs:104px!important}.bosshome .bcol:not(.next) .bport{--bs:84px!important}.bosshome .bclk{font-size:30px}.bosshome .bclk.big{font-size:42px}
+.bosshome .bside{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-content:space-between;align-items:center}.bosshome .bside h4{grid-column:1}.bosshome .bside>.note{grid-column:1/-1;margin:-8px 0 0}.bosshome .bpicks{grid-column:1/-1;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px 6px}.bosshome .bpick{width:54px;height:54px}
+.bosshome .bside .pushb{margin:0;grid-column:1;font-size:13px;line-height:1.4}.bosshome .bside .pushb p{margin:0}.bosshome .bside .acts{grid-column:2;margin:0}.bosshome .bside .acts button{width:auto}
+.bosshome .bweek{margin-top:12px}.bosshome .btab2 th,.bosshome .btab2 td{padding:3px 2px}.bosshome .btab2 thead th{padding:8px 6px}.bosshome .btab2 td{white-space:normal}.bosshome .btab2 tbody tr{height:35px}.bosshome .btab2 td{width:13.4%}.bosshome .bcell{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 8px;padding:2px 5px}.bosshome .bcell a{white-space:nowrap;line-height:1.3}}
+@media(min-width:1101px) and (max-width:1380px){.bosshome .bcol.next .bport{--bs:84px!important}.bosshome .bcol:not(.next) .bport{--bs:62px!important}.bosshome .bpics{gap:6px;flex-wrap:nowrap}.bosshome .bclk{font-size:26px}.bosshome .bclk.big{font-size:36px}.bosshome .bnames{font-size:14px}}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -1263,7 +1281,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
     <span class="navb"><button id="navBack" title="Back (Alt+←)" aria-label="Back"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3l-5 5 5 5"/></svg></button><button id="navFwd" title="Forward (Alt+→)" aria-label="Forward"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3l5 5-5 5"/></svg></button></span>
     <h1><img class="logo" src="logo-mark.png" alt="" width="46" height="46" data-oe="none">BDO Crafting Table</h1>
     <button class="menu-btn" id="menuBtn" aria-label="Categories"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-    <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd>/</kbd><button id="qClr" type="button" aria-label="Clear search" title="Clear">✕</button><button id="qClose" type="button" aria-label="Close search">✕</button></div>
+    <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search any item, old name or ingredient…" aria-label="Search" autocomplete="off"><kbd data-skey hidden></kbd><button id="qClr" type="button" aria-label="Clear search" title="Clear">✕</button><button id="qClose" type="button" aria-label="Close search">✕</button></div>
     <button id="rBtn" type="button" aria-label="Refresh the page"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.5V9h-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="qBtn" type="button" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <a id="dlBtn" class="btn" href="#download" title="Desktop app for Windows and Linux">⬇ Download APP</a>
@@ -1364,25 +1382,34 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 <div id="gImp" class="gpick" hidden><div class="gpin" role="dialog" aria-label="Import from the game"><div class="atabs"><b>Import from the game</b><button class="x" data-gi="close" aria-label="Close">✕</button></div><div id="gImpB" class="gsetb"></div></div></div>
 <div class="dlg" id="setDlg"><div>
   <div class="atabs"><b style="color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
-  <h3>Shortcuts</h3>
-  <p class="note">Work everywhere, even while you play. Click a box and press the keys (e.g. Alt+Q). Backspace clears it.</p>
-  <label>Open / close the overlay<input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
-  <label>Show the app window<input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
-  <label id="scPinL" hidden>Show / hide the pinned recipe<input id="scPin" class="sc" data-sc="pin" readonly placeholder="none"></label>
-  <p class="note" id="scMsg"></p>
-  <div id="pinSet" hidden><h3>Pinned recipe</h3>
-  <p class="note">Press Pin on a recipe to keep its materials over the game. Where on the screen?</p>
-  <div class="pinpos" id="pinPos" role="group" aria-label="Position of the pinned recipe"></div></div>
-  <h3>Assistant</h3>
-  <label class="chk"><input type="checkbox" id="setAi"> <span>Show Ancient Adventurer, the assistant in the corner of the screen</span></label>
-  <h3>Window</h3>
-  <p><button id="setNotiTest" type="button">🔔 Test notifications</button> <span id="setNotiMsg" class="note"></span></p>
-  <label class="chk" hidden><input type="checkbox" id="setMute"> Don't show boss notifications while Black Desert is open — the game has its own (coupon notices still come)</label>
-  <label class="chk"><input type="checkbox" id="setTray"> The ✕ button hides the app to the system tray (Alt+F4 always quits)</label>
-  <label class="chk"><input type="checkbox" id="setAdmin"> <span>Run as administrator — needed for the shortcuts to work while Black Desert (which runs as administrator) is in front. Windows asks for permission each time the app starts.</span></label>
-  <p class="note" id="setAdminMsg"></p>
-  <p class="note">The overlay stays on top of the game. Black Desert must be in <b>Windowed Fullscreen</b> (Borderless) mode — Windows doesn't let any app draw over true fullscreen.</p>
-  <div class="acts"><button class="pri" id="setOverlayNow">Open overlay now</button></div>
+  <div class="stabs" role="tablist"><button data-st="keys" class="on">Shortcuts</button><button data-st="pin">Pinned recipe</button><button data-st="ai">Assistant</button><button data-st="win">Window</button></div>
+  <section data-st="keys">
+    <p class="note">Click a box and press the keys (e.g. Alt+Q). Backspace clears it.</p>
+    <div class="trows">
+    <label class="trow"><span><b>Open / close the overlay</b><small>Works everywhere, even while you play.</small></span><input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
+    <label class="trow"><span><b>Show the app window</b><small>Works everywhere, even while you play.</small></span><input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
+    <label class="trow" id="scPinL" hidden><span><b>Show / hide the pinned recipe</b><small>Works everywhere, even while you play.</small></span><input id="scPin" class="sc" data-sc="pin" readonly placeholder="none"></label>
+    <label class="trow"><span><b>Search</b><small>Goes to the search box, with the app or the overlay in front.</small></span><input id="scSearch" class="sc" data-sc="search" readonly placeholder="none"></label>
+    </div>
+    <p class="note" id="scMsg" role="status"></p>
+  </section>
+  <section data-st="pin" hidden>
+    <p class="note">Press Pin on a recipe to keep its materials over the game. Where on the screen?</p>
+    <div class="pinpos" id="pinPos" role="group" aria-label="Position of the pinned recipe"></div>
+  </section>
+  <section data-st="ai" hidden>
+    <p class="note">Ancient Adventurer answers questions about recipes, gear, bosses and more.</p>
+    <div class="trows"><label class="trow"><span><b>Show Ancient Adventurer</b><small>The assistant in the corner of the screen.</small></span><input type="checkbox" class="tgl" role="switch" id="setAi"></label></div>
+  </section>
+  <section data-st="win" hidden>
+    <div class="trows">
+    <label class="trow" hidden><span><b>No boss notifications while you play</b><small>Black Desert has its own. Coupon notices still come.</small></span><input type="checkbox" class="tgl" role="switch" id="setMute"></label>
+    <label class="trow"><span><b>Close to the system tray</b><small>The ✕ button hides the app. Alt+F4 always quits.</small></span><input type="checkbox" class="tgl" role="switch" id="setTray"></label>
+    <label class="trow"><span><b>Run as administrator</b><small>Needed for the shortcuts to work with Black Desert in front. Windows asks for permission each time. <span id="setAdminMsg"></span></small></span><input type="checkbox" class="tgl" role="switch" id="setAdmin"></label>
+    <div class="trow"><span><b>Notifications</b><small id="setNotiMsg">Send a test to see how boss and coupon notices look.</small></span><button id="setNotiTest" type="button">Test</button></div>
+    <div class="trow"><span><b>Overlay</b><small>Black Desert must be in <b>Windowed Fullscreen</b> (Borderless). Windows doesn't let any app draw over true fullscreen.</small></span><button class="pri" id="setOverlayNow">Open now</button></div>
+    </div>
+  </section>
 </div></div>
 
 <div class="dlg" id="sugDlg"><div>
@@ -2329,6 +2356,15 @@ const $=s=>document.querySelector(s);
 let kbIndex=-1;
 let openG=LS.get("bdoct-open",{});
 
+
+/* the search shortcut: chosen in App settings, kept in the account; none until the person picks one */
+let SKEY="";try{const v=JSON.parse(localStorage.getItem("bdoct-skey"));if(typeof v==="string")SKEY=v}catch(e){}
+const keyName=e=>{const k=e.key;if(/^F\d{1,2}$/.test(k))return k;if(k===" ")return"Space";if(k.length===1)return k.toUpperCase();
+  return{ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right",Enter:"Return",Tab:"Tab",Insert:"Insert",Delete:"Delete",Home:"Home",End:"End",PageUp:"PageUp",PageDown:"PageDown"}[k]||null};
+function keyCombo(e){if(!e.key||["Control","Alt","Shift","Meta"].includes(e.key))return "";const k=keyName(e);return k?[e.ctrlKey&&"Control",e.altKey&&"Alt",e.shiftKey&&"Shift",e.metaKey&&"Super",k].filter(Boolean).join("+"):""}
+function skPaint(){for(const k of document.querySelectorAll("[data-skey]")){k.textContent=SKEY.replace("Control","Ctrl");k.hidden=!SKEY;const h=k.closest(".kbdh");if(h)h.hidden=!SKEY}
+  const q=document.querySelector("#q"),k=document.querySelector(".srch kbd");if(q)q.style.setProperty("--kw",SKEY&&k?k.offsetWidth+16+"px":"38px");const i=document.querySelector("#scSearch");if(i&&document.activeElement!==i)i.value=SKEY}
+skPaint();
 /* ================= START: one request instead of three =================
    What a page needs when it opens (prices, news, grind rates) comes together from /api/start: a free Cloudflare
    Worker answers 100,000 requests a day. Only what this browser's own copy is too old for is asked, and the visit count goes along. take(letter) gives that part once;
@@ -2757,7 +2793,7 @@ function heroFor(t){const v=document.getElementById("view");if(!v)return;const k
 const HERO_FIRST=".lbar,.afq,.ccls,.jimpw,.jwin,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
 function heroFit(){const v=document.getElementById("view"),h=v&&v.querySelector(":scope>.home");if(!h||!h.offsetParent||h.dataset.fit===innerWidth+"")return;
   /* the line where the cards start; a section title, when there is one, sits just above it */
-  const f=[...h.children].find(e=>e.matches(HERO_FIRST)),L=innerWidth>800?292:255;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",L-12+"px");return}
+  const f=[...h.children].find(e=>e.matches(HERO_FIRST)),L=innerWidth>800?(h.matches(".bosshome")?226:292):255;h.dataset.fit=innerWidth;if(!f){h.style.setProperty("--heroH",L-12+"px");return}
   const c=f.tagName==="H3"&&f.nextElementSibling||f,y=()=>c.getBoundingClientRect().top-h.getBoundingClientRect().top;
   f.style.marginTop="";const want=Math.max(L,Math.ceil(y()));h.style.setProperty("--heroH",want-12+"px");
   for(let k=0;k<2;k++){const d=want-y();if(Math.abs(d)>.5)f.style.marginTop=(parseFloat(getComputedStyle(f).marginTop)||0)+d+"px"}}   /* twice: margins of neighbours collapse */
@@ -2777,7 +2813,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   if(!it){const ids=Object.keys(DB).filter(k=>inTab(k,tab));const withR=ids.filter(k=>(DB[k].r||[]).some(r=>tab===MYR||r.sk===tab));
     const byGr=[0,1,2,3,4].map(g=>ids.filter(k=>(DB[k].gr||0)===g).length);
     const sec=(t,list)=>list.length?`<h3>${t}</h3><div class="slots big">${list.map(k=>`<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span></a>`).join("")}</div>`:"";
-    v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">${tab===MYR?"Your saved recipes, on every device you log in on.":"Pick a category, or search any name (old names work too)."}<span class="kbdh"> Press <kbd>/</kbd> to search.</span></p>
+    v.innerHTML=`<div class="home"><h2>${esc(tab)}</h2><p class="note">${tab===MYR?"Your saved recipes, on every device you log in on.":"Pick a category, or search any name (old names work too)."}<span class="kbdh"${SKEY?"":" hidden"}> Press <kbd data-skey>${esc(SKEY)}</kbd> to search.</span></p>
     <div class="msum"><p><b>${fmt(ids.length)}</b> items, <b>${fmt(withR.length)}</b> with a recipe</p><p>${byGr.map((n,g)=>n?`<span class="gpill" title="${GRN[g]} grade"><i class="g${g}"></i><b class="n${g}">${fmt(n)}</b></span>`:"").join("")}</p></div>
     ${tab===MYR?(fav.some(k=>DB[k])?sec("★ My recipes",fav.filter(k=>DB[k])):`<p class="note">No recipes saved yet. Open any item and tap ☆ to keep it here.</p>`):`${filterBar(tab==="Fishing"?`<button class="pri" data-fzone="">🗺 Open the fishing zones map</button>`:"")}${catTiles(tab)}`}</div>`;syncFilterBar();return}
   if(qtyFor!==id){qtyFor=id;settings.qty=typeof PIN!=="undefined"&&PIN&&PIN.k===id?PIN.q:1} /* every item opens at 1 (a pinned one at its own quantity) */
@@ -3866,7 +3902,7 @@ function gcReset(now,wd){const d=new Date(now);let t=Date.UTC(d.getUTCFullYear()
   /* the clock, the account name and the buttons take room from the search box: the longest hint that fits, so it is never cut */
   const q=srch.querySelector("input"),long=q&&q.placeholder,cx=document.createElement("canvas").getContext("2d"),hint=()=>{if(!q||!q.offsetWidth)return;const s=getComputedStyle(q),r=q.getBoundingClientRect(),k=srch.querySelector("kbd"),end=k&&k.offsetWidth?Math.min(r.right-parseFloat(s.paddingRight),k.getBoundingClientRect().left-6):r.right-parseFloat(s.paddingRight),w=end-r.left-parseFloat(s.paddingLeft)-6;
     cx.font=s.fontWeight+" "+s.fontSize+" "+s.fontFamily;const t=[long,"Search any item…","Search…","Search"].find(x=>cx.measureText(x).width<=w)||"";if(q.placeholder!==t)q.placeholder=t};
-  if(q){new ResizeObserver(hint).observe(q);document.fonts.ready.then(hint);hint()}
+  if(q){const ro=new ResizeObserver(hint);ro.observe(q);const kb=srch.querySelector("kbd");if(kb)ro.observe(kb);document.fonts.ready.then(hint);hint()}
   draw();setInterval(draw,1000);
 })();
 /* ================= the floating reader (app 1.12+) =================
@@ -4063,7 +4099,7 @@ if(PINAPP){/* only the window that pinned it writes the history: two windows wri
 const pinPos=v=>{$("#pinPos").innerHTML=[["tl","Top left"],["t","Top"],["tr","Top right"],["l","Left"],["r","Right"],["bl","Bottom left"],["b","Bottom"],["br","Bottom right"]]
   .map(([k,n])=>`<button type="button" class="pp-${k}" data-pinpos="${k}" aria-pressed="${k===v}" aria-label="${n}" title="${n}"><i></i><i></i><i></i><i></i></button>`).join("")};
 /* App settings opened: position and shortcut, only in app versions that can pin */
-function pinSet(st){if(!PINAPP)return;$("#pinSet").hidden=$("#scPinL").hidden=false;$("#scPin").value=st.shortcuts.pin||"";pinPos(st.pinPos||"r")}
+function pinSet(st){if(!PINAPP)return;document.querySelector('.stabs [data-st="pin"]').hidden=$("#scPinL").hidden=false;$("#scPin").value=st.shortcuts.pin||"";pinPos(st.pinPos||"r")}
 /* ================= CRAFT TIME (calculator), AFK PLANNER (#afk) AND STOCK ALERTS ================= */
 const AFSK=["alchemy","cooking","processing"],AFN={alchemy:SK_ALC,cooking:SK_COOK,processing:SK_PRO};
 const newAF=o=>Object.assign({sk:"alchemy",h:8,sort:"profit",have:{},mk:0,bf:0,loss:0,big:1,deep:1},o);let AF=newAF(LS.get("bdoct-afk",{}));
@@ -4251,7 +4287,7 @@ const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rs
   set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>{AF=newAF(v);setTimeout(haveMig)},watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},tips:()=>{},"cpn-notify":()=>{},
   grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},fit:v=>FIT=v||{},car:v=>CAR=v||{},"codex-sel":()=>{},
   fzones:v=>{if(MAP.meta)setZones(!!v);else FZ.on=!!v},mapothers:v=>syMap("others","#mapOthers")(!!v),mapcities:v=>syMap("cities","#mapCities")(v!==false),mapnodes:v=>syMap("nodes","#mapNodes")(v!==false),
-  mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
+  mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),skey:v=>{SKEY=typeof v==="string"?v:"";skPaint()},noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
 const syLoad=k=>{try{const v=LS.get("bdoct-"+k,null);SYL[k](v===null?undefined:v)}catch(e){}};
 const pfBody=()=>{const d={},t=SYT();for(const k of PFD){const v=LS.get("bdoct-"+k,null);if(v!==null)d[k]={v,m:t[k]||Date.now()}}return JSON.stringify({prefs:{b:BF,l:SL,d}})};
 function syncMark(key){const k=key.slice(6);if(!SCHEMA.sync.includes(k))return;const t=SYT();t[k]=Date.now();localStorage.setItem("bdoct-sync",JSON.stringify(t));PFD.add(k);pfPush();if(/^(bossbell|watch|cpn-notify)$/.test(k))setTimeout(puDraw)}
@@ -4280,7 +4316,7 @@ const sySame=(a,b)=>syStr(a)===syStr(b);
 /* another window of this device changed something; back after 5+ minutes away: maybe another device did */
 let syT=0,syAway=0;const syDraw=()=>{clearTimeout(syT);syT=setTimeout(()=>calm(()=>{const v=$("#view"),y=v.scrollTop;listDirty();render();v.scrollTop=y}),200)};
 addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-list"){SL=newSL(LS.get("bdoct-list",{}));slRe()}else if(e.key==="bdoct-buff"){BF=newBF(LS.get("bdoct-buff",{}));BFX={}}
-  else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex|^pins$/.test(k))syDraw()}});
+  else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex|^pins$|^skey$/.test(k))syDraw()}});
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){syAway=Date.now();return}if(!ME||!syAway||Date.now()-syAway<3e5)return;syAway=0;
   api("me").then(d=>{if(d.user&&ME&&d.user.key===ME.key&&pfUser(d.user))syDraw()}).catch(()=>{})});
 /* ================= SHARE A RECIPE OR A SHOPPING LIST BY LINK (#share/…) =================
@@ -4959,7 +4995,7 @@ const QR=(()=>{
 let ME=null,authMode="login",pending=null;
 const api=(path,body)=>fetch(`/api/${path}`,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw Object.assign(new Error(d.error||"Something went wrong."),{data:d});return d});
-const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","tips","pins","bossbell","cpn-notify","grind","fgr","gview","lsf","fit","car","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
+const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","tips","pins","bossbell","cpn-notify","grind","fgr","gview","lsf","fit","car","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai","skey"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
 const CLASSES=SCHEMA.classes;
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
 function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:`<i class="mi" style="--mi:url(/ui/mn-me.png)"></i>`;mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Log in / Register";return}
@@ -5182,7 +5218,7 @@ $("#q").addEventListener("keydown",e=>{if(qT&&/^(Enter|ArrowUp|ArrowDown)$/.test
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();kbIndex=Math.max(0,Math.min(rows.length-1,kbIndex+(e.key==="ArrowDown"?1:-1)));rows.forEach((r,i)=>r.classList.toggle("kb",i===kbIndex));rows[kbIndex].scrollIntoView({block:"nearest"})}
   else if(e.key==="Enter"){location.hash=(rows[kbIndex]||rows[0]).dataset.go}
   else if(e.key==="Escape"){$("#q").value="";renderList()}});
-document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
+document.addEventListener("keydown",e=>{if(SKEY&&keyCombo(e)===SKEY&&!document.querySelector(".dlg.open")&&!(!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.key.length===1&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){e.preventDefault();$("#q").focus();$("#q").select()}
   if(e.key==="Escape")document.querySelectorAll(".dlg.open,.swappop").forEach(d=>d.classList.contains("swappop")?d.remove():d.classList.remove("open"))});
 $("#menuBtn").addEventListener("click",()=>$("#aside").classList.toggle("show"));
 /* ---- phone layout: a narrow drawer with the tabs (a tab closes the drawer and opens its page) and a bottom icon bar */
@@ -5312,7 +5348,7 @@ if(APP){document.body.classList.add("inapp");
   else if(APP.getSettings){const bar=document.querySelector(".bar"),ref=document.querySelector(".wctl");
     if(ref)ref.insertAdjacentHTML("beforebegin",`<button id="setBtn" title="App settings & shortcuts" aria-label="App settings">⚙</button>`);
     const nice=a=>a||"";
-    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);pinSet(st);$("#setTray").checked=st.closeToTray!==false;{const mu=$("#setMute");if(APP.gameRunning){mu.closest("label").hidden=false;mu.checked=!!st.muteInGame}}$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
+    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#scSearch").value=SKEY;pinSet(st);$("#setTray").checked=st.closeToTray!==false;{const mu=$("#setMute");if(APP.gameRunning){mu.closest("label").hidden=false;mu.checked=!!st.muteInGame}}$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
     $("#setBtn").addEventListener("click",openSet);$("#setX").addEventListener("click",()=>$("#setDlg").classList.remove("open"));
     $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
     $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));
@@ -5331,14 +5367,16 @@ if(APP){document.body.classList.add("inapp");
       $("#setAdminMsg").textContent="Windows will ask for permission — the app restarts as administrator…";APP.win("relaunch")});
     if(APP.onNotice)APP.onNotice((kind,msg)=>{if(kind!=="admin-failed")return;$("#setAdmin").checked=false;APP.setSettings({admin:false});
       $("#setAdminMsg").textContent="Windows didn't start the app as administrator ("+msg+"). You can also right-click the app's shortcut › Properties › Compatibility › Run this program as an administrator.";$("#setDlg").classList.add("open")});
-    const keyName=e=>{const k=e.key;if(/^F\d{1,2}$/.test(k))return k;if(k===" ")return"Space";if(k.length===1)return k.toUpperCase();
-      return{ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right",Enter:"Return",Tab:"Tab",Insert:"Insert",Delete:"Delete",Home:"Home",End:"End",PageUp:"PageUp",PageDown:"PageDown"}[k]||null};
-    document.querySelectorAll(".sc").forEach(inp=>inp.addEventListener("keydown",async e=>{e.preventDefault();
+    /* the four pages of the settings: one at a time, the window keeps its size */
+    document.querySelectorAll(".stabs [data-st]").forEach(b=>b.addEventListener("click",()=>{for(const x of document.querySelectorAll("#setDlg [data-st]")){if(x.tagName==="SECTION")x.hidden=x.dataset.st!==b.dataset.st;else x.classList.toggle("on",x===b)}}));
+    if(!PINAPP)document.querySelector('.stabs [data-st="pin"]').hidden=true;
+    document.querySelectorAll(".sc").forEach(inp=>inp.addEventListener("keydown",async e=>{if(e.key==="Tab"&&!e.ctrlKey&&!e.altKey)return;e.preventDefault();const old=inp.value;
       if(e.key==="Backspace"||e.key==="Delete"&&!e.ctrlKey&&!e.altKey){inp.value="";}
-      else{if(["Control","Alt","Shift","Meta"].includes(e.key))return;const k=keyName(e);if(!k)return;
-        const mods=[e.ctrlKey&&"Control",e.altKey&&"Alt",e.shiftKey&&"Shift",e.metaKey&&"Super"].filter(Boolean);
-        if(!mods.length&&!/^F\d/.test(k)){$("#scMsg").textContent="Use Ctrl, Alt or Shift with a key (or an F-key alone).";return}
-        inp.value=[...mods,k].join("+")}
+      else{const c=keyCombo(e);if(!c)return;
+        if(!c.includes("+")&&!/^F\d/.test(c)){$("#scMsg").textContent="Use Ctrl, Alt or Shift with a key (or an F-key alone).";return}
+        const twin=[...document.querySelectorAll(".sc")].find(x=>x!==inp&&x.value===c);if(twin){$("#scMsg").textContent=`“${c}” is already used for “${twin.closest("label").querySelector("b").textContent}”. Pick another.`;return}
+        inp.value=c}
+      if(inp.dataset.sc==="search"){SKEY=inp.value;LS.set("bdoct-skey",SKEY);skPaint();if(inp.value!==old)$("#scMsg").textContent=inp.value?`Saved: ${inp.value}`:"Shortcut removed.";return}
       const r=await APP.setSettings({shortcuts:{[inp.dataset.sc]:inp.value}});
       $("#scMsg").textContent=r.ok[inp.dataset.sc]===false?(APP.platform==="linux"?`“${inp.value}” couldn't be set — another program uses it, or your desktop doesn't allow global shortcuts (Wayland). Try another, or use your desktop's own shortcut settings.`:`“${inp.value}” is already used by another program — pick another.`):inp.value?`Saved: ${inp.value}`:"Shortcut removed."}))}
   document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;const u=a.getAttribute("href");

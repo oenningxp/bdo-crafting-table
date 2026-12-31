@@ -18,3 +18,12 @@ const $=s=>document.querySelector(s);
 let kbIndex=-1;
 let openG=LS.get("bdoct-open",{});
 
+
+/* the search shortcut: chosen in App settings, kept in the account; none until the person picks one */
+let SKEY="";try{const v=JSON.parse(localStorage.getItem("bdoct-skey"));if(typeof v==="string")SKEY=v}catch(e){}
+const keyName=e=>{const k=e.key;if(/^F\d{1,2}$/.test(k))return k;if(k===" ")return"Space";if(k.length===1)return k.toUpperCase();
+  return{ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right",Enter:"Return",Tab:"Tab",Insert:"Insert",Delete:"Delete",Home:"Home",End:"End",PageUp:"PageUp",PageDown:"PageDown"}[k]||null};
+function keyCombo(e){if(!e.key||["Control","Alt","Shift","Meta"].includes(e.key))return "";const k=keyName(e);return k?[e.ctrlKey&&"Control",e.altKey&&"Alt",e.shiftKey&&"Shift",e.metaKey&&"Super",k].filter(Boolean).join("+"):""}
+function skPaint(){for(const k of document.querySelectorAll("[data-skey]")){k.textContent=SKEY.replace("Control","Ctrl");k.hidden=!SKEY;const h=k.closest(".kbdh");if(h)h.hidden=!SKEY}
+  const q=document.querySelector("#q"),k=document.querySelector(".srch kbd");if(q)q.style.setProperty("--kw",SKEY&&k?k.offsetWidth+16+"px":"38px");const i=document.querySelector("#scSearch");if(i&&document.activeElement!==i)i.value=SKEY}
+skPaint();
