@@ -104,7 +104,11 @@ function GearReader(env,data,emit,flags){
     return{o,M,free}}
   async function presetName(w){const q=crop(w.x+134*w.s,w.y-8*w.s,w.x+330*w.s,w.y+22*w.s,2.4/w.s,v=>v<150?v:255);return(await env.ocr(q.c,"line")).map(l=>l.text).join(" ").replace(/[^\w '&+-]/g,"").trim().slice(0,30)}
   async function readLevels(w){const q=crop(w.x+171*w.s,w.y-18*w.s,w.x+259*w.s,w.y+(10*49.5+24)*w.s,4/w.s),o={};
-    for(const l of await env.ocr(q.c,"block")){const y=(q.back(0,(l.y0+l.y1)/2)[1]-w.y)/w.s,i=Math.round(y/49.5);if(i<0||i>10)continue;const e=o[SK[i]]||(o[SK[i]]={}),m=/(\d{1,2})[.,](\d{2})\s*%?/.exec(l.text),r=/(beginner|apprentice|skilled|professional|artisan|master|guru)\s*(\d{1,3})/i.exec(l.text.replace(/\b[lI|](\d)?\b/g,"1$1"));if(m)e.pct=+(m[1]+"."+m[2]);if(r)e.lv=r[1][0].toUpperCase()+r[1].slice(1).toLowerCase()+" "+ +r[2]}
+    const pct=t=>{const m=/(\d{1,2})[.,](\d{2})\s*%?/.exec(t);return m?+(m[1]+"."+m[2]):null},rank=t=>{const r=/(beginner|apprentice|skilled|professional|artisan|master|guru)\s*([\dS§OlI|]{1,3})(?![a-z])/i.exec(t);if(!r)return null;const n=+r[2].replace(/[s§]/gi,"5").replace(/o/gi,"0").replace(/[l|]/gi,"1");return n>0?r[1][0].toUpperCase()+r[1].slice(1).toLowerCase()+" "+n:null};
+    for(const l of await env.ocr(q.c,"block")){const y=(q.back(0,(l.y0+l.y1)/2)[1]-w.y)/w.s,i=Math.round(y/49.5);if(i<0||i>10)continue;const e=o[SK[i]]||(o[SK[i]]={}),m=pct(l.text),r=rank(l.text);if(m!==null)e.pct=m;if(r)e.lv=r}
+    /* what is missing is read again, one line at a time: a nearly full progress bar runs right under the level and spoils it (Cooking at 96.8%, 30/12/2026) */
+    const line=async(i,a,b,z)=>{const y=w.y+i*49.5*w.s,c=crop(w.x+171*w.s,y+a*w.s,w.x+259*w.s,y+b*w.s,z/w.s);return(await env.ocr(c.c,"line")).map(l=>l.text).join(" ")};
+    for(let i=0;i<11;i++){const e=o[SK[i]]||(o[SK[i]]={});for(const z of [4,3,5]){if(!e.lv){const t=await line(i,2,18,z);e.lv=rank(t)||undefined;if(!e.lv)emit({t:"log",msg:`level ${SK[i]} x${z}: ${t.slice(0,30)}`})}if(e.pct==null){const v=pct(await line(i,-14,3,z));if(v!==null)e.pct=v}if(e.lv&&e.pct!=null)break}}
     for(const k in o)if(!o[k].lv)delete o[k];return o}
   async function read(k,w){
     if(k==="lv"){const o=await readLevels(w),n=Object.keys(o).length;if(n<3)return false;total.lv=n;marks.lv=Object.keys(o).map(s=>({t:"ok",x:(w.x+268*w.s)/fr.width,y:(w.y+SK.indexOf(s)*49.5*w.s)/fr.height,r:8*w.s/fr.height,k:w.s/fr.height}));emit({t:"g-levels",o});return true}
