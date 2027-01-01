@@ -69,3 +69,5 @@ nova/succession@PvP=5731:5+6 5748:17+10 5765:0+1 5791:7+8 5797:3+9 5859:2+9
 sage/succession@1v1, AoS, Guild League, Large Scale=6295:3+9 6297:21+2 6296:3+9 6277:4+15 6283:20+8 6280:13+17
 agent/succession@1v1, Guild League=7987:10+4 7975:59+2 7981:59+2 7988:24+8 7986:21+39 7967:60+8
 agent/succession@Explosive Rounds=7987:10+17 7975:59+61 7981:59+61 7988:24+8 7986:21+39 7967:60+8
+#players
+dark-knight/awakening@Activent=2399:3+9 2406:20+33 2409:37+7 2420:5+18 2421:12+46 6460:2+8
