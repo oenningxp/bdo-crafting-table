@@ -1275,3 +1275,9 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .ovi[data-on=calc] .colB{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}.ovi .colB>#baseOut,.ovi .colB>#buffBox{grid-column:1/-1;min-width:0}
 @media(min-width:900px){.ovi[data-on=calc] .colB{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ovi .colB>.panel{height:100%}}
 .ovi[data-on=calc] .tip{grid-template-columns:auto minmax(0,1fr) auto}.ovi[data-on=calc] .tip>:last-child{grid-column:3;grid-row:1}
+
+/* artifacts and best combos */
+.lsbar{gap:10px 12px}.lsbar .lchips{flex-basis:100%}.lsg.arg{grid-auto-rows:1fr}.lsg.mixg{grid-auto-rows:1fr;grid-template-columns:repeat(auto-fill,minmax(min(100%,352px),1fr))}
+.mix h3{display:flex;justify-content:space-between;gap:10px}.mix h3 b{color:#a8dd86;white-space:nowrap}.mix .lss{gap:5px;align-items:center}.mix .lss i{width:1px;height:32px;margin:0 3px;background:#4a5263}.mix .lsn b{color:#dfe3ea;font-weight:500}
+.mix li.on span{color:#fff}.mix li.on b{color:#a8dd86}.lsc li b.neg{color:#e27a6e}
+@media(max-width:420px){.mix .lss .slot{width:38px!important;height:38px!important}}
