@@ -103,6 +103,22 @@ export const PushBase = (Base) => class extends Base {
       for (const u of U) { const M = L.filter((b) => u.b.includes(b.id)); if (!M.length) continue; const n = list(M.map((b) => b.n)), one = M.length === 1;
         this.tell(u.uid, { t: lead ? `${n} spawn${one ? "s" : ""} in 15 minutes` : `${n} ha${one ? "s" : "ve"} spawned!`, b: M.map((b) => b.at).join(" · "), g: "boss-" + t, u: one ? "/#boss-" + M[0].id : "/#tab/Boss%20Timer" }, 15 * MIN); } }
   }
+  /* the whole market, for the AFK Planner's button: read at most once every 15 minutes for the whole site. In between, the same copy and the
+     time left. A reading that failed doesn't start the wait */
+  async market(ids) {
+    const old = this.get("market"), left = (t) => Math.max(0, t + 15 * MIN - Date.now());
+    if (old && left(old.t)) return { now: 0, wait: left(old.t), t: old.t, p: old.p };
+    if (this.mkBusy) { const d = await this.mkBusy; return d && { now: 0, wait: left(d.t), t: d.t, p: d.p }; }
+    const read = async () => {
+      const p = {}, C = []; let bad = 0; for (let i = 0; i < ids.length && C.length < 48; i += 120) C.push(ids.slice(i, i + 120));
+      await Promise.all(C.map(async (c) => { try {
+        const d = await (await fetch("https://eu-trade.naeu.playblackdesert.com/Trademarket/GetWorldMarketSearchList", { method: "POST", headers: { "content-type": "application/json", "user-agent": "BlackDesert" }, body: JSON.stringify({ searchResult: c.join(",") }) })).json();
+        if (d.resultCode !== 0) { bad++; return; }
+        for (const row of String(d.resultMsg || "").split("|")) { const f = row.split("-").map(Number); if (f.length >= 4 && f[0]) p[f[0]] = [f[2], f[1], f[3]]; } } catch { bad++; } }));
+      if (bad) return null; const d = { t: Date.now(), p }; this.set("market", d); return d;
+    };
+    this.mkBusy = read(); try { const d = await this.mkBusy; return d && { now: 1, wait: left(d.t), t: d.t, p: d.p }; } finally { this.mkBusy = null; }
+  }
   async doStock(U) {
     const now = Date.now(); if ((this.get("stock") || 0) + STOCK > now + 5000) return false; const ids = [...new Set(U.flatMap((u) => Object.values(u.w).map((x) => x.g)))]; if (!ids.length) return false;
     this.set("stock", now); const S = {};

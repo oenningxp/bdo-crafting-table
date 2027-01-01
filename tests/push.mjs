@@ -32,4 +32,11 @@ await ask("prefs", { prefs: { d: { bossbell: { v: [], m: NOW }, watch: { v: {}, 
 await ask("prefs", { prefs: { d: { bossbell: { v: ["kzarka", "karanda"], m: NOW + 1 } } } }, C); for (let i = 0; i < 9; i++) await ask("push", { sub: sub("https://fcm.googleapis.com/fcm/send/d" + i) }, C); ok("at most 6 devices", st.db.prepare("SELECT COUNT(*) n FROM subs").get().n === 6);
 gone = true; await run(NOW + 48 * 36e5); ok("devices that no longer exist are forgotten", st.db.prepare("SELECT (SELECT COUNT(*) FROM subs)+(SELECT COUNT(*) FROM rules)+(SELECT COUNT(*) FROM q) n").get().n === 0 && ALARM === 0, ALARM);
 gone = false; await ask("push", { sub: sub("https://web.push.apple.com/abc") }, C); await ask("push", { off: "https://web.push.apple.com/abc" }, C); ok("turned off", st.db.prepare("SELECT COUNT(*) n FROM subs").get().n === 0);
+// the AFK Planner's button: the whole market, once every 15 minutes for the whole site
+{ let n = 0, down = false; const F = globalThis.fetch; globalThis.fetch = async (u, o) => { if (/Trademarket/.test(String(u))) { n++; if (down) return new Response("busy", { status: 503 }); } return F(u, o); };
+  const go = async (ip) => { const r = await M.default.fetch(new Request("https://bdocraft.com/api/market-update", { method: "POST", headers: { "CF-Connecting-IP": ip } }), env, {}); return { s: r.status, d: await r.json() }; };
+  down = true; ok("market down: an error, and no wait", (await go("1.1.1.1")).s === 502); down = false; n = 0;
+  const [a, b] = await Promise.all([go("1.1.1.1"), go("2.2.2.2")]), one = n; ok("two at once: one reading", a.d.now + b.d.now === 1 && one <= 48 && one > 30, [a.s, b.s, one]); ok("15 min to wait", a.d.wait === 9e5, a.d.wait);
+  NOW += 14 * 60000; const c = await go("3.3.3.3"); ok("someone else 14 min later: the same copy, 1 min left", c.d.now === 0 && c.d.wait === 60000 && c.d.t === a.d.t && n === one && Object.keys(c.d.p).length > 5000, [c.d.wait, n]);
+  NOW += 61000; ok("after 15 min it reads again", (await go("3.3.3.3")).d.now === 1 && n === 2 * one, n); }
 Date.now = RealDate; console.log(bad ? bad + " failed" : "push: all good"); process.exit(bad ? 1 : 0);

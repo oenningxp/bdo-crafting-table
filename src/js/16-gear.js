@@ -205,7 +205,7 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],
   [id=>/^grind-\d+$/.test(id),id=>{setTabVar("Grind");renderGrind(+id.slice(6))}]];
-function render(){setTimeout(()=>mktLive(),60);{const m=/^#i-(\d+)$/.exec(location.hash),k=m&&GID2[m[1]];if(k&&DB[k])history.replaceState(null,"","#"+k)} /* #i-<game id>: the guides link items by their id */
+function render(){{const m=/^#i-(\d+)$/.exec(location.hash),k=m&&GID2[m[1]];if(k&&DB[k])history.replaceState(null,"","#"+k)} /* #i-<game id>: the guides link items by their id */
   const id=location.hash.slice(1),pg=PAGES.find(x=>x[0](id));
   if(pg)pg[1](id);
   else{if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t)setTabVar(t)}renderItem(id)}
