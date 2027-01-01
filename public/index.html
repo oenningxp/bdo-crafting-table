@@ -1303,6 +1303,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 #trBar .tri{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto}#trBar .tri span{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 6px;background:#14171d;border:1px solid #2f3542;font-size:14px}#trBar .tri button{min-height:0;padding:2px 6px;border:0;background:none;color:var(--mute)}
 #trBar>small{color:var(--mute);font-size:13px}#trBar>small.ok{color:#a8dd86}#trBar>small.bad{color:#e9a08f}#trBar .tra{display:flex;gap:6px;flex-wrap:wrap}#trBar .tra button{padding:5px 10px;min-height:0;font-size:13.5px}
 #mmDlg>div{width:min(960px,100%)}.mmbox{display:grid;place-items:center;height:min(58vh,600px);background:#0e1015;border:1px solid #2a303b;margin:10px 0}#mmPic{max-width:100%;max-height:min(58vh,600px);cursor:crosshair;touch-action:none}#mmPic[hidden]{display:none}#mmTxt{margin:8px 0 0;min-height:2.6em}
+.lvb{padding:2px 10px;margin:0 0 8px 4px;min-height:0;height:28px;font-size:13px;vertical-align:baseline;white-space:nowrap}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2410,7 +2411,7 @@ skPaint();
    What a page needs when it opens (prices, news, grind rates) comes together from /api/start: a free Cloudflare
    Worker answers 100,000 requests a day. Only what this browser's own copy is too old for is asked, and the visit count goes along. take(letter) gives that part once;
    null when it wasn't asked for, or the server left it out, and then the caller asks its own address. */
-const START_OLD={p:()=>{const c=LS.get("bdoct-mkt",null);return !(c&&c.d&&Date.now()-c.at<30*60000)},n:()=>newsStale(),
+const START_OLD={p:()=>{const c=LS.get("bdoct-mkt",null);return !(c&&c.d&&Date.now()-c.at<15*60000)},n:()=>newsStale(),
   g:()=>{const c=LS.get("bdoct-gr",null);return !(c&&Date.now()-c.at<6*36e5)}};
 let startP=null,startW="",HIT1=""; // HIT1: the page already counted with this request
 function startAsk(){if(startP)return;startW=Object.keys(START_OLD).filter(k=>START_OLD[k]()).join("");const me=LS.get("bdoct-in",null)===null,overlay=new URLSearchParams(location.search).has("overlay");
@@ -2686,18 +2687,36 @@ async function openLifeSet(k){gSetK=k;$("#gSetT").textContent={lpick:"Life gear"
 const DEF_BUY=["salt","cooking-honey"];const vendorPrice=id=>{const x=DB[id]&&DB[id].gm;return x&&x.v&&x.bp?x.bp:0};
 const GEAR=new Set(["MainWeapon","SubWeapon","Armor","Accessory"]);
 const gearRecipe=id=>{const r=recipe(id);return !!r&&r.i.some(x=>{const g=DB[x[0]]&&DB[x[0]].gm;return g&&GEAR.has(g.c)})};
-/* Central Market prices (via our Worker, refreshed every 30 min) */
+/* Central Market prices (via our Worker, the whole market every 15 min, what is on the screen live: mktLive) */
 let MARKET=null;const mkt=id=>{const g=DB[id]&&DB[id].gid,x=MARKET&&g&&MARKET.p[g];return x&&x[0]?x:null};
 /* grind loot that isn't on the market (Inner Edania junk…) is worth what an NPC pays for it */
 const lootValue=id=>{const it=DB[id],x=it&&it.gm;return x&&x.sv&&!mkt(id)&&(it.gg||it.oz||x.gs)?x.sv:0};
 const autoPrice=id=>vendorPrice(id)||(mkt(id)?mkt(id)[0]:0)||lootValue(id);
-/* prices: the server refreshes them every 30 min; this browser keeps its copy 30 min too (shared by its tabs) */
+/* prices: the server refreshes them every 15 min; this browser keeps its copy 15 min too (shared by its tabs) */
 /* a redraw that nobody asked for (prices arrived, another window or device changed something) waits while a field of the page is being
    typed in: it would replace the field and take the cursor away (29/12/2026) */
 let calmT=null;function calm(fn){const a=document.activeElement;if(a&&a.matches("input:not([type=checkbox]):not([type=radio]),textarea")&&$("#view").contains(a)){clearTimeout(calmT);calmT=setTimeout(()=>calm(fn),700);return}fn()}
-let mktAt=0;function loadMarket(){const c=LS.get("bdoct-mkt",null);if(c&&c.d&&Date.now()-c.at<30*60000){mktAt=c.at;MARKET=c.d;watchCheck();calm(()=>{listDirty();render()});return}
-  mktAt=Date.now();getPart("p","/api/prices").then(d=>{MARKET=d;LS.set("bdoct-mkt",{at:Date.now(),d});watchCheck();calm(()=>{listDirty();render()})}).catch(()=>{mktAt=Date.now()-28*60000})} // failed: keep what we have, try again in 2 min
+let mktAt=0;function loadMarket(){const c=LS.get("bdoct-mkt",null);if(c&&c.d&&Date.now()-c.at<15*60000){mktAt=c.at;MARKET=c.d;watchCheck();calm(()=>{listDirty();render()});return}
+  mktAt=Date.now();getPart("p","/api/prices").then(d=>{const was=MARKET;MARKET=d;/* an entry read live after this sweep stays */if(was)for(const g in LIVE)if(LIVE[g]>d.t&&was.p[g])d.p[g]=was.p[g];LS.set("bdoct-mkt",{at:Date.now(),d});watchCheck();calm(()=>{listDirty();render()})}).catch(()=>{mktAt=Date.now()-13*60000})} // failed: keep what we have, try again in 2 min
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
+/* ---- the stock of what is on the screen, read from the market at that moment (01/01/2027: cooking ingredients sell out in minutes, and a
+   copy up to an hour old sent him after two that were gone). LIVE: game id → when it was read. mktIds: what the open page depends on */
+const LIVE={};let liveBusy=0,liveErr=0;
+const mktOf=ids=>[...new Set([...ids].map(k=>DB[k]&&DB[k].gid).filter(g=>g&&MARKET&&MARKET.p[g]))];
+function matsOf(id,out=new Set(),d=0){if(out.has(id)||d>4)return out;out.add(id);const r=recipe(id);if(r)for(const x of r.i){matsOf(x[0],out,d+1);for(const a of x[2]||[])out.add(a)}return out}
+const mktIds=()=>{const h=location.hash.slice(1);return DB[h]?matsOf(h):tab===SLT?new Set(slKeys().flatMap(k=>[...matsOf(k)])):tab===AFT&&MARKET?afMats():new Set()};
+/* when the oldest of these was read */
+const mktAgo=ids=>{const t=mktOf(ids).map(g=>Math.max(LIVE[g]||0,MARKET.t));return ago(t.length?Math.min(...t):MARKET.t)};
+const liveBtn=()=>`<button class="lvb" data-live${liveBusy?" disabled":""}>${liveBusy?"Checking…":liveErr?"Try again":"Check stock now"}</button>`;
+function livePaint(){document.querySelectorAll("[data-live]").forEach(b=>{b.outerHTML=liveBtn()})}
+async function mktLive(old=120000){if(!MARKET||liveBusy||document.visibilityState!=="visible"||(old>30000&&liveErr>Date.now()-60000))return;
+  const now=Date.now(),L=mktOf(mktIds()).filter(g=>now-(LIVE[g]||0)>old).slice(0,720);if(!L.length)return;liveBusy=1;livePaint();let n=0,bad=0;
+  const C=[];for(let i=0;i<L.length;i+=120)C.push(L.slice(i,i+120));
+  await Promise.all(C.map(c=>fetch("/api/stock?ids="+c.sort((a,b)=>a-b).join(",")).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const g of c){const x=d.p[g];LIVE[g]=d.t;if(!x)continue;const o=MARKET.p[g];if(!o||o[0]!==x[0]||o[1]!==x[1])n++;MARKET.p[g]=x}}).catch(()=>{bad++})));
+  liveBusy=0;liveErr=bad?Date.now():0;if(bad<C.length){LS.set("bdoct-mkt",{at:mktAt,d:MARKET});watchCheck()}
+  if(bad===C.length){livePaint();return}
+  calm(()=>{if(tab===AFT&&!DB[location.hash.slice(1)])afPaint();else if(tab===SLT&&!DB[location.hash.slice(1)])slRe();else if(n){const v=$("#view"),y=v.scrollTop;render();v.scrollTop=y}else{const id=location.hash.slice(1);if(DB[id]&&recipe(id))renderCalc(id)}livePaint()})}
+document.addEventListener("click",e=>{if(e.target.closest("[data-live]")){e.preventDefault();mktLive(15000)}});
 /* Buy or craft? Unless the user ticks it, each sub-material is bought when the market price is
    lower than crafting it (or when its recipe can't be priced), crafted otherwise. */
 const unitPrice=id=>prices[id]||autoPrice(id)||0;
@@ -2808,7 +2827,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   box.innerHTML=(subs>0?`<div class="tacts"><button data-tall="1">Expand all</button><button data-tall="0">Collapse all</button></div>`:"")+`<ul class="tree">${treeHTML(tree,true)}</ul>`;CUR_TREE=tree;const bo=$("#baseOut");if(!bo)return;
   /* the overlay leaves the material cards out (asked 01/01/2027): "What goes in" already lists them */bo.innerHTML=`${OVL?"<h3>Weight, cost and profit</h3>":`<h3>Base materials for ${fmt(settings.qty)}× ${esc(nm(id))}</h3>`}${Math.floor(tree.crafts*outPer(recipe(id))+1e-6)>settings.qty?`<p class="note">${fmt(tree.crafts)} craft${tree.crafts>1?"s":""} make${tree.crafts>1?"":"s"} ${fmt(made)} — the extra ones are counted in the sale.</p>`:""}${OVL?"":`<div class="bcards">${rows}</div>`}
   <div class="prow" style="margin-top:12px"><label>Sell price of ${esc(nm(id))} (each)<input type="number" min="0" inputmode="numeric" data-price="${esc(id)}" value="${prices[id]||""}" placeholder="${mkt(id)?fmt(mkt(id)[0]):"market price"}"></label></div>
-  <p class="note">${MARKET?`Prices: Central Market EU (base price), updated ${ago(MARKET.t)}. NPC items use the vendor price. Type a price to use your own.`:"Market prices are loading or unavailable here — type prices by hand."}</p>
+  <p class="note">${MARKET?`Prices: Central Market EU (base price), updated ${mktAgo(matsOf(id))}. NPC items use the vendor price. Type a price to use your own. ${liveBtn()}`:"Market prices are loading or unavailable here — type prices by hand."}</p>
   <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale of ${fmt(made)} (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
   <div class="sum"><div><small>Weight before crafting (ingredients)</small><b>${wIn?fmtLT(wIn):"—"}</b>${wRaw&&Math.abs(wRaw-wIn)>.005?`<small>base materials: ${fmtLT(wRaw)}</small>`:""}</div><div><small>Weight after crafting (≈${fmt(made)}× ${esc(nm(id))}${rareAvg?` + ≈${r2(rareAvg)}× ${esc(nm(rareId))}`:""})</small><b>${wtOf(id)?fmtLT(wAvg):"—"}</b>${wtOf(id)&&mkLo!==mkHi?`<small>range ${rng(wLo,wHi)}</small>`:""}</div><div><small>Difference</small><b>${wIn&&wtOf(id)?sg(wAvg-wIn):"—"}</b>${wIn&&wtOf(id)&&mkLo!==mkHi?`<small>range ${srng(wLo-wIn,wHi-wIn)}</small>`:""}</div></div>
   ${!fixed&&cr0?`<p class="note">${fmt(cr0)} craft${cr0>1?"s":""}: each one gives ${o0>1?o0+"–"+o0*mx0:"1–"+mx0}${rareId?` and may add 1–2 ${esc(nm(rareId))}`:""} — the weight shown is the average for your mastery, the range is the lowest and highest it can be.</p>`:""}
@@ -4252,8 +4271,8 @@ function afResult(){if(!MARKET)return `<p class="note">Loading the market prices
   return `<p class="cltout"><b>${fmtLT(R.lt)}</b> free${R.bf?` (with ${fmt(R.bf)} LT of buffs)`:""}${fairyT()}${R.max?`, up to <b>${fmt(R.max)} crafts</b> in ${+(+AF.h).toFixed(1)} h`:""}. ${n?`${fmt(n)} recipe${n>1?"s":""} with every ingredient available now${R.few?", but none reaches 500 crafts":""}.`:""}${R.s?"":" Type the seconds per craft to see the time."}</p>
   ${n?R.L.slice(0,30).map(x=>afRow(x,R.s)).join(""):`<p class="note">Nothing${AF.sort!=="exp"&&!AF.loss?" makes a profit":""} with what is available right now.${AF.sort!=="exp"&&!AF.loss?" Tick \"Show losses\", or sort by EXP.":""}</p>`}
   ${R.gone.length?`<h3>Out of stock right now</h3><p class="note">Ingredients that hold the most ${AFN[AF.sk]} recipes back. Turn on an alert to know when one is for sale again.</p><div class="afg">${R.gone.map(([k,c])=>`<div>${slot(k,36)}<span><a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a><small>${c} recipe${c>1?"s":""}</small></span>${mkt(k)?watchBtn(k):""}</div>`).join("")}</div>`:""}
-  <p class="note">EU market prices and stock${MARKET.t?`, updated ${ago(MARKET.t)}`:""}. Profit counts the sale of everything at the base price${settings.vp?" with Value Pack":""}; what you already have costs nothing. Selling a big batch can take a while.</p>`}
-function renderAfk(){const v=$("#view"),sk=AF.sk;if(!LDB)loadLife().then(()=>{if(tab===AFT&&!DB[location.hash.slice(1)])afPaint()});
+  <p class="note">EU market prices and stock${MARKET.t?`, updated ${mktAgo(afMats())}`:""}. ${liveBtn()} Profit counts the sale of everything at the base price${settings.vp?" with Value Pack":""}; what you already have costs nothing. Selling a big batch can take a while.</p>`}
+function renderAfk(){setTimeout(()=>mktLive(),60);const v=$("#view"),sk=AF.sk;if(!LDB)loadLife().then(()=>{if(tab===AFT&&!DB[location.hash.slice(1)])afPaint()});
   const seg=(at,v,cur,t)=>`<button data-${at}="${v}" class="${v===cur?"on":""}" aria-pressed="${v===cur}">${t}</button>`,chk=(k,t)=>`<label class="chk"><input type="checkbox" data-afc="${k}"${AF[k]?" checked":""}> ${t}</label>`,num=(id,t,val,ph,tt)=>`<label title="${tt}">${t}<input type="number" id="${id}" min="0" step="any" value="${val||""}" placeholder="${ph}"></label>`;
   v.innerHTML=`<div class="home"><h2>${AFT}</h2><p class="note lnote">What to leave crafting with the weight and time you have, using only ingredients you can get right now.</p>
   <div class="lbar"><div class="seg" role="group" aria-label="Life skill">${AFSK.map(k=>seg("afk",k,sk,AFN[k])).join("")}</div><div class="seg" role="group" aria-label="Sort by">${seg("afs","profit",AF.sort,"Most profit")}${seg("afs","exp",AF.sort,"Most EXP")}${seg("afs","time",AF.sort,"Most crafts")}</div></div>
@@ -4353,14 +4372,14 @@ function slRun(){const tot={};for(const k of slKeys())leaves(calc(k,SL.i[k],new 
 function slRow([k,need,left],how){const m=mkt(k),v=vendorPrice(k),p=how==="npc"?v:m?prices[k]||m[0]:0,low=how==="market"&&left&&m[1]<left;
   return `<div class="slr${left?"":" ok"}"><input type="checkbox" data-slgot="${esc(k)}" data-need="${need}"${left?"":" checked"} aria-label="Got all ${esc(nm(k))}">${slot(k,36)}<span class="sln"><a href="#${esc(k)}" class="n${(DB[k]||{}).gr||0}">${esc(nm(k))}</a><small>${left?`${fmt(left)} to get${left<need?` of ${fmt(need)}`:""}`:`${fmt(need)}, you have them`}${p&&left?` · ${short(p)} each`:""}</small>${low?`<small class="low">${m[1]?`only ${fmt(m[1])} for sale`:"none for sale now"}</small>`:""}${how==="other"&&left?farmHint(k)||(recipe(k)?`<small>Has a recipe: open it to craft it</small>`:""):""}</span>
     <label class="slh">Have<input type="number" min="0" inputmode="numeric" data-slhave="${esc(k)}" value="${haveV(k)}" placeholder="${havePh(k)}"></label><b>${p&&left?short(Math.round(p*left)):""}</b>${low?watchBtn(k):""}</div>`}
-function renderList2(){if(location.hash.startsWith("#share/"))return renderShare(libSub());const v=$("#view"),K=slKeys(),R=K.length?slRun():null,n=R?Object.keys(R.tot).length:0,sec=(t,note,L,how)=>L.length?`<h3>${t}</h3>${note?`<p class="note">${note}</p>`:""}<div class="slb">${L.map(e=>slRow(e,how)).join("")}</div>`:"";
+function renderList2(){setTimeout(()=>mktLive(),60);if(location.hash.startsWith("#share/"))return renderShare(libSub());const v=$("#view"),K=slKeys(),R=K.length?slRun():null,n=R?Object.keys(R.tot).length:0,sec=(t,note,L,how)=>L.length?`<h3>${t}</h3>${note?`<p class="note">${note}</p>`:""}<div class="slb">${L.map(e=>slRow(e,how)).join("")}</div>`:"";
   if(!K.length){v.innerHTML=`<div class="home"><h2>${SLT}</h2><p class="note lnote">Everything you still need for the recipes you choose, split by where to buy it.</p><div class="afq"><p class="note">Your list is empty. Open a recipe, set the amount and press <b>Add to shopping list</b>. The AFK Planner has the same button.</p><div class="acts"><button class="pri" data-go="afk">Open the AFK Planner</button></div></div></div>`;return}
   const pinned=PIN&&PIN.k==="list";
   v.innerHTML=`<div class="home"><h2>${SLT}</h2><p class="note lnote">Everything you still need for the recipes you choose, split by where to buy it.</p>
   <div class="lbar"><label class="slt">I'm in<select id="slTown">${slTowns().map(t=>`<option${t===SL.town?" selected":""}>${esc(t)}</option>`).join("")}</select></label>${PINAPP?`<button id="slPinB" class="${pinned?"on":""}" aria-pressed="${!!pinned}">${pinHtml(pinned)}</button>`:""}<button data-share="list">Share</button><button id="slClear">Empty the list</button></div>
   <div class="afq"><b>To craft</b><div class="afx">${K.map(k=>`<div>${slot(k,30)}<a href="#${esc(k)}" class="n${DB[k].gr||0}">${esc(nm(k))}</a><input type="number" min="1" data-slq="${esc(k)}" value="${SL.i[k]}" aria-label="How many ${esc(nm(k))}"><button data-slx="${esc(k)}" aria-label="Remove ${esc(nm(k))}">✕</button></div>`).join("")}</div>
   <p class="cltout">${fmt(n)} material${n>1?"s":""}: <b>${short(Math.round(R.silver.m))}</b> on the market and <b>${short(Math.round(R.silver.n))}</b> at NPCs. What is left weighs <b>${fmtLT(R.lt)}</b>.</p>${qhHtml()}</div>
-  ${sec("Central Market",MARKET?`EU stock and base prices, updated ${ago(MARKET.t)}.`:"",R.market,"market")}
+  ${sec("Central Market",MARKET?`EU stock and base prices, updated ${mktAgo(Object.keys(R.tot))}. ${liveBtn()}`:"",R.market,"market")}
   ${R.stops.length?`<h3>NPCs</h3><p class="note">The fewest and nearest stops from ${esc(SL.town)}.</p>${R.stops.map((s,i)=>`<div class="sls"><div class="slsh"><b>${esc(s.n[0])}</b><span>${esc([s.n[1],s.n[4]].filter(Boolean).join(", "))}</span><small>${s.km<.05?"in town":`${s.km.toFixed(1)} km in a straight line`}</small><button data-slmap="${i}">Show on map</button></div><div class="slb">${s.L.map(e=>slRow(e,"npc")).join("")}</div></div>`).join("")}`:""}
   ${sec("Not sold","Gather, farm or craft these.",R.other,"other")}
   <p class="note">The amounts follow the calculator: what you set to "buy instead", the ingredients you swapped and what you typed in "Have" count here too.</p></div>`;qhChips()}
@@ -4805,7 +4824,7 @@ const PAGES=[[id=>id==="suggest",()=>{history.replaceState(null,"","#");setTimeo
   [id=>/^(ev|pn)-(o-)?\d/.test(id),id=>{setTabVar(PEV);renderPev(id)}],
   [id=>/^grindr\//.test(id),id=>{setTabVar("Grind");renderGrindRegion(id.slice(7))},1],
   [id=>/^grind-\d+$/.test(id),id=>{setTabVar("Grind");renderGrind(+id.slice(6))}]];
-function render(){{const m=/^#i-(\d+)$/.exec(location.hash),k=m&&GID2[m[1]];if(k&&DB[k])history.replaceState(null,"","#"+k)} /* #i-<game id>: the guides link items by their id */
+function render(){setTimeout(()=>mktLive(),60);{const m=/^#i-(\d+)$/.exec(location.hash),k=m&&GID2[m[1]];if(k&&DB[k])history.replaceState(null,"","#"+k)} /* #i-<game id>: the guides link items by their id */
   const id=location.hash.slice(1),pg=PAGES.find(x=>x[0](id));
   if(pg)pg[1](id);
   else{if(DB[id]&&!inTab(id,tab)&&!$("#q").value){const t=TABS.find(t=>inTab(id,t));if(t)setTabVar(t)}renderItem(id)}
@@ -5436,7 +5455,7 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
 route();
 fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();listDirty();render();loadMarket()}).catch(e=>{if(e)console.error("game data:",e)});
 /* fresh prices and news only while somebody is looking: a tab left open in the background asks for nothing, unless a stock alert is on */
-const freshen=()=>{const see=document.visibilityState==="visible";if((see||watchOn())&&mktAt&&Date.now()-mktAt>30*60000)loadMarket();if(see)loadNews()};
+const freshen=()=>{const see=document.visibilityState==="visible";if((see||watchOn())&&mktAt&&Date.now()-mktAt>15*60000)loadMarket();if(see){loadNews();mktLive()}};
 setInterval(freshen,60000);addEventListener("visibilitychange",freshen);
 window.BDOCT={db:()=>DB,gen:GEN_IDS,usedIn};
 /* ---- running inside the desktop app ---- */

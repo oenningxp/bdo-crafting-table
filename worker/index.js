@@ -28,6 +28,7 @@ export default {
     if (url.pathname === "/mcp") return mcp(request, { env, url, news, prices: () => prices(request, env, new URL("/api/prices", url)) });
     if (url.pathname === "/api/ai-chat" && request.method === "POST") return secure(await env.BRAIN.get(env.BRAIN.idFromName("main")).fetch(request));
     if (url.pathname === "/api/prices") return prices(request, env, url);
+    if (url.pathname === "/api/stock") return stock(url);
     if (url.pathname === "/api/grind-rates") return grindRates();
     if (url.pathname === "/api/news") return news();
     if (url.pathname === "/api/check") return new Response(CHECKED, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-12pffFq9CEd1flAyRQHrqVORE5uBNjL1WOnKhEb+Zv4='" } });
@@ -137,7 +138,7 @@ async function grindRates() {
 }
 
 // ---------------------------------------------------------------- Central Market prices
-// One upstream sweep per region every 30 minutes, shared by every visitor through the edge cache.
+// One upstream sweep per region every 15 minutes, shared by every visitor through the edge cache.
 // the site uses the EU Central Market only
 const REGIONS = { eu: "eu-trade.naeu.playblackdesert.com" };
 // several visitors arriving together after the cache expires share one sweep (per Worker instance)
@@ -190,13 +191,38 @@ async function pricesSweep(request, env, url) {
   const diag = { requests: chunks.length, failed: failed.length, skipped: Math.max(0, ids.length - chunks.length * 120), sample: failed.slice(0, 3) };
   const res = new Response(JSON.stringify({ region, t: Date.now(), n: Object.keys(out).length, diag, p: out }), {
     headers: { "content-type": "application/json", // a partial sweep is retried sooner
-    "cache-control": `public, max-age=${!Object.keys(out).length ? 30 : failed.length ? 120 : 1800}` },
+    "cache-control": `public, max-age=${!Object.keys(out).length ? 30 : failed.length ? 120 : 900}` },
   });
   await cache.put(key, res.clone());
   // browsers keep it only a minute; the edge copy above is what saves the market from load
   const body = await res.text();
   if (Object.keys(out).length && !failed.length) pricesMem = { body, end: Date.now() + 10 * 60000 };
   return new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
+}
+
+/* /api/stock?ids=9064,9065: price and stock of up to 120 items, read at that moment (kept 20 s, for people asking for the same page).
+   The sweep above may be 15 minutes old, and ingredients sell out faster than that. At most 200 reads a minute per Worker instance. */
+let stockWin = 0, stockN = 0;
+async function stock(url) {
+  const ids = [...new Set((url.searchParams.get("ids") || "").split(","))].filter((x) => /^[1-9]\d{0,7}$/.test(x)).sort((a, b) => a - b);
+  const head = { "content-type": "application/json", "cache-control": "no-store" };
+  const no = (error, status) => new Response(JSON.stringify({ error }), { status, headers: head });
+  if (!ids.length || ids.length > 120) return no("1 to 120 ids", 400);
+  const key = new Request(`https://cache.bdoct/stock-v1?${ids.join(",")}`), hit = await caches.default.match(key);
+  if (hit) return new Response(await hit.text(), { headers: head });
+  const m = Math.floor(Date.now() / 60000); if (m !== stockWin) { stockWin = m; stockN = 0; }
+  if (++stockN > 200) return no("busy", 429);
+  let d = null;
+  try {
+    const r = await fetch(`https://${REGIONS.eu}/Trademarket/GetWorldMarketSearchList`, { method: "POST", headers: { "content-type": "application/json", "user-agent": "BlackDesert" }, body: JSON.stringify({ searchResult: ids.join(",") }) });
+    d = JSON.parse(await r.text());
+  } catch { /* down, or not JSON */ }
+  if (!d || d.resultCode !== 0) return no("the market didn't answer", 502);
+  const p = {};
+  for (const row of String(d.resultMsg || "").split("|")) { const f = row.split("-").map(Number); if (f.length >= 4 && f[0]) p[f[0]] = [f[2], f[1], f[3]]; }
+  const body = JSON.stringify({ t: Date.now(), p });
+  await caches.default.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=20" } }));
+  return new Response(body, { headers: head });
 }
 
 const enc = new TextEncoder();

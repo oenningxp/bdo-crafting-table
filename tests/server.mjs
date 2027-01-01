@@ -26,6 +26,7 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/api/news") { res.writeHead(200, { "content-type": "application/json" }); res.end(fs.readFileSync(path.join(here, "fixtures/news.json"))); return; }
   if (u.pathname === "/api/buffs") { res.writeHead(200, { "content-type": "application/json" }); res.end('{"at":0,"wait":0,"L":[]}'); return; }
   if (u.pathname === "/api/prices") { const d = JSON.parse(fs.readFileSync(path.join(here, "fixtures/prices.json"))); d.region = "eu"; d.t = Date.now(); res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(d)); return; }
+  if (u.pathname === "/api/stock") { const P = JSON.parse(fs.readFileSync(path.join(here, "fixtures/prices.json"))).p, p = {}; for (const k of (u.searchParams.get("ids") || "").split(",")) if (P[k]) p[k] = process.env.STOCK0 ? [P[k][0], 0, P[k][2]] : P[k]; res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ t: Date.now(), p })); return; }
   if (u.pathname === "/api/start") { for await (const c of req) void c; // as start() in worker/index.js, from the fixtures
     const w = u.searchParams.get("w") || "", fx = (f) => JSON.parse(fs.readFileSync(path.join(here, "fixtures", f))), d = { in: /(?:^|;\s*)bdoct_s=/.test(req.headers.cookie || "") ? 1 : 0 };
     if (w.includes("p")) d.p = { ...fx("prices.json"), region: "eu", t: Date.now() }; if (w.includes("n")) d.n = fx("news.json");

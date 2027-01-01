@@ -90,7 +90,7 @@ $("#view").addEventListener("change",e=>{const t=e.target,id=location.hash.slice
 route();
 fetch("game.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{mergeGame(g);rebuild();listDirty();render();loadMarket()}).catch(e=>{if(e)console.error("game data:",e)});
 /* fresh prices and news only while somebody is looking: a tab left open in the background asks for nothing, unless a stock alert is on */
-const freshen=()=>{const see=document.visibilityState==="visible";if((see||watchOn())&&mktAt&&Date.now()-mktAt>30*60000)loadMarket();if(see)loadNews()};
+const freshen=()=>{const see=document.visibilityState==="visible";if((see||watchOn())&&mktAt&&Date.now()-mktAt>15*60000)loadMarket();if(see){loadNews();mktLive()}};
 setInterval(freshen,60000);addEventListener("visibilitychange",freshen);
 window.BDOCT={db:()=>DB,gen:GEN_IDS,usedIn};
 /* ---- running inside the desktop app ---- */

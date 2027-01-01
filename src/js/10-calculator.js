@@ -2,18 +2,36 @@
 const DEF_BUY=["salt","cooking-honey"];const vendorPrice=id=>{const x=DB[id]&&DB[id].gm;return x&&x.v&&x.bp?x.bp:0};
 const GEAR=new Set(["MainWeapon","SubWeapon","Armor","Accessory"]);
 const gearRecipe=id=>{const r=recipe(id);return !!r&&r.i.some(x=>{const g=DB[x[0]]&&DB[x[0]].gm;return g&&GEAR.has(g.c)})};
-/* Central Market prices (via our Worker, refreshed every 30 min) */
+/* Central Market prices (via our Worker, the whole market every 15 min, what is on the screen live: mktLive) */
 let MARKET=null;const mkt=id=>{const g=DB[id]&&DB[id].gid,x=MARKET&&g&&MARKET.p[g];return x&&x[0]?x:null};
 /* grind loot that isn't on the market (Inner Edania junk…) is worth what an NPC pays for it */
 const lootValue=id=>{const it=DB[id],x=it&&it.gm;return x&&x.sv&&!mkt(id)&&(it.gg||it.oz||x.gs)?x.sv:0};
 const autoPrice=id=>vendorPrice(id)||(mkt(id)?mkt(id)[0]:0)||lootValue(id);
-/* prices: the server refreshes them every 30 min; this browser keeps its copy 30 min too (shared by its tabs) */
+/* prices: the server refreshes them every 15 min; this browser keeps its copy 15 min too (shared by its tabs) */
 /* a redraw that nobody asked for (prices arrived, another window or device changed something) waits while a field of the page is being
    typed in: it would replace the field and take the cursor away (29/12/2026) */
 let calmT=null;function calm(fn){const a=document.activeElement;if(a&&a.matches("input:not([type=checkbox]):not([type=radio]),textarea")&&$("#view").contains(a)){clearTimeout(calmT);calmT=setTimeout(()=>calm(fn),700);return}fn()}
-let mktAt=0;function loadMarket(){const c=LS.get("bdoct-mkt",null);if(c&&c.d&&Date.now()-c.at<30*60000){mktAt=c.at;MARKET=c.d;watchCheck();calm(()=>{listDirty();render()});return}
-  mktAt=Date.now();getPart("p","/api/prices").then(d=>{MARKET=d;LS.set("bdoct-mkt",{at:Date.now(),d});watchCheck();calm(()=>{listDirty();render()})}).catch(()=>{mktAt=Date.now()-28*60000})} // failed: keep what we have, try again in 2 min
+let mktAt=0;function loadMarket(){const c=LS.get("bdoct-mkt",null);if(c&&c.d&&Date.now()-c.at<15*60000){mktAt=c.at;MARKET=c.d;watchCheck();calm(()=>{listDirty();render()});return}
+  mktAt=Date.now();getPart("p","/api/prices").then(d=>{const was=MARKET;MARKET=d;/* an entry read live after this sweep stays */if(was)for(const g in LIVE)if(LIVE[g]>d.t&&was.p[g])d.p[g]=was.p[g];LS.set("bdoct-mkt",{at:Date.now(),d});watchCheck();calm(()=>{listDirty();render()})}).catch(()=>{mktAt=Date.now()-13*60000})} // failed: keep what we have, try again in 2 min
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
+/* ---- the stock of what is on the screen, read from the market at that moment (01/01/2027: cooking ingredients sell out in minutes, and a
+   copy up to an hour old sent him after two that were gone). LIVE: game id → when it was read. mktIds: what the open page depends on */
+const LIVE={};let liveBusy=0,liveErr=0;
+const mktOf=ids=>[...new Set([...ids].map(k=>DB[k]&&DB[k].gid).filter(g=>g&&MARKET&&MARKET.p[g]))];
+function matsOf(id,out=new Set(),d=0){if(out.has(id)||d>4)return out;out.add(id);const r=recipe(id);if(r)for(const x of r.i){matsOf(x[0],out,d+1);for(const a of x[2]||[])out.add(a)}return out}
+const mktIds=()=>{const h=location.hash.slice(1);return DB[h]?matsOf(h):tab===SLT?new Set(slKeys().flatMap(k=>[...matsOf(k)])):tab===AFT&&MARKET?afMats():new Set()};
+/* when the oldest of these was read */
+const mktAgo=ids=>{const t=mktOf(ids).map(g=>Math.max(LIVE[g]||0,MARKET.t));return ago(t.length?Math.min(...t):MARKET.t)};
+const liveBtn=()=>`<button class="lvb" data-live${liveBusy?" disabled":""}>${liveBusy?"Checking…":liveErr?"Try again":"Check stock now"}</button>`;
+function livePaint(){document.querySelectorAll("[data-live]").forEach(b=>{b.outerHTML=liveBtn()})}
+async function mktLive(old=120000){if(!MARKET||liveBusy||document.visibilityState!=="visible"||(old>30000&&liveErr>Date.now()-60000))return;
+  const now=Date.now(),L=mktOf(mktIds()).filter(g=>now-(LIVE[g]||0)>old).slice(0,720);if(!L.length)return;liveBusy=1;livePaint();let n=0,bad=0;
+  const C=[];for(let i=0;i<L.length;i+=120)C.push(L.slice(i,i+120));
+  await Promise.all(C.map(c=>fetch("/api/stock?ids="+c.sort((a,b)=>a-b).join(",")).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const g of c){const x=d.p[g];LIVE[g]=d.t;if(!x)continue;const o=MARKET.p[g];if(!o||o[0]!==x[0]||o[1]!==x[1])n++;MARKET.p[g]=x}}).catch(()=>{bad++})));
+  liveBusy=0;liveErr=bad?Date.now():0;if(bad<C.length){LS.set("bdoct-mkt",{at:mktAt,d:MARKET});watchCheck()}
+  if(bad===C.length){livePaint();return}
+  calm(()=>{if(tab===AFT&&!DB[location.hash.slice(1)])afPaint();else if(tab===SLT&&!DB[location.hash.slice(1)])slRe();else if(n){const v=$("#view"),y=v.scrollTop;render();v.scrollTop=y}else{const id=location.hash.slice(1);if(DB[id]&&recipe(id))renderCalc(id)}livePaint()})}
+document.addEventListener("click",e=>{if(e.target.closest("[data-live]")){e.preventDefault();mktLive(15000)}});
 /* Buy or craft? Unless the user ticks it, each sub-material is bought when the market price is
    lower than crafting it (or when its recipe can't be priced), crafted otherwise. */
 const unitPrice=id=>prices[id]||autoPrice(id)||0;
@@ -124,7 +142,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   box.innerHTML=(subs>0?`<div class="tacts"><button data-tall="1">Expand all</button><button data-tall="0">Collapse all</button></div>`:"")+`<ul class="tree">${treeHTML(tree,true)}</ul>`;CUR_TREE=tree;const bo=$("#baseOut");if(!bo)return;
   /* the overlay leaves the material cards out (asked 01/01/2027): "What goes in" already lists them */bo.innerHTML=`${OVL?"<h3>Weight, cost and profit</h3>":`<h3>Base materials for ${fmt(settings.qty)}× ${esc(nm(id))}</h3>`}${Math.floor(tree.crafts*outPer(recipe(id))+1e-6)>settings.qty?`<p class="note">${fmt(tree.crafts)} craft${tree.crafts>1?"s":""} make${tree.crafts>1?"":"s"} ${fmt(made)} — the extra ones are counted in the sale.</p>`:""}${OVL?"":`<div class="bcards">${rows}</div>`}
   <div class="prow" style="margin-top:12px"><label>Sell price of ${esc(nm(id))} (each)<input type="number" min="0" inputmode="numeric" data-price="${esc(id)}" value="${prices[id]||""}" placeholder="${mkt(id)?fmt(mkt(id)[0]):"market price"}"></label></div>
-  <p class="note">${MARKET?`Prices: Central Market EU (base price), updated ${ago(MARKET.t)}. NPC items use the vendor price. Type a price to use your own.`:"Market prices are loading or unavailable here — type prices by hand."}</p>
+  <p class="note">${MARKET?`Prices: Central Market EU (base price), updated ${mktAgo(matsOf(id))}. NPC items use the vendor price. Type a price to use your own. ${liveBtn()}`:"Market prices are loading or unavailable here — type prices by hand."}</p>
   <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale of ${fmt(made)} (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
   <div class="sum"><div><small>Weight before crafting (ingredients)</small><b>${wIn?fmtLT(wIn):"—"}</b>${wRaw&&Math.abs(wRaw-wIn)>.005?`<small>base materials: ${fmtLT(wRaw)}</small>`:""}</div><div><small>Weight after crafting (≈${fmt(made)}× ${esc(nm(id))}${rareAvg?` + ≈${r2(rareAvg)}× ${esc(nm(rareId))}`:""})</small><b>${wtOf(id)?fmtLT(wAvg):"—"}</b>${wtOf(id)&&mkLo!==mkHi?`<small>range ${rng(wLo,wHi)}</small>`:""}</div><div><small>Difference</small><b>${wIn&&wtOf(id)?sg(wAvg-wIn):"—"}</b>${wIn&&wtOf(id)&&mkLo!==mkHi?`<small>range ${srng(wLo-wIn,wHi-wIn)}</small>`:""}</div></div>
   ${!fixed&&cr0?`<p class="note">${fmt(cr0)} craft${cr0>1?"s":""}: each one gives ${o0>1?o0+"–"+o0*mx0:"1–"+mx0}${rareId?` and may add 1–2 ${esc(nm(rareId))}`:""} — the weight shown is the average for your mastery, the range is the lowest and highest it can be.</p>`:""}
