@@ -134,7 +134,7 @@ body:not(.electron) .menu-btn{order:-1}
 body:not(.electron) .bar h1 img{width:34px;height:34px}
 body:not(.electron) #menuBtn{display:none!important}
 body:not(.electron) .bar{min-height:58px}
-body:not(.electron) .navb,body:not(.electron) #mapBtn,body:not(.electron) #sugBtn,body:not(.electron) #authBtn,body:not(.electron) #dlBtn,body:not(.electron) .tabs{display:none!important}
+body:not(.electron) .navb,body:not(.electron) #mapBtn,body:not(.electron) #cartBtn,body:not(.electron) #sugBtn,body:not(.electron) #authBtn,body:not(.electron) #dlBtn,body:not(.electron) .tabs{display:none!important}
 body:not(.electron) .menu-btn{display:inline-flex!important;align-items:center;justify-content:center;width:42px;height:42px;padding:0}
 body:not(.electron) .srch{display:none;flex:1;min-width:0}
 body:not(.electron) .bar.qopen .srch{display:flex}
@@ -1271,6 +1271,12 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .bosshome .bweek{margin-top:12px}.bosshome .btab2 th,.bosshome .btab2 td{padding:3px 2px}.bosshome .btab2 thead th{padding:8px 6px}.bosshome .btab2 td{white-space:normal}.bosshome .btab2 tbody tr{height:35px}.bosshome .btab2 td{width:13.4%}.bosshome .bcell{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 8px;padding:2px 5px}.bosshome .bcell a{white-space:nowrap;line-height:1.3}}
 @media(min-width:1101px) and (max-width:1380px){.bosshome .bcol.next .bport{--bs:84px!important}.bosshome .bcol:not(.next) .bport{--bs:62px!important}.bosshome .bpics{gap:6px;flex-wrap:nowrap}.bosshome .bclk{font-size:26px}.bosshome .bclk.big{font-size:36px}.bosshome .bnames{font-size:14px}}
 #gBoard{aspect-ratio:100/118}#gBoard .gring{aspect-ratio:auto;height:83.6%}@media(min-width:800px){.gtwo>.gcard{max-width:min(380px,calc((96vh - 256px)*.86))}}
+
+/* top bar: icons instead of words, all in the same box as the pin */
+.bar>.bic{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;min-height:36px;padding:0!important;color:#c9d1de!important;background:linear-gradient(#262a34,#1c1f27)!important;border:1px solid var(--frame)!important}.bar>.bic:hover,.bar>.bic.on{border-color:var(--gold)!important;color:#f1d79a!important}
+.bic svg{width:20px;height:20px}.bic>i{width:22px;height:22px;background:currentColor;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat}.bar>#donBtn.bic{color:#f58a9c!important}.bar>#donBtn.bic:hover{color:#ffb3c0!important;border-color:#f58a9c!important}.bar>#pinTop{min-height:36px;color:#c9d1de}#pinTop svg{width:19px;height:19px}
+#cartN{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--gold);color:#15181f;font:700 11px/17px var(--sans);font-style:normal;text-align:center}#cartN[hidden]{display:none}
+@media(max-width:1180px){.bar .appchip{display:none}}   /* no room: the update card says when there is a new version */
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -1286,9 +1292,10 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
     <button id="rBtn" type="button" aria-label="Refresh the page"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.5V9h-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="qBtn" type="button" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <a id="dlBtn" class="btn" href="#download" title="Desktop app for Windows and Linux">⬇ Download APP</a>
-    <button id="mapBtn">Map</button>
-    <button id="sugBtn">Suggestions</button>
-    <a id="donBtn" class="btn" href="#donate" title="Support the site — donors get no ads and the Donator tag">♥ Support</a>
+    <button id="mapBtn" class="bic" title="Map" aria-label="Map"><i style="--mi:url(/ui/mn-map.png)"></i></button>
+    <button id="cartBtn" class="bic" title="Shopping List" aria-label="Shopping List"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h2.8l2.5 11.2h10.4L20.8 7.5H6.1"/><circle cx="9.2" cy="19.4" r="1.5"/><circle cx="16.8" cy="19.4" r="1.5"/></svg><em id="cartN" hidden></em></button>
+    <button id="sugBtn" class="bic" title="Suggestions" aria-label="Suggestions"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5h6M10 21h4M8.6 14.6A6.2 6.2 0 1 1 15.4 14.6c-.5.4-.8.9-.9 1.4v1.5h-5V16c-.1-.5-.4-1-.9-1.4z"/></svg></button>
+    <a id="donBtn" class="btn bic" href="#donate" title="Support the site — donors get no ads and the Donator tag" aria-label="Support the site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6S3.2 15.4 3.2 9.2A4.9 4.9 0 0 1 12 6.3a4.9 4.9 0 0 1 8.8 2.9c0 6.2-8.8 11.4-8.8 11.4z" fill="currentColor"/></svg></a>
     <button id="authBtn" class="pri">Log in / Register</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -2340,7 +2347,7 @@ const nextIcon=img=>{const rest=(img.dataset.alt||"").split("|").filter(Boolean)
 /* ================= STATE ================= */
 const TABS=["Home","Nodes","Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List","Craft House","Vendors","Grind","Lightstones","Alchemy Stones","Fitness","Royal Workshop","Carrack","Treasure Codex","Class Skills","Journals","Boss Timer","Coupons","Patch & Events","My Recipes"];
 /* tabs that share one place in the row; the menu opens under it */
-const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner","Shopping List"],"Guides":["Lightstones","Alchemy Stones","Fitness","Royal Workshop","Carrack","Treasure Codex"]};
+const TGROUP={"Life Skills":["Fishing","Alchemy","Cooking","Processing","Gathering","Barter","AFK Planner"],"Guides":["Lightstones","Alchemy Stones","Fitness","Royal Workshop","Carrack","Treasure Codex"]};
 const LST="Lightstones",SKL="Class Skills",JNL="Journals",AFT="AFK Planner",SLT="Shopping List",STN="Alchemy Stones",FTT="Fitness",RWK="Royal Workshop",KRT="Carrack",TCX="Treasure Codex",LIBTABS=[LST,STN,FTT,RWK,KRT,TCX,SKL,JNL,AFT,SLT];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{const t=JSON.stringify(v),ch=localStorage.getItem(k)!==t;localStorage.setItem(k,t);if(ch)syncMark(k)}catch(e){}}}; // syncMark (13l-list.js): what a player sets goes to the account
 let prices=LS.get("bdoct-prices",{}),buy=LS.get("bdoct-buy",{}),rsel=LS.get("bdoct-rsel",{}),fav=LS.get("bdoct-fav",[]),have=LS.get("bdoct-have",{}),recent=LS.get("bdoct-recent",[]),settings=Object.assign({qty:10,vp:true},LS.get("bdoct-set",{}));delete settings.icons;delete settings.yld;
@@ -2427,8 +2434,9 @@ function searchNear(qRaw){const q=norm(qRaw),W=q.split(" "),Q=q.replace(/ /g,"")
 const MYR="My Recipes",inTab=(k,t)=>t===MYR?!!DB[k]&&fav.includes(k):!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
 const tabCount=t=>t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:t===CPN?activeCoupons().length:t===PEV?activeEvents().length:t===MYR?fav.filter(k=>DB[k]).length:LIBTABS.includes(t)?0:TABN[t]||0;
 function renderTabs(){setTimeout(renderMCats);const cnt=t=>{const n=tabCount(t);return n?` <small>${n}</small>`:""},btn=t=>`<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)}${t===HOME?"":cnt(t)}</button>`,done=new Set();
-  const h=TABS.map(t=>{const g=Object.keys(TGROUP).find(g=>TGROUP[g].includes(t));if(!g)return btn(t);if(done.has(g))return "";done.add(g);const on=TGROUP[g].includes(tab);
+  const h=TABS.filter(t=>t!==SLT).map(t=>{const g=Object.keys(TGROUP).find(g=>TGROUP[g].includes(t));if(!g)return btn(t);if(done.has(g))return "";done.add(g);const on=TGROUP[g].includes(tab);
     return `<div class="tgrp"><button class="tgb${on?" on":""}" data-tgrp="${esc(g)}" aria-haspopup="true" aria-expanded="false">${esc(g)}</button><div class="tmenu">${TGROUP[g].map(btn).join("")}</div></div>`}).join("");
+  $("#cartBtn").classList.toggle("on",tab===SLT);   /* the shopping list opens from the cart in the top bar */
   const T=$("#tabs");if(T.dataset.h===h)return;T.dataset.h=h;T.innerHTML=h;fitTabs()}
 /* the menu opens on hover; a click opens it too (touch screens), a second click or picking a tab closes it */
 {const T=$("#tabs"),set=(g,o)=>{g.classList.toggle("open",o);g.firstElementChild.setAttribute("aria-expanded",o)};
@@ -4228,7 +4236,10 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-push]"))puToggl
    Recipes with an amount; what they need is counted together by the calculator's rules (buy instead, chosen ingredients, "Have")
    and split into Central Market, NPCs (fewest and nearest stops from the town you are in) and what nobody sells. */
 let SL=Object.assign({i:{},town:"Heidel"},LS.get("bdoct-list",{}));
-const slSave=()=>{SL.m=Date.now();LS.set("bdoct-list",SL);pfPush();slPin()};
+const slSave=()=>{SL.m=Date.now();LS.set("bdoct-list",SL);pfPush();slPin();slCount()};
+/* the cart in the top bar: how many recipes are on the list */
+function slCount(){const n=Object.keys(SL.i||{}).length,e=$("#cartN");e.textContent=n;e.hidden=!n;$("#cartBtn").setAttribute("aria-label",n?`Shopping List, ${n} recipe${n>1?"s":""}`:"Shopping List")}
+$("#cartBtn").addEventListener("click",()=>openTab(SLT));setTimeout(slCount);
 const slKeys=()=>Object.keys(SL.i).filter(k=>DB[k]&&recipe(k));
 const slTowns=()=>[...new Set(Object.values(NODES).filter(isTown).map(n=>n.n))].sort((a,b)=>a.localeCompare(b));
 function slAdd(id,q){SL.i[id]=(SL.i[id]||0)+Math.max(1,Math.round(q));slSave()}
@@ -4296,7 +4307,7 @@ function pfPush(){if(!ME)return;clearTimeout(pfT);pfT=setTimeout(()=>{pfT=0;cons
 addEventListener("pagehide",()=>{if(pfT&&ME){clearTimeout(pfT);pfT=0;try{fetch("/api/prefs",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:pfBody()})}catch(e){}}});
 /* login: what was set here before joins the account (the account wins where both have the same thing); later the newest wins.
    Logout: an account's choices leave the device. Returns whether something on the page changed */
-function pfUser(u,off){puUser(u,off);const keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);LS.set("bdoct-prefs-u",PFU);BFX={}},
+function pfUser(u,off){puUser(u,off);const keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);slCount();LS.set("bdoct-prefs-u",PFU);BFX={}},
     clean=()=>{BF=newBF();SL=newSL();PFD.clear();for(const k of SCHEMA.sync){try{localStorage.removeItem("bdoct-"+k)}catch(e){}syLoad(k)}LS.set("bdoct-sync",{})};
   if(!u){if(PFU&&!off){PFU="";clean();keep()}return 0}
   if(PFU&&PFU!==u.key)clean();const first=PFU!==u.key;PFU=u.key;const P=u.prefs||{},pb=P.b||{},pl=P.l||{},D=P.d||{},t=SYT();let up=0,ch=0;
@@ -4316,7 +4327,7 @@ const syStr=x=>x&&typeof x==="object"&&!Array.isArray(x)?"{"+Object.keys(x).sort
 const sySame=(a,b)=>syStr(a)===syStr(b);
 /* another window of this device changed something; back after 5+ minutes away: maybe another device did */
 let syT=0,syAway=0;const syDraw=()=>{clearTimeout(syT);syT=setTimeout(()=>calm(()=>{const v=$("#view"),y=v.scrollTop;listDirty();render();v.scrollTop=y}),200)};
-addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-list"){SL=newSL(LS.get("bdoct-list",{}));slRe()}else if(e.key==="bdoct-buff"){BF=newBF(LS.get("bdoct-buff",{}));BFX={}}
+addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-list"){SL=newSL(LS.get("bdoct-list",{}));slCount();slRe()}else if(e.key==="bdoct-buff"){BF=newBF(LS.get("bdoct-buff",{}));BFX={}}
   else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex|^pins$|^skey$/.test(k))syDraw()}});
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){syAway=Date.now();return}if(!ME||!syAway||Date.now()-syAway<3e5)return;syAway=0;
   api("me").then(d=>{if(d.user&&ME&&d.user.key===ME.key&&pfUser(d.user))syDraw()}).catch(()=>{})});

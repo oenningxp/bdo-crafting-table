@@ -2,7 +2,10 @@
    Recipes with an amount; what they need is counted together by the calculator's rules (buy instead, chosen ingredients, "Have")
    and split into Central Market, NPCs (fewest and nearest stops from the town you are in) and what nobody sells. */
 let SL=Object.assign({i:{},town:"Heidel"},LS.get("bdoct-list",{}));
-const slSave=()=>{SL.m=Date.now();LS.set("bdoct-list",SL);pfPush();slPin()};
+const slSave=()=>{SL.m=Date.now();LS.set("bdoct-list",SL);pfPush();slPin();slCount()};
+/* the cart in the top bar: how many recipes are on the list */
+function slCount(){const n=Object.keys(SL.i||{}).length,e=$("#cartN");e.textContent=n;e.hidden=!n;$("#cartBtn").setAttribute("aria-label",n?`Shopping List, ${n} recipe${n>1?"s":""}`:"Shopping List")}
+$("#cartBtn").addEventListener("click",()=>openTab(SLT));setTimeout(slCount);
 const slKeys=()=>Object.keys(SL.i).filter(k=>DB[k]&&recipe(k));
 const slTowns=()=>[...new Set(Object.values(NODES).filter(isTown).map(n=>n.n))].sort((a,b)=>a.localeCompare(b));
 function slAdd(id,q){SL.i[id]=(SL.i[id]||0)+Math.max(1,Math.round(q));slSave()}
@@ -70,7 +73,7 @@ function pfPush(){if(!ME)return;clearTimeout(pfT);pfT=setTimeout(()=>{pfT=0;cons
 addEventListener("pagehide",()=>{if(pfT&&ME){clearTimeout(pfT);pfT=0;try{fetch("/api/prefs",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"content-type":"application/json"},body:pfBody()})}catch(e){}}});
 /* login: what was set here before joins the account (the account wins where both have the same thing); later the newest wins.
    Logout: an account's choices leave the device. Returns whether something on the page changed */
-function pfUser(u,off){puUser(u,off);const keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);LS.set("bdoct-prefs-u",PFU);BFX={}},
+function pfUser(u,off){puUser(u,off);const keep=()=>{LS.set("bdoct-buff",BF);LS.set("bdoct-list",SL);slCount();LS.set("bdoct-prefs-u",PFU);BFX={}},
     clean=()=>{BF=newBF();SL=newSL();PFD.clear();for(const k of SCHEMA.sync){try{localStorage.removeItem("bdoct-"+k)}catch(e){}syLoad(k)}LS.set("bdoct-sync",{})};
   if(!u){if(PFU&&!off){PFU="";clean();keep()}return 0}
   if(PFU&&PFU!==u.key)clean();const first=PFU!==u.key;PFU=u.key;const P=u.prefs||{},pb=P.b||{},pl=P.l||{},D=P.d||{},t=SYT();let up=0,ch=0;
@@ -90,7 +93,7 @@ const syStr=x=>x&&typeof x==="object"&&!Array.isArray(x)?"{"+Object.keys(x).sort
 const sySame=(a,b)=>syStr(a)===syStr(b);
 /* another window of this device changed something; back after 5+ minutes away: maybe another device did */
 let syT=0,syAway=0;const syDraw=()=>{clearTimeout(syT);syT=setTimeout(()=>calm(()=>{const v=$("#view"),y=v.scrollTop;listDirty();render();v.scrollTop=y}),200)};
-addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-list"){SL=newSL(LS.get("bdoct-list",{}));slRe()}else if(e.key==="bdoct-buff"){BF=newBF(LS.get("bdoct-buff",{}));BFX={}}
+addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-list"){SL=newSL(LS.get("bdoct-list",{}));slCount();slRe()}else if(e.key==="bdoct-buff"){BF=newBF(LS.get("bdoct-buff",{}));BFX={}}
   else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex|^pins$|^skey$/.test(k))syDraw()}});
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){syAway=Date.now();return}if(!ME||!syAway||Date.now()-syAway<3e5)return;syAway=0;
   api("me").then(d=>{if(d.user&&ME&&d.user.key===ME.key&&pfUser(d.user))syDraw()}).catch(()=>{})});

@@ -119,7 +119,7 @@ body:not(.electron) .menu-btn{order:-1}
 body:not(.electron) .bar h1 img{width:34px;height:34px}
 body:not(.electron) #menuBtn{display:none!important}
 body:not(.electron) .bar{min-height:58px}
-body:not(.electron) .navb,body:not(.electron) #mapBtn,body:not(.electron) #sugBtn,body:not(.electron) #authBtn,body:not(.electron) #dlBtn,body:not(.electron) .tabs{display:none!important}
+body:not(.electron) .navb,body:not(.electron) #mapBtn,body:not(.electron) #cartBtn,body:not(.electron) #sugBtn,body:not(.electron) #authBtn,body:not(.electron) #dlBtn,body:not(.electron) .tabs{display:none!important}
 body:not(.electron) .menu-btn{display:inline-flex!important;align-items:center;justify-content:center;width:42px;height:42px;padding:0}
 body:not(.electron) .srch{display:none;flex:1;min-width:0}
 body:not(.electron) .bar.qopen .srch{display:flex}
@@ -1256,3 +1256,9 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .bosshome .bweek{margin-top:12px}.bosshome .btab2 th,.bosshome .btab2 td{padding:3px 2px}.bosshome .btab2 thead th{padding:8px 6px}.bosshome .btab2 td{white-space:normal}.bosshome .btab2 tbody tr{height:35px}.bosshome .btab2 td{width:13.4%}.bosshome .bcell{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 8px;padding:2px 5px}.bosshome .bcell a{white-space:nowrap;line-height:1.3}}
 @media(min-width:1101px) and (max-width:1380px){.bosshome .bcol.next .bport{--bs:84px!important}.bosshome .bcol:not(.next) .bport{--bs:62px!important}.bosshome .bpics{gap:6px;flex-wrap:nowrap}.bosshome .bclk{font-size:26px}.bosshome .bclk.big{font-size:36px}.bosshome .bnames{font-size:14px}}
 #gBoard{aspect-ratio:100/118}#gBoard .gring{aspect-ratio:auto;height:83.6%}@media(min-width:800px){.gtwo>.gcard{max-width:min(380px,calc((96vh - 256px)*.86))}}
+
+/* top bar: icons instead of words, all in the same box as the pin */
+.bar>.bic{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;min-height:36px;padding:0!important;color:#c9d1de!important;background:linear-gradient(#262a34,#1c1f27)!important;border:1px solid var(--frame)!important}.bar>.bic:hover,.bar>.bic.on{border-color:var(--gold)!important;color:#f1d79a!important}
+.bic svg{width:20px;height:20px}.bic>i{width:22px;height:22px;background:currentColor;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat}.bar>#donBtn.bic{color:#f58a9c!important}.bar>#donBtn.bic:hover{color:#ffb3c0!important;border-color:#f58a9c!important}.bar>#pinTop{min-height:36px;color:#c9d1de}#pinTop svg{width:19px;height:19px}
+#cartN{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--gold);color:#15181f;font:700 11px/17px var(--sans);font-style:normal;text-align:center}#cartN[hidden]{display:none}
+@media(max-width:1180px){.bar .appchip{display:none}}   /* no room: the update card says when there is a new version */

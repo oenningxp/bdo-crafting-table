@@ -3,8 +3,9 @@
 const MYR="My Recipes",inTab=(k,t)=>t===MYR?!!DB[k]&&fav.includes(k):!!(DB[k]&&DB[k].tabs&&DB[k].tabs.has(t));
 const tabCount=t=>t==="Grind"?(GG?GG.spots.length:0):t==="Boss Timer"?BOSS.length:t===CPN?activeCoupons().length:t===PEV?activeEvents().length:t===MYR?fav.filter(k=>DB[k]).length:LIBTABS.includes(t)?0:TABN[t]||0;
 function renderTabs(){setTimeout(renderMCats);const cnt=t=>{const n=tabCount(t);return n?` <small>${n}</small>`:""},btn=t=>`<button data-tab="${esc(t)}" class="${t===tab?"on":""}">${esc(t)}${t===HOME?"":cnt(t)}</button>`,done=new Set();
-  const h=TABS.map(t=>{const g=Object.keys(TGROUP).find(g=>TGROUP[g].includes(t));if(!g)return btn(t);if(done.has(g))return "";done.add(g);const on=TGROUP[g].includes(tab);
+  const h=TABS.filter(t=>t!==SLT).map(t=>{const g=Object.keys(TGROUP).find(g=>TGROUP[g].includes(t));if(!g)return btn(t);if(done.has(g))return "";done.add(g);const on=TGROUP[g].includes(tab);
     return `<div class="tgrp"><button class="tgb${on?" on":""}" data-tgrp="${esc(g)}" aria-haspopup="true" aria-expanded="false">${esc(g)}</button><div class="tmenu">${TGROUP[g].map(btn).join("")}</div></div>`}).join("");
+  $("#cartBtn").classList.toggle("on",tab===SLT);   /* the shopping list opens from the cart in the top bar */
   const T=$("#tabs");if(T.dataset.h===h)return;T.dataset.h=h;T.innerHTML=h;fitTabs()}
 /* the menu opens on hover; a click opens it too (touch screens), a second click or picking a tab closes it */
 {const T=$("#tabs"),set=(g,o)=>{g.classList.toggle("open",o);g.firstElementChild.setAttribute("aria-expanded",o)};
