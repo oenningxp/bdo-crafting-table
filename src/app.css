@@ -896,8 +896,6 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* a Grind region's page: the crumb over the picture, the title where the tabs have it */
 .rpage .crumb{position:absolute;top:12px;margin:0;text-shadow:0 1px 6px #000}
 /* wide screens: a tab's picture keeps to the right and fades out under the title, so the scene isn't cut to a thin strip */
-@media(min-width:1000px){.home:not(.rpage):before{background:linear-gradient(180deg,#12141a00 55%,#12141a),linear-gradient(90deg,#12141a var(--heroE,36%),#12141a99 var(--heroF,50%),#12141a00 var(--heroG,68%)),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/var(--heroW,65%) auto no-repeat}}
-@media(max-width:800px){.home:before{background:linear-gradient(180deg,#12141a33 40%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}}
 /* grindspot cards: all the same size, on every region */
 .gtiles{grid-auto-rows:1fr}.gtile{min-height:132px}.gtile b{line-height:1.2}
 @media(max-width:800px){.gtile{min-height:112px;gap:8px}.gtile img,.gtile .gico.big{width:40px;height:40px}.gtile .gico.big{height:auto}}
@@ -1304,8 +1302,11 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .caa{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;padding-right:30px;height:100%;min-width:0;background:linear-gradient(90deg,#242832,#333845);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%)}.cai{display:grid;place-items:center;height:100%;background:#101218}.caa>span:last-child{display:grid;gap:3px;min-width:0;padding-left:12px}.caa b{font-size:15px;font-weight:600;color:#f3f0e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.caa small{font-size:12.5px;line-height:1.3;font-weight:400;color:#c3b48f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cae{display:grid;align-content:center;gap:2px;min-width:0;padding:0 10px 0 12px;line-height:1.3}.cae small{font-size:12.5px;font-weight:400;color:#a08a5c}.cae em{font-style:normal;font-size:13.5px;font-weight:400;color:#d5dae4}.cae i{font-style:normal;font-weight:600;color:#f2c14e}
 @media(max-width:1440px){.caps{grid-template-columns:1fr}}@media(max-width:700px){.cap{padding:10px}.cadr{grid-template-columns:1fr;height:auto}.caa{height:58px;clip-path:none;padding-right:10px}.caa small{-webkit-line-clamp:1}.cae{padding:8px 10px 9px 80px}}
-/* class pages: the picture goes on behind the buttons and the first cards and fades out there (asked 01/01/2027) */
-.clsp:before{height:calc(var(--heroH,280px) + 160px)}.clsp .clsa{z-index:-1;height:calc(var(--heroH,280px) + 70px);width:min(50%,660px);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
-@media(min-width:801px){.home.clsp:not(.rpage):before{background:linear-gradient(180deg,#12141a00 42%,#12141a),linear-gradient(90deg,#12141a var(--heroE,27%),#12141ab3 var(--heroF,39%),#12141a00 var(--heroG,62%)),var(--hero) right var(--heroY,45%)/max(74%,var(--heroM,980px)) auto no-repeat}}
-@media(max-width:800px){.clsp:before{height:calc(var(--heroH,255px) + 110px)}.clsp .clsa{top:60px;height:260px;width:64%}}
+/* the picture goes on behind the buttons and the first cards and fades out there, on every page (asked 01/01/2027). --heroR: the
+   picture's width ÷ height when it is wider than the usual 2:1, so that it is always tall enough */
 .clsn{display:flex;align-items:center;gap:14px}.clsn img{width:1.05em;height:1.05em;object-fit:contain;flex:none;filter:drop-shadow(0 2px 8px #000c)}
+.home:before{height:calc(var(--heroH,280px) + 160px)}.clsp .clsa{z-index:-1;height:calc(var(--heroH,280px) + 70px);width:min(50%,660px);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+@media(min-width:801px){.home:before{background:linear-gradient(180deg,#12141a00 42%,#12141a),linear-gradient(90deg,#12141a var(--heroE,27%),#12141ab3 var(--heroF,39%),#12141a00 var(--heroG,62%)),var(--hero,url(/hero/home.webp)) right var(--heroY,45%)/max(var(--heroW,74%),calc((var(--heroH,280px) + 160px)*var(--heroR,2.03))) auto no-repeat}}
+@media(max-width:800px){.home:before{height:calc(var(--heroH,255px) + 110px);background:linear-gradient(180deg,#12141a33 40%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}.clsp .clsa{top:60px;height:260px;width:64%}}
+.rtile>.rmk{position:absolute;inset:auto;left:12px;bottom:58px;width:auto;height:74px;object-fit:contain;filter:drop-shadow(0 3px 8px #000d);z-index:1}.rtile:hover>.rmk{transform:scale(1.08)}.rtile.rmt>span{padding-top:60px}
+.home>h2+.note{text-shadow:0 1px 6px #0c0e13,0 0 14px #0c0e13}@media(min-width:801px){.home>h2+.note{max-width:min(620px,42%)}}
