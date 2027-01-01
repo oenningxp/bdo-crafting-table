@@ -1255,7 +1255,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .bosshome .bside .pushb{margin:0;grid-column:1;font-size:13px;line-height:1.4}.bosshome .bside .pushb p{margin:0}.bosshome .bside .acts{grid-column:2;margin:0}.bosshome .bside .acts button{width:auto}
 .bosshome .bweek{margin-top:12px}.bosshome .btab2 th,.bosshome .btab2 td{padding:3px 2px}.bosshome .btab2 thead th{padding:8px 6px}.bosshome .btab2 td{white-space:normal}.bosshome .btab2 tbody tr{height:35px}.bosshome .btab2 td{width:13.4%}.bosshome .bcell{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 8px;padding:2px 5px}.bosshome .bcell a{white-space:nowrap;line-height:1.3}}
 @media(min-width:1101px) and (max-width:1380px){.bosshome .bcol.next .bport{--bs:84px!important}.bosshome .bcol:not(.next) .bport{--bs:62px!important}.bosshome .bpics{gap:6px;flex-wrap:nowrap}.bosshome .bclk{font-size:26px}.bosshome .bclk.big{font-size:36px}.bosshome .bnames{font-size:14px}}
-#gBoard{aspect-ratio:100/118}#gBoard .gring{aspect-ratio:auto;height:83.6%}@media(min-width:800px){.gtwo>.gcard{max-width:min(380px,calc((96vh - 256px)*.86))}}
+#gBoard{aspect-ratio:100/97}#gBoard .gring{left:49.9%;top:47.42%}
 
 /* top bar: icons instead of words, all in the same box as the pin */
 .bar>.bic{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;min-height:36px;padding:0!important;color:#c9d1de!important;background:linear-gradient(#262a34,#1c1f27)!important;border:1px solid var(--frame)!important}.bar>.bic:hover,.bar>.bic.on{border-color:var(--gold)!important;color:#f1d79a!important}
