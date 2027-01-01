@@ -188,7 +188,7 @@ function grade(p){let best=null;for(let r=17;r<=23;r+=.5){const C=[];for(let t=-
   const [r,g,b]=best.m;if(best.v<28||best.near<.5)return 0;if(b>r&&r>g+15)return 6;if(b>g&&b>r+20)return 3;if(g>r&&g>b)return 2;if(r>g+45&&g-b<35)return 5;if(r>=g&&g>b+25)return 4;return 0}
 function GearReader(env,data,emit,flags){
   const cls=+((flags.find(f=>/^@c\d+$/.test(f))||"@c-1").slice(2));
-  let D=null,sheet=null,T=null,fr=null,g=null,busy=false,wins={},lastLook=-1e9,prev={},seen={},marks={},total={eq:0,cr:0,life:{},lv:0},arts={},spots={},stones={},tip=null,told=0;
+  let D=null,sheet=null,T=null,fr=null,g=null,busy=false,wins={},lastLook=-1e9,prev={},seen={},marks={},total={eq:0,cr:0,life:{},lv:0},arts={},spots={},stones={},tip=null,told=0,known=[],names=[],memo={},best={},lastAll=-1e9;
   const P=env.canvas(56,56),pg=P.getContext("2d",{willReadFrequently:true});
   const ready=(async()=>{D=await(await fetch("/"+FILES.data)).json();const b=await createImageBitmap(await(await fetch("/"+FILES.img)).blob()),c=env.canvas(b.width,b.height),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(b,0,0);
     sheet=Sheet(x.getImageData(0,0,b.width,b.height).data,D.w,D.n);T=numerals();masks()})();
@@ -200,12 +200,23 @@ function GearReader(env,data,emit,flags){
   const crop=(x0,y0,x1,y1,k,f)=>{x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));const w=Math.max(4,Math.min(fr.width,Math.round(x1))-x0),h=Math.max(4,Math.min(fr.height,Math.round(y1))-y0),c=env.canvas(Math.round(w*k)+20,Math.round(h*k)+20),x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(fr,x0,y0,w,h,10,10,c.width-20,c.height-20);
     const d=x.getImageData(10,10,c.width-20,c.height-20),q=d.data;for(let i=0;i<q.length;i+=4){const v=255-Math.max(q[i],q[i+1],q[i+2]);q[i]=q[i+1]=q[i+2]=f?f(v):v}x.putImageData(d,10,10);return{c,back:(X,Y)=>[x0+(X-10)/k,y0+(Y-10)/k]}};
   /* ---- which of the windows are open, and where: found by their words, which also give the size of the interface */
-  async function findAll(){const k=Math.max(1,Math.min(1.6,2400/fr.width)),q=crop(0,0,fr.width,fr.height,k,v=>v<110?v*.6:255),W=[];for(const l of await env.ocr(q.c,"sparse"))for(const w of l.words){const a=q.back(w.x0,w.y0),b=q.back(w.x1,w.y1);W.push({t:plain(w.t),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,x0:a[0],w:b[0]-a[0]})}
+  async function findAll(B){const k=Math.max(1,Math.min(1.6,2400/fr.width)),[X0,Y0,X1,Y1]=B||[0,0,fr.width,fr.height],q=crop(X0,Y0,X1,Y1,k,v=>v<110?v*.6:255),W=[];for(const l of await env.ocr(q.c,"sparse"))for(const w of l.words){const a=q.back(w.x0,w.y0),b=q.back(w.x1,w.y1);W.push({t:plain(w.t),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,x0:a[0],w:b[0]-a[0]})}
     const all=t=>W.filter(w=>w.t===t),out={},ok=s=>s>.45&&s<3.2;
     for(const a of all("equipment"))for(const b of all("stats")){const s=(b.y-a.y)/666;if(ok(s)&&Math.abs((b.x-a.x)/s-27)<12){const y=Math.abs(a.y-(b.y-666*s))<3?a.y:b.y-666*s;out.eq={x:a.x,y,s,bx:b.x,by:b.y,w:a.w}}}
     for(const a of all("preset"))for(const b of all("applied")){const s=(b.x-a.x)/835.6;if(ok(s)&&Math.abs((b.y-a.y)/s-38)<10)out.cr={x:a.x+13.4*s,y:a.y+.2*s,s}}
     {const R=[];SK.forEach((n,i)=>all(n).forEach(w=>R.push({i,...w})));let best=null;for(const a of R)for(const b of R)if(b.i>a.i+2){const s=(b.y-a.y)/((b.i-a.i)*49.5);if(!ok(s)||Math.abs(a.x0-b.x0)>8*s)continue;const n=R.filter(r=>Math.abs(r.x0-a.x0)<8*s&&Math.abs(r.y-a.y-(r.i-a.i)*49.5*s)<6*s).length;if(!best||n>best.n||n===best.n&&b.i-a.i>best.d)best={n,d:b.i-a.i,x:a.x0,y:a.y-a.i*49.5*s,s}}if(best&&best.n>=4)out.lv=best}
     return out}
+  /* the title bars of the game's windows: one flat brown. Found without reading any text, so looking for a new window costs nothing */
+  const bC=env.canvas(8,8),bg=bC.getContext("2d",{willReadFrequently:true});
+  function bars(){const K=6,W=fr.width/K|0,H=fr.height/K|0;if(bC.width!==W||bC.height!==H){bC.width=W;bC.height=H}bg.imageSmoothingEnabled=false;bg.drawImage(fr,0,0,W*K,H*K,0,0,W,H);const d=bg.getImageData(0,0,W,H).data,ok=new Uint8Array(W*H),L=[];
+    for(let i=0;i<ok.length;i++){const q=i*4;ok[i]=Math.abs(d[q]-113)<11&&Math.abs(d[q+1]-69)<9&&Math.abs(d[q+2]-58)<9?1:0}
+    for(let y=0;y<H-2;y++)for(let x=0;x<W;x++){const a=y*W+x;if(!(ok[a]&&ok[a+W]&&ok[a+2*W]))continue;let z=x,n=0,q=x;for(;q<W&&q-z<17;q++){const e=y*W+q;if(ok[e]&&ok[e+W]&&ok[e+2*W]){z=q;n++}}if(n>=9&&!L.some(o=>Math.abs(o.x/K-x)<9&&Math.abs(o.y/K-y)<8))L.push({x:x*K,y:y*K,w:(z-x)*K,n});x=q}return L}
+  /* a title bar that wasn't there: its name says whether it is one of the three, then only that window is read */
+  async function newWindows(){const B=bars(),near=(a,b)=>Math.abs(a.x-b.x)<20&&Math.abs(a.y-b.y)<20;known=known.filter(k=>{k.gone=B.some(b=>near(b,k))?0:(k.gone||0)+1;return k.gone<3});
+    for(const b of B){if(known.some(k=>near(k,b)))continue;known.push(b);const t0=env.now();let W,all,e;for(const [up,down,z] of [[4,52,2],[16,40,3]]){const q=crop(b.x,b.y-up,b.x+230,b.y+down,z,v=>v<110?v*.6:255),L=await env.ocr(q.c,"line");W=L.flatMap(l=>l.words).map(w=>{const a=q.back(w.x0,w.y0),z=q.back(w.x1,w.y1);return{t:plain(w.t),x:(a[0]+z[0])/2,y:(a[1]+z[1])/2,w:z[0]-a[0]}});all=W.map(w=>w.t).join(" ").trim();e=W.find(w=>/equipment$/.test(w.t)||J.sim(w.t,"equipment")>.75);if(e||/[a-z]{5}/.test(all))break}
+      let k=e?"eq":/transf/.test(all)?"cr":/informat|my in/.test(all)?"lv":"",F={};if(k&&!wins[k]){if(k==="eq"){const n=e.t.length===9?e.w/90.4:1,s0=n>.45&&n<3.2?n:1;F.eq={x:e.x,y:e.y,s:s0,bx:e.x,by:e.y+666*s0,w:90.4*s0,quick:1}}else for(const z of [1,1.7]){F=await findAll(k==="cr"?[b.x-20,b.y-10,b.x+1000*z,b.y+150*z]:[b.x-20,b.y,b.x+540*z,b.y+640*z]);if(F[k])break}}
+      emit({t:"log",msg:`window "${all.slice(0,30)}" ${k||"-"} ${F[k]?"found":""} ${Math.round(env.now()-t0)} ms`});if(F[k])add(k,F[k]);else if(k&&!wins[k]){const A=await findAll();for(const i in A)if(!wins[i])add(i,A[i])}}}
+  const add=(k,f)=>{wins[k]={...f,lost:0};wins[k].p=part(wins[k],TITLE[k]);seen[k]=null;prev[k]=null;emit({t:"found",k,s:f.s})};
   /* the exact place and size of the Equipment window, from the frames of its slots: squares of 41 around the icons */
   function fit(w,A){const K=Object.keys(A).filter(k=>k!=="alch"&&k!=="knot"&&k!=="tool"&&k!=="orb"),c=env.canvas(88,88),x=c.getContext("2d",{willReadFrequently:true});
     for(let round=0;round<2;round++){const R=round?5:14,H=[];
@@ -232,15 +243,17 @@ function GearReader(env,data,emit,flags){
     const near=(a,b)=>{for(const m of [4,8,12])if(R[b*W+Math.min(W-1,a+m)]||R[b*W+Math.max(0,a-m)]||R[Math.min(H-1,b+m)*W+a]||R[Math.max(0,b-m)*W+a])return 1;return 0};
     for(let b=0;b<H;b++)for(let a=0;a<W;a++){const i=(b*W+a)*4,v=Math.min(q[i],q[i+1],q[i+2]);q[i]=q[i+1]=q[i+2]=v>105&&near(a,b)?Math.max(0,255-(v-105)*3):255}z.putImageData(d,20,20);
     const t=(await env.ocr(c,"line")).map(l=>l.text).join(" ").replace(/[Oo]/g,"0").replace(/[lI|]/g,"1"),m=/(\d{1,2})\s*$/.exec(t.replace(/[^\d+ ]/g,"").trim());if(!m)emit({t:"log",msg:"plus not read: "+t.slice(0,20)});return m&&+m[1]>0&&+m[1]<=15?+m[1]:null}
-  async function readCombat(w){const o={},M=[];for(const k in EQ_T){const p=slot(w,EQ_AT[k]),[lv,ls]=k==="alch"?[0,1]:level(p,spot(w,EQ_AT[k])),G=k==="alch"?0:grade(p),wep=["main","awak","sub"].includes(k),t=EQ_T[k];
+  /* same picture in the same slot → what was read then */
+  const same=(k,p)=>{const m=memo[k];if(!m)return null;let d=0,n=0;for(let y=8;y<48;y+=2)for(let x=8;x<48;x+=2){const i=(y*56+x)*4;d+=Math.abs(m.p[i]-p[i])+Math.abs(m.p[i+1]-p[i+1])+Math.abs(m.p[i+2]-p[i+2]);n+=3}return d/n<4?m:null};
+  async function readCombat(w){const o={},M=[];for(const k in EQ_T){const p=slot(w,EQ_AT[k]),was=same("c"+k,p);if(was){if(was.o){o[k]=was.o;spots[k]={q:EQ_AT[k]};M.push(at(w,EQ_AT[k],was.o.sure&&was.o.ls))}continue}const [lv,ls]=k==="alch"?[0,1]:level(p,spot(w,EQ_AT[k])),G=k==="alch"?0:grade(p),wep=["main","awak","sub"].includes(k),t=EQ_T[k];
       const pl=!lv&&k!=="alch"?await plus(w,EQ_AT[k]):0;let L=D.it.filter(x=>t.includes(x[2])&&(!x[4]||cls<0||x[4].includes(cls)));if(wep&&cls<0)L=[];const LG=G?L.filter(x=>x[3]===G):[];let r=null;
       if(wep&&G===6&&LG.length&&lv)r={ids:LG.map(x=>x[0]),n:LG.length,v:1,sure:false,fam:1};else r=(LG.length&&pick(p,LG,lv,LG.length<4?.3:.5))||pick(p,L,lv,.6,G,pl?13:null);
-      if(!grey(p)||r)spots[k]={q:EQ_AT[k]};if(r){o[k]={...r,lv,ls,g:G,pl};M.push(at(w,EQ_AT[k],r.sure&&ls))}else if(wep&&cls<0&&lv)o[k]={ids:[],lv,ls,g:G,nocls:1}}
+      if(!grey(p)||r)spots[k]={q:EQ_AT[k]};memo["c"+k]={p};if(r){o[k]=memo["c"+k].o={...r,lv,ls,g:G,pl};M.push(at(w,EQ_AT[k],r.sure&&ls))}else if(wep&&cls<0&&lv)o[k]={ids:[],lv,ls,g:G,nocls:1}}
     return{o,M}}
   /* the two artifacts: by their picture, then by the symbol in its corner (in the combat window a badge covers the symbol: the page asks) */
-  function readArts(w,life){const o={},M=[],L=(life?D.life:D.it).filter(x=>x[2]===17),by=byCell(L);for(const k of ["art1","art2"]){const q=ART[life?"life":"eq"][k],p=slot(w,q);if(grey(p))continue;const R=look1(sheet,p,[...by.keys()],life?0:1);if(R[0][1]<.6)continue;let C=R.filter(x=>R[0][1]-x[1]<(life?.16:.05)).map(x=>x[0]),v=R[0][1];
+  function readArts(w,life){const o={},M=[],L=(life?D.life:D.it).filter(x=>x[2]===17),by=byCell(L);for(const k of ["art1","art2"]){const q=ART[life?"life":"eq"][k],p=slot(w,q),mk=(life?"la":"ca")+k,was=same(mk,p);if(was){if(was.o){o[k]=was.o;arts[k]=spots[k]={q,cell:was.cell,life,art:1};M.push({...at(w,q,o[k].sure),art:k})}continue}if(grey(p))continue;memo[mk]={p};const R=look1(sheet,p,[...by.keys()],life?0:1);if(R[0][1]<.6)continue;let C=R.filter(x=>R[0][1]-x[1]<(life?.16:.05)).map(x=>x[0]),v=R[0][1];
       if(life&&C.length>1){const Z=look1(sheet,p,C,12);C=Z.filter(x=>Z[0][1]-x[1]<.035).map(x=>x[0])}
-      o[k]={ids:C.flatMap(c=>by.get(c).map(i=>i[0])).slice(0,12),n:1,sure:C.length===1,v:+v.toFixed(3),lv:0,ls:1};const m=by.get(C[0])[0][1];arts[k]=spots[k]={q,cell:m,life,art:1};M.push({...at(w,q,o[k].sure),art:k})}return{o,M}}
+      o[k]={ids:C.flatMap(c=>by.get(c).map(i=>i[0])).slice(0,12),n:1,sure:C.length===1,v:+v.toFixed(3),lv:0,ls:1};const m=by.get(C[0])[0][1];memo[mk].o=o[k];memo[mk].cell=m;arts[k]=spots[k]={q,cell:m,life,art:1};M.push({...at(w,q,o[k].sure),art:k})}return{o,M}}
   const inner=(d,W,a,b)=>{let s=0,n=0;for(let y=a;y<b;y++)for(let x=a;x<b;x++){const i=(y*W+x)*4;s+=d[i]+d[i+1]+d[i+2];n+=3}return s/n};
   /* an item's description is open beside the window: its frame is one coloured line, dark inside, right where the window begins */
   function tipOpen(w){const x0=Math.round(w.x-97*w.s),n=Math.round(10*w.s);if(x0<4)return false;const y0=Math.round(w.y+80*w.s),h=Math.round(150*w.s),d=g.getImageData(x0,y0,n,h).data;let best=0;for(let x=2;x<n;x++){let c=0;for(let y=0;y<h;y+=3){const i=(y*n+x)*4,l=i-8;if(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>24/* a still picture comes compressed, which fades a line one pixel wide */&&Math.max(d[l],d[l+1],d[l+2])<100)c++}best=Math.max(best,c)}return best>h/3*.85}
@@ -252,7 +265,7 @@ function GearReader(env,data,emit,flags){
     if(!open){tip=null;return false}
     const s=sig(w.x-352*w.s,w.y+30*w.s,255*w.s,300*w.s);if(!tip||diff(tip.s,s)>7){tip={s,n:0,t:env.now()};return false}
     tip.n++;const on=W.sk||"combat";
-    if(!tip.ids){const life=!!W.sk,q=crop(w.x-405*w.s,w.y-75*w.s,w.x-93*w.s,w.y+430*w.s,2.4/w.s),ids=[],N=(life?D.lls:D.ls).map(x=>[x[0],plain(x[1])]),S=(life?D.lsets:D.sets).map(x=>[x,plain(x)]);let combo=0;tip.ids=ids;tip.L=[];
+    if(!tip.ids){const life=!!W.sk,q=crop(w.x-400*w.s,w.y+2*w.s,w.x-94*w.s,w.y+345*w.s,2/w.s),ids=[],N=(life?D.lls:D.ls).map(x=>[x[0],plain(x[1])]),S=(life?D.lsets:D.sets).map(x=>[x,plain(x)]);let combo=0;tip.ids=ids;tip.L=[];
       const top=(t,L)=>{let b=null,v=0;for(const [id,n] of L){const z=Math.max(J.sim(t,n),n.length>11&&t.length>n.length+3?J.sim(t.slice(0,n.length),n)-.02:0);if(z>v){v=z;b=id}}return[b,v]};
       for(const l of await env.ocr(q.c,"block")){const c=plain(l.text),i=c.search(/ampl\w* l|l\w{2,4}tst\w+ of|lightst|iridesc/);if(/equipped|ltem eq|item eq/.test(c)){tip.eq=1;continue}if(/combination|bination eff/.test(c)){combo=1;continue}
         if(combo){combo=0;const [b,v]=top(c,S);if(v>.75)tip.set=b;else emit({t:"log",msg:`set ${v.toFixed(2)} ${c.slice(0,50)}`});continue}
@@ -270,8 +283,11 @@ function GearReader(env,data,emit,flags){
     if(tip.ids.length&&k&&spots[k].art){spots[k].done=1;stones[on+k]=tip.ids;emit({t:"log",msg:`stones ${on} ${k}${tip.guess?" guessed":""} ${tip.ids.join()}`});emit({t:"g-stones",on,art:k,ids:tip.ids,set:tip.set,L:tip.L,guess:tip.guess||0})}return true}
   const at=(w,[x,y],ok)=>({t:ok?"ok":"no",x:(w.x+(x+15)*w.s)/fr.width,y:(w.y+(y+15)*w.s)/fr.height,r:8*w.s/fr.height,k:w.s/fr.height});
   const grey=p=>{let s=0,n=0;for(let y=14;y<42;y++)for(let x=14;x<42;x++){const i=(y*56+x)*4;s+=Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2]);n++}return s/n<9};
-  async function readLife(w){const q=crop(w.x+14*w.s,w.y+36*w.s,w.x+150*w.s,w.y+62*w.s,2.4/w.s),t=plain((await env.ocr(q.c,"line")).map(l=>l.text).join(" ")),sk=SK.find(s=>t.includes(s))||SK.find(s=>t.split(" ").some(w=>w.slice(0,4)===s.slice(0,4)))/* the menu says "Trade" */||SK.map(s=>[s,Math.max(...t.split(" ").map(w=>J.sim(w,s)))]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>.7).map(x=>x[0])[0];if(!sk){emit({t:"log",msg:"life skill name not read: "+t.slice(0,40)});return null}const L=[],M=[];
-    const X=sk==="gathering"?GT_AT:sk==="fishing"?FI_AT:{},AT={...LF_AT,...X},isT=x=>x[2]>=100&&x[2]<=105||x[2]>=200&&x[2]<=202;for(const k in AT){const p=slot(w,AT[k]);const weak=X[k]&&!grade(p);/* a tool whose frame lost its colour in the picture: only with a clear match */if(k!=="alch"&&!X[k]&&grey(p))continue;const n0=k[0]==="t"&&FI_AT[k],[lv,ls]=n0?[0,1]:level(p,spot(w,AT[k])),pl=lv?0:await plus(w,AT[k]),r=pick(p,D.life.filter(x=>x[2]!==17&&isT(x)===!!X[k]&&(!n0||"t"+x[2]===k)),lv,weak?.6:n0?.45:.66,Math.max(0,grade(p)-1),pl?13:n0?0:null);if(!r)continue;L.push({...r,lv,ls,pl,at:k});spots[k]={q:AT[k]};M.push(at(w,AT[k],r.sure&&ls))}
+  const NAME=[14,36,136,26],nameSig=w=>sig(w.x+NAME[0]*w.s,w.y+NAME[1]*w.s,NAME[2]*w.s,NAME[3]*w.s);
+  async function skillName(w){const z=nameSig(w),old=names.find(n=>diff(n.z,z)<1);if(old)return old.sk;const q=crop(w.x+14*w.s,w.y+36*w.s,w.x+150*w.s,w.y+62*w.s,2.4/w.s),t=plain((await env.ocr(q.c,"line")).map(l=>l.text).join(" ")),sk=SK.find(s=>t.includes(s))||SK.find(s=>t.split(" ").some(w=>w.slice(0,4)===s.slice(0,4)))/* the menu says "Trade" */||SK.map(s=>[s,Math.max(...t.split(" ").map(w=>J.sim(w,s)))]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>.7).map(x=>x[0])[0];
+    if(sk)names.push({z,sk});else emit({t:"log",msg:"life skill name not read: "+t.slice(0,40)});return sk||null}
+  async function readLife(w){const sk=await skillName(w);if(!sk)return null;const L=[],M=[];
+    const X=sk==="gathering"?GT_AT:sk==="fishing"?FI_AT:{},AT={...LF_AT,...X},isT=x=>x[2]>=100&&x[2]<=105||x[2]>=200&&x[2]<=202;for(const k in AT){const p=slot(w,AT[k]),mk="l"+k+(X[k]?sk:""),was=same(mk,p);if(was){if(was.r){L.push({...was.r});spots[k]={q:AT[k]};M.push(at(w,AT[k],was.r.sure&&was.r.ls))}continue}memo[mk]={p};const weak=X[k]&&!grade(p);/* a tool whose frame lost its colour in the picture: only with a clear match */if(k!=="alch"&&!X[k]&&grey(p))continue;const n0=k[0]==="t"&&FI_AT[k],[lv,ls]=n0?[0,1]:level(p,spot(w,AT[k])),pl=lv?0:await plus(w,AT[k]),r=pick(p,D.life.filter(x=>x[2]!==17&&isT(x)===!!X[k]&&(!n0||"t"+x[2]===k)),lv,weak?.6:n0?.45:.66,Math.max(0,grade(p)-1),pl?13:n0?0:null);if(!r)continue;L.push(memo[mk].r={...r,lv,ls,pl,at:k});spots[k]={q:AT[k]};M.push(at(w,AT[k],r.sure&&ls))}
     return{sk,L,M}}
   function readCrystals(w){const o={},M=[],in1=new Set(D.cr.map(x=>x[0])),all=[...D.cr,...D.lcr.filter(x=>!in1.has(x[0])).map(x=>[x[0],x[1],"life"])];let free=0;
     for(const n in CR_AT){const p=spot(w,CR_AT[n]),L=all.filter(x=>+n===15?x[2]==="ancient-spirit":+n>=30?x[2]==="kharazad":!["ancient-spirit","kharazad","none","sovereign"].includes(x[2])),C=byCell(L),r=look1(sheet,p,[...C.keys()],0);
@@ -291,19 +307,22 @@ function GearReader(env,data,emit,flags){
     const tab=dy=>{const d=g.getImageData(Math.round(w.x-76*w.s),Math.round(w.y+(dy-8)*w.s),Math.max(4,Math.round(16*w.s)),Math.max(4,Math.round(16*w.s))).data;let r=0;for(let i=0;i<d.length;i+=4)r+=d[i]-d[i+2];return r/(d.length/4)},c=tab(46),l=tab(82);
     /* the title is read loosely (its ornament joins the word): the size also comes from the width of the word, then the frames settle it */
     /* combat or life skill: the board whose slots are really there. The colour of the buttons only breaks a tie: since the game's update of 31/12/2026 both can be lit */
-    const s2=w.w/90.4,W0=[w,{x:w.x,y:w.by-666*s2,s:s2},{x:w.x,y:w.by-666*w.s,s:w.s}],best=A=>W0.map(q=>fit(q,A)).filter(Boolean).sort((a,b)=>b.ok-a.ok)[0],fl=best(LF_AT),fc=best(EQ_AT),nl=fl?fl.ok:0,nc=fc?fc.ok:0,lit=l>c,lifeFirst=nl===nc?lit:nl>nc;
-    emit({t:"log",msg:`gear board life ${nl} combat ${nc} lit ${Math.round(l)}/${Math.round(c)}`});
-    for(const life of [lifeFirst,!lifeFirst]){const f=life?fl:fc;if(!f&&life!==lifeFirst)continue;if(await readBoard(f||w,life))return true}return false}
-  async function readBoard(w,life){emit({t:"log",msg:`gear window ${w.x.toFixed(1)},${w.y.toFixed(1)} x${w.s.toFixed(3)}`});
-    wins.eq.f=w;arts={};spots={};
-    if(life){const r=await readLife(w);if(!r||!r.L.length)return false;const A=readArts(w,1);for(const k in A.o){r.L.push({...A.o[k],slot:k});arts[k].sk=r.sk}r.M.push(...A.M);wins.eq.sk=r.sk;total.life[r.sk]=r.L.length;marks.eq=r.M;emit({t:"g-life",sk:r.sk,L:r.L});return true}
+    const t0=env.now(),s2=w.w/90.4,W0=w.f&&w.f.ok?[w.f]:w.quick?[w]:[w,{x:w.x,y:w.by-666*s2,s:s2},{x:w.x,y:w.by-666*w.s,s:w.s}],fitOf=A=>W0.map(q=>fit(q,A)).filter(Boolean).sort((a,b)=>b.ok-a.ok)[0],fl=fitOf(LF_AT),fc=fitOf(EQ_AT),nl=fl?fl.ok:0,nc=fc?fc.ok:0,lit=l>c,lifeFirst=nl===nc?lit:nl>nc;
+    /* found by its title alone and nothing fits: the whole window is looked for, with both of its words */if(!nl&&!nc&&wins.eq.quick){const F=await findAll();if(F.eq){wins.eq={...F.eq,lost:0};wins.eq.p=part(wins.eq,TITLE.eq)}else wins.eq.quick=0;return false}
+    for(const life of [lifeFirst,!lifeFirst]){const f=life?fl:fc;if(!f&&life!==lifeFirst)continue;if(await readBoard(f||w,life)){emit({t:"log",msg:`board ${wins.eq.sk||"combat"} fit ${nl}/${nc} ${Math.round(env.now()-t0)} ms`});return true}}return false}
+  async function readBoard(w,life){    wins.eq.f=w;arts={};spots={};
+    if(life){const r=await readLife(w);if(!r||!r.L.length)return false;wins.eq.nz=nameSig(w);const A=readArts(w,1);for(const k in A.o){r.L.push({...A.o[k],slot:k});arts[k].sk=r.sk}r.M.push(...A.M);wins.eq.sk=r.sk;if(r.L.length<(best[r.sk]||0)-2)return true;best[r.sk]=Math.max(best[r.sk]||0,r.L.length);total.life[r.sk]=r.L.length;marks.eq=r.M;emit({t:"g-life",sk:r.sk,L:r.L});return true}
     const {o,M}=await readCombat(w),n=Object.keys(o).length;if(n<2)return false;const Q=readArts(w,0);wins.eq.sk="";Object.assign(o,Q.o);M.push(...Q.M);total.eq=n+Object.keys(Q.o).length;marks.eq=M;emit({t:"g-combat",o});return true}
   const out=()=>{const L=[];for(const k in wins)L.push(...(marks[k]||[]));const a=[total.eq&&`${total.eq} gear`,total.cr&&`${total.cr} crystals`,...Object.entries(total.life).map(([k,n])=>`${n} ${k}`),total.lv&&`${total.lv} levels`,Object.keys(stones).length&&`${Object.values(stones).reduce((a,b)=>a+b.length,0)} lightstones`].filter(Boolean);
     L.push({t:"tip",s:a.length?`Read: ${a.join(", ")}. ${Object.keys(arts).some(k=>!stones[(wins.eq&&wins.eq.sk||"combat")+k])&&wins.eq?"Point at each artifact to read its lightstones, and at anything marked in yellow to read its name":"Open another window, or go back to the app to check"}`:"Open Equipment, Crystals (Transfusion) or My Information"});return L};
-  async function look(frame){if(busy)return null;busy=true;try{await ready;fr=frame;g=fr.getContext("2d",{willReadFrequently:true});
+  let pace=[0,0];
+  async function look(frame){if(busy)return null;busy=true;try{await ready;const now=env.now();if(!pace[1])pace=[now,0];if(++pace[1]===40){emit({t:"log",msg:`pace ${Math.round((now-pace[0])/40)} ms a picture`});pace=[now,1]}fr=frame;g=fr.getContext("2d",{willReadFrequently:true});
     for(const k in wins)if(diff(part(wins[k],TITLE[k]),wins[k].p)>14){if(++wins[k].lost>2){delete wins[k];delete marks[k];delete prev[k];delete seen[k]}}else wins[k].lost=0;
-    const idle=Object.keys(wins).every(k=>seen[k]);
-    if(!Object.keys(wins).length||idle&&env.now()-lastLook>4500){const F=await findAll();lastLook=env.now();for(const k in F)if(!wins[k]){wins[k]={...F[k],lost:0};wins[k].p=part(wins[k],TITLE[k]);seen[k]=null;emit({t:"found",k,s:F[k].s})}return out()}
+    /* another life skill picked: the board is read again at once, and no description is taken for the one before */
+    if(wins.eq&&seen.eq&&wins.eq.sk&&wins.eq.nz&&!wins.eq.lost&&diff(nameSig(wins.eq.f||wins.eq),wins.eq.nz)>=1.6){seen.eq=null;prev.eq=part(wins.eq,AREA.eq);tip=null}
+    await newWindows();
+    /* no title bar known (another look of the interface?): the whole screen is read, now and then */
+    if(!Object.keys(wins).length&&env.now()-lastAll>(known.length?15000:9000)){const F=await findAll();lastAll=env.now();for(const k in F)if(!wins[k])add(k,F[k]);return out()}
     if(wins.eq&&seen.eq&&!wins.eq.lost&&await readTip(wins.eq))return out();
     for(const k in wins){if(wins[k].lost)continue;const s=part(wins[k],AREA[k]),p=prev[k];prev[k]=s;if(seen[k]&&diff(seen[k],s)<1.2)continue;if(diff(p,s)>=1.4&&(wins[k].w=(wins[k].w||0)+1)<4)continue;wins[k].w=0;if(seen[k])marks[k]=[];
       if(await read(k,wins[k]))wins[k].bad=0;else if((wins[k].bad=(wins[k].bad||0)+1)>2){emit({t:"unsure"});wins[k].bad=0}else continue;seen[k]=s;return out()}

@@ -42,6 +42,8 @@ if (!gotLock && !relaunched) { log("second copy, exiting"); app.exit(0); }
 const { execFileSync, execFile, spawn } = require("child_process");
 // Windows shows (and lists under Settings › Notifications) only the notifications of an app with an id that matches its Start menu shortcut
 if (process.platform === "win32") app.setAppUserModelId("com.bdocraftingtable.app");
+// Windows 11 puts hidden windows in its power saving mode: the screen reader of the imports would crawl while the game runs
+if (process.platform === "win32") app.commandLine.appendSwitch("disable-features", "UseEcoQoSForBackgroundProcess");
 let elevated = false;
 const WIN = process.platform === "win32";
 if (WIN) try { execFileSync("net", ["session"], { stdio: "ignore", windowsHide: true }); elevated = true; } catch { /* not admin */ }

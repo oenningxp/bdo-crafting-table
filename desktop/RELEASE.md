@@ -1,4 +1,4 @@
-- Pinned recipe: while the overlay is open, the pinned box has an × to take it off the screen.
-- New pin button in the top bar: see what is pinned, unpin it from any page, and pin one of your recent recipes again.
-- Everything you set is now saved in your account: materials you have, prices, calculator choices, AFK Planner, alerts, filters.
-- Recipes only offer replacement ingredients that the game really accepts.
+- Import from the game is much faster: the reader no longer slows down while Black Desert is running.
+- Import from the game: works again after the game's December 31 update, and reads the lightstones of both artifacts.
+- The overlay now shows the game clock and the next boss. Map, shopping list, suggestions and support are icons in the top bar.
+- App settings in four tabs, with a search shortcut you choose yourself.

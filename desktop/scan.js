@@ -54,6 +54,9 @@ module.exports = ({ app, BrowserWindow, screen, desktopCapturer, ipcMain, path, 
   function start(sender, c) {
     stop("restart"); owner = sender; cfg = c; dispId = 0; shownAt = "";
     eye = page("__scan", { width: 300, height: 200 });
+    // Windows slows hidden windows down, more so while the game keeps the processor busy: the reader gets a normal turn while it works, and only it
+    const mine = eye, wake = () => { if (!alive(mine)) { clearInterval(tick); return; } try { const p = mine.webContents.getOSProcessId(); if (p) os.setPriority(p, os.constants.priority.PRIORITY_ABOVE_NORMAL); } catch { /* not allowed: slower, still works */ } }, tick = setInterval(wake, 4000);
+    eye.webContents.once("did-finish-load", wake);
     eye.webContents.on("render-process-gone", (_e, d) => { log("scan reader gone", JSON.stringify(d)); stop("crash"); });
     if (HIDES) {
       over = page("__scan-over", { width: 400, height: 300, transparent: true, hasShadow: false, resizable: false, alwaysOnTop: true });
