@@ -79,10 +79,17 @@ function GearReader(env,data,emit,flags){
     for(let i=0;i<ok.length;i++){const q=i*4;ok[i]=Math.abs(d[q]-113)<11&&Math.abs(d[q+1]-69)<9&&Math.abs(d[q+2]-58)<9?1:0}
     for(let y=0;y<H-2;y++)for(let x=0;x<W;x++){const a=y*W+x;if(!(ok[a]&&ok[a+W]&&ok[a+2*W]))continue;let z=x,n=0,q=x;for(;q<W&&q-z<17;q++){const e=y*W+q;if(ok[e]&&ok[e+W]&&ok[e+2*W]){z=q;n++}}if(n>=9&&!L.some(o=>Math.abs(o.x/K-x)<9&&Math.abs(o.y/K-y)<8))L.push({x:x*K,y:y*K,w:(z-x)*K,n});x=q}return L}
   /* a title bar that wasn't there: its name says whether it is one of the three, then only that window is read */
+  const under=b=>sig(b.x+340,b.y+90,300,520);
+  /* Transfusion: its two words are in the top rows; My Information: the column with the names. Larger the second time, for a bigger interface */
+  async function inside(k,b){let F={};for(const z of [1,1.7]){F=await findAll(k==="cr"?[b.x-20,b.y-10,b.x+1000*z,b.y+150*z]:[b.x+300*z,b.y+80*z,b.x+560*z,b.y+640*z]);if(F[k]||k==="lv"&&z===1&&bars1(b))break}return F}
+  /* the title bar's height says whether the interface is at its normal size */
+  const bars1=b=>{const d=g.getImageData(b.x+10,b.y,1,100).data;let n=0;for(let y=0;y<100;y++)if(Math.abs(d[y*4]-113)<12&&Math.abs(d[y*4+1]-69)<10)n++;return n<52};
   async function newWindows(){const B=bars(),near=(a,b)=>Math.abs(a.x-b.x)<20&&Math.abs(a.y-b.y)<20;known=known.filter(k=>{k.gone=B.some(b=>near(b,k))?0:(k.gone||0)+1;return k.gone<3});
+    /* the window was there but not the page we read (My Information opens on combat): tried again as soon as what it shows changes */
+    for(const b of known){if(!b.k||wins[b.k]||b.gone)continue;const z=under(b);if(diff(z,b.z)<1.5&&!(b.again&&env.now()-b.t>700))continue;const t0=env.now();b.again=diff(z,b.z)>=1.5;b.z=z;const F=await inside(b.k,b);b.t=env.now();if(F[b.k]){emit({t:"log",msg:`window ${b.k} found later ${Math.round(env.now()-t0)} ms`});add(b.k,F[b.k])}}
     for(const b of B){if(known.some(k=>near(k,b)))continue;known.push(b);const t0=env.now();let W,all,e;for(const [up,down,z] of [[4,52,2],[16,40,3]]){const q=crop(b.x,b.y-up,b.x+230,b.y+down,z,v=>v<110?v*.6:255),L=await env.ocr(q.c,"line");W=L.flatMap(l=>l.words).map(w=>{const a=q.back(w.x0,w.y0),z=q.back(w.x1,w.y1);return{t:plain(w.t),x:(a[0]+z[0])/2,y:(a[1]+z[1])/2,w:z[0]-a[0]}});all=W.map(w=>w.t).join(" ").trim();e=W.find(w=>/equipment$/.test(w.t)||J.sim(w.t,"equipment")>.75);if(e||/[a-z]{5}/.test(all))break}
-      let k=e?"eq":/transf/.test(all)?"cr":/informat|my in/.test(all)?"lv":"",F={};if(k&&!wins[k]){if(k==="eq"){const n=e.t.length===9?e.w/90.4:1,s0=n>.45&&n<3.2?n:1;F.eq={x:e.x,y:e.y,s:s0,bx:e.x,by:e.y+666*s0,w:90.4*s0,quick:1}}else for(const z of [1,1.7]){F=await findAll(k==="cr"?[b.x-20,b.y-10,b.x+1000*z,b.y+150*z]:[b.x-20,b.y,b.x+540*z,b.y+640*z]);if(F[k])break}}
-      emit({t:"log",msg:`window "${all.slice(0,30)}" ${k||"-"} ${F[k]?"found":""} ${Math.round(env.now()-t0)} ms`});if(F[k])add(k,F[k]);else if(k&&!wins[k]){const A=await findAll();for(const i in A)if(!wins[i])add(i,A[i])}}}
+      let k=e?"eq":/transf/.test(all)?"cr":/informat|my in/.test(all)?"lv":"",F={};if(k&&!wins[k]){if(k==="eq"){const n=e.t.length===9?e.w/90.4:1,s0=n>.45&&n<3.2?n:1;F.eq={x:e.x,y:e.y,s:s0,bx:e.x,by:e.y+666*s0,w:90.4*s0,quick:1}}else{F=await inside(k,b);if(!F[k]){b.k=k;b.z=under(b);b.t=env.now()}}}
+      emit({t:"log",msg:`window "${all.slice(0,30)}" ${k||"-"} ${F[k]?"found":""} ${Math.round(env.now()-t0)} ms`});if(F[k])add(k,F[k])}}
   const add=(k,f)=>{wins[k]={...f,lost:0};wins[k].p=part(wins[k],TITLE[k]);seen[k]=null;prev[k]=null;emit({t:"found",k,s:f.s})};
   /* the exact place and size of the Equipment window, from the frames of its slots: squares of 41 around the icons */
   function fit(w,A){const K=Object.keys(A).filter(k=>k!=="alch"&&k!=="knot"&&k!=="tool"&&k!=="orb"),c=env.canvas(88,88),x=c.getContext("2d",{willReadFrequently:true});
@@ -189,7 +196,7 @@ function GearReader(env,data,emit,flags){
     if(wins.eq&&seen.eq&&wins.eq.sk&&wins.eq.nz&&!wins.eq.lost&&diff(nameSig(wins.eq.f||wins.eq),wins.eq.nz)>=1.6){seen.eq=null;prev.eq=part(wins.eq,AREA.eq);tip=null}
     await newWindows();
     /* no title bar known (another look of the interface?): the whole screen is read, now and then */
-    if(!Object.keys(wins).length&&env.now()-lastAll>(known.length?15000:9000)){const F=await findAll();lastAll=env.now();for(const k in F)if(!wins[k])add(k,F[k]);return out()}
+    if(!Object.keys(wins).length&&env.now()-lastAll>(known.some(b=>b.k&&!b.gone)?60000:known.length?15000:9000)){const F=await findAll();lastAll=env.now();for(const k in F)if(!wins[k])add(k,F[k]);return out()}
     if(wins.eq&&seen.eq&&!wins.eq.lost&&await readTip(wins.eq))return out();
     for(const k in wins){if(wins[k].lost)continue;const s=part(wins[k],AREA[k]),p=prev[k];prev[k]=s;if(seen[k]&&diff(seen[k],s)<1.2)continue;if(diff(p,s)>=1.4&&(wins[k].w=(wins[k].w||0)+1)<4)continue;wins[k].w=0;if(seen[k])marks[k]=[];
       if(await read(k,wins[k]))wins[k].bad=0;else if((wins[k].bad=(wins[k].bad||0)+1)>2){emit({t:"unsure"});wins[k].bad=0}else continue;seen[k]=s;return out()}
