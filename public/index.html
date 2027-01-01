@@ -3244,7 +3244,7 @@ if(JIS)JIS.on(m=>{if(!JI||!JI.on)return;let all=0;
   jiPaint(all)});
 const jiHave=(s,b)=>{const S=JX&&JX.s.find(x=>x[1]===s),B=S&&S[3].find(x=>x[0]===b);return B?jN(B[3]):0};
 document.addEventListener("click",async e=>{const x=e.target.closest("[data-ji]");if(!x)return;const d=x.dataset.ji;
-  if(d==="start"&&JIS){JI={on:true,st:"ready",add:[],log:[],books:{},page:"",why:""};jiPaint(1);setTimeout(()=>{const b=document.querySelector(".jimp");if(b)b.scrollIntoView({block:"center"})},450);const r=await JIS.start({js:"scan-7ff9d7db.js",lib:JLIB,done:[...JDONE]}).catch(()=>null);if(!r||!r.ok){JI.on=false;JI.why="reader";jiPaint()}else JI.checks=r.checks}
+  if(d==="start"&&JIS){JI={on:true,st:"ready",add:[],log:[],books:{},page:"",why:""};jiPaint(1);setTimeout(()=>{const b=document.querySelector(".jimp");if(b)b.scrollIntoView({block:"center"})},450);const r=await JIS.start({js:"scan-edfc5bb6.js",lib:JLIB,done:[...JDONE]}).catch(()=>null);if(!r||!r.ok){JI.on=false;JI.why="reader";jiPaint()}else JI.checks=r.checks}
   if(d==="stop"&&JIS){await JIS.stop();if(JI)JI.on=false;jiPaint(1)}
   if(d==="undo"&&JI){JI.add.forEach(i=>JDONE.delete(i));JI=null;jnSave();jiPaint(1)}
   if(d==="close"){JI=null;jiPaint()}});
@@ -3267,6 +3267,9 @@ function giTipIn(m){const T=GI.tip=GI.tip||{},on=T[m.on]=T[m.on]||{};let at=m.at
     hit=giTitle(m.L,L.filter(([,it])=>!slot||slot[2].includes(it[1])).map(([id,it])=>[id,it[0]]));if(hit&&!at){const S=GSLOTS.filter(x=>x[2].includes(GDB.it[hit.id][1]));at=S.length===1?S[0][0]:null}}
   else if(LDB){hit=giTitle(m.L,Object.entries(LDB.it).map(([id,it])=>[id,it[0]]));if(hit&&!at){const R=(GI.life[m.on]||[]).filter(r=>r.ids.includes(hit.id));at=R.length===1?R[0].at||R[0].slot:null}}
   if(hit&&at)on[at]=hit}
+/* lightstones whose artifact didn't show its glow: when the two artifacts are different items, the name in the description says which it is */
+function giArtOf(m){const life=m.on!=="combat",B=life?LDB:GDB;if(!B||!m.L)return m.art;const own=a=>life?((GI.life[m.on]||[]).find(r=>r.slot===a)||{}).ids:((GI.combat||{})[a]||{}).ids,A=own("art1")||[],Z=own("art2")||[],h=giTitle(m.L,[...new Set([...A,...Z])].filter(i=>B.it[i]).map(i=>[i,B.it[i][0]]));
+  return h&&A.includes(h.id)!==Z.includes(h.id)?A.includes(h.id)?"art1":"art2":m.art}
 const giTipped=(r,t)=>t?{...(r||{}),ids:[t.id],n:1,sure:true,v:1,lv:t.lv||(r&&!t.pl?r.lv:0)||0,pl:t.pl,ls:1}:r;
 /* ---- what was read, as rows: {k, lab, ids, id, lvs, lv, old:[id,lv], doubt} */
 function giCombat(){const o=[];if(!GDB||!GI.combat)return o;const E=giGear().eq||{},name=i=>(GDB.it[i]||[])[0];
@@ -3325,13 +3328,13 @@ async function giApply(){const C=giCombat(),R=giCrystals(),V=giLevels().filter(v
   if(U.l){const L=R.map(x=>x.id).filter(giIsLife).slice(0,24);for(const sk of U.l==="*"?Object.keys(LSKN):[U.l])lSet(sk,life).cr=[...L]}
   for(const v of V)if(v.pct!=null)life.pct[v.sk]=v.pct;G.life=life;const T=gearCalc(G);Object.assign(G,{ap:Math.round(Math.max(T.ap,T.aap)),dp:Math.round(T.dp),sap:gSap(T),gv:"gear-d4d947e1.json"});delete G._u;
   GI.back={gear:copy(MYGEAR||{}),skills:V.length?copy(SKILLS):null};delete GI.back.gear._u;await giSave(G,V.length?Object.assign({},SKILLS,Object.fromEntries(V.map(v=>[v.sk,v.n]))):null)}
-async function giStart(){GI.on=true;GI.st="ready";GI.why=GI.err="";giPaint();await Promise.all([loadGear(),loadLife()]);const c=myClsId();const r=await JIS.start({js:"scan-7ff9d7db.js",lib:JLIB,done:["@gear",...(c===null?[]:["@c"+c])]}).catch(()=>null);if(!r||!r.ok){GI.on=false;GI.why="reader"}giPaint()}
+async function giStart(){GI.on=true;GI.st="ready";GI.why=GI.err="";giPaint();await Promise.all([loadGear(),loadLife()]);const c=myClsId();const r=await JIS.start({js:"scan-edfc5bb6.js",lib:JLIB,done:["@gear",...(c===null?[]:["@c"+c])]}).catch(()=>null);if(!r||!r.ok){GI.on=false;GI.why="reader"}giPaint()}
 if(JIS)JIS.on(m=>{if(!GI||!GI.on)return;
   if(m.t==="g-combat"){GI.combat=Object.assign({},GI.combat,m.o);GI.st="found"}
   else if(m.t==="g-life"){GI.life[m.sk]=m.L;GI.st="found"}
   else if(m.t==="g-crystals"){GI.cr={o:m.o,name:m.name};GI.use=null;for(const k in GI.ch)if(k[0]==="r")delete GI.ch[k];GI.st="found"}
   else if(m.t==="g-tip"){giTipIn(m);GI.st="found"}
-  else if(m.t==="g-stones"){GI.ls=GI.ls||{};GI.ls[m.on]=Object.assign({},GI.ls[m.on],{[m.art]:m.ids});if(m.set){GI.lset=GI.lset||{};GI.lset[m.on]=m.set}GI.st="found"}
+  else if(m.t==="g-stones"){if(m.guess)m.art=giArtOf(m);GI.ls=GI.ls||{};GI.ls[m.on]=Object.assign({},GI.ls[m.on],{[m.art]:m.ids});if(m.set){GI.lset=GI.lset||{};GI.lset[m.on]=m.set}GI.st="found"}
   else if(m.t==="g-levels"){GI.lv=Object.assign({},GI.lv,m.o);GI.st="found"}
   else if(m.t==="error"){GI.st=GIW[m.why]?m.why:"screen"}
   else if(m.t==="stopped"){GI.on=false;GI.why=["window","crash"].includes(m.why)?(m.why==="crash"?"reader":"window"):""}

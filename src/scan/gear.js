@@ -110,27 +110,31 @@ function GearReader(env,data,emit,flags){
       o[k]={ids:C.flatMap(c=>by.get(c).map(i=>i[0])).slice(0,12),n:1,sure:C.length===1,v:+v.toFixed(3),lv:0,ls:1};const m=by.get(C[0])[0][1];arts[k]=spots[k]={q,cell:m,life,art:1};M.push({...at(w,q,o[k].sure),art:k})}return{o,M}}
   const inner=(d,W,a,b)=>{let s=0,n=0;for(let y=a;y<b;y++)for(let x=a;x<b;x++){const i=(y*W+x)*4;s+=d[i]+d[i+1]+d[i+2];n+=3}return s/n};
   /* an item's description is open beside the window: its frame is one coloured line, dark inside, right where the window begins */
-  function tipOpen(w){const x0=Math.round(w.x-97*w.s),n=Math.round(10*w.s);if(x0<4)return false;const y0=Math.round(w.y+80*w.s),h=Math.round(150*w.s),d=g.getImageData(x0,y0,n,h).data;let best=0;for(let x=2;x<n;x++){let c=0;for(let y=0;y<h;y+=3){const i=(y*n+x)*4,l=i-8;if(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>45&&Math.max(d[l],d[l+1],d[l+2])<100)c++}best=Math.max(best,c)}return best>h/3*.8}
+  function tipOpen(w){const x0=Math.round(w.x-97*w.s),n=Math.round(10*w.s);if(x0<4)return false;const y0=Math.round(w.y+80*w.s),h=Math.round(150*w.s),d=g.getImageData(x0,y0,n,h).data;let best=0;for(let x=2;x<n;x++){let c=0;for(let y=0;y<h;y+=3){const i=(y*n+x)*4,l=i-8;if(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>24/* a still picture comes compressed, which fades a line one pixel wide */&&Math.max(d[l],d[l+1],d[l+2])<100)c++}best=Math.max(best,c)}return best>h/3*.85}
   /* pointing at a piece opens its description, and the piece glows: its name, its level and, in an artifact, the lightstones and the set they
      make are read there. Which piece it is: the one that glows (the glow pulses, so its brightest moment counts) */
   async function readTip(W){const w=W.f||W,K=Object.keys(spots);if(!K.length)return false;const open=tipOpen(w);
     for(const k of K){const a=spots[k];a.b=inner(spot(w,a.q),56,14,42);a.min=Math.min(a.min||1e9,a.b)}
     for(const k of K){const a=spots[k],o=a.art&&spots[k==="art1"?"art2":"art1"];a.now=Math.max(a.b/a.min,o&&o.cell===a.cell?a.b/o.b:1);a.max=open?Math.max(a.max||1,a.now):1}
     if(!open){tip=null;return false}
-    const s=sig(w.x-352*w.s,w.y+30*w.s,255*w.s,300*w.s);if(!tip||diff(tip.s,s)>7){tip={s,n:0};return false}
+    const s=sig(w.x-352*w.s,w.y+30*w.s,255*w.s,300*w.s);if(!tip||diff(tip.s,s)>7){tip={s,n:0,t:env.now()};return false}
     tip.n++;const on=W.sk||"combat";
     if(!tip.ids){const life=!!W.sk,q=crop(w.x-405*w.s,w.y-75*w.s,w.x-93*w.s,w.y+430*w.s,2.4/w.s),ids=[],N=(life?D.lls:D.ls).map(x=>[x[0],plain(x[1])]),S=(life?D.lsets:D.sets).map(x=>[x,plain(x)]);let combo=0;tip.ids=ids;tip.L=[];
-      const top=(t,L)=>{let b=null,v=0;for(const [id,n] of L){const z=J.sim(t,n);if(z>v){v=z;b=id}}return[b,v]};
+      const top=(t,L)=>{let b=null,v=0;for(const [id,n] of L){const z=Math.max(J.sim(t,n),n.length>11&&t.length>n.length+3?J.sim(t.slice(0,n.length),n)-.02:0);if(z>v){v=z;b=id}}return[b,v]};
       for(const l of await env.ocr(q.c,"block")){const c=plain(l.text),i=c.search(/ampl\w* l|l\w{2,4}tst\w+ of|lightst|iridesc/);if(/equipped|ltem eq|item eq/.test(c)){tip.eq=1;continue}if(/combination|bination eff/.test(c)){combo=1;continue}
         if(combo){combo=0;const [b,v]=top(c,S);if(v>.75)tip.set=b;else emit({t:"log",msg:`set ${v.toFixed(2)} ${c.slice(0,50)}`});continue}
         if(i<0){if(c.length>5&&tip.L.length<16)tip.L.push(l.text.slice(0,80));continue}const [b,v]=top(life?c.slice(i).replace(/^ampl\w+ /,""):c.slice(i),N);if(v>.8&&ids.length<2)ids.push(b);else emit({t:"log",msg:`stone ${v.toFixed(2)} ${c.slice(i,i+50)}`})}}
-    const R=K.map(k=>[k,spots[k].max]).sort((a,b)=>b[1]-a[1]);let k=R[0][1]>1.05&&(R.length<2||R[0][1]>R[1][1]+.03)?R[0][0]:null;const AK=Object.keys(arts);
+    /* lightstones are only in artifacts: then only those two count. Without a clear glow it is the one not read yet, or, with the same
+       stones as the other, after waiting a little longer. The page checks it against the name */
+    const AK=Object.keys(arts),st=tip.ids.length,C=st&&AK.length?AK:K,R=C.map(k=>[k,spots[k].max]).sort((a,b)=>b[1]-a[1]);let k=R[0][1]>(st?1.035:1.05)&&(R.length<2||R[0][1]>R[1][1]+(st?.02:.03))?R[0][0]:null;
+    if(!tip.said){tip.said=1;emit({t:"log",msg:`tip ${on} ${st} stones ${tip.ids.join()} set ${tip.set||"-"} eq ${tip.eq||0} arts ${AK.join()} glow ${R.slice(0,3).map(x=>x[0]+" "+x[1].toFixed(3)).join()} ${Math.round(env.now()-tip.t)} ms: ${tip.L.slice(0,5).join(" / ").slice(0,90)}`})}
     if(tip.k){/* moved to a piece with the same text, like the other artifact */if(!k||k===tip.k||spots[k].now<1.06||spots[tip.k].now>1.03){tip.o=0;return false}if((tip.o=(tip.o||0)+1)<2)return false}
     else if(tip.told)return false;
-    if(!k&&tip.ids.length)k=AK.length===1?AK[0]:tip.n>7?AK.find(x=>!arts[x].done)||null:null;
+    if(!k&&st&&AK.length){const old=AK.filter(x=>stones[on+x]),twin=old.some(x=>stones[on+x].join()===tip.ids.join());k=AK.length===1?AK[0]:tip.n>(twin?7:1)?AK.find(x=>!stones[on+x])||(twin?null:tip.n>5?AK[0]:null):null;if(k)tip.guess=1}
+    if(!st&&!tip.L.length)return false;
     if(!k&&(tip.n<8||!tip.eq))return false;
     /* no glow seen: the page looks for the name among what it has */tip.told=1;tip.k=k;for(const x of K)spots[x].max=1;told++;emit({t:"g-tip",on,at:k,L:tip.L});
-    if(tip.ids.length&&k&&spots[k].art){spots[k].done=1;stones[on+k]=tip.ids.length;emit({t:"g-stones",on,art:k,ids:tip.ids,set:tip.set})}return true}
+    if(tip.ids.length&&k&&spots[k].art){spots[k].done=1;stones[on+k]=tip.ids;emit({t:"log",msg:`stones ${on} ${k}${tip.guess?" guessed":""} ${tip.ids.join()}`});emit({t:"g-stones",on,art:k,ids:tip.ids,set:tip.set,L:tip.L,guess:tip.guess||0})}return true}
   const at=(w,[x,y],ok)=>({t:ok?"ok":"no",x:(w.x+(x+15)*w.s)/fr.width,y:(w.y+(y+15)*w.s)/fr.height,r:8*w.s/fr.height,k:w.s/fr.height});
   const grey=p=>{let s=0,n=0;for(let y=14;y<42;y++)for(let x=14;x<42;x++){const i=(y*56+x)*4;s+=Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2]);n++}return s/n<9};
   async function readLife(w){const q=crop(w.x+14*w.s,w.y+36*w.s,w.x+150*w.s,w.y+62*w.s,2.4/w.s),t=plain((await env.ocr(q.c,"line")).map(l=>l.text).join(" ")),sk=SK.find(s=>t.includes(s))||SK.find(s=>t.split(" ").some(w=>w.slice(0,4)===s.slice(0,4)))/* the menu says "Trade" */||SK.map(s=>[s,Math.max(...t.split(" ").map(w=>J.sim(w,s)))]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>.7).map(x=>x[0])[0];if(!sk){emit({t:"log",msg:"life skill name not read: "+t.slice(0,40)});return null}const L=[],M=[];
@@ -161,8 +165,8 @@ function GearReader(env,data,emit,flags){
     wins.eq.f=w;arts={};spots={};
     if(life){const r=await readLife(w);if(!r||!r.L.length)return false;const A=readArts(w,1);for(const k in A.o){r.L.push({...A.o[k],slot:k});arts[k].sk=r.sk}r.M.push(...A.M);wins.eq.sk=r.sk;total.life[r.sk]=r.L.length;marks.eq=r.M;emit({t:"g-life",sk:r.sk,L:r.L});return true}
     const {o,M}=await readCombat(w),n=Object.keys(o).length;if(n<2)return false;const Q=readArts(w,0);wins.eq.sk="";Object.assign(o,Q.o);M.push(...Q.M);total.eq=n+Object.keys(Q.o).length;marks.eq=M;emit({t:"g-combat",o});return true}
-  const out=()=>{const L=[];for(const k in wins)L.push(...(marks[k]||[]));const a=[total.eq&&`${total.eq} gear`,total.cr&&`${total.cr} crystals`,...Object.entries(total.life).map(([k,n])=>`${n} ${k}`),total.lv&&`${total.lv} levels`,Object.keys(stones).length&&`${Object.values(stones).reduce((a,b)=>a+b,0)} lightstones`].filter(Boolean);
-    L.push({t:"tip",s:a.length?`Read: ${a.join(", ")}. ${Object.keys(arts).some(k=>!arts[k].done)&&wins.eq?"Point at each artifact to read its lightstones, and at anything marked in yellow to read its name":"Open another window, or go back to the app to check"}`:"Open Equipment, Crystals (Transfusion) or My Information"});return L};
+  const out=()=>{const L=[];for(const k in wins)L.push(...(marks[k]||[]));const a=[total.eq&&`${total.eq} gear`,total.cr&&`${total.cr} crystals`,...Object.entries(total.life).map(([k,n])=>`${n} ${k}`),total.lv&&`${total.lv} levels`,Object.keys(stones).length&&`${Object.values(stones).reduce((a,b)=>a+b.length,0)} lightstones`].filter(Boolean);
+    L.push({t:"tip",s:a.length?`Read: ${a.join(", ")}. ${Object.keys(arts).some(k=>!stones[(wins.eq&&wins.eq.sk||"combat")+k])&&wins.eq?"Point at each artifact to read its lightstones, and at anything marked in yellow to read its name":"Open another window, or go back to the app to check"}`:"Open Equipment, Crystals (Transfusion) or My Information"});return L};
   async function look(frame){if(busy)return null;busy=true;try{await ready;fr=frame;g=fr.getContext("2d",{willReadFrequently:true});
     for(const k in wins)if(diff(part(wins[k],TITLE[k]),wins[k].p)>14){if(++wins[k].lost>2){delete wins[k];delete marks[k];delete prev[k];delete seen[k]}}else wins[k].lost=0;
     const idle=Object.keys(wins).every(k=>seen[k]);

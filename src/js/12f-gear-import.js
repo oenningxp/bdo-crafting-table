@@ -17,6 +17,9 @@ function giTipIn(m){const T=GI.tip=GI.tip||{},on=T[m.on]=T[m.on]||{};let at=m.at
     hit=giTitle(m.L,L.filter(([,it])=>!slot||slot[2].includes(it[1])).map(([id,it])=>[id,it[0]]));if(hit&&!at){const S=GSLOTS.filter(x=>x[2].includes(GDB.it[hit.id][1]));at=S.length===1?S[0][0]:null}}
   else if(LDB){hit=giTitle(m.L,Object.entries(LDB.it).map(([id,it])=>[id,it[0]]));if(hit&&!at){const R=(GI.life[m.on]||[]).filter(r=>r.ids.includes(hit.id));at=R.length===1?R[0].at||R[0].slot:null}}
   if(hit&&at)on[at]=hit}
+/* lightstones whose artifact didn't show its glow: when the two artifacts are different items, the name in the description says which it is */
+function giArtOf(m){const life=m.on!=="combat",B=life?LDB:GDB;if(!B||!m.L)return m.art;const own=a=>life?((GI.life[m.on]||[]).find(r=>r.slot===a)||{}).ids:((GI.combat||{})[a]||{}).ids,A=own("art1")||[],Z=own("art2")||[],h=giTitle(m.L,[...new Set([...A,...Z])].filter(i=>B.it[i]).map(i=>[i,B.it[i][0]]));
+  return h&&A.includes(h.id)!==Z.includes(h.id)?A.includes(h.id)?"art1":"art2":m.art}
 const giTipped=(r,t)=>t?{...(r||{}),ids:[t.id],n:1,sure:true,v:1,lv:t.lv||(r&&!t.pl?r.lv:0)||0,pl:t.pl,ls:1}:r;
 /* ---- what was read, as rows: {k, lab, ids, id, lvs, lv, old:[id,lv], doubt} */
 function giCombat(){const o=[];if(!GDB||!GI.combat)return o;const E=giGear().eq||{},name=i=>(GDB.it[i]||[])[0];
@@ -81,7 +84,7 @@ if(JIS)JIS.on(m=>{if(!GI||!GI.on)return;
   else if(m.t==="g-life"){GI.life[m.sk]=m.L;GI.st="found"}
   else if(m.t==="g-crystals"){GI.cr={o:m.o,name:m.name};GI.use=null;for(const k in GI.ch)if(k[0]==="r")delete GI.ch[k];GI.st="found"}
   else if(m.t==="g-tip"){giTipIn(m);GI.st="found"}
-  else if(m.t==="g-stones"){GI.ls=GI.ls||{};GI.ls[m.on]=Object.assign({},GI.ls[m.on],{[m.art]:m.ids});if(m.set){GI.lset=GI.lset||{};GI.lset[m.on]=m.set}GI.st="found"}
+  else if(m.t==="g-stones"){if(m.guess)m.art=giArtOf(m);GI.ls=GI.ls||{};GI.ls[m.on]=Object.assign({},GI.ls[m.on],{[m.art]:m.ids});if(m.set){GI.lset=GI.lset||{};GI.lset[m.on]=m.set}GI.st="found"}
   else if(m.t==="g-levels"){GI.lv=Object.assign({},GI.lv,m.o);GI.st="found"}
   else if(m.t==="error"){GI.st=GIW[m.why]?m.why:"screen"}
   else if(m.t==="stopped"){GI.on=false;GI.why=["window","crash"].includes(m.why)?(m.why==="crash"?"reader":"window"):""}
