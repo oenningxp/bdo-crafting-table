@@ -1,0 +1,2 @@
+# files are packed and hashed exactly as they are: Git must not change line endings (the Windows build did, and the page's own script was then refused)
+* -text

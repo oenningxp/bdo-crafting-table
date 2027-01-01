@@ -51,7 +51,11 @@ jobs:
           npm install --save-dev electron@45 electron-builder@latest tesseract.js@7.0.0 @tesseract.js-data/eng@1.0.0
           npm install --save electron-updater@latest
       - name: Build installer
-        run: npm run copy-site && npx electron-builder --win nsis --publish never
+        run: |
+          npm run copy-site
+          # the packed page must be byte for byte the site's: with other line endings its script is refused and the app opens empty (1.16.4)
+          node -e "if(require('fs').readFileSync('site/index.html').includes(13))throw new Error('index.html has Windows line endings')"
+          npx electron-builder --win nsis --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: windows

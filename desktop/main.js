@@ -244,12 +244,13 @@ async function serveFile(url) {
   if (path.extname(file) === ".html" && !url.pathname.startsWith("/__")) headers["content-security-policy"] = pageCsp(file, body);
   return new Response(body, { headers });
 }
-const CSPS = new Map(); // file → [size, policy]: hashing the page's own script once is enough
+const CSPS = new Map(); // file → [fingerprint, policy]: hashing the page's own script once is enough
 function pageCsp(file, body) {
-  const had = CSPS.get(file); if (had && had[0] === body.length) return had[1];
-  const own = [...body.toString("utf8").matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => "'sha256-" + crypto.createHash("sha256").update(m[1]).digest("base64") + "'");
+  const id = crypto.createHash("sha1").update(body).digest("hex"), had = CSPS.get(file); if (had && had[0] === id) return had[1];
+  // a browser reads \r\n as \n before it checks the hash
+  const own = [...body.toString("utf8").replace(/\r\n?/g, "\n").matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => "'sha256-" + crypto.createHash("sha256").update(m[1]).digest("base64") + "'");
   const csp = `script-src 'self' ${[...new Set(own)].join(" ")}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'`;
-  CSPS.set(file, [body.length, csp]); return csp;
+  CSPS.set(file, [id, csp]); return csp;
 }
 
 // ---- auto-update from GitHub releases (downloads in the background, installs on restart)

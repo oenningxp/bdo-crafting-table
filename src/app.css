@@ -1262,3 +1262,4 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .bic svg{width:20px;height:20px}.bic>i{width:22px;height:22px;background:currentColor;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat}.bar>#donBtn.bic{color:#f58a9c!important}.bar>#donBtn.bic:hover{color:#ffb3c0!important;border-color:#f58a9c!important}.bar>#pinTop{min-height:36px;color:#c9d1de}#pinTop svg{width:19px;height:19px}
 #cartN{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--gold);color:#15181f;font:700 11px/17px var(--sans);font-style:normal;text-align:center}#cartN[hidden]{display:none}
 @media(max-width:1180px){.bar .appchip{display:none}}   /* no room: the update card says when there is a new version */
+/* 1.16.5 */
