@@ -234,6 +234,7 @@ async function serveFile(url) {
   }
   if (url.pathname === "/__pin") file = path.join(__dirname, "pin.html"); // the pinned recipe's own page
   // the journal import's windows and its text reader (Tesseract, packed in the app)
+  if (url.pathname === "/__track-over") file = path.join(__dirname, "track-over.html"); // the dots over the minimap
   if (url.pathname === "/__scan" || url.pathname === "/__scan-over") file = path.join(__dirname, url.pathname.slice(3) + ".html");
   if (/^\/__ocr\/[\w.-]+$/.test(url.pathname) && !url.pathname.includes("..")) file = path.join(__dirname, "ocr", url.pathname.slice(7));
   let body = await fs.promises.readFile(file); // async: a big file doesn't freeze the app's windows
@@ -334,7 +335,7 @@ ipcMain.handle("check-update", async () => {
 // ---- app settings: shortcuts, close-to-tray
 const settingsFile = () => path.join(app.getPath("userData"), "settings.json");
 // Linux desktops often hide tray icons (GNOME), so the close button quits there unless the user turns it on
-const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "", pin: "" }, closeToTray: process.platform === "win32", admin: false, muteInGame: false, pinPos: "r" };
+const DEFAULTS = { shortcuts: { overlay: "Alt+Q", show: "", pin: "", track: "" }, closeToTray: process.platform === "win32", admin: false, muteInGame: false, pinPos: "r" };
 let settings = DEFAULTS;
 function saveSettings() { try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ } }
 function loadSettings() {
@@ -346,7 +347,7 @@ function loadSettings() {
 function registerShortcuts() {
   globalShortcut.unregisterAll();
   const ok = {};
-  const actions = { overlay: toggleOverlay, show: showMain, pin: () => pin && pin.toggle() };
+  const actions = { overlay: toggleOverlay, show: showMain, pin: () => pin && pin.toggle(), track: () => track && track.toggle() };
   for (const [name, acc] of Object.entries(settings.shortcuts)) {
     if (!actions[name]) continue;
     if (!acc) { ok[name] = true; continue; }
@@ -373,7 +374,7 @@ function makeTray() {
 }
 
 // ---- overlay: a small always-on-top window to look up a recipe while playing
-let overlay = null, pin = null, scan = null;
+let overlay = null, pin = null, scan = null, track = null;
 function createOverlay() {
   const { workArea } = screen.getPrimaryDisplay();
   const w = Math.min(1280, Math.round(workArea.width * 0.72)), h = Math.min(820, Math.round(workArea.height * 0.8));
@@ -400,7 +401,7 @@ function toggleOverlay() {
   if (overlay.webContents.isLoading()) overlay.webContents.once("did-finish-load", show); else show();
 }
 
-ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER, platform: process.platform === "win32" ? "windows" : process.platform, overlay: !!(overlay && e.sender === overlay.webContents) }; });
+ipcMain.on("app-info", (e) => { e.returnValue = { version: app.getVersion(), server: SERVER, platform: process.platform === "win32" || (!app.isPackaged && process.env.BDOCT_GRAB) /* tests */ ? "windows" : process.platform, overlay: !!(overlay && e.sender === overlay.webContents) }; });
 // frees the disk space of the old downloadable AI model (app 1.8.0) — see ai.js
 app.whenReady().then(() => require("./ai.js")({ app, log }));
 ipcMain.handle("open-external", (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
@@ -415,7 +416,7 @@ ipcMain.handle("site-apply", async () => {
 ipcMain.handle("set-settings", (_e, s) => {
   s = s && typeof s === "object" ? s : {};
   const sc = {};
-  for (const k of ["overlay", "show", "pin"]) if (s.shortcuts && typeof s.shortcuts[k] === "string") sc[k] = s.shortcuts[k].slice(0, 60);
+  for (const k of ["overlay", "show", "pin", "track"]) if (s.shortcuts && typeof s.shortcuts[k] === "string") sc[k] = s.shortcuts[k].slice(0, 60);
   const next = { shortcuts: { ...settings.shortcuts, ...sc } };
   if (typeof s.closeToTray === "boolean") { next.closeToTray = s.closeToTray; next.trayLinux = 1; }
   if (typeof s.admin === "boolean" && WIN) next.admin = s.admin;
@@ -487,6 +488,7 @@ function updatingSplash() {
     if (overlay && !overlay.isDestroyed()) overlay.hide();
     if (pin) pin.clear();
     if (scan) scan.stop("update");
+    if (track) track.stop("update");
     closeSplash(); showSplash("update");
     if (!WIN) return;
     const os = require("os"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "bdoct-upd-"));
@@ -536,7 +538,7 @@ const reader = require("./reader.js")({ app, safeStorage, ipcMain, WebContentsVi
 
 app.on("second-instance", showMain);
 app.on("before-quit", () => { quitting = true; });
-app.on("will-quit", () => { globalShortcut.unregisterAll(); if (scan) scan.stop("quit"); });
+app.on("will-quit", () => { globalShortcut.unregisterAll(); if (scan) scan.stop("quit"); if (track) track.stop("quit"); });
 app.whenReady().then(async () => {
   for (let i = 0; !gotLock && i < 40; i++) { await new Promise((r) => setTimeout(r, 250)); gotLock = app.requestSingleInstanceLock(); }
   if (!gotLock) { log("no lock after waiting, exiting"); app.exit(0); return; }
@@ -555,6 +557,7 @@ app.whenReady().then(async () => {
   saveSettings();
   pin = require("./pin.js")({ BrowserWindow, screen, ipcMain, path, getWin: () => win, getOverlay: () => overlay, getPos: () => settings.pinPos, log });
   scan = require("./scan.js")({ app, BrowserWindow, screen, desktopCapturer, ipcMain, path, getWin: () => win, getOverlay: () => overlay, log });
+  track = require("./track.js")({ app, BrowserWindow, screen, ipcMain, path, getWin: () => win, getOverlay: () => overlay, log });
   showSplash();
   if (await bootUpdate()) return;
   createWindow();

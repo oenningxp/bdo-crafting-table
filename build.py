@@ -54,6 +54,11 @@ _sr = ((root / "src/scan/reader.js").read_text() + (root / "src/scan/gear.js").r
 for old in (root / "public").glob("scan-*.js"):
     if old.name != scanfile: old.unlink()
 (root / "public" / scanfile).write_bytes(_sr); t = t.replace("%%SCANFILE%%", scanfile)
+# the minimap tracker (desktop/track-over.html loads it)
+_tr = "".join((root / f).read_text() + "\n" for f in ("src/track/track.js", "src/track/names.js", "src/js/17-map-same.js", "src/track/over.js")).encode(); trackfile = "track-" + hashlib.sha1(_tr).hexdigest()[:8] + ".js"
+for old in (root / "public").glob("track-*.js"):
+    if old.name != trackfile: old.unlink()
+(root / "public" / trackfile).write_bytes(_tr); t = t.replace("%%TRACKFILE%%", trackfile)
 t = t.replace("%%JLIB%%", next((f"journal/{d.name}/" for d in (root / "public/journal").iterdir() if d.is_dir()), "journal/"))   # tools/make_journals.py
 t = t.replace("%%LIB%%", next((f"lib/{d.name}/" for d in (root / "public/lib").iterdir() if d.is_dir()), "lib/"))   # tools/make_library.py
 # picture fingerprints: the desktop app keeps pictures it fetched once, and uses this list to

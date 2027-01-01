@@ -1296,6 +1296,13 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .mix h3{display:flex;justify-content:space-between;gap:10px}.mix h3 b{color:#a8dd86;white-space:nowrap}.mix .lss{gap:5px;align-items:center}.mix .lss i{width:1px;height:32px;margin:0 3px;background:#4a5263}.mix .lsn b{color:#dfe3ea;font-weight:500}
 .mix li.on span{color:#fff}.mix li.on b{color:#a8dd86}.lsc li b.neg{color:#e27a6e}
 @media(max-width:420px){.mix .lss .slot{width:38px!important;height:38px!important}}
+
+/* following gathering spots on the game's minimap */
+[data-track].on{border-color:#4f8a5a;background:#1d2b21;color:#b7ecc0}.acts .btnl{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #3d4453;border-radius:2px;color:var(--ink)}.acts button small,.acts .btnl small{color:var(--mute)}
+#trBar{position:fixed;z-index:8;left:18px;bottom:40px;width:min(330px,calc(100vw - 36px));padding:12px 14px;background:linear-gradient(#1f232c,#171a21);border:1px solid #3d4453;box-shadow:0 12px 34px #000a;display:grid;gap:8px}
+#trBar .tri{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto}#trBar .tri span{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 6px;background:#14171d;border:1px solid #2f3542;font-size:14px}#trBar .tri button{min-height:0;padding:2px 6px;border:0;background:none;color:var(--mute)}
+#trBar>small{color:var(--mute);font-size:13px}#trBar>small.ok{color:#a8dd86}#trBar>small.bad{color:#e9a08f}#trBar .tra{display:flex;gap:6px;flex-wrap:wrap}#trBar .tra button{padding:5px 10px;min-height:0;font-size:13.5px}
+#mmDlg>div{width:min(960px,100%)}.mmbox{display:grid;place-items:center;height:min(58vh,600px);background:#0e1015;border:1px solid #2a303b;margin:10px 0}#mmPic{max-width:100%;max-height:min(58vh,600px);cursor:crosshair;touch-action:none}#mmPic[hidden]{display:none}#mmTxt{margin:8px 0 0;min-height:2.6em}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -1407,6 +1414,12 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
   <input id="gPickQ" placeholder="Search…" autocomplete="off"><div class="gplv"><label>Enhancement <select id="gPickLv"></select></label><label id="gPickCapL" hidden>Caphras <select id="gPickCap"></select></label><span id="gPickSock" class="gsel" hidden></span><button id="gPickClr">Empty slot</button></div><div id="gPickLs"></div><div id="gPickL" class="gpl"></div></div></div>
 <div id="gSet" class="gpick" hidden><div class="gpin"><div class="atabs"><b id="gSetT"></b><button class="x" id="gSetX" aria-label="Close">✕</button></div><div id="gSetB" class="gsetb"></div></div></div>
 <div id="gImp" class="gpick" hidden><div class="gpin" role="dialog" aria-label="Import from the game"><div class="atabs"><b>Import from the game</b><button class="x" data-gi="close" aria-label="Close">✕</button></div><div id="gImpB" class="gsetb"></div></div></div>
+<div class="dlg" id="mmDlg"><div>
+  <div class="atabs"><b style="color:var(--gold)">Adjust minimap</b><button data-mm="close" class="x" aria-label="Close">✕</button></div>
+  <p id="mmTxt" role="status"></p><div class="mmbox"><canvas id="mmPic" hidden></canvas></div>
+  <div class="acts"><button data-mm="save" class="pri">Save</button><button data-mm="again">New picture</button><button data-mm="whole">Whole screen</button><button data-mm="usual">Usual place</button></div>
+  <p class="note">The app only looks at this square of the screen, and only while you track something.</p>
+</div></div>
 <div class="dlg" id="setDlg"><div>
   <div class="atabs"><b style="color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
   <div class="stabs" role="tablist"><button data-st="keys" class="on">Shortcuts</button><button data-st="pin">Pinned recipe</button><button data-st="ai">Assistant</button><button data-st="win">Window</button></div>
@@ -1416,6 +1429,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
     <label class="trow"><span><b>Open / close the overlay</b><small>Works everywhere, even while you play.</small></span><input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
     <label class="trow"><span><b>Show the app window</b><small>Works everywhere, even while you play.</small></span><input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
     <label class="trow" id="scPinL" hidden><span><b>Show / hide the pinned recipe</b><small>Works everywhere, even while you play.</small></span><input id="scPin" class="sc" data-sc="pin" readonly placeholder="none"></label>
+    <label class="trow" id="scTrackL" hidden><span><b>Show / hide the minimap dots</b><small>Works everywhere, even while you play.</small></span><input id="scTrack" class="sc" data-sc="track" readonly placeholder="none"></label>
     <label class="trow"><span><b>Search</b><small>Goes to the search box, with the app or the overlay in front.</small></span><input id="scSearch" class="sc" data-sc="search" readonly placeholder="none"></label>
     </div>
     <p class="note" id="scMsg" role="status"></p>
@@ -4382,7 +4396,7 @@ const SYL={have:v=>have=v||{},prices:v=>prices=v||{},buy:v=>buy=v||{},rsel:v=>rs
   set:v=>settings=Object.assign({qty:10,vp:true,sec:{}},v),afk:v=>{AF=newAF(v);setTimeout(haveMig)},watch:v=>WATCH=v||{},bossbell:v=>BBELL=new Set(v||[]),pins:v=>{PINS=v||[];pinMenu()},tips:()=>{},"cpn-notify":()=>{},
   grind:v=>GSET=Object.assign({dr:100,amt:100,tr:{}},v),fgr:v=>$("#fGr").value=v||"",gview:v=>{GVIEW=v||"monster";$("#gView").value=GVIEW},lsf:v=>lsF=v||{life:1,f:""},fit:v=>FIT=v||{},car:v=>CAR=v||{},"codex-sel":()=>{},
   fzones:v=>{if(MAP.meta)setZones(!!v);else FZ.on=!!v},mapothers:v=>syMap("others","#mapOthers")(!!v),mapcities:v=>syMap("cities","#mapCities")(v!==false),mapnodes:v=>syMap("nodes","#mapNodes")(v!==false),
-  mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),skey:v=>{SKEY=typeof v==="string"?v:"";skPaint()},noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
+  mapgrind:v=>syMap("grind","#mapGrind")(!!v),mapbarter:v=>syMap("barter","#mapBarter")(!!v),mapboss:v=>syMap("boss","#mapBoss")(v!==false),mmap:v=>{MMAP=v||{};if(TR.on)trSet(TR.items.map(i=>i.k))},skey:v=>{SKEY=typeof v==="string"?v:"";skPaint()},noai:v=>{if(!AIAPP)return;const c=$("#setAi");if(c)c.checked=!v;aiShow(!v)}};
 const syLoad=k=>{try{const v=LS.get("bdoct-"+k,null);SYL[k](v===null?undefined:v)}catch(e){}};
 const pfBody=()=>{const d={},t=SYT();for(const k of PFD){const v=LS.get("bdoct-"+k,null);if(v!==null)d[k]={v,m:t[k]||Date.now()}}return JSON.stringify({prefs:{b:BF,l:SL,d}})};
 function syncMark(key){const k=key.slice(6);if(!SCHEMA.sync.includes(k))return;const t=SYT();t[k]=Date.now();localStorage.setItem("bdoct-sync",JSON.stringify(t));PFD.add(k);pfPush();if(/^(bossbell|watch|cpn-notify)$/.test(k))setTimeout(puDraw)}
@@ -4411,7 +4425,7 @@ const sySame=(a,b)=>syStr(a)===syStr(b);
 /* another window of this device changed something; back after 5+ minutes away: maybe another device did */
 let syT=0,syAway=0;const syDraw=()=>{clearTimeout(syT);syT=setTimeout(()=>calm(()=>{const v=$("#view"),y=v.scrollTop;listDirty();render();v.scrollTop=y}),200)};
 addEventListener("storage",e=>{const k=(e.key||"").slice(6);if(e.key==="bdoct-list"){SL=newSL(LS.get("bdoct-list",{}));slCount();slRe()}else if(e.key==="bdoct-buff"){BF=newBF(LS.get("bdoct-buff",{}));BFX={}}
-  else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex|^pins$|^skey$/.test(k))syDraw()}});
+  else if(k!=="noai"&&SCHEMA.sync.includes(k)){syLoad(k);if(!/^map|^fz|^set$|^codex|^pins$|^skey$|^mmap$/.test(k))syDraw()}});
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){syAway=Date.now();return}if(!ME||!syAway||Date.now()-syAway<3e5)return;syAway=0;
   api("me").then(d=>{if(d.user&&ME&&d.user.key===ME.key&&pfUser(d.user))syDraw()}).catch(()=>{})});
 /* ================= SHARE A RECIPE OR A SHOPPING LIST BY LINK (#share/…) =================
@@ -4843,7 +4857,7 @@ function vendorType(it){const c={};(it.vd||[]).forEach(k=>{const t=(VNPC[k]||[])
 const GCOL=["#ffd54a","#6fe07a","#5fc8ff","#ff8a65","#c792ea","#f48fb1","#80cbc4","#ffab40"];
 const gSources=it=>((it.gm&&it.gm.gf)||[]).filter(n=>GSRC[n]);
 function gatherHtml(it){const src=gSources(it);if(!src.length)return "";const tot=src.reduce((a,n)=>a+GSRC[n][1],0);
-  return `<div class="vend"><div class="vchips">${src.slice(0,16).map((n,i)=>`<span class="chip"><i class="gdot" style="background:${GCOL[i%GCOL.length]}"></i>${esc(n)} · ${fmt(GSRC[n][1])}</span>`).join("")}${src.length>16?`<span class="chip">+${src.length-16} more</span>`:""}</div><div class="acts"><button class="pri" data-gather>📍 Show where to gather (${fmt(tot)})</button></div></div>`}
+  return `<div class="vend"><div class="vchips">${src.slice(0,16).map((n,i)=>`<span class="chip"><i class="gdot" style="background:${GCOL[i%GCOL.length]}"></i>${esc(n)} · ${fmt(GSRC[n][1])}</span>`).join("")}${src.length>16?`<span class="chip">+${src.length-16} more</span>`:""}</div><div class="acts"><button class="pri" data-gather>📍 Show where to gather (${fmt(tot)})</button>${trBtn()}</div></div>`}
 async function openGather(id){const it=DB[id],src=gSources(it).slice(0,24);openMap([],nm(id)+" — where to gather",[]);
   $("#mapInfo").textContent="Loading gathering points…";
   const sets=await Promise.all(src.map((n,i)=>lazyJson(`gather/${GSRC[n][0]}.json`).then(p=>({n,c:GCOL[i%GCOL.length],p:Int32Array.from(p)})).catch(()=>null)));
@@ -5011,6 +5025,49 @@ function nodePop(k){const n=NODES[k],p=$("#mapPop");if(!n)return;const its=(NODE
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#mapWrap").hidden)closeMap()});
 })();
 
+/* ================= TRACK ON THE GAME'S MINIMAP (desktop app 1.17+, Windows) =================
+   "Track" on a gathering item puts its spots over the minimap of the game while the player walks. The app reads only that square of the
+   screen (desktop/track.js, src/track). Here: the buttons, the bar that shows what is followed, and "Adjust minimap".
+   Where the minimap is goes to the account, one place per screen size (key "mmap"). */
+const TRA=window.BDOCT_APP||null,TRK=TRA&&TRA.track&&TRA.track.ok?TRA.track:null;
+let MMAP=LS.get("bdoct-mmap",{}),TR={on:false,items:[],st:"",hidden:false};
+const TRW={looking:"Looking for the minimap…",on:"On your minimap",lost:"Can't read the minimap. Is it in sight, with north up?",behind:"Waiting for the game to be in front",nogame:"Open Black Desert to start",min:"The game is minimized",hidden:"Dots hidden",error:"The tracker stopped. Turn it on again."};
+function trBtn(){if(!TRA)return `<a class="btnl" href="#download">Track on the minimap <small>in the Windows app</small></a>`;if(!TRK)return TRA.platform&&TRA.platform!=="windows"?"":`<button disabled>Track on the minimap <small>${TRA.track?"Windows only":"update the app"}</small></button>`;
+  const on=TR.items.some(i=>i.k===location.hash.slice(1));return `<button data-track class="${on?"on":""}" aria-pressed="${on}">${on?"Tracking on the minimap":"Track on the minimap"}</button>`}
+/* the chosen items, each with its own colour */
+async function trSet(L){if(!TRK)return;const items=L.map(k=>{const it=DB[k];if(!it)return null;const old=TR.items.find(i=>i.k===k);return{k,n:nm(k),c:old?old.c:"",f:gSources(it).map(n=>GSRC[n][0]).slice(0,24)}}).filter(i=>i&&i.f.length);
+  for(const i of items)if(!i.c)i.c=GCOL.find(c=>!items.some(x=>x.c===c))||GCOL[0];const r=await TRK.set({js:"track-e939434f.js",game:"game.json",items,boxes:MMAP}).catch(()=>null);
+  if(!r||!r.ok)trSay(r&&r.why==="old"?"This needs Windows 10 version 2004 or newer.":"The tracker didn't start. Restart the app and try again.")}
+let trMsg="";function trSay(t){trMsg=t;trPaint();setTimeout(()=>{if(trMsg===t){trMsg="";trPaint()}},9000)}
+function trPaint(){for(const b of document.querySelectorAll("[data-track]"))b.outerHTML=trBtn();let d=$("#trBar");if(!TR.on&&!trMsg){if(d)d.remove();return}
+  if(!d){d=document.createElement("div");d.id="trBar";d.setAttribute("role","status");document.body.appendChild(d)}
+  const h=`<div class="tri">${TR.items.map(i=>`<span><i class="gdot" style="background:${i.c}"></i><a href="#${esc(i.k)}">${esc(i.n)}</a><button data-trx="${esc(i.k)}" aria-label="Stop tracking ${esc(i.n)}">✕</button></span>`).join("")}</div><small class="${TR.st==="lost"||TR.st==="error"||trMsg?"bad":TR.st==="on"?"ok":""}">${esc(trMsg||TRW[TR.st]||"Starting…")}</small>
+  ${TR.on?`<div class="tra"><button data-tra="adjust">Adjust minimap</button><button data-tra="hide">${TR.hidden?"Show dots":"Hide dots"}</button><button data-tra="stop">Stop</button></div>`:""}`;if(d.dataset.h!==h){d.dataset.h=h;d.innerHTML=h}}
+if(TRK){TRK.on(s=>{TR=s;trPaint()});TRK.get().then(s=>{if(s){TR=s;trPaint()}}).catch(()=>{})}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-track],[data-trx],[data-tra]");if(!t||!TRK)return;const L=TR.items.map(i=>i.k);
+  if("track"in t.dataset){const k=location.hash.slice(1);if(L.includes(k))trSet(L.filter(x=>x!==k));else if(L.length>=GCOL.length)trSay(`Up to ${GCOL.length} items at a time.`);else trSet([...L,k]);return}
+  if(t.dataset.trx){trSet(L.filter(x=>x!==t.dataset.trx));return}
+  const a=t.dataset.tra;if(a==="stop")trSet([]);else if(a==="hide")TRK.hide();else if(a==="adjust")mmOpen()});
+
+/* ---- Adjust minimap: a picture of the game; press on the player's arrow, drag to the edge */
+let MM=null;   // {im, game:[w,h], x,y,r, whole, sel}
+const mmUsual=([w,h])=>{const k=h/1080;return[w-231*k,244*k,209*k]};
+async function mmOpen(){const d=$("#mmDlg");d.classList.add("open");mmDraw("Go back to the game with the minimap in sight and north up. The picture is taken by itself after a second, then this window comes back.");const p=await TRK.shot().catch(()=>null);if(!d.classList.contains("open"))return;
+  if(!p||!p.png||!p.png.length){MM=null;mmDraw("No picture was taken. Is the game open, in windowed or borderless mode?");return}
+  const im=await createImageBitmap(new Blob([p.png],{type:"image/png"})).catch(()=>null);if(!im){MM=null;mmDraw("The picture didn't open. Try again.");return}
+  const g=[im.width,im.height],b=MMAP[g.join("x")]||mmUsual(g);MM={im,game:g,x:b[0],y:b[1],r:b[2],whole:false};mmDraw("Press on your arrow, in the middle of the minimap, and drag to its edge.")}
+const mmView=()=>{const [w,h]=MM.game;if(MM.whole)return[0,0,w,h];const s=Math.min(h,Math.max(h*.5,MM.r*2.7)),W=s*1.5,x=Math.max(0,Math.min(w-W,MM.x-W*.6)),y=Math.max(0,Math.min(h-s,MM.y-s/2));return MM.v||(MM.v=[x,y,Math.min(W,w),s])};
+function mmDraw(t){if(t)$("#mmTxt").textContent=t;const c=$("#mmPic"),on=!!MM;c.hidden=!on;for(const b of document.querySelectorAll("#mmDlg [data-mm]"))if(!["again","close"].includes(b.dataset.mm))b.disabled=!on;$("#mmDlg [data-mm=whole]").textContent=MM&&MM.whole?"Closer":"Whole screen";if(!on)return;
+  const [x,y,w,h]=mmView(),W=900,H=Math.round(W*h/w);c.width=W;c.height=H;const g=c.getContext("2d"),k=W/w;g.imageSmoothingQuality="high";g.filter="grayscale(1) brightness(.75)";g.drawImage(MM.im,x,y,w,h,0,0,W,H);g.filter="none";
+  const a=(MM.x-MM.r-x)*k,b=(MM.y-MM.r-y)*k,s=MM.r*2*k;g.drawImage(MM.im,MM.x-MM.r,MM.y-MM.r,MM.r*2,MM.r*2,a,b,s,s);g.strokeStyle="#6fe07a";g.lineWidth=2;g.strokeRect(a,b,s,s);g.beginPath();g.moveTo((MM.x-x)*k-9,(MM.y-y)*k);g.lineTo((MM.x-x)*k+9,(MM.y-y)*k);g.moveTo((MM.x-x)*k,(MM.y-y)*k-9);g.lineTo((MM.x-x)*k,(MM.y-y)*k+9);g.stroke()}
+function mmClose(){$("#mmDlg").classList.remove("open");if(MM&&MM.im.close)MM.im.close();MM=null;if(TRK)TRK.shotOff()}
+{const c=$("#mmPic"),at=e=>{const r=c.getBoundingClientRect(),[x,y,w,h]=mmView();return[x+(e.clientX-r.left)/r.width*w,y+(e.clientY-r.top)/r.height*h]};
+  c.addEventListener("pointerdown",e=>{if(!MM)return;e.preventDefault();c.setPointerCapture(e.pointerId);const [x,y]=at(e);MM.was=[MM.x,MM.y,MM.r];MM.x=x;MM.y=y;MM.r=4;MM.drag=1;mmDraw()});
+  c.addEventListener("pointermove",e=>{if(!MM||!MM.drag)return;const [x,y]=at(e),[w,h]=MM.game;MM.r=Math.max(4,Math.min(Math.max(Math.abs(x-MM.x),Math.abs(y-MM.y)),MM.x,MM.y,w-MM.x,h-MM.y));mmDraw()});
+  const up=()=>{if(!MM||!MM.drag)return;MM.drag=0;if(MM.r<31){[MM.x,MM.y,MM.r]=MM.was;mmDraw("That was too small. Press on your arrow and drag all the way to the edge.")}else mmDraw("Good? Press Save. To do it again, press on the arrow once more.")};c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
+  $("#mmDlg").addEventListener("click",e=>{const b=e.target.closest("[data-mm]");if(!b){return}const a=b.dataset.mm;if(a==="close")mmClose();else if(a==="again"){if(MM&&MM.im.close)MM.im.close();MM=null;mmOpen()}else if(a==="whole"){MM.whole=!MM.whole;MM.v=null;mmDraw()}
+    else if(a==="usual"){[MM.x,MM.y,MM.r]=mmUsual(MM.game);MM.v=null;mmDraw("This is where the game puts it at 100% interface size.")}
+    else if(a==="save"){MMAP={...MMAP,[MM.game.join("x")]:[MM.x,MM.y,MM.r].map(v=>Math.round(v*10)/10)};LS.set("bdoct-mmap",MMAP);mmClose();if(TR.on)trSet(TR.items.map(i=>i.k))}})}
 /* ================= ACCOUNTS (login, register with 2FA, suggestions) ================= */
 /* Minimal QR Code encoder (byte mode, error correction M, versions 1-10).
    qrMatrix(text) -> array of rows of booleans (true = dark). qrSVG(text) -> SVG string. */
@@ -5092,7 +5149,7 @@ const QR=(()=>{
 let ME=null,authMode="login",pending=null;
 const api=(path,body)=>fetch(`/api/${path}`,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"})
   .then(async r=>{let d={};try{d=await r.json()}catch(e){d={error:"The account service isn't available here — use the website."}}if(!r.ok)throw Object.assign(new Error(d.error||"Something went wrong."),{data:d});return d});
-const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","tips","pins","bossbell","cpn-notify","grind","fgr","gview","lsf","fit","car","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai","skey"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
+const SCHEMA={"classes":["Warrior","Ranger","Sorceress","Berserker","Tamer","Musa","Maehwa","Valkyrie","Kunoichi","Ninja","Wizard","Witch","Dark Knight","Striker","Mystic","Lahn","Archer","Shai","Guardian","Hashashin","Nova","Sage","Corsair","Drakania","Woosa","Maegu","Scholar","Dosa","Deadeye","Wukong","Seraph","Agent"],"lifeSkills":["Gathering","Fishing","Hunting","Cooking","Alchemy","Processing","Training","Trading","Farming","Sailing","Barter"],"sync":["have","prices","buy","rsel","grp","set","afk","watch","tips","pins","bossbell","cpn-notify","grind","fgr","gview","lsf","fit","car","codex-sel","fzones","mapothers","mapcities","mapnodes","mapgrind","mapbarter","mapboss","noai","skey","mmap"],"gearSlots":["helmet","armor","gloves","shoes","main","awak","sub","neck","ear1","ear2","ring1","ring2","belt","art1","art2","alch","book"]};/* shared/schema.json: the same lists the server checks against */
 const CLASSES=SCHEMA.classes;
 const clsSlug=c=>String(c||"").toLowerCase().replace(/\s+/g,"-");
 function paintMe(){const b=$("#authBtn"),mb=$("#mnMe");if(mb){const c=ME&&ME.cls;mb.innerHTML=c?`<img src="/classes/${clsSlug(c)}.webp" alt="" data-oe="user">`:`<i class="mi" style="--mi:url(/ui/mn-me.png)"></i>`;mb.classList.toggle("on",!!ME)}$("#auStats").hidden=!(ME&&ME.admin);$("#auDon").innerHTML=ME&&ME.donor?" "+donTag():"";$("#auDonTip").hidden=!!(ME&&ME.donor);setTimeout(paintAds);if(!ME){b.textContent="Log in / Register";return}
@@ -5445,7 +5502,7 @@ if(APP){document.body.classList.add("inapp");
   else if(APP.getSettings){const bar=document.querySelector(".bar"),ref=document.querySelector(".wctl");
     if(ref)ref.insertAdjacentHTML("beforebegin",`<button id="setBtn" title="App settings & shortcuts" aria-label="App settings">⚙</button>`);
     const nice=a=>a||"";
-    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#scSearch").value=SKEY;pinSet(st);$("#setTray").checked=st.closeToTray!==false;{const mu=$("#setMute");if(APP.gameRunning){mu.closest("label").hidden=false;mu.checked=!!st.muteInGame}}$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
+    async function openSet(){const st=await APP.getSettings();{const a=$("#setAdmin");if(a&&st.platform&&st.platform!=="win32")a.closest("label").hidden=true}$("#scOverlay").value=nice(st.shortcuts.overlay);$("#scShow").value=nice(st.shortcuts.show);$("#scSearch").value=SKEY;pinSet(st);if(TRK){$("#scTrackL").hidden=false;$("#scTrack").value=nice(st.shortcuts.track)}$("#setTray").checked=st.closeToTray!==false;{const mu=$("#setMute");if(APP.gameRunning){mu.closest("label").hidden=false;mu.checked=!!st.muteInGame}}$("#setAdmin").checked=!!st.admin;$("#setAdminMsg").textContent=st.elevated?"The app is running as administrator.":st.admin?"Restart the app to run it as administrator.":"";$("#scMsg").textContent="";$("#setDlg").classList.add("open")}
     $("#setBtn").addEventListener("click",openSet);$("#setX").addEventListener("click",()=>$("#setDlg").classList.remove("open"));
     $("#setOverlayNow").addEventListener("click",()=>{$("#setDlg").classList.remove("open");APP.win("overlay")});
     $("#setTray").addEventListener("change",e=>APP.setSettings({closeToTray:e.target.checked}));

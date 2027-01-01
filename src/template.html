@@ -125,6 +125,12 @@
   <input id="gPickQ" placeholder="Search…" autocomplete="off"><div class="gplv"><label>Enhancement <select id="gPickLv"></select></label><label id="gPickCapL" hidden>Caphras <select id="gPickCap"></select></label><span id="gPickSock" class="gsel" hidden></span><button id="gPickClr">Empty slot</button></div><div id="gPickLs"></div><div id="gPickL" class="gpl"></div></div></div>
 <div id="gSet" class="gpick" hidden><div class="gpin"><div class="atabs"><b id="gSetT"></b><button class="x" id="gSetX" aria-label="Close">✕</button></div><div id="gSetB" class="gsetb"></div></div></div>
 <div id="gImp" class="gpick" hidden><div class="gpin" role="dialog" aria-label="Import from the game"><div class="atabs"><b>Import from the game</b><button class="x" data-gi="close" aria-label="Close">✕</button></div><div id="gImpB" class="gsetb"></div></div></div>
+<div class="dlg" id="mmDlg"><div>
+  <div class="atabs"><b style="color:var(--gold)">Adjust minimap</b><button data-mm="close" class="x" aria-label="Close">✕</button></div>
+  <p id="mmTxt" role="status"></p><div class="mmbox"><canvas id="mmPic" hidden></canvas></div>
+  <div class="acts"><button data-mm="save" class="pri">Save</button><button data-mm="again">New picture</button><button data-mm="whole">Whole screen</button><button data-mm="usual">Usual place</button></div>
+  <p class="note">The app only looks at this square of the screen, and only while you track something.</p>
+</div></div>
 <div class="dlg" id="setDlg"><div>
   <div class="atabs"><b style="color:var(--gold)">App settings</b><button id="setX" class="x" aria-label="Close">✕</button></div>
   <div class="stabs" role="tablist"><button data-st="keys" class="on">Shortcuts</button><button data-st="pin">Pinned recipe</button><button data-st="ai">Assistant</button><button data-st="win">Window</button></div>
@@ -134,6 +140,7 @@
     <label class="trow"><span><b>Open / close the overlay</b><small>Works everywhere, even while you play.</small></span><input id="scOverlay" class="sc" data-sc="overlay" readonly placeholder="none"></label>
     <label class="trow"><span><b>Show the app window</b><small>Works everywhere, even while you play.</small></span><input id="scShow" class="sc" data-sc="show" readonly placeholder="none"></label>
     <label class="trow" id="scPinL" hidden><span><b>Show / hide the pinned recipe</b><small>Works everywhere, even while you play.</small></span><input id="scPin" class="sc" data-sc="pin" readonly placeholder="none"></label>
+    <label class="trow" id="scTrackL" hidden><span><b>Show / hide the minimap dots</b><small>Works everywhere, even while you play.</small></span><input id="scTrack" class="sc" data-sc="track" readonly placeholder="none"></label>
     <label class="trow"><span><b>Search</b><small>Goes to the search box, with the app or the overlay in front.</small></span><input id="scSearch" class="sc" data-sc="search" readonly placeholder="none"></label>
     </div>
     <p class="note" id="scMsg" role="status"></p>

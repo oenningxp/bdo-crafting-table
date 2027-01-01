@@ -1281,3 +1281,10 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 .mix h3{display:flex;justify-content:space-between;gap:10px}.mix h3 b{color:#a8dd86;white-space:nowrap}.mix .lss{gap:5px;align-items:center}.mix .lss i{width:1px;height:32px;margin:0 3px;background:#4a5263}.mix .lsn b{color:#dfe3ea;font-weight:500}
 .mix li.on span{color:#fff}.mix li.on b{color:#a8dd86}.lsc li b.neg{color:#e27a6e}
 @media(max-width:420px){.mix .lss .slot{width:38px!important;height:38px!important}}
+
+/* following gathering spots on the game's minimap */
+[data-track].on{border-color:#4f8a5a;background:#1d2b21;color:#b7ecc0}.acts .btnl{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #3d4453;border-radius:2px;color:var(--ink)}.acts button small,.acts .btnl small{color:var(--mute)}
+#trBar{position:fixed;z-index:8;left:18px;bottom:40px;width:min(330px,calc(100vw - 36px));padding:12px 14px;background:linear-gradient(#1f232c,#171a21);border:1px solid #3d4453;box-shadow:0 12px 34px #000a;display:grid;gap:8px}
+#trBar .tri{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto}#trBar .tri span{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 6px;background:#14171d;border:1px solid #2f3542;font-size:14px}#trBar .tri button{min-height:0;padding:2px 6px;border:0;background:none;color:var(--mute)}
+#trBar>small{color:var(--mute);font-size:13px}#trBar>small.ok{color:#a8dd86}#trBar>small.bad{color:#e9a08f}#trBar .tra{display:flex;gap:6px;flex-wrap:wrap}#trBar .tra button{padding:5px 10px;min-height:0;font-size:13.5px}
+#mmDlg>div{width:min(960px,100%)}.mmbox{display:grid;place-items:center;height:min(58vh,600px);background:#0e1015;border:1px solid #2a303b;margin:10px 0}#mmPic{max-width:100%;max-height:min(58vh,600px);cursor:crosshair;touch-action:none}#mmPic[hidden]{display:none}#mmTxt{margin:8px 0 0;min-height:2.6em}

@@ -41,5 +41,14 @@ contextBridge.exposeInMainWorld("BDOCT_APP", {
     stop: () => ipcRenderer.invoke("scan-stop"),
     on: (fn) => ipcRenderer.on("scan", (_e, m) => fn(m)),
   },
+  track: { // dots over the game's minimap (track.js, 1.17+, Windows)
+    ok: info.platform === "windows",
+    get: () => ipcRenderer.invoke("track-get"), // → {on, items:[{k,n,c}], st, hidden, game:[w,h]}
+    set: (c) => ipcRenderer.invoke("track-set", c), // {js, game, items:[{k,n,c,f:[file]}], boxes:{"1920x1080":[x,y,r]}} → {ok, why}; no items = stop
+    hide: () => ipcRenderer.invoke("track-hide"), // shows or hides the dots
+    shot: () => ipcRenderer.invoke("track-shot"), // waits for the game to be in front → {png, game} or null
+    shotOff: () => ipcRenderer.invoke("track-shot-off"),
+    on: (fn) => ipcRenderer.on("track-state", (_e, s) => fn(s)),
+  },
   onNotice: (fn) => ipcRenderer.on("app-notice", (_e, kind, msg) => fn(kind, msg)),
 });

@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Minimap dots</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent;user-select:none}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script>
+// everything it does comes with the site (public/track-<hash>.js), so it can be fixed without a new app
+const log=m=>TRACK.msg({t:"log",msg:m});let js="";
+addEventListener("error",e=>log("error "+e.message));addEventListener("unhandledrejection",e=>log("error "+(e.reason&&e.reason.message||e.reason)));
+TRACK.on("cfg",async c=>{if(!js){js=c.js;await new Promise((ok,no)=>{const s=document.createElement("script");s.src="/"+js;s.onload=ok;s.onerror=()=>no(new Error("tracker"));document.head.appendChild(s)}).catch(e=>{js="";log("couldn't load "+c.js)})}
+  if(window.MinimapOver)MinimapOver.cfg(c)});
+TRACK.on("frame",f=>window.MinimapOver&&MinimapOver.frame(f));TRACK.on("away",()=>window.MinimapOver&&MinimapOver.away());TRACK.on("back",()=>window.MinimapOver&&MinimapOver.back());
+TRACK.ready();
+</script>

@@ -1,0 +1,5 @@
+/* the two place names on the minimap (top middle, and "Affiliated Node" bottom right): light letters with a dark edge, turned into dark on white for the text reader */
+window.NAMES=async(f,ocr)=>{const cut=(x0,y0,x1,y1,mode)=>{const X=Math.round(f.w*x0),Y=Math.round(f.h*y0),w=Math.round(f.w*(x1-x0)),h=Math.round(f.h*(y1-y0)),a=document.createElement("canvas");a.width=w;a.height=h;const q=a.getContext("2d",{willReadFrequently:true}),I=q.createImageData(w,h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=f.d[(Y+y)*f.w+X+x],i=(y*w+x)*4;I.data[i]=I.data[i+1]=I.data[i+2]=255-Math.max(0,Math.min(255,(v-130)*3.2));I.data[i+3]=255}q.putImageData(I,0,0);
+    const k=Math.max(1,Math.min(5,3*420/f.w)),c=document.createElement("canvas");c.width=Math.round(w*k)+30;c.height=Math.round(h*k)+30;const z=c.getContext("2d");z.fillStyle="#fff";z.fillRect(0,0,c.width,c.height);z.imageSmoothingQuality="high";z.drawImage(a,15,15,w*k,h*k);return ocr(c,mode)};
+  const A=await cut(.14,.012,.86,.085,"7"),B=await cut(.35,.87,.995,.985,"6");return[A,...B.split("\n")].map(x=>x.trim()).filter(x=>x.length>3)};

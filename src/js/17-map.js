@@ -10,7 +10,7 @@ function vendorType(it){const c={};(it.vd||[]).forEach(k=>{const t=(VNPC[k]||[])
 const GCOL=["#ffd54a","#6fe07a","#5fc8ff","#ff8a65","#c792ea","#f48fb1","#80cbc4","#ffab40"];
 const gSources=it=>((it.gm&&it.gm.gf)||[]).filter(n=>GSRC[n]);
 function gatherHtml(it){const src=gSources(it);if(!src.length)return "";const tot=src.reduce((a,n)=>a+GSRC[n][1],0);
-  return `<div class="vend"><div class="vchips">${src.slice(0,16).map((n,i)=>`<span class="chip"><i class="gdot" style="background:${GCOL[i%GCOL.length]}"></i>${esc(n)} · ${fmt(GSRC[n][1])}</span>`).join("")}${src.length>16?`<span class="chip">+${src.length-16} more</span>`:""}</div><div class="acts"><button class="pri" data-gather>📍 Show where to gather (${fmt(tot)})</button></div></div>`}
+  return `<div class="vend"><div class="vchips">${src.slice(0,16).map((n,i)=>`<span class="chip"><i class="gdot" style="background:${GCOL[i%GCOL.length]}"></i>${esc(n)} · ${fmt(GSRC[n][1])}</span>`).join("")}${src.length>16?`<span class="chip">+${src.length-16} more</span>`:""}</div><div class="acts"><button class="pri" data-gather>📍 Show where to gather (${fmt(tot)})</button>${trBtn()}</div></div>`}
 async function openGather(id){const it=DB[id],src=gSources(it).slice(0,24);openMap([],nm(id)+" — where to gather",[]);
   $("#mapInfo").textContent="Loading gathering points…";
   const sets=await Promise.all(src.map((n,i)=>lazyJson(`gather/${GSRC[n][0]}.json`).then(p=>({n,c:GCOL[i%GCOL.length],p:Int32Array.from(p)})).catch(()=>null)));

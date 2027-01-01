@@ -1,7 +1,3 @@
-- Fixed: after an update found while the app was starting, the app now opens by itself.
-- The calculator counts exactly 1 item per craft for crystals, gear and enhancement materials.
-- In the overlay, an item opens on its calculator, with the item's information in a second tab.
-- Import from the game is much faster: the reader no longer slows down while Black Desert is running.
-- Import from the game: works again after the game's December 31 update, and reads the lightstones of both artifacts.
-- The overlay now shows the game clock and the next boss. Map, shopping list, suggestions and support are icons in the top bar.
-- App settings in four tabs, with a search shortcut you choose yourself.
+- New: Track on the minimap. Open an item you gather and press "Track on the minimap": its spots show as dots over the game's minimap while you walk. Up to 8 items, each with its own colour.
+- Keep the minimap in sight with north up, and the game in windowed or borderless mode. If the dots are off, press "Adjust minimap".
+- The app only looks at the minimap's square of the screen, and only while you track something and the game is in front.
