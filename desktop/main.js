@@ -287,7 +287,16 @@ function startUpdater() {
 // ---- starting: the splash looks for a new version, downloads and installs it before the app opens, so nobody has to restart.
 // Offline, a slow download or an install that didn't work never keep the app from opening (the update then goes on in the background).
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-function installUpdate() { quitting = true; updatingSplash(); setTimeout(() => { try { require("electron-updater").autoUpdater.quitAndInstall(true, true); } catch { /* ignore */ } }, 1500); }
+// "installing" keeps the app open until the installer is called: while starting, the splash is the only window, and changing it for "Updating…"
+// looked like the last window closing. The app then quit by itself, and the updater's install-on-quit doesn't open the app again (up to 1.16.5).
+let installing = false;
+function installUpdate() {
+  quitting = installing = true; updatingSplash();
+  setTimeout(() => {
+    try { log("calling the installer, opens the app after"); require("electron-updater").autoUpdater.quitAndInstall(true, true); } catch (e) { log("install", e && e.message); }
+    setTimeout(() => app.quit(), 8000); // the installer could not be called
+  }, 1500);
+}
 async function bootUpdate() { // → true when the app is closing to install a new version
   try {
     splashSay("Checking for updates…");
@@ -554,4 +563,4 @@ app.whenReady().then(async () => {
   setInterval(checkSite, 15 * 60 * 1000);
 });
 app.on("child-process-gone", (_e, d) => log("child gone", JSON.stringify(d)));
-app.on("window-all-closed", () => { if (quitting) app.quit(); });
+app.on("window-all-closed", () => { if (quitting && !installing) app.quit(); });
