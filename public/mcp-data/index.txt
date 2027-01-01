@@ -4205,6 +4205,7 @@ mutant loah flower neutralizer	Mutant Loah Flower Neutralizer		44449	Material	1
 flame of despair	Flame of Despair		44462	Misc.	1
 flame of frost	Flame of Frost		44497	Misc.	1
 fragment of honor	Fragment of Honor		45106	Material	1
+vells heart	Vell's Heart		45332	Destruction	1
 khans heart destruction	Khan's Heart: Destruction		45503	Destruction	1
 graphite ingot for upgrade	Graphite Ingot for Upgrade		45508	Mount, Ship & Wagon	1
 timber for upgrade	Timber for Upgrade		45509	Mount, Ship & Wagon	1
@@ -5453,6 +5454,15 @@ causality shardstone ring	Causality Shardstone - Ring		821427	Black Stone	1
 causality shardstone belt	Causality Shardstone - Belt		821428	Black Stone	1
 evergreen shard	Evergreen Shard		821469	Black Stone	1
 jar of plenty	Jar of Plenty		821474	Material	1
+special moodle gukbap	Special: Moodle Gukbap		821483	Unique Food	1
+special dalbeol gukbap	Special: Dalbeol Gukbap		821484	Unique Food	1
+special byeot county gukbap	Special: Byeot County Gukbap		821485	Unique Food	1
+bukpo gukbap	Bukpo Gukbap		821489	Unique Food	1
+yukjo gukbap	Yukjo Gukbap		821490	Unique Food	1
+unjongga gukbap	Unjongga Gukbap		821491	Unique Food	1
+special bukpo gukbap	Special: Bukpo Gukbap		821492	Unique Food	1
+special yukjo gukbap	Special: Yukjo Gukbap		821493	Unique Food	1
+special unjongga gukbap	Special: Unjongga Gukbap		821494	Unique Food	1
 ocean draught	Ocean Draught		890072	Functional Elixir	1
 vast ocean draught	Vast Ocean Draught		890073	Functional Elixir	1
 endless ocean draught	Endless Ocean Draught		890074	Functional Elixir	1
@@ -8145,7 +8155,6 @@ shining alchemy stone of life	Shining Alchemy Stone of Life		45296	Life
 destruction spirit stone	Destruction Spirit Stone		45298	Spirit Stone	
 guardian spirit stone	Guardian Spirit Stone		45300	Spirit Stone	
 life spirit stone	Life Spirit Stone		45302	Spirit Stone	
-vells heart	Vell's Heart		45332	Destruction	
 khans concentrated magic	Khan's Concentrated Magic		45505	Material	
 sea monsters ooze	Sea Monster's Ooze		45507	Material	
 khans dim magic	Khan's Dim Magic		45517	Material	
@@ -9519,6 +9528,11 @@ void tainted whispers	Void Tainted Whispers		790694	Material
 resplendently lit gemstone	Resplendently-lit Gemstone		790699	Material	
 torn buccaneer lapel	Torn Buccaneer Lapel		790700	Material	
 blessing of mystic beasts life skill mastery	Blessing of Mystic Beasts - Life Skill Mastery		790781	Other Consumables	
+training dummy summon scroll i	Training Dummy Summon Scroll I		790903	Material	
+training dummy summon scroll ii	Training Dummy Summon Scroll II		790904	Material	
+sparring instructor summon scroll	Sparring Instructor Summon Scroll		790905	Material	
+agile sparring instructor summon scroll	Agile Sparring Instructor Summon Scroll		790906	Material	
+stalwart sparring instructor summon scroll	Stalwart Sparring Instructor Summon Scroll		790907	Material	
 distorted black stone of origin	Distorted Black Stone of Origin		790909	Black Stone	
 level 1 dried blue rose	[Level 1] Dried Blue Rose		800001	Special	
 level 1 giant fish bone	[Level 1] Giant Fish Bone		800002	Special	
@@ -9923,6 +9937,9 @@ crystal of flavor	Crystal of Flavor		821475	Material
 breath of eternity	Breath of Eternity		821476	Material	
 trace of blessing	Trace of Blessing		821477	Material	
 obi bellens feed bowl	Obi Bellen's Feed Bowl		821478	Material	
+beef stock	Beef Stock		821498	Material	
+aunties secret paste	Auntie's Secret Paste		821499	Material	
+choose your great hunters spoils box	Choose Your Great Hunter's Spoils Box		860488	Pearl Item	
 dark bonghwangs tear	Dark Bonghwang's Tear		890011	Material	
 condensed twilight echo i	Condensed Twilight Echo I		890106	Material	
 condensed twilight echo ii	Condensed Twilight Echo II		890107	Material	
@@ -9930,6 +9947,7 @@ condensed twilight echo iii	Condensed Twilight Echo III		890108	Material
 ataniss shining bowl	Atanis's Shining Bowl		890566	Material	
 ornettes spirit essence	Ornette's Spirit Essence	ornettes-spirit-essence-890588	890588	Potion	
 odores spirit essence	Odore's Spirit Essence	odores-spirit-essence-890589	890589	Potion	
+event rare shakatus seal	[Event] Rare Shakatu's Seal		890591	Special	
 elsh sacramentum	Elsh Sacramentum		931703	Sacramentum	
 liverto sacramentum	Liverto Sacramentum		931709	Sacramentum	
 kzarka sacramentum	Kzarka Sacramentum		931710	Sacramentum	

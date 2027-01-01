@@ -19,7 +19,7 @@ const out = await p.evaluate(async () => {
     return R.some((r) => r.sk === "Processing" && !r.self) && T.usedIn(k).length >= 3;
   });
   const need = new Set(pick), items = {};
-  const rec = (r) => ({ sk: r.sk, pt: r.pt || "", lv: r.lv || "", exp: r.exp || 0, o: r.o || 1, fx: r.fx ? 1 : 0, by: r.by || [],
+  const rec = (r) => ({ sk: r.sk, pt: r.pt || "", lv: r.lv || "", exp: r.exp || 0, o: r.o || 1, fx: r.fx ? 1 : 0, ...(r.av ? { av: r.av } : {}), by: r.by || [],
     i: r.i.map((x) => ({ id: x[0], q: x[1], en: x.en || 0, grp: x.grp ? ((T.GMEM || {})[x.grp] || {}).label || "" : "", alt: x[2] || [] })) });
   // every ingredient down the chain is described too
   const todo = [...pick];

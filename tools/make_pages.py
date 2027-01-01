@@ -143,7 +143,7 @@ def effects(d):
     return seen[:9]
 
 
-def avg(r): return 1 if r["fx"] else 2.5
+def avg(r): return 1 if r["fx"] else r.get("av") or 2.5
 
 
 def base(k, qty, seen, acc, steps):
@@ -175,7 +175,7 @@ def recipe_page(k):
     side = [("Skill", how if how == sk or sk == "Processing" else f"{sk} ({how})")]
     if lv: side.append(("Needs", lv))
     if r["exp"]: side.append(("EXP per craft", num(r["exp"])))
-    side.append(("Made per craft", num(r["o"]) if r["fx"] else f'{r["o"]}–{r["o"] * 4}'))
+    side.append(("Made per craft", num(r["o"]) if r["fx"] else f'{r["o"]}–{r["o"] * (2 if r.get("av") else 4)}'))
     if x["wt"]: side.append(("Weight", f'{num(float(x["wt"]))} LT'))
     side += [("Type", x["c"]), ("Item ID", x["gid"])]
     rows = "".join(f'<tr><td>{link(m["id"])}</td><td class="n" data-l="×">{num(m["q"])}</td><td class="n" data-l="100 crafts:">{num(m["q"] * 100)}</td><td class="w">{where(m["id"]) if m["id"] in I else ""}</td></tr>' for m in ings)
@@ -212,7 +212,7 @@ def recipe_page(k):
     by = [b for b in r["by"] if b in I or b]
     res = ""
     if not r["fx"]:
-        if sk == "Processing": res = f'Each successful {how} makes 1 to 4{f" × {r['o']}" if r["o"] > 1 else ""}, about 2.5 on average. To end up with 1,000 {esc(n)}, plan for roughly {num(math.ceil(1000 / (2.5 * r["o"])))} crafts.'
+        if sk == "Processing": res = f'Each successful {how} makes 1 to {2 if r.get("av") else 4}{f" × {r['o']}" if r["o"] > 1 else ""}, about {avg(r)} on average. To end up with 1,000 {esc(n)}, plan for roughly {num(math.ceil(1000 / (avg(r) * r["o"])))} crafts.'
         else: res = f'Each craft makes 1 to 4, about 2.5 on average with no mastery. {sk} mastery raises the chance of getting 4, so the average grows with your gear. To end up with 1,000 {esc(n)}, plan for roughly {num(math.ceil(1000 / (2.5 * r["o"])))} crafts without mastery.'
     if by: res += f' You can also get {join([text_link(b) if b in I else esc(D["names"].get(b, b)) for b in by])} as a byproduct.'
     if res: h.append(f"<h2>What you get</h2><p>{res.strip()}</p>")

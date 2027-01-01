@@ -1,10 +1,10 @@
 {
  "items": {
   "abyssal-brass-ingot": {
-   "cost": 838744,
+   "cost": 2096860,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
@@ -83,8 +83,8 @@
   "ancient-spirits-crystal-swiftness": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 1
   },
@@ -121,42 +121,42 @@
    "kids": 1
   },
   "artisans-special-stuffed-fox-head": {
-   "cost": 14706000,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "cost": 36765000,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "artisans-special-stuffed-snowfield-ili-pika": {
-   "cost": 14629800,
+   "cost": 36574500,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "artisans-stuffed-belladonna-elephant-head": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
   "artisans-stuffed-giant-lion-head": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
   "artisans-stuffed-valencian-lioness-head": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
@@ -259,8 +259,8 @@
   "black-magic-crystal-carmae": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
@@ -347,13 +347,13 @@
   "breath-imbued-stuffed-rock-elephant-head": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
   "brilliant-green-coral-belt": {
-   "cost": 1157160,
+   "cost": 1870000,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
@@ -395,8 +395,8 @@
   "capotia-earring": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
@@ -505,10 +505,10 @@
    "kids": 4
   },
   "cup-of-dwindling-starlight": {
-   "cost": 1925884000,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "cost": 4814710000,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
@@ -721,19 +721,19 @@
    "kids": 1
   },
   "duvencrune-bronk-lamp": {
-   "cost": 8114173,
+   "cost": 10206288,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":320400}",
+   "exp": "{\"Alchemy\":534000}",
    "kids": 4
   },
   "duvencrune-small-thuja-bookshelf": {
-   "cost": 3100178,
+   "cost": 4407750,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":200800}",
+   "exp": "{\"Alchemy\":334400}",
    "kids": 4
   },
   "dwarf-mushroom-crate-7509": {
@@ -833,10 +833,10 @@
    "kids": 5
   },
   "essence-of-dawn": {
-   "cost": 19800000,
+   "cost": 49500000,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 1
   },
@@ -865,10 +865,10 @@
    "kids": 2
   },
   "exalted-soul-fragment": {
-   "cost": 2335080000,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "cost": 5837700000,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
@@ -907,8 +907,8 @@
   "flame-of-hongik": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 1
   },
@@ -923,8 +923,8 @@
   "florchestra-handpan": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
@@ -1035,72 +1035,72 @@
   "guild-ancient-kamel-statue": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-artisans-special-stuffed-feather-wolf-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-artisans-special-stuffed-shadow-lion-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-artisans-stuffed-baby-belladonna-elephant-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-artisans-stuffed-gazelle-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-artisans-stuffed-snowfield-yak-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-black-rust-jawbone": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 1
   },
   "guild-breath-imbued-stuffed-rock-elephant": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-everlasting-tree-plywood": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
@@ -1115,56 +1115,56 @@
   "guild-masters-special-stuffed-baby-belladonna-elephant-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-masters-special-stuffed-gazelle-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-masters-special-stuffed-snowfield-yak-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-masters-stuffed-black-snowfield-yak-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-masters-stuffed-gray-wolf-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-masters-stuffed-verdure-doe": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-parchment": {
-   "cost": 3272,
+   "cost": 8180,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
@@ -1173,38 +1173,38 @@
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":14400}",
+   "exp": "{\"Alchemy\":34000}",
    "kids": 4
   },
   "guild-stuffed-drieghan-female-goat-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-stuffed-golden-leaf-snake": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-stuffed-snow-leopard": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "guild-stuffed-yak-head": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
@@ -1219,8 +1219,8 @@
   "han-dawn-crystal-black-spirits-rage": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
@@ -1417,11 +1417,11 @@
    "kids": 3
   },
   "jukebox-prayer-of-time": {
-   "cost": 4937318,
+   "cost": 6622597,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":200800}",
+   "exp": "{\"Alchemy\":334400}",
    "kids": 5
   },
   "kalis-blade": {
@@ -1481,19 +1481,19 @@
    "kids": 5
   },
   "kamasylvian-loopy-short-bench": {
-   "cost": 7022921,
+   "cost": 8337533,
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":234800}",
+   "exp": "{\"Alchemy\":368400}",
    "kids": 4
   },
   "karanda-statue": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{\"Alchemy\":799600}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":1998000}",
    "kids": 5
   },
   "keplan-marble-decorated-sofa": {
@@ -1587,17 +1587,17 @@
   "kzarka-statue": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
   "lamp-post": {
-   "cost": 18762922,
+   "cost": 34848205,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":2097600}",
+   "exp": "{\"Alchemy\":5242000}",
    "kids": 5
   },
   "leather-chair": {
@@ -1621,7 +1621,7 @@
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":10483200}",
+   "exp": "{\"Alchemy\":26206000}",
    "kids": 4
   },
   "lucky-sharp-pickaxe": {
@@ -1709,7 +1709,7 @@
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":41075000}",
+   "exp": "{\"Alchemy\":93483800}",
    "kids": 5
   },
   "manor-rearing-golden-horse-fountain": {
@@ -1717,15 +1717,15 @@
    "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":41075000}",
+   "exp": "{\"Alchemy\":93483800}",
    "kids": 5
   },
   "manor-snow-white-mountain-sheep-decorated-table": {
-   "cost": 33948558,
-   "buy": false,
+   "cost": 76842646,
+   "buy": true,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":5591600}",
+   "exp": "{\"Alchemy\":13977200}",
    "kids": 4
   },
   "manor-yukjo-street-parasol": {
@@ -1737,27 +1737,27 @@
    "kids": 4
   },
   "manos-flask": {
-   "cost": 109808000,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "cost": 274520000,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "manos-riding-crop": {
-   "cost": 122734822,
+   "cost": 306837055,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{\"Alchemy\":400400}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":999200}",
    "kids": 4
   },
   "manos-trainers-clothes": {
-   "cost": 101520827,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{\"Alchemy\":396200}",
+   "cost": 253802066,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
+   "exp": "{\"Alchemy\":991200}",
    "kids": 4
   },
   "margoria-seafood-meal": {
@@ -1779,8 +1779,8 @@
   "marnian-sandwich": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
@@ -1801,50 +1801,50 @@
    "kids": 1
   },
   "masters-special-stuffed-black-snowfield-yak-head": {
-   "cost": 27269800,
-   "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "cost": 68174500,
+   "buy": true,
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "masters-special-stuffed-gray-wolf-head": {
-   "cost": 20704000,
+   "cost": 51760000,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "masters-special-stuffed-verdure-doe": {
-   "cost": 40124592,
+   "cost": 100311480,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 4
   },
   "masters-stuffed-feather-wolf-head": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
   "masters-stuffed-shadow-lion-head": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
   "masters-stuffed-yak-head": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 3
   },
@@ -1915,16 +1915,16 @@
   "mysterious-radish-seed": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
   "mythical-censer": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
@@ -1987,8 +1987,8 @@
   "oquilla-sky-crystal": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 1
   },
@@ -2185,11 +2185,11 @@
    "kids": 2
   },
   "pedestal-of-the-peoples-throne": {
-   "cost": 82204183,
+   "cost": 135821792,
    "buy": false,
    "per": 1,
    "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
-   "exp": "{\"Alchemy\":7523600}",
+   "exp": "{\"Alchemy\":18005200}",
    "kids": 5
   },
   "perfume-of-swiftness": {
@@ -2203,8 +2203,8 @@
   "piece-of-edana": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 1
   },
@@ -2275,8 +2275,8 @@
   "red-battlefield-crystal-adamantine": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
@@ -2307,8 +2307,8 @@
   "resplendent-boss-weapon-reform-stone-iv": {
    "cost": 0,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 5
   },
@@ -2689,19 +2689,19 @@
    "kids": 4
   },
   "sturdy-loopy-tree-plywood": {
-   "cost": 394384,
+   "cost": 657306,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{\"Alchemy\":40800}",
+   "per": 1.5,
+   "proc": "{\"n\":1.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{\"Alchemy\":68000}",
    "kids": 2
   },
   "sturdy-white-cedar-plywood": {
-   "cost": 444144,
+   "cost": 740239,
    "buy": false,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
-   "exp": "{\"Alchemy\":40800}",
+   "per": 1.5,
+   "proc": "{\"n\":1.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "exp": "{\"Alchemy\":68000}",
    "kids": 2
   },
   "supreme-fancy-feather": {
@@ -2779,8 +2779,8 @@
   "tide-dyed-standardized-timber-square": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 1
   },
@@ -2883,16 +2883,16 @@
   "ultimate-delphad-castillions-carnage-florang": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
   "ultimate-delphad-castillions-carnage-serenaca": {
    "cost": 0,
    "buy": true,
-   "per": 2.5,
-   "proc": "{\"n\":2.5,\"rare\":0,\"sk\":\"Processing\",\"m\":0}",
+   "per": 1,
+   "proc": "{\"n\":1,\"rare\":0,\"sk\":\"\"}",
    "exp": "{}",
    "kids": 2
   },
@@ -3870,9 +3870,9 @@
   "#chowder": "3999ce126fc5",
   "#beer": "5d5c4b179cec",
   "#black-stone-weapon": "29386739bd1b",
-  "#essence-of-dawn-black-spirits-rage": "fdee49c3b47c",
+  "#essence-of-dawn-black-spirits-rage": "4d8346eee687",
   "#shining-powder": "52ac4acb30cf",
-  "#melody-of-the-stars": "ca52f62f6558",
+  "#melody-of-the-stars": "2205ca3ac3e1",
   "#steaming-hot-grilled-bird-meat": "3955533531be",
   "#grind-37": "8bd54cbcac49",
   "#boss-quint": "87b75cf84b24",

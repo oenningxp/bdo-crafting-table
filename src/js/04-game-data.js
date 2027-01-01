@@ -46,7 +46,7 @@ function mergeGame(g){
       const cur=old.find(r=>r.sk===sk&&(r.pt||"")===pt);
       const i=ins.map(([a,q,alts])=>{const m=[ref(a,true),q];if(a>=16777216)m.en=Math.floor(a/16777216);if(alts&&alts.length)m.push(alts.map(x=>ref(x)).filter(Boolean));return m});
       const any=cur?genOf(cur):null,sg=sk+i.map(m=>m[0]+":"+m[1]).sort().join();if(any)ANYSIG[sg]=any;
-      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:!!f,i,g:1,any,sg,by:cur&&cur.by?cur.by.slice():undefined,self:i.some(m=>m[0]===id)?1:0})}
+      nr.push({sk,t:txt||(sk+" — "+pt),lv:cur?cur.lv||"":"",pt,exp:cur&&cur.exp||0,o:q||cur&&cur.o||1,fx:f===1,av:f>1?f:0,i,g:1,any,sg,by:cur&&cur.by?cur.by.slice():undefined,self:i.some(m=>m[0]===id)?1:0})}
     const sig=r=>r.i.map(x=>x[0]+":"+x[1]).sort().join(),have=new Set(nr.map(sig));
     it.r=[...nr,...old.filter(r=>!sks.has(r.sk)&&!have.has(sig(r)))];sortR(it)}
   /* byproducts, vendors, gathering, nodes */

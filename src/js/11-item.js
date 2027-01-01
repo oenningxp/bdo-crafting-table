@@ -26,6 +26,9 @@ const GRN=["White","Green","Blue","Yellow","Red"];
 /* the "How to Obtain" lines of the in-game description, for items no table gives a source for */
 function howOf(d){const L=(d||"").split("\n"),o=[];for(let i=0;i<L.length;i++){const m=L[i].match(/^\W*(?:How|Where) to (?:Obtain|Acquire|Get|Find)\b[^:]*:\s*(.*)$/i);if(!m)continue;let t=m[1];const more=[];while(i+1<L.length&&L[i+1]&&!/^-\s/.test(L[i+1]))more.push(L[++i]);if(more.length)t+=(t?" ":"")+more.join(", ");if(t&&!/^n\/?a\.?$/i.test(t)&&!o.includes(t))o.push(t)}return o}
 let qtyFor=null;
+/* the overlay is mostly opened to work out a craft: there an item with a recipe has two tabs, Calculator (first) and Item info, and the last one used stays while it is open */
+const OVL=!!(window.BDOCT_APP&&BDOCT_APP.overlay);let ovTab="calc";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ovt]");if(!b)return;ovTab=b.dataset.ovt;const v=$("#view");v.querySelector(".ovi").dataset.on=ovTab;for(const x of v.querySelectorAll("[data-ovt]")){const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)}v.scrollTop=0});
 function renderItem(id){const it=DB[id],v=$("#view");
   if(!it&&tab==="Grind"){renderGrind(null);return}
   if(!it&&tab==="Boss Timer"){renderBosses(null);return}
@@ -48,13 +51,14 @@ function renderItem(id){const it=DB[id],v=$("#view");
   /* recipes with the same name get the ingredient that sets them apart */
   const rlab=x=>{const l=rlab0(x),twins=rs.filter(y=>y!==x&&rlab0(y)===l);if(!twins.length)return l;const u=x.i.find(m=>twins.every(y=>!y.i.some(n=>n[0]===m[0])));return l+" · "+(u?nm(u[0]):"#"+(rs.indexOf(x)+1))};
   const tabsR=rs.length>6?`<div class="rtabs"><select id="rSel" aria-label="Recipe">${rs.map((x,i)=>`<option value="${i}" ${i===ri?"selected":""}>${i+1}. ${esc(rlab(x))} — ${esc(x.i.map(m=>nm(m[0])).join(", ").slice(0,70))}</option>`).join("")}</select> <small class="note">${rs.length} recipes</small></div>`:rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(rlab(x))}</button>`).join("")}</div>`:"";
-  const isFav=fav.includes(id);
-  v.innerHTML=crumbHTML(id)+`<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
+  const isFav=fav.includes(id),two=OVL&&!!r;
+  v.innerHTML=crumbHTML(id)+`${two?`<div class="ovi" data-on="${ovTab}">`:""}<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
    <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${skillChip(r)}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<span class="chip" title="Item ID in the game">#${it.gid}</span>`:""}${mkt(id)?`<span class="chip mkt" title="Central Market EU · ${fmt(mkt(id)[2])} sold in total">Market EU ${fmt(mkt(id)[0])} · stock ${fmt(mkt(id)[1])}</span>`:""}${it.gm&&it.gm.sv?`<span class="chip npc" title="What a vendor (NPC) pays you for one — trash loot from grindspots is sold this way">Sell to NPC ${fmt(it.gm.sv)} each</span>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span></div>
    ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?(longD?"":`<p class="fx">${esc(it.d.replace(/\s*\n\s*/g," "))}</p>`):needText(it)}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}${it.gid&&(RWF[it.gid]||it.gid===761321)?`<p class="fx"><a href="#workshop">Royal Workshop guide ›</a></p>`:""}${it.gid&&(KRC[it.gid]||KRM[it.gid]||/^Ship License: Epheria (Carrack|Sailboat|Frigate)|^Epheria (Carrack|Caravel|Galleass): /.test(it.n))?`<p class="fx"><a href="#carrack">Carrack guide ›</a></p>`:""}${it.gid&&stOf(it.gid)?`<p class="fx"><a href="#stones/${stOf(it.gid)}">Alchemy stone guide: fusing and growing it ›</a></p>`:""}${mkt(id)?`<div class="watp">${watchBtn(id)}</div>`:""}</div>
    ${PINAPP&&r?`<div class="tipb">${pinBtn(id)}`:""}<button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} My recipes" title="${isFav?"In My recipes — tap to remove":"Add to My recipes (top of the list, on every device you log in on)"}">${isFav?"★":"☆"}</button>${PINAPP&&r?"</div>":""}</div>
+  ${two?`<div class="ovt" role="tablist">${[["calc","Calculator"],["item","Item info"]].map(([k,l])=>`<button role="tab" data-ovt="${k}" class="${k===ovTab?"on":""}" aria-selected="${k===ovTab}">${l}</button>`).join("")}</div>${tabsR}`:""}
   <div class="cols"><div class="colA">
-  ${r?`<h3>Acquisition</h3>${tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · ${r.sk==="Exchange"?`gives ${esc(r.o||1)} per exchange`:r.fx?`always makes ${esc(r.o)} per craft`:`makes ${esc(r.o||1)} per craft (base, before mastery)`}</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
+  ${r?`<h3>Acquisition</h3>${two?"":tabsR}<p class="note">${esc(r.t)}${r.lv?" · "+esc(r.lv):""} · ${r.sk==="Exchange"?`gives ${esc(r.o||1)} per exchange`:r.fx?`always makes ${esc(r.o)} per craft`:`makes ${esc(r.o||1)} per craft (base, before mastery)`}</p><div class="mats" style="margin-top:8px">${r.i.map(mat).join("")}</div>
      ${r.by&&r.by.length?`<p class="note">Possible byproduct: ${r.by.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")}</p>`:""}`:""}
   ${(it.ob||[]).length?`<h3>How to obtain</h3><ul class="plain">${it.ob.map((o,i)=>`<li>${esc(o)}${QPIN[id]&&QPIN[id][o]?` <button class="qpin" data-qpin="${i}" title="Show ${esc(QPIN[id][o][2])} on the map">📍 Map</button>`:""}</li>`).join("")}</ul>${it.rule?`<p class="note">General rule for this material type — not checked item by item yet.</p>`:""}${vendorsHtml(it)}${gatherHtml(it)}`:(!r?`<h3>How to obtain</h3>${howD.length?`<ul class="plain">${howD.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:`<p class="note">The game files don't say how to get this item.</p>`}`:"")}
   ${it.byOf&&it.byOf.length?`<h3>Byproduct</h3><p class="note">Can come out as a rare byproduct when making${it.byL?" (by the skill level each recipe needs)":""}:${it.byL?"</p>":" "}${(it.byL||[["",it.byOf]]).map(([l,L])=>(l?`<p class="note byl"><b>${esc(l)}</b> `:"")+L.map(b=>`<a href="#${esc(b)}" style="color:var(--acc)">${esc(nm(b))}</a>`).join(", ")+"</p>").join("")}`:""}
@@ -71,15 +75,15 @@ function renderItem(id){const it=DB[id],v=$("#view");
   ${it.fish&&it.fish.length?`<h3>Fishing spots (${it.fish.length})</h3><p class="note">Where your float lands decides the fish. Nearby: ${esc([...new Set(it.fish.map(p=>nearTown(p[0],p[1])).filter(Boolean))].slice(0,8).join(", "))}</p><div class="acts"><button data-fzone="${esc(id)}">🗺 Fishing zones</button><button class="pri" data-fish="${esc(id)}">🎣 Show on map</button></div>`:""}
   ${it.nodes&&it.nodes.length?nodeAdvice(id,it):""}
   ${ui.length?`<h3>Used in (${ui.length})</h3><div class="slots">${ui.map(u=>`<a href="#${esc(u)}" title="${esc(nm(u))}">${slot(u,44)}</a>`).join("")}</div>`:""}
-  ${r?`<div id="baseOut"></div>`:""}
+  ${r&&!two?`<div id="baseOut"></div>`:""}
   ${longD?`<h3>In-game description</h3><p class="note gdesc">${esc(it.d)}</p>`:""}
   </div><div class="colB">
   ${r?`<h3>Calculator</h3><div class="panel cx"><div class="cx1"><label>How many to make<input type="number" id="cQty" min="1" value="${settings.qty}"></label><label class="cxv"><input type="checkbox" id="cVp" ${settings.vp?"checked":""}> Value Pack</label></div><div class="cx1 cx2">${ltHtml("c","or by weight limit (LT)")}</div><p class="cltout" id="cLtOut" hidden></p>
       <div id="cSum"></div><div id="cExp"></div>
       <div class="acts"><button data-sladd="${esc(id)}">🛒 Add to shopping list</button><button data-share="${esc(id)}">🔗 Share</button><button data-failed="${esc(id)}">This recipe failed</button></div>
-      <h4>What goes in</h4><div id="calcOut"></div><p class="note" id="cNote">${procNote(id)}</p></div>`:""}
+      ${two?'</div><div class="panel cx">':""}<h4>What goes in</h4><div id="calcOut"></div><p class="note" id="cNote">${procNote(id)}</p></div>${two?`<div id="baseOut"></div>`:""}`:""}
   <div id="buffBox" data-id="${esc(id)}" hidden></div>
-  </div></div>
+  </div></div>${two?"</div>":""}
   <footer>Data: read from the game client (Dec 24, 2026 patch). Market tax 35%, Value Pack returns 30% of it.</footer>`;
   renderCalc(id);paintBuffs(id);
 }

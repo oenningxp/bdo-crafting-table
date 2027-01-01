@@ -27,7 +27,7 @@ const MAST_COOK=[[0,0,0],[0.0064,0.0025,0.0064],[0.009604,0.0036,0.009604],[0.01
 const MAST_ALC=[0,0.121104,0.219024,0.345744,0.5,0.5625,0.625,0.625,0.625,0.625,0.625];
 const procSk=r=>!r||r.fx||r.self||r.i.some(x=>x.en)?"":r.sk===SK_COOK&&!r.pt?SK_COOK:r.sk===SK_ALC&&!r.pt?SK_ALC:r.sk===SK_PRO?SK_PRO:"";
 function procOf(r){const sk=procSk(r);if(!sk)return {n:1,rare:0,sk};const m=sk===SK_PRO?0:skillNow(sk.toLowerCase()).mast;
-  if(sk===SK_PRO)return {n:2.5,rare:0,sk,m};
+  if(sk===SK_PRO)return {n:r.av||2.5,rare:0,sk,m};
   if(sk===SK_ALC){const i=Math.min(10,m/300),a=MAST_ALC[Math.floor(i)],b=MAST_ALC[Math.min(10,Math.floor(i)+1)],c=a+(b-a)*(i-Math.floor(i));return {n:2.5+1.5*c,rare:0,sk,m,c}}
   const t=MAST_COOK[Math.min(60,Math.floor(m/50))];return {n:2.5+1.5*t[0],rare:t[1]*(1.5+0.5*t[2]),sk,m,c:t[0],rc:t[1]}}
 /* the higher-grade dish a cooking recipe can give on top (listed byproduct, else the next game id of the same kind, e.g. Steaming Hot …) */
@@ -35,7 +35,7 @@ function rareOf(id){const r=recipe(id);if(r&&r.by&&r.by[0])return r.by[0];const 
   const k=GID2[String(+it.gid+1)];return k&&DB[k]&&nm(k)!==nm(id)&&nm(k).toLowerCase().includes(nm(id).toLowerCase())?k:null}
 const r2=x=>(Math.round(x*100)/100).toLocaleString("en-US");
 function procNote(id){const r=recipe(id),P=procOf(r),rid=P.rare?rareOf(id):null;
-  return (P.sk===SK_COOK?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery)${rid?` plus ~${r2(P.rare)} ${esc(nm(rid))}`:""} — ${P.m?`your Cooking mastery is ${fmt(P.m)}`:"set your level and life gear in Profile › Life skills for your mastery"}.`:P.sk===SK_ALC?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery) — ${P.m?`your Alchemy mastery is ${fmt(P.m)}`:"set your level and life gear in Profile › Life skills for your mastery"}.`:P.sk===SK_PRO?"Processing makes 1–4 per craft (≈2.5 on average; mastery doesn't change it).":"Crafting makes the listed amount per craft.")+" Each sub-material is bought or crafted automatically — whichever is cheaper at market prices. Tick or untick “buy instead” to choose yourself."}
+  return (P.sk===SK_COOK?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery)${rid?` plus ~${r2(P.rare)} ${esc(nm(rid))}`:""} — ${P.m?`your Cooking mastery is ${fmt(P.m)}`:"set your level and life gear in Profile › Life skills for your mastery"}.`:P.sk===SK_ALC?`Each craft makes 1–4 (≈${r2(P.n)} with ${P.m?"your":"no"} mastery) — ${P.m?`your Alchemy mastery is ${fmt(P.m)}`:"set your level and life gear in Profile › Life skills for your mastery"}.`:P.sk===SK_PRO?`Processing makes ${r.av?"1–2":"1–4"} per craft (≈${r.av||2.5} on average; mastery doesn’t change it).`:"Crafting makes the listed amount per craft.")+" Each sub-material is bought or crafted automatically — whichever is cheaper at market prices. Tick or untick “buy instead” to choose yourself."}
 const outPer=r=>(r.o||1)*(r.fx?1:procOf(r).n);
 function craftCost(id,seen){const r=recipe(id);if(!r)return null;let sum=0;
   for(const x of r.i){const c=bestCost(pickAlt(x,seen),seen);if(c==null)return null;sum+=c*x[1]}
@@ -113,7 +113,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   const {w:wIn,miss:wMiss}=bagOf(tree);let wRaw=0;for(const k in tot)wRaw+=wtOf(k)*tot[k];
   /* weight after crafting as a range: every craft at the lowest proc (1) … every craft at the highest (4, plus 2 of the higher-grade dish) */
   const R0=recipe(id),P0=procOf(R0),cr0=tree.crafts||0,o0=(R0&&R0.o)||1,fixed=!R0||R0.fx||!P0.sk;
-  const mkLo=fixed||!cr0?made:cr0*o0,mkHi=fixed||!cr0?made:cr0*o0*4,rareId=!fixed&&cr0&&P0.rc>0?rareOf(id):null,rareHi=rareId?cr0*2:0;
+  const mkLo=fixed||!cr0?made:cr0*o0,mx0=R0&&R0.av?2:4,mkHi=fixed||!cr0?made:cr0*o0*mx0,rareId=!fixed&&cr0&&P0.rc>0?rareOf(id):null,rareHi=rareId?cr0*2:0;
   const rareAvg=rareId?cr0*P0.rare:0,wAvg=wtOf(id)*made+(rareId?wtOf(rareId)*rareAvg:0);
   const wLo=wtOf(id)*mkLo,wHi=wtOf(id)*mkHi+(rareId?wtOf(rareId)*rareHi:0),rng=(a,b)=>Math.abs(a-b)<1e-9?fmtLT(a):fmtLT(a).replace(" LT","")+" – "+fmtLT(b),sg=x=>(x>0?"+":"")+fmtLT(x),srng=(a,b)=>Math.abs(a-b)<1e-9?sg(a):sg(a).replace(" LT","")+" – "+sg(b);
   const expHtml=(()=>{const X=chainExp(tree,{}),K=Object.keys(X).sort((a,b)=>X[b]-X[a]);if(!K.length)return "";
@@ -127,7 +127,7 @@ function renderCalc(id){const box=$("#calcOut");if(!box)return;if(!LDB){loadLife
   <p class="note">${MARKET?`Prices: Central Market EU (base price), updated ${ago(MARKET.t)}. NPC items use the vendor price. Type a price to use your own.`:"Market prices are loading or unavailable here — type prices by hand."}</p>
   <div class="sum"><div><small>Material cost</small><b>${fmt(cost)}</b></div><div><small>Net sale of ${fmt(made)} (${settings.vp?"with":"without"} Value Pack)</small><b>${sell?fmt(rev):"—"}</b></div><div><small>Estimated profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit):"—"}</b></div></div>
   <div class="sum"><div><small>Weight before crafting (ingredients)</small><b>${wIn?fmtLT(wIn):"—"}</b>${wRaw&&Math.abs(wRaw-wIn)>.005?`<small>base materials: ${fmtLT(wRaw)}</small>`:""}</div><div><small>Weight after crafting (≈${fmt(made)}× ${esc(nm(id))}${rareAvg?` + ≈${r2(rareAvg)}× ${esc(nm(rareId))}`:""})</small><b>${wtOf(id)?fmtLT(wAvg):"—"}</b>${wtOf(id)&&mkLo!==mkHi?`<small>range ${rng(wLo,wHi)}</small>`:""}</div><div><small>Difference</small><b>${wIn&&wtOf(id)?sg(wAvg-wIn):"—"}</b>${wIn&&wtOf(id)&&mkLo!==mkHi?`<small>range ${srng(wLo-wIn,wHi-wIn)}</small>`:""}</div></div>
-  ${!fixed&&cr0?`<p class="note">${fmt(cr0)} craft${cr0>1?"s":""}: each one gives ${o0>1?o0+"–"+o0*4:"1–4"}${rareId?` and may add 1–2 ${esc(nm(rareId))}`:""} — the weight shown is the average for your mastery, the range is the lowest and highest it can be.</p>`:""}
+  ${!fixed&&cr0?`<p class="note">${fmt(cr0)} craft${cr0>1?"s":""}: each one gives ${o0>1?o0+"–"+o0*mx0:"1–"+mx0}${rareId?` and may add 1–2 ${esc(nm(rareId))}`:""} — the weight shown is the average for your mastery, the range is the lowest and highest it can be.</p>`:""}
   ${expHtml}
 
   ${wMiss?`<p class="note">${wMiss} ingredient${wMiss>1?"s have":" has"} no weight in the game data — the total leaves ${wMiss>1?"them":"it"} out.</p>`:""}

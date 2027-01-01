@@ -1263,3 +1263,15 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 #cartN{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--gold);color:#15181f;font:700 11px/17px var(--sans);font-style:normal;text-align:center}#cartN[hidden]{display:none}
 @media(max-width:1180px){.bar .appchip{display:none}}   /* no room: the update card says when there is a new version */
 /* 1.16.5 */
+
+/* overlay: an item in two tabs, so the calculator is there without scrolling past the item */
+.ovt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.ovt button.on{border-color:var(--gold);color:#f1d79a;background:#2a2620}
+.ovi[data-on=calc] .colA,.ovi[data-on=item] .colB{display:none}.ovi .cols{grid-template-columns:minmax(0,1fr)}
+.ovi .colA>h3:first-child,.ovi .colB>h3:first-child{margin-top:6px}.ovi .rtabs{margin:0 0 8px}
+.ovi[data-on=calc] .colB>h3:first-child{display:none}
+.ovi[data-on=calc] .tip{padding:10px 14px;align-items:center;gap:12px}.ovi[data-on=calc] .tip h2{font-size:24px;margin:0}
+.ovi[data-on=calc] .tip :is(.fx,.note,.watp,.meta .chip:not(.mkt):not(.npc)){display:none}
+.ovi .colB>.panel{position:static;margin:0;min-width:0}.ovi .colB>.panel+.panel>h4:first-child{margin-top:0}
+.ovi[data-on=calc] .colB{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}.ovi .colB>#baseOut,.ovi .colB>#buffBox{grid-column:1/-1;min-width:0}
+@media(min-width:900px){.ovi[data-on=calc] .colB{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ovi .colB>.panel{height:100%}}
+.ovi[data-on=calc] .tip{grid-template-columns:auto minmax(0,1fr) auto}.ovi[data-on=calc] .tip>:last-child{grid-column:3;grid-row:1}
