@@ -19,6 +19,10 @@ def rolls(t, i):
     if i["n"] in ALSO or i.get("c") in ("Cook", "Fish"): return True
     return i.get("mc") == "Material" and (i.get("ms") in BASIC or i.get("c") == "Wood")
 n = collections.Counter()
+# Cooking that never gives more than one, whatever the mastery: the gukbaps (told by a player who cooks them, 01/01/2027)
+ONE = {"Moodle Gukbap", "Dalbeol Gukbap", "Byeot County Gukbap", "Bukpo Gukbap", "Yukjo Gukbap", "Unjongga Gukbap"}
+for r in g["recipes"]:
+    if r[1] == "COOK" and (I.get(str(r[0])) or {}).get("n") in ONE and not (len(r) > 5 and r[5]): r[4:] = [r[4] if len(r) > 4 else 1, 1]; n["gukbap"] += 1
 for r in g["recipes"]:
     if r[1] not in TYPES | {"CRAFT", "GUILD"} or (len(r) > 5 and r[5]): continue
     i = I.get(str(r[0]))
@@ -28,4 +32,4 @@ for r in g["recipes"]:
     if f: r[4:] = [o, f]
     n[f] += 1
 json.dump(g, open(p, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
-print("processing recipes: always 1:", n[1], "| 1-2:", n[1.5], "| 1-4:", n[0])
+print("processing recipes: always 1:", n[1], "| 1-2:", n[1.5], "| 1-4:", n[0], "| gukbap:", n["gukbap"])
