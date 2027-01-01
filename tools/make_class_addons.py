@@ -1,7 +1,7 @@
 """Skill add-ons of each class, as recommended by the players of bdoclasshub.com (imported 01/01/2027 at the owner's request, credited and linked on
 the page). Only which skill and which effects: names, pictures and texts of the skills are ours, from the game files.
   python3 tools/make_class_addons.py <extraction folder with class_skills.json>   reads tools/class-addons.txt, writes src/js/12c2-addons-data.js
-class-addons.txt: class/spec=skillNo:effect+effect … (numbers of E below), "|" between two sets; after #pvp: class/spec@use=…; after #players: class/spec@nickname=…, sets of our own players"""
+class-addons.txt: class/spec=skillNo:effect+effect … (numbers of E below), "|" between two sets; after #pvp: class/spec@use=…; after #players pve or #players pvp: class/spec@nickname=…, sets of our own players"""
 import json, re, sys, collections
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
@@ -17,7 +17,7 @@ LIB = sorted((R / "public/lib").glob("*/skills.json"))[-1].parent
 out, own, pvp, skip, miss = {}, {}, 0, set(), []
 for l in (R / "tools/class-addons.txt").read_text().splitlines():
     if l == "#pvp": pvp = 1; continue
-    if l == "#players": pvp = 2; continue
+    if l.startswith("#players"): pvp = 2; mode = l.endswith("pvp"); continue
     k, v = l.split("=", 1); k, _, use = k.partition("@"); c, _, sp = k.partition("/")
     F = LIB / f"skills-{c}.json"
     if not F.exists(): skip.add(c); continue
@@ -29,7 +29,7 @@ for l in (R / "tools/class-addons.txt").read_text().splitlines():
             if nm not in at: miss.append((k, no, nm)); continue
             L.append([S[at[nm][0]][0], at[nm][1]] + [U.index(E[int(i)]) for i in e.split("+")])
         t = use or ({0: "Tower spots", 1: "Pack to pack"}[n] if "|" in v else "")
-        if pvp == 2: own.setdefault(c, {}).setdefault(sp, []).append([use, L]); continue
+        if pvp == 2: own.setdefault(c, {}).setdefault(sp, [[], []])[mode].append([use, L]); continue
         out.setdefault(c, {}).setdefault(sp, [[], []])[pvp].append([t, L])
-(R / "src/js/12c2-addons-data.js").write_text("/* made by tools/make_class_addons.py: {e: effects, c: {class: {spec: [pve, pvp]}}, p: {class: {spec: sets of our players}}}, a set = [use, [[skill, rank, effect, effect]…]] */\nconst CADD=" + json.dumps({"e": U, "c": out, "p": own}, ensure_ascii=False, separators=(",", ":")) + ";\n")
+(R / "src/js/12c2-addons-data.js").write_text("/* made by tools/make_class_addons.py: {e: effects, c: {class: {spec: [pve, pvp]}}, p: {class: {spec: [pve, pvp]}} of our own players}, a set = [use, [[skill, rank, effect, effect]…]] */\nconst CADD=" + json.dumps({"e": U, "c": out, "p": own}, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("classes", len(out), "left out", skip, "missing", miss)
