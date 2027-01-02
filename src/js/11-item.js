@@ -12,7 +12,9 @@ function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB
   <div class="acts"><button ${f.length?"":'class="pri" '}data-fzone="${esc(b)}">🗺 Fishing zones</button>${f.length?`<button class="pri" data-fish="${esc(b)}">🎣 Show ${esc(nm(b))} on the map</button>`:""}</div>`}
 /* pictures wider than 2:1 */
 const HEROR={"r-outer-edania":2.8,"r-land-of-the-morning-light":3.72,"royal-workshop":2.1,"c-valkyrie":2.18,"c-shai":2.18,"c-witch":2.18,"c-wizard":2.18,"c-tenebraum":2.13},heroR=f=>`;--heroR:${HEROR[f]||2.03}`;
-function heroFor(t){const v=document.getElementById("view");if(!v)return;const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%");v.style.setProperty("--heroR",HEROR[HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")]||2.03);
+/* tabs whose picture is bigger and fades out behind the cards */
+const HEROBIG=new Set(["Artifacts & Lightstones","Alchemy Stones","Fitness","Royal Workshop","Carrack","Treasure Codex","Classes","Journals","Coupons","Patch & Events"]);
+function heroFor(t){const v=document.getElementById("view");if(!v)return;v.classList.toggle("bigh",HEROBIG.has(t));const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%");v.style.setProperty("--heroR",HEROR[HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")]||2.03);
   const all=t==="Carrack";for(const [p,x] of [["E","44.5%"],["F","48%"],["G","55%"],["W","56%"]])all?v.style.setProperty("--hero"+p,x):v.style.removeProperty("--hero"+p)}   // the four ships: smaller, and the fade ends before the first one
 /* the title picture has one height on every page and the first cards start right under it, never over it */
 const HERO_FIRST=".lbar,.afq,.ccls,.jimpw,.jwin,.hgrid,.cpanels,.ctiles,.rtiles,.bhero,.cpgrid,.latest,h3,.cgrid";
