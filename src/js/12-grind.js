@@ -66,8 +66,12 @@ function gByRegion(rows){const by={};rows.forEach(x=>(by[x[0].r]??=[]).push(x));
 /* regions whose emblem (the shield of the world map) we have: public/regions/mark. Missing on 01/01/2027, still to be taken from the game
    files with the game closed and his permission: O'dyllita, Mountain of Eternal Winter, Ulukita, Land of the Morning Light, both Edanias */
 const RMK=["balenos","serendia","calpheon","mediah","valencia","kamasylvia","drieghan"];
+/* long names, as the players call them */
+const RSHORT={"Land of the Morning Light":"LOML","Mountain of Eternal Winter":"Everfrost"};
 function gTiles(rows){return `<div class="rtiles">${gByRegion(rows).map(([r,L])=>{const best=Math.max(...L.map(x=>x[1]||0)),aps=L.map(x=>gBs(x[0])).filter(Boolean).map(b=>b.ap);
-    return `<a class="rtile${RMK.includes(regSlug(r))?" rmt":""}" href="#grindr/${regSlug(r)}" aria-label="${esc(r||"Other")}" title="${esc(r||"Other")}"><img src="regions/city/${regSlug(r)}.webp" alt="" loading="lazy" data-oe="none">${RMK.includes(regSlug(r))?`<img class="rmk" src="regions/mark/${regSlug(r)}.webp" alt="">`:""}<span>${RMK.includes(regSlug(r))?"":`<b>${esc(r||"Other")}</b>`}<small>${L.length} grindspot${L.length===1?"":"s"}${aps.length?` · AP ${Math.min(...aps)}${Math.max(...aps)>Math.min(...aps)?"–"+Math.max(...aps):""}`:""}</small>${best?`<small>Up to ${short(Math.round(best))}/h</small>`:""}</span></a>`}).join("")}</div>`}
+    const k=regSlug(r),n=r||"Other",ap=aps.length?`AP ${Math.min(...aps)}${Math.max(...aps)>Math.min(...aps)?"–"+Math.max(...aps):""}`:"";
+    /* emblem, name and how many, in the middle (asked 01/01/2027); AP and silver are in the tooltip and on the region's page */
+    return `<a class="rtile" href="#grindr/${k}" title="${esc([n,ap,best?`up to ${short(Math.round(best))}/h`:""].filter(Boolean).join(" · "))}"><img src="regions/city/${k}.webp" alt="" loading="lazy" data-oe="none"><span>${RMK.includes(k)?`<img class="rmk" src="regions/mark/${k}.webp" alt="">`:""}<b>${esc(RSHORT[n]||n)}</b><small>${L.length} grindspot${L.length===1?"":"s"}</small></span></a>`}).join("")}</div>`}
 /* one region: its grindspots (picture, name in the AP colour, recommended AP, silver/h), best silver first */
 function renderGrindRegion(slug){const v=$("#view");if(!GG){renderGrind(null);return}
   const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]),hit=gByRegion(rows).find(([r])=>regSlug(r)===slug);
