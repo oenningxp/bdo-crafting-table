@@ -62,7 +62,7 @@ function renderJournals(sub){if(!JX){if(!libWaitJ())return}
   const D=jGet(s[0]);if(!D){jWin(s[0],`<p class="note libload">Opening the book…</p>`);return}
   const n=B[3].length,first=B[3].findIndex(p=>!JDONE.has(jId(p))),i=Math.max(0,Math.min(n-1,c?+c-1||0:Math.max(0,first))),p=D[+b-1][i],done=JDONE.has(p[0]),bon=typeof B[3][i]==="string"?"":B[3][i][1],go=x=>`#journals/${s[0]}/${b}/${x+1}`;
   const S=p[3],prev=i&&!s[2]?D[+b-1][i-1]:null;
-  jWin(s[0],`<header class="jh"><h3><a href="#journals/${s[0]}">${esc(s[1])}</a> › ${esc(B[0])}</h3><small>${jN(B[3])} of ${n} pages done</small></header>
+  jWin(s[0],`<header class="jh"><h3>${esc(B[0])}</h3><small>${jN(B[3])} of ${n} pages done</small></header>
   <div class="jopen${done?" d":""}"><div class="jl"><h4>${esc(p[1])}</h4>${!s[2]||S.length?`<h5>How to complete it</h5><ol>${p[4]?`<li>Take the quest from ${esc(p[4])}.</li>`:""}${(S.length?S:p[2]).map(x=>`<li>${jTxt(/[.!?:]$/.test(x)?x:x+".")}</li>`).join("")}</ol>`:`<h5>How to complete it</h5><ol>${p[2].map(x=>`<li>${esc(x)}.</li>`).join("")}</ol>`}
     ${p[7].map(l=>`<h5>${esc(l[0])}</h5><ul class="jll${l[1].some(x=>x[1])?"":" w"}">${l[1].map(x=>`<li>${jTxt(x[0])}${x[1]?`<small>${esc(x[1])}</small>`:""}</li>`).join("")}</ul>`).join("")}
     ${prev?`<p class="jreq">Comes after: ${esc(prev[1])}</p>`:!i&&B[1]?`<p class="jreq">To open this book: ${esc(B[1])}</p>`:B[4]&&i?`<p class="jreq">The pages of this book go in order. Claim the reward of the page before to open this one.</p>`:""}</div>

@@ -481,8 +481,6 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .ctile:hover{transform:translateY(-1px)}
 .ctile b{overflow-wrap:anywhere}.ctile small{color:var(--mute);font-size:12px}
 .cti{display:flex;gap:4px;min-height:34px}
-.crumb{font-size:13px;color:var(--mute);margin:0 0 8px}.crumb span{color:var(--ink)}
-#view>.crumb{margin-bottom:12px}
 .cflt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;font-size:13px;color:var(--mute)}.cflt select{font-size:13px;padding:5px 8px}
 .cgrid .card small{color:var(--mute);font-size:11px}
 .chip.npc{background:#2a2419;border-color:#6d5d43;color:#ead9b0}
@@ -721,7 +719,6 @@ h3:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;backgro
 .tip:before{content:"";position:absolute;top:0;left:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#12141a;border:1px solid #c8d6ea}
 .tip h2{font-weight:600;font-size:clamp(28px,2.6vw,44px);letter-spacing:-.02em}
 .tip .meta .chip{background:#ffffff0a;border:1px solid #2d333f;border-radius:3px}
-.crumb a{color:var(--mute)}.crumb a:hover{color:#fff}
 /* boss timer, week, dialogs, side list, update card, AI panel */
 .bweek table th,.bweek table td{border-color:#262b35}
 .bcell.hot{border-color:var(--steel);box-shadow:var(--glow)}
@@ -908,8 +905,6 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* Grind regions: two full rows on a wide screen (13 regions, the last one takes two places) */
 @media(min-width:1400px){.rtiles{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}.rtile{aspect-ratio:4/3}.rtile b{font-size:clamp(17px,1.1vw,21px);line-height:1.2}.rtile small{font-size:12px}.rtile:nth-child(13):last-child{grid-column:span 2;aspect-ratio:auto}}
 .rtile>span{padding-top:44px;background:linear-gradient(transparent,#0b0d12b3 45%,#0b0d12ee)}.rtile img{filter:none}
-/* a Grind region's page: the crumb over the picture, the title where the tabs have it */
-.rpage .crumb{position:absolute;top:12px;margin:0;text-shadow:0 1px 6px #000}
 /* wide screens: a tab's picture keeps to the right and fades out under the title, so the scene isn't cut to a thin strip */
 /* grindspot cards: all the same size, on every region */
 .gtiles{grid-auto-rows:1fr}.gtile{min-height:132px}.gtile b{line-height:1.2}
@@ -1329,6 +1324,7 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 @media(max-width:800px){.bigh>.home:before{height:calc(var(--heroH,255px) + 110px);background:linear-gradient(180deg,#12141a33 40%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}.clsp .clsa{top:60px;height:260px;width:64%}}
 .rtile>span{inset:0;align-items:center;justify-content:center;gap:3px;padding:10px;text-align:center;background:radial-gradient(closest-side,#0b0d12c4,#0b0d1270 62%,#0b0d1233)}.rtile .rmk{position:static;width:auto;height:min(46%,92px);object-fit:contain;margin-bottom:5px;filter:drop-shadow(0 3px 8px #000d);transition:transform .25s}.rtile:hover .rmk{transform:scale(1.08)}.rtile b{font-size:clamp(20px,1.25vw,24px)!important;line-height:1.15;text-shadow:0 1px 3px #000,0 0 10px #000c}.rtile small{font-size:14px!important;color:#e6e0d2}
 .bigh>.home>h2+.note{text-shadow:0 1px 6px #0c0e13,0 0 14px #0c0e13}@media(min-width:801px){.bigh>.home>h2+.note{max-width:min(620px,42%)}}
+#view>.tip:first-child,#view>.ovi:first-child{margin-top:16px}
 </style>
 <meta name="description" content="Free Black Desert Online crafting calculator: 7,000+ recipes broken down to raw materials with live EU market prices, cost and profit, plus node map, boss timer and coupons."><link rel="canonical" href="https://bdocraft.com/">
 <meta name="google-site-verification" content="K3VfZ2s8ROodlQH0zQ1UrSCfJ4HmSnYp8juW4jg4IQE">
@@ -2597,15 +2593,13 @@ document.addEventListener("change",e=>{const el=e.target.closest("#view [data-fs
 function renderCat(t,g){const v=$("#view"),x=tabGroups(t).find(y=>y.g===g);
   if(!x&&g===MORE){const R=moreCats(t),n=c=>`${c} item${c===1?"":"s"}`;
     const cd=(y,k)=>{const q=y.sub(k);return `<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span>${q?`<small>${esc(q)}</small>`:""}</a>`};
-    v.innerHTML=`<div class="home"><nav class="crumb"><a href="#">${esc(t)}</a> › <span>${MORE}</span></nav><h2>${MORE}</h2>${filterBar()}
+    v.innerHTML=`<div class="home"><h2>${MORE}</h2>${filterBar()}
     ${!R.length?`<p class="note">Nothing here with these filters.</p>`:R.length>=LINES?`<div class="ctiles">${R.map(y=>`<a class="ctile" href="${catHref(t,y.g)}"><span class="cti">${y.ids.slice(0,3).map(k=>slot(k,34)).join("")}</span><b>${esc(catName(y.g))}</b><small>${n(y.ids.length)}</small></a>`).join("")}</div>`
       :R.map(y=>`<h3>${esc(catName(y.g))}</h3><div class="slots big cgrid">${y.ids.map(k=>cd(y,k)).join("")}</div>`).join("")}</div>`;syncFilterBar();return}
-  v.innerHTML=`<div class="home"><nav class="crumb"><a href="#">${esc(t)}</a> › <span>${esc(catName(g))}</span></nav><h2>${esc(catName(g))}</h2>${filterBar()}
+  v.innerHTML=`<div class="home"><h2>${esc(catName(g))}</h2>${filterBar()}
     ${x&&x.ids.length?`<div class="slots big cgrid">${x.ids.map(k=>{const s=x.sub(k);return `<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span>${s?`<small>${esc(s)}</small>`:""}</a>`}).join("")}</div>`:`<p class="note">Nothing here with these filters.</p>`}</div>`;
   syncFilterBar()}
 /* item pages: where it sits (tab › category) at the top */
-function crumbHTML(id){if(!inTab(id,tab))return "";const x=tabGroups(tab).find(y=>y.ids.includes(id));
-  return `<nav class="crumb"><a href="#">${esc(tab)}</a>${x?` › <a href="${catHref(tab,x.g)}">${esc(catName(x.g))}</a>`:""}</nav>`}
 /* ================= LIFE SKILLS: gear, buffs → mastery and EXP bonus (data from the game files + garmoth.com) ================= */
 let LDB=null,LIFEP=null;
 const loadLife=()=>LIFEP||(LIFEP=lazyJson("life-f3f38c6c.json").then(d=>{LDB=d;const e=(MYGEAR&&MYGEAR.life&&MYGEAR.life.eq)||{};if(e.armor||e.tool||e.gtool)lifeLoad();return d}).catch(()=>{LIFEP=null;return null}));
@@ -2927,7 +2921,7 @@ function renderItem(id){const it=DB[id],v=$("#view");
   const rlab=x=>{const l=rlab0(x),twins=rs.filter(y=>y!==x&&rlab0(y)===l);if(!twins.length)return l;const u=x.i.find(m=>twins.every(y=>!y.i.some(n=>n[0]===m[0])));return l+" · "+(u?nm(u[0]):"#"+(rs.indexOf(x)+1))};
   const tabsR=rs.length>6?`<div class="rtabs"><select id="rSel" aria-label="Recipe">${rs.map((x,i)=>`<option value="${i}" ${i===ri?"selected":""}>${i+1}. ${esc(rlab(x))} — ${esc(x.i.map(m=>nm(m[0])).join(", ").slice(0,70))}</option>`).join("")}</select> <small class="note">${rs.length} recipes</small></div>`:rs.length>1?`<div class="rtabs">${rs.map((x,i)=>`<button data-rsel="${i}" class="${i===ri?"on":""}">${esc(rlab(x))}</button>`).join("")}</div>`:"";
   const isFav=fav.includes(id),two=OVL&&!!r;
-  v.innerHTML=crumbHTML(id)+`${two?`<div class="ovi" data-on="${ovTab}">`:""}<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
+  v.innerHTML=`${two?`<div class="ovi" data-on="${ovTab}">`:""}<div class="tip">${slot(id,64)}<div><h2 class="n${it.gr||0}">${esc(it.n)}</h2>
    <div class="meta"><span class="chip">${esc(it.c||"Other")}</span><span class="chip">${GRN[it.gr||0]} grade</span>${skillChip(r)}${r&&r.exp?`<span class="chip">${fmt(r.exp)} EXP</span>`:""}${it.ed?`<span class="chip ed">Edania</span>`:""}${(it.a||[]).slice(0,4).map(a=>`<span class="chip">aka ${esc(a)}</span>`).join("")}${it.gid?`<span class="chip" title="Item ID in the game">#${it.gid}</span>`:""}${mkt(id)?`<span class="chip mkt" title="Central Market EU · ${fmt(mkt(id)[2])} sold in total">Market EU ${fmt(mkt(id)[0])} · stock ${fmt(mkt(id)[1])}</span>`:""}${it.gm&&it.gm.sv?`<span class="chip npc" title="What a vendor (NPC) pays you for one — trash loot from grindspots is sold this way">Sell to NPC ${fmt(it.gm.sv)} each</span>`:""}<span class="chip ${it.gm||it.s==="v"?"v":"u"}">${it.gm?"from game files":it.s==="v"?"verified":"unverified"}</span></div>
    ${it.fx?`<p class="fx">${esc(it.fx)}</p>`:it.d?(longD?"":`<p class="fx">${esc(it.d.replace(/\s*\n\s*/g," "))}</p>`):needText(it)}${it.note?`<p class="note">ⓘ ${esc(it.note)}</p>`:""}${it.gid&&(RWF[it.gid]||it.gid===761321)?`<p class="fx"><a href="#workshop">Royal Workshop guide ›</a></p>`:""}${it.gid&&(KRC[it.gid]||KRM[it.gid]||/^Ship License: Epheria (Carrack|Sailboat|Frigate)|^Epheria (Carrack|Caravel|Galleass): /.test(it.n))?`<p class="fx"><a href="#carrack">Carrack guide ›</a></p>`:""}${it.gid&&stOf(it.gid)?`<p class="fx"><a href="#stones/${stOf(it.gid)}">Alchemy stone guide: fusing and growing it ›</a></p>`:""}${mkt(id)?`<div class="watp">${watchBtn(id)}</div>`:""}</div>
    ${PINAPP&&r?`<div class="tipb">${pinBtn(id)}`:""}<button class="star ${isFav?"on":""}" id="favBtn" aria-label="${isFav?"Remove from":"Add to"} My recipes" title="${isFav?"In My recipes — tap to remove":"Add to My recipes (top of the list, on every device you log in on)"}">${isFav?"★":"☆"}</button>${PINAPP&&r?"</div>":""}</div>
@@ -3140,7 +3134,7 @@ function gTiles(rows){return `<div class="rtiles">${gByRegion(rows).map(([r,L])=
 function renderGrindRegion(slug){const v=$("#view");if(!GG){renderGrind(null);return}
   const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]),hit=gByRegion(rows).find(([r])=>regSlug(r)===slug);
   if(!hit){renderGrind(null);return}const [r,L]=hit;
-  v.innerHTML=`<div class="home rpage" style="--hero:url(/hero/r-${regSlug(r)}.webp);--heroY:${r==="Outer Edania"?18:45}%${heroR("r-"+regSlug(r))}"><nav class="crumb"><a href="#">Grind</a> › <span>${esc(r)}</span></nav><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p>${apLegend()}
+  v.innerHTML=`<div class="home rpage" style="--hero:url(/hero/r-${regSlug(r)}.webp);--heroY:${r==="Outer Edania"?18:45}%${heroR("r-"+regSlug(r))}"><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p>${apLegend()}
     <div class="ctiles gtiles">${L.map(([sp,s])=>{const bs=gBs(sp);
     return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+`/${"h"}`:"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div></div>`}
 /* made by tools/make_artifacts.py: [id, name, grade, {effect: number}, life, monster zones], the effects counted in %, and what each lightstone gives by itself */
@@ -3241,7 +3235,6 @@ function mixHtml(L,hit){const grid=c=>`<div class="lsg mixg">${c}</div>`,out=[];
 const libD={};let libQ={},libT=0;
 const libGet=(f,then)=>{if(libD[f])return libD[f];lazyJson(LIB+f+".json").then(d=>{libD[f]=d;then()}).catch(()=>{const p=$("#view .libload");if(p)p.textContent="Couldn't load this page. Try again in a moment."});return null};
 const libWait=t=>{$("#view").innerHTML=`<div class="home"><h2>${t}</h2><p class="note libload">Loading…</p></div>`};
-const libCrumb=(t,h,x)=>`<div class="crumb"><a href="#${h}">${t}</a> › <b>${esc(x)}</b></div>`;
 function renderLib(sub){const s=sub||"";({[LST]:renderLs,[STN]:renderStones,[FTT]:renderFit,[RWK]:renderRw,[KRT]:renderCar,[TCX]:()=>{history.replaceState(null,"","#codex");renderCodex()} /* the tab without an address */,[SKL]:renderSkills,[JNL]:renderJournals,[AFT]:renderAfk,[SLT]:renderList2})[tab](s)}
 const libSub=()=>{const m=/^#\w+\/(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]):""};
 const libRe=()=>{if(LIBTABS.includes(tab)&&!DB[location.hash.slice(1)])renderLib(libSub())};
@@ -3357,7 +3350,7 @@ function renderJournals(sub){if(!JX){if(!libWaitJ())return}
   const D=jGet(s[0]);if(!D){jWin(s[0],`<p class="note libload">Opening the book…</p>`);return}
   const n=B[3].length,first=B[3].findIndex(p=>!JDONE.has(jId(p))),i=Math.max(0,Math.min(n-1,c?+c-1||0:Math.max(0,first))),p=D[+b-1][i],done=JDONE.has(p[0]),bon=typeof B[3][i]==="string"?"":B[3][i][1],go=x=>`#journals/${s[0]}/${b}/${x+1}`;
   const S=p[3],prev=i&&!s[2]?D[+b-1][i-1]:null;
-  jWin(s[0],`<header class="jh"><h3><a href="#journals/${s[0]}">${esc(s[1])}</a> › ${esc(B[0])}</h3><small>${jN(B[3])} of ${n} pages done</small></header>
+  jWin(s[0],`<header class="jh"><h3>${esc(B[0])}</h3><small>${jN(B[3])} of ${n} pages done</small></header>
   <div class="jopen${done?" d":""}"><div class="jl"><h4>${esc(p[1])}</h4>${!s[2]||S.length?`<h5>How to complete it</h5><ol>${p[4]?`<li>Take the quest from ${esc(p[4])}.</li>`:""}${(S.length?S:p[2]).map(x=>`<li>${jTxt(/[.!?:]$/.test(x)?x:x+".")}</li>`).join("")}</ol>`:`<h5>How to complete it</h5><ol>${p[2].map(x=>`<li>${esc(x)}.</li>`).join("")}</ol>`}
     ${p[7].map(l=>`<h5>${esc(l[0])}</h5><ul class="jll${l[1].some(x=>x[1])?"":" w"}">${l[1].map(x=>`<li>${jTxt(x[0])}${x[1]?`<small>${esc(x[1])}</small>`:""}</li>`).join("")}</ul>`).join("")}
     ${prev?`<p class="jreq">Comes after: ${esc(prev[1])}</p>`:!i&&B[1]?`<p class="jreq">To open this book: ${esc(B[1])}</p>`:B[4]&&i?`<p class="jreq">The pages of this book go in order. Claim the reward of the page before to open this one.</p>`:""}</div>
@@ -4121,7 +4114,7 @@ if(RD){let box=null,url0="",last=null;const isOff=u=>/^https:\/\/([\w-]+\.)*play
    Recipe pages, Guides, About, Contact, "Use with Claude" are separate pages of the site. In the app a new tab doesn't exist, so
    they open in a floating window like the official pages (13e-reader.js): the text of the page, without its header and scripts. */
 /* the packed page can be older than the site, or missing: /pa holds the current ones as data the app can download (build.py) */
-const PAGEV={"css":"css.4c05a8e1.json","/guide/alchemy":"guide-alchemy.b65bb2a2.json","/guide/archaeologists-map":"guide-archaeologists-map.3115aa0f.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.18c9b0ef.json","/guide/cooking":"guide-cooking.6848a289.json","/guide/crafting-profit":"guide-crafting-profit.e589716a.json","/guide/ebenruths-nol":"guide-ebenruths-nol.45ba3fb0.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.869ebdd4.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.c79af418.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.67be9720.json","/guide/la-orzeca":"guide-la-orzeca.9b16d670.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.5b1b0802.json","/guide/nouverikant":"guide-nouverikant.5d8a26db.json","/guide/odores-spirit-essence":"guide-odores-spirit-essence.ff9f465f.json","/guide/ornettes-spirit-essence":"guide-ornettes-spirit-essence.770f7b33.json","/guide/processing":"guide-processing.b80a7adb.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.aaeef7c0.json","/guide/star-of-nostos":"guide-star-of-nostos.00c4ce63.json","/guide/upgraded-compass":"guide-upgraded-compass.0175b008.json","/guide/upgraded-telescope":"guide-upgraded-telescope.dc5e3b8a.json","/guide/vendor-ingredients":"guide-vendor-ingredients.be554a2a.json","/guide/worker-nodes":"guide-worker-nodes.a22679e6.json","/recipes":"recipes.d9682cee.json","/guides":"guides.ba43b7ca.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fd0c35a6.json"};
+const PAGEV={"css":"css.8d0c8b20.json","/guide/alchemy":"guide-alchemy.b7b1a916.json","/guide/archaeologists-map":"guide-archaeologists-map.eed5404b.json","/guide/ataniss-shining-bowl":"guide-ataniss-shining-bowl.f2753ce0.json","/guide/cooking":"guide-cooking.7a3c0337.json","/guide/crafting-profit":"guide-crafting-profit.75901976.json","/guide/ebenruths-nol":"guide-ebenruths-nol.1a8aa224.json","/guide/in-game-time-and-bosses":"guide-in-game-time-and-bosses.3993c843.json","/guide/ingredient-substitutions":"guide-ingredient-substitutions.aad57e42.json","/guide/krogdalos-sanctuary":"guide-krogdalos-sanctuary.eede0a62.json","/guide/la-orzeca":"guide-la-orzeca.50e61efc.json","/guide/lumaloft-lamp":"guide-lumaloft-lamp.719d9b56.json","/guide/nouverikant":"guide-nouverikant.5d41e543.json","/guide/odores-spirit-essence":"guide-odores-spirit-essence.809ed562.json","/guide/ornettes-spirit-essence":"guide-ornettes-spirit-essence.00ec5166.json","/guide/processing":"guide-processing.cf11e5c9.json","/guide/rich-merchants-ring":"guide-rich-merchants-ring.8c1b80b2.json","/guide/star-of-nostos":"guide-star-of-nostos.4e8170d8.json","/guide/upgraded-compass":"guide-upgraded-compass.be872a6f.json","/guide/upgraded-telescope":"guide-upgraded-telescope.d32b8ce7.json","/guide/vendor-ingredients":"guide-vendor-ingredients.8b722355.json","/guide/worker-nodes":"guide-worker-nodes.dd3ba77a.json","/recipes":"recipes.d9682cee.json","/guides":"guides.ba43b7ca.json","/about":"about.3be36b1f.json","/contact":"contact.e6108e8e.json","/claude":"claude.1f55808a.json","/privacy":"privacy.fd0c35a6.json"};
 if(window.BDOCT_APP){let box=null,hist=[],css=null,last=null;const PG=/^\/(recipes|guides|about|contact|claude|privacy|recipe\/[\w%'.-]+|guide\/[\w-]+)$/;
   const shut=()=>{if(!box)return;box.remove();box=null;hist=[];if(last&&last.isConnected)last.focus({preventScroll:true})};
   const top=()=>{if(!box)return;const b=document.querySelector(".bar");box.style.top=Math.max(0,b?b.getBoundingClientRect().bottom:0)+"px"};

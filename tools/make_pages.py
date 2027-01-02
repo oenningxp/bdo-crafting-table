@@ -231,8 +231,7 @@ def recipe_page(k):
         if near: h.append(f'<h2>More {lv.split()[0]} {sk} recipes</h2><ul class="lst">' + "".join(f"<li>{link(q)}</li>" for q in near) + "</ul>")
     g = {"Cooking": ("cooking", "Cooking guide"), "Alchemy": ("alchemy", "Alchemy guide"), "Processing": ("processing", "Processing guide")}.get(sk, ("crafting-profit", "Crafting profit guide"))
     facts = "".join(f"<dt>{a}</dt><dd>{esc(b)}</dd>" for a, b in side)
-    body = f"""<div class="hero"><div class="wrap"><div class="crumb"><a href="/recipes">Recipes</a> › <a href="/recipes#{sk.lower()}">{sk}</a></div>
-<div class="ttl c{x['gr']}">{f'<img src="/icons/{x["gid"]}.webp" alt="{esc(n)} icon" width="72" height="72">' if x['ic'] else ''}<h1>{esc(n)}</h1></div><p class="lead">{esc(lead)}</p></div></div>
+    body = f"""<div class="hero"><div class="wrap"><div class="ttl c{x['gr']}">{f'<img src="/icons/{x["gid"]}.webp" alt="{esc(n)} icon" width="72" height="72">' if x['ic'] else ''}<h1>{esc(n)}</h1></div><p class="lead">{esc(lead)}</p></div></div>
 <div class="wrap cols"><article>{''.join(h)}</article>
 <aside class="side"><dl>{facts}</dl><a class="btn" href="/#{k}">Calculate cost and profit</a><p>Live EU Central Market prices, your mastery and your own amounts.</p><p><a href="/guide/{g[0]}">{g[1]}</a></p><p>Read from the {PATCH} game client.</p></aside></div>"""
     title = f"{n} recipe: ingredients and materials | BDO {sk}"
@@ -240,8 +239,8 @@ def recipe_page(k):
     return shell(f"/recipe/{k}", title, lead[:300], body, HERO.get(sk, "valencia"), ld=ld), sk, lv
 
 
-def simple(path, title, desc, lead, content, hero="home", ads=True, crumb=""):
-    return shell(path, title, desc, f'<div class="hero"><div class="wrap">{crumb}<div class="ttl"><h1>{esc(title.split(" | ")[0])}</h1></div><p class="lead">{lead}</p></div></div><div class="wrap" style="padding-bottom:50px"><article>{content}</article></div>', hero, ads)
+def simple(path, title, desc, lead, content, hero="home", ads=True):
+    return shell(path, title, desc, f'<div class="hero"><div class="wrap"><div class="ttl"><h1>{esc(title.split(" | ")[0])}</h1></div><p class="lead">{lead}</p></div></div><div class="wrap" style="padding-bottom:50px"><article>{content}</article></div>', hero, ads)
 
 
 def main():
@@ -268,7 +267,7 @@ def main():
         f'{total} Cooking, Alchemy and Processing recipes with their ingredients, what you can swap and where each material comes from. For furniture, gear and everything else, <a href="/">search in the calculator</a>.', c, "mediah"), encoding="utf-8")
     gl = ""
     for g in GUIDES(globals()):
-        (PUB / "guide" / f'{g["id"]}.html').write_text(simple(f'/guide/{g["id"]}', g["title"] + " | BDO Crafting Table", g["desc"], g["lead"], g["html"] + f'<p class="note">Checked against the {PATCH} game client. Found a mistake? <a href="/contact">Tell us</a>.</p>', g.get("hero", "calpheon"), crumb='<div class="crumb"><a href="/guides">Guides</a></div>'), encoding="utf-8")
+        (PUB / "guide" / f'{g["id"]}.html').write_text(simple(f'/guide/{g["id"]}', g["title"] + " | BDO Crafting Table", g["desc"], g["lead"], g["html"] + f'<p class="note">Checked against the {PATCH} game client. Found a mistake? <a href="/contact">Tell us</a>.</p>', g.get("hero", "calpheon")), encoding="utf-8")
         gl += f'<li><a href="/guide/{g["id"]}">{esc(g["title"])}</a><p>{esc(g["desc"])}</p></li>'; urls.append(f'/guide/{g["id"]}')
     from treasure_guides import TREASURE_GUIDES   # tools/treasure_guides.py: the treasures of the codex
     tl = ""

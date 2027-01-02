@@ -466,8 +466,6 @@ body.noside #aside{display:none!important}body.noside .body{grid-template-column
 .ctile:hover{transform:translateY(-1px)}
 .ctile b{overflow-wrap:anywhere}.ctile small{color:var(--mute);font-size:12px}
 .cti{display:flex;gap:4px;min-height:34px}
-.crumb{font-size:13px;color:var(--mute);margin:0 0 8px}.crumb span{color:var(--ink)}
-#view>.crumb{margin-bottom:12px}
 .cflt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;font-size:13px;color:var(--mute)}.cflt select{font-size:13px;padding:5px 8px}
 .cgrid .card small{color:var(--mute);font-size:11px}
 .chip.npc{background:#2a2419;border-color:#6d5d43;color:#ead9b0}
@@ -706,7 +704,6 @@ h3:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;backgro
 .tip:before{content:"";position:absolute;top:0;left:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#12141a;border:1px solid #c8d6ea}
 .tip h2{font-weight:600;font-size:clamp(28px,2.6vw,44px);letter-spacing:-.02em}
 .tip .meta .chip{background:#ffffff0a;border:1px solid #2d333f;border-radius:3px}
-.crumb a{color:var(--mute)}.crumb a:hover{color:#fff}
 /* boss timer, week, dialogs, side list, update card, AI panel */
 .bweek table th,.bweek table td{border-color:#262b35}
 .bcell.hot{border-color:var(--steel);box-shadow:var(--glow)}
@@ -893,8 +890,6 @@ button.sm{padding:3px 10px;min-height:0;font-size:12.5px}
 /* Grind regions: two full rows on a wide screen (13 regions, the last one takes two places) */
 @media(min-width:1400px){.rtiles{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}.rtile{aspect-ratio:4/3}.rtile b{font-size:clamp(17px,1.1vw,21px);line-height:1.2}.rtile small{font-size:12px}.rtile:nth-child(13):last-child{grid-column:span 2;aspect-ratio:auto}}
 .rtile>span{padding-top:44px;background:linear-gradient(transparent,#0b0d12b3 45%,#0b0d12ee)}.rtile img{filter:none}
-/* a Grind region's page: the crumb over the picture, the title where the tabs have it */
-.rpage .crumb{position:absolute;top:12px;margin:0;text-shadow:0 1px 6px #000}
 /* wide screens: a tab's picture keeps to the right and fades out under the title, so the scene isn't cut to a thin strip */
 /* grindspot cards: all the same size, on every region */
 .gtiles{grid-auto-rows:1fr}.gtile{min-height:132px}.gtile b{line-height:1.2}
@@ -1314,3 +1309,4 @@ main#view:has(>.cdxw){padding:0}.cdxw{container:cdx/inline-size;height:100%}
 @media(max-width:800px){.bigh>.home:before{height:calc(var(--heroH,255px) + 110px);background:linear-gradient(180deg,#12141a33 40%,#12141a),linear-gradient(90deg,#12141acc,#12141a66),var(--hero,url(/hero/home.webp)) center var(--heroY,45%)/cover}.clsp .clsa{top:60px;height:260px;width:64%}}
 .rtile>span{inset:0;align-items:center;justify-content:center;gap:3px;padding:10px;text-align:center;background:radial-gradient(closest-side,#0b0d12c4,#0b0d1270 62%,#0b0d1233)}.rtile .rmk{position:static;width:auto;height:min(46%,92px);object-fit:contain;margin-bottom:5px;filter:drop-shadow(0 3px 8px #000d);transition:transform .25s}.rtile:hover .rmk{transform:scale(1.08)}.rtile b{font-size:clamp(20px,1.25vw,24px)!important;line-height:1.15;text-shadow:0 1px 3px #000,0 0 10px #000c}.rtile small{font-size:14px!important;color:#e6e0d2}
 .bigh>.home>h2+.note{text-shadow:0 1px 6px #0c0e13,0 0 14px #0c0e13}@media(min-width:801px){.bigh>.home>h2+.note{max-width:min(620px,42%)}}
+#view>.tip:first-child,#view>.ovi:first-child{margin-top:16px}

@@ -107,12 +107,10 @@ document.addEventListener("change",e=>{const el=e.target.closest("#view [data-fs
 function renderCat(t,g){const v=$("#view"),x=tabGroups(t).find(y=>y.g===g);
   if(!x&&g===MORE){const R=moreCats(t),n=c=>`${c} item${c===1?"":"s"}`;
     const cd=(y,k)=>{const q=y.sub(k);return `<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span>${q?`<small>${esc(q)}</small>`:""}</a>`};
-    v.innerHTML=`<div class="home"><nav class="crumb"><a href="#">${esc(t)}</a> › <span>${MORE}</span></nav><h2>${MORE}</h2>${filterBar()}
+    v.innerHTML=`<div class="home"><h2>${MORE}</h2>${filterBar()}
     ${!R.length?`<p class="note">Nothing here with these filters.</p>`:R.length>=LINES?`<div class="ctiles">${R.map(y=>`<a class="ctile" href="${catHref(t,y.g)}"><span class="cti">${y.ids.slice(0,3).map(k=>slot(k,34)).join("")}</span><b>${esc(catName(y.g))}</b><small>${n(y.ids.length)}</small></a>`).join("")}</div>`
       :R.map(y=>`<h3>${esc(catName(y.g))}</h3><div class="slots big cgrid">${y.ids.map(k=>cd(y,k)).join("")}</div>`).join("")}</div>`;syncFilterBar();return}
-  v.innerHTML=`<div class="home"><nav class="crumb"><a href="#">${esc(t)}</a> › <span>${esc(catName(g))}</span></nav><h2>${esc(catName(g))}</h2>${filterBar()}
+  v.innerHTML=`<div class="home"><h2>${esc(catName(g))}</h2>${filterBar()}
     ${x&&x.ids.length?`<div class="slots big cgrid">${x.ids.map(k=>{const s=x.sub(k);return `<a href="#${esc(k)}" title="${esc(nm(k))}" class="card">${slot(k,48)}<span class="n${DB[k].gr||0}">${esc(nm(k))}</span>${s?`<small>${esc(s)}</small>`:""}</a>`}).join("")}</div>`:`<p class="note">Nothing here with these filters.</p>`}</div>`;
   syncFilterBar()}
 /* item pages: where it sits (tab › category) at the top */
-function crumbHTML(id){if(!inTab(id,tab))return "";const x=tabGroups(tab).find(y=>y.ids.includes(id));
-  return `<nav class="crumb"><a href="#">${esc(tab)}</a>${x?` › <a href="${catHref(tab,x.g)}">${esc(catName(x.g))}</a>`:""}</nav>`}

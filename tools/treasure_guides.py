@@ -52,8 +52,7 @@ def TREASURE_GUIDES(m):
         t = next(x for x in T["list"] if x["k"] == k)
         f = "".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in facts)
         others = "".join(f'<li><a class="it" href="/guide/{x["k"]}"><img src="/icons/{x["g"]}.webp" alt="" width="32" height="32" loading="lazy"><span>{esc(x["n"])}</span></a></li>' for x in T["list"] if x["k"] != k)
-        page = f'''<div class="hero"><div class="wrap"><div class="crumb"><a href="/guides">Guides</a> › <a href="/guides#treasures">Treasures</a></div>
-<div class="ttl c3"><img src="/icons/{t["g"]}.webp" alt="" width="72" height="72"><h1>{esc(t["n"])}</h1></div><p class="lead">{lead}</p></div></div>
+        page = f'''<div class="hero"><div class="wrap"><div class="ttl c3"><img src="/icons/{t["g"]}.webp" alt="" width="72" height="72"><h1>{esc(t["n"])}</h1></div><p class="lead">{lead}</p></div></div>
 <div class="wrap cols"><article>{body}
 <h2>Other treasures</h2><ul class="lst">{others}</ul>
 <p class="note">Sources: the {PATCH} game client, drop chances from bdolytics, hourly averages from garmoth's grind tracker, and the players of the <b>BDO Rare Treasures</b> Discord, whose years of notes made this guide possible. Found a mistake? <a href="/contact">Tell us</a>.</p></article>
