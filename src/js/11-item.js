@@ -1,5 +1,5 @@
 /* the picture behind each tab's title (public/hero/<tab>.webp, tools/make_heroes.py) and which height of it the strip shows, in % */
-const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"Community Websites":38,"My Recipes":5,"Artifacts & Lightstones":35,"Alchemy Stones":35,"Fitness":42,"Royal Workshop":30,"Carrack":24,"Treasure Codex":45,"Classes":40,"Journals":30,"AFK Planner":45,"Shopping List":4};
+const HERO={"Home":45,"Nodes":48,"Fishing":36,"Alchemy":45,"Cooking":25,"Processing":58,"Craft House":45,"Gathering":65,"Vendors":4,"Barter":60,"Grind":15,"Boss Timer":25,"Coupons":85,"Patch & Events":8,"Community Websites":46,"My Recipes":5,"Artifacts & Lightstones":35,"Alchemy Stones":35,"Fitness":42,"Royal Workshop":30,"Carrack":24,"Treasure Codex":45,"Classes":40,"Journals":30,"AFK Planner":45,"Shopping List":4};
 /* tabs without a picture of their own use a region's */
 const HEROPIC={"Treasure Codex":"treasures","AFK Planner":"alchemy","Shopping List":"vendors","Artifacts & Lightstones":"r-outer-edania","Classes":"r-calpheon","Journals":"r-balenos"};
 /* dried fish: the fish it is dried from (its one-ingredient recipe, or "Dried X" → X) */
@@ -13,7 +13,7 @@ function fishFrom(b){const f=DB[b].fish||[],a=`<a href="#${esc(b)}" class="n${DB
 /* pictures wider than 2:1 */
 const HEROR={"community-websites":2.27,"r-outer-edania":2.8,"r-land-of-the-morning-light":3.72,"royal-workshop":2.1,"c-valkyrie":2.18,"c-shai":2.18,"c-witch":2.18,"c-wizard":2.18,"c-tenebraum":2.13},heroR=f=>`;--heroR:${HEROR[f]||2.03}`;
 /* tabs whose picture is bigger and fades out behind the cards */
-const HEROBIG=new Set(["Artifacts & Lightstones","Alchemy Stones","Fitness","Royal Workshop","Carrack","Treasure Codex","Classes","Journals","Coupons","Patch & Events","Community Websites"]);
+const HEROBIG=new Set(["Artifacts & Lightstones","Alchemy Stones","Fitness","Royal Workshop","Carrack","Treasure Codex","Classes","Journals","Coupons","Patch & Events"]);
 function heroFor(t){const v=document.getElementById("view");if(!v)return;v.classList.toggle("bigh",HEROBIG.has(t));const k=HERO[t]?t:"Home";v.style.setProperty("--hero",`url(/hero/${HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")}.webp)`);v.style.setProperty("--heroY",HERO[k]+"%");v.style.setProperty("--heroR",HEROR[HEROPIC[k]||k.toLowerCase().replace(/[^a-z]+/g,"-")]||2.03);
   const all=t==="Carrack";for(const [p,x] of [["E","44.5%"],["F","48%"],["G","55%"],["W","56%"]])all?v.style.setProperty("--hero"+p,x):v.style.removeProperty("--hero"+p)}   // the four ships: smaller, and the fade ends before the first one
 /* the title picture has one height on every page and the first cards start right under it, never over it */

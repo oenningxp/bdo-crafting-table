@@ -1,7 +1,7 @@
 /* ================= COMMUNITY WEBSITES (#community) =================
    The fan sites around the game, asked for on 01/01/2027. First the ones our own data leans on, then the others; 5 cards a row, room for 10.
    Each card wears the colours and the type of its site (.cw-<k> in app.css), as a homage, with the site's own logo, unchanged (public/community/, he asked for it on 01/01/2027; take one down if its owner asks).
-   w: the logo already spells the name. GrumpyG has no picture: its site uses a character from another company's game.
+   w: the logo already spells the name. GrumpyG has no logo here: its site uses a character from another company's game. *-sky, *-map, *-net: art of the sites' own pages behind the name.
    u: what we took from it. l: pages worth opening. s: where to support or meet them. Links checked 01/01/2027. */
 const CWS=[
   {k:"gm",i:1,n:"Garmoth",d:"A toolbox for everything: market, gear planner and a grind tracker fed by thousands of players.",a:"https://garmoth.com/",u:"coupons, boss schedule, grind averages",
@@ -18,7 +18,7 @@ const CWS=[
    l:[["Experts","experts.html"],["PvE tiers","tierlist.html"],["PvP tiers","pvp-tierlist.html"],["Creators","creators.html"]]},
   {k:"fm",i:1,n:"BDO Fish Map",d:"The whole sea on one map: fishing zones, hotspots, harbors and barter islands, and tools to draw a route.",a:"https://bdofish.com/",u:"a reference for our fishing maps",
    l:[["Open the map",""],["Korean","kr.html"]],s:["Buy them a beer","https://www.buymeacoffee.com/bdofish"]},
-  {k:"fw",i:1,n:"Fish Waypoints",d:"Flockenberger's open project that worked out where each fish lives from the game's fishing map.",a:"https://github.com/flockenberger/bdo-fish-waypoints",u:"the exact spots of each fish",
+  {k:"fw",n:"Fish Waypoints",d:"Flockenberger's open project that worked out where each fish lives from the game's fishing map.",a:"https://github.com/flockenberger/bdo-fish-waypoints",u:"the exact spots of each fish",
    l:[["How it was made","https://flockenberger.github.io/blog/black-desert-online-fishing-waypoints"]]},
   {k:"rt",i:1,n:"BDO Rare Treasures",d:"A Discord of treasure hunters. Years of shared notes on every piece, and company for the long grind.",a:"https://discord.gg/7rEUXta",b:"Join the Discord",u:"our treasure guides",
    t:["Infinite Potions","Compass","Map","La Orzeca"]},
