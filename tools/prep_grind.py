@@ -92,7 +92,7 @@ if os.path.exists(gsrc):
             extra["mt"] = MT[str(sid)]  # monster species: extra AP vs kama / demi / human / edania counts here
         if pic:
             extra["pic"] = pic[0]
-            if b < 0 or loose:
+            if (b < 0 or loose) and pic[1] is not None:
                 extra["pos"] = [pic[1], pic[2]]  # where the game's world map draws the zone
         out.append({**({"ap": ap} if ap else {}), **extra, "id": sid, "n": n, "r": REG.get(reg, ""), "c": cat, "nt": note, "h": round(mins / 60), "s": ses,
                     "t": [hi, top], "b": b, "lo": loose, "d": d})

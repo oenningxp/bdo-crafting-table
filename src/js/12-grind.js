@@ -50,7 +50,7 @@ function renderGrind(sid){const v=$("#view");if(!GG){v.innerHTML=`<div class="ho
     <p class="note">Community averages from player sessions${GG.live?`, updated ${esc(new Date(GG.live).toLocaleDateString())}`:""}; each spot counts sessions since its last game change, normalised to no buffs and scaled to the drop bonuses you set on a grindspot's page. They come from real players' sessions, so spots with few hours are less reliable.</p></div>`;return}
   const tr=gRate(sp,sp.trash,true),items=sp.d.map(d=>({d,r:gRate(sp,d[1],d[2]),p:gPrice(d)})).map(x=>Object.assign(x,{s:x.r*x.p})).sort((a,b)=>b.d[2]-a.d[2]||b.s-a.s||b.r-a.r);const tot=items.reduce((a,x)=>a+x.s,0);
   const bs=gBs(sp);
-  v.innerHTML=`<div class="tip">${sp.pic?`<img class="gbig" src="map/grind/${sp.pic}.webp" alt="">`:`<span class="gico big">⚔</span>`}<div><h2 class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</h2>
+  v.innerHTML=`<div class="tip">${sp.pic?`<img class="gbig" src="map/grind/big/${sp.pic}.webp" alt="">`:`<span class="gico big">⚔</span>`}<div><h2 class="${apCls(gBs(sp))}"${apTip(gBs(sp))}>${esc(sp.n)}</h2>
    <div class="meta">${sp.r?`<span class="chip">${esc(sp.r)}</span>`:""}<span class="chip">${esc(sp.c)}</span>${bs?`<span class="chip">AP ${bs.ap}${bs.apl&&bs.apl!==bs.ap?"–"+bs.apl:""} · DP ${bs.dp}</span>`:""}<span class="chip" title="Sessions from ${esc(sp.f)} to ${esc(sp.to)}">${fmt(sp.h)} h · ${fmt(sp.s)} sessions since ${esc(sp.f)}</span>${sp.t[0]?`<span class="chip">High tier ${fmt(sp.t[0])}${sp.t[1]?" · Top "+fmt(sp.t[1]):""} trash/h</span>`:""}</div>
    ${sp.nt?`<p class="fx">${esc(sp.nt)}</p>`:""}${sp.bs?`<p class="note">${esc(sp.bs.m.slice(0,8).join(", "))}${sp.lo?` · position from ${esc(sp.bs.n)}`:""}</p>`:""}</div></div>
   ${grindSet(sp)}${gBs(sp)?apLegend():""}
@@ -76,6 +76,6 @@ function gTiles(rows){return `<div class="rtiles">${gByRegion(rows).map(([r,L])=
 function renderGrindRegion(slug){const v=$("#view");if(!GG){renderGrind(null);return}
   const rows=GG.spots.map(sp=>[sp,gSilver(sp)]).sort((a,b)=>b[1]-a[1]),hit=gByRegion(rows).find(([r])=>regSlug(r)===slug);
   if(!hit){renderGrind(null);return}const [r,L]=hit;
-  v.innerHTML=`<div class="home rpage" style="--hero:url(/hero/r-${regSlug(r)}.webp);--heroY:${r==="Outer Edania"?18:45}%${heroR("r-"+regSlug(r))}"><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p>${apLegend()}
+  v.innerHTML=`<div class="home" style="--hero:url(/hero/r-${regSlug(r)}.webp);--heroY:${r==="Outer Edania"?18:45}%${heroR("r-"+regSlug(r))}"><h2>${esc(r)}</h2><p class="note">${L.length} grindspot${L.length===1?"":"s"}, the most silver per hour first.</p>${apLegend()}
     <div class="ctiles gtiles">${L.map(([sp,s])=>{const bs=gBs(sp);
-    return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:`<span class="gico big">⚔</span>`}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap+" · ":""}${s?short(Math.round(s))+`/${"h"}`:"—"}${sp.c==="Dead"?" · dead":""}</small></span></a>`}).join("")}</div></div>`}
+    return `<a class="ctile gtile" href="#grind-${sp.id}">${sp.pic?`<img src="map/grind/big/${sp.pic}.webp" alt="" loading="lazy" data-oe="none">`:""}<span><b class="${apCls(bs)}"${apTip(bs)}>${esc(sp.n)}</b><small>${bs?"AP "+bs.ap:"AP ?"}${sp.c==="Dead"?" · dead":""}</small><small>${s?short(Math.round(s))+"/h":"—"}</small></span></a>`}).join("")}</div></div>`}
